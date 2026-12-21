@@ -211,3 +211,26 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les écrans et les règles de publication doivent distinguer le propriétaire, le titulaire d'un autre droit et le représentant mandaté.
   - Les pièces exactes acceptées, les modalités de vérification auprès des autorités ou émetteurs, les règles applicables aux cas particuliers et la durée de conservation des documents doivent être confirmées dans le cadre d'une revue juridique et de protection des données avant la mise en production.
 - **Points restant à préciser :** La liste exhaustive des justificatifs recevables selon chaque situation, les conditions de validité et d'actualité des pièces, les contrôles applicables aux indivisions et successions, ainsi que les obligations de conservation et de protection des documents.
+
+
+## DEC-012 — Délais cibles de modération des annonces
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le processus de dépôt et de publication d'une annonce nécessite des délais de traitement visibles pour le bailleur, des mécanismes de relance internes et une règle explicite en cas de retard. Le sujet était suivi dans OPEN-017.
+- **Décision :**
+  - **Confirmation du dépôt :** le système envoie une confirmation automatique dès la soumission de l'annonce.
+  - **Première prise en charge :** un membre de l'équipe ZEYNA doit prendre en charge le dossier dans un délai maximal d'**un jour ouvrable** après son dépôt.
+  - **Décision de modération :** lorsque le dossier est complet, ZEYNA vise une décision dans un délai maximal de **deux jours ouvrables** à compter de la réception du dossier complet.
+  - **Nouvelle vérification après correction :** après réception de l'annonce corrigée et resoumise par le bailleur, ZEYNA vise une nouvelle décision dans un délai maximal de **deux jours ouvrables**.
+  - **Dossier incomplet ou vérification externe :** lorsque des justificatifs ou informations manquent, ou qu'une vérification externe est nécessaire, le bailleur en est informé. Le délai de décision est suspendu pendant l'attente des éléments ou du résultat externe, puis reprend à leur réception. Le dossier ne doit jamais rester silencieusement bloqué.
+  - **Relance interne :** si le dossier n'a pas été pris en charge dans le délai d'un jour ouvrable, une relance est adressée à l'équipe ZEYNA.
+  - **Escalade :** si aucune décision n'a été prise après deux jours ouvrables alors que le dossier est complet et que le délai de traitement court, le dossier est signalé au responsable de la modération.
+  - **Absence d'approbation automatique :** le dépassement d'un délai ne déclenche jamais automatiquement la publication. Toutes les vérifications obligatoires et une décision explicite de ZEYNA restent nécessaires.
+- **Conséquences :**
+  - Le système doit enregistrer les dates de soumission, de prise en charge, de réception des éléments complémentaires, de reprise du délai et de décision.
+  - Le bailleur doit pouvoir connaître l'état de traitement de son annonce et être informé d'un retard ou d'une attente liée à des éléments manquants ou à une vérification externe.
+  - Les relances et escalades doivent être suivies dans le back-office et rester traçables.
+  - Le calcul opérationnel des jours ouvrables (notamment le calendrier de référence et les jours fériés applicables) devra être précisé avant la mise en production.
+- **Points restant à préciser :** Les règles de calendrier et d'horodatage des jours ouvrables, les canaux exacts de notification des retards et le niveau de détail du suivi affiché au bailleur.
