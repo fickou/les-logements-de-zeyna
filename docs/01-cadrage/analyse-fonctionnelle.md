@@ -407,7 +407,7 @@ Les concepts suivants semblent nécessaires au regard des écrans, mais la liste
 
 Ces noms sont des concepts de travail. Il faudra notamment déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
 
-## 12. Décisions validées depuis l'analyse
+## 12. Décisions validées depuis l’analyse
 | Référence | Décision | Conséquence | Statut |
 |---|---|---|---|
 | `DEC-001` | Un même compte ne peut pas être à la fois étudiant et bailleur. | Le modèle d'identité et les règles d'autorisation devront imposer l'exclusivité entre ces deux profils opérationnels. | Validée |
