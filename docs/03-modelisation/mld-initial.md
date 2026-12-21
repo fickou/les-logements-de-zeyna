@@ -437,6 +437,11 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 17. **Historique des annonces — DEC-015 et DEC-016 :** chaque correction, soumission, décision, publication, retrait, suspension et autre changement pertinent est conservé avec sa date, son auteur et son motif lorsqu'il est applicable ; les notifications sont tracées par destinataire et canal.
 18. **Contrôles des annonces — SPEC-ANN-001 :** les contrôles de chaque version et les pièces/photos correspondantes sont historisés ; aucune version n'est publiée sans les contrôles obligatoires validés et au moins trois photos conformes.
 19. **Reconfirmations — DEC-042 et DEC-043 :** une seule reconfirmation est créée par destinataire et par proposition ; les envois et relances par canal sont conservés dans une table de détail.
+20. **Pointeurs de version d'annonce — DEC-016 :** la dernière version publique validée et la version candidate doivent appartenir à la même annonce et être deux versions distinctes.
+21. **Contrôles de version d'annonce — SPEC-ANN-001 :** un contrôle ne peut viser au plus qu'une photo ou une pièce justificative précise ; si cette cible est renseignée, elle doit appartenir à la version contrôlée. Un contrôle sans cible précise porte sur la version entière.
+22. **Historique d'annonce — DEC-015 et DEC-016 :** un événement lié à une version doit concerner une version de la même annonce que celle référencée par l'événement ; les événements et contrôles sont append-only.
+23. **Composition et dossier — DEC-041 à DEC-043 :** lorsqu'une proposition est référencée par un dossier, elle doit appartenir au groupe d'origine de ce dossier.
+24. **Projet signé — DEC-030 et DEC-031 :** la version de projet référencée par un contrat signé doit appartenir au même dossier contractuel que ce contrat.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
