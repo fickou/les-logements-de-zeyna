@@ -1078,3 +1078,24 @@ Ce document conserve les décisions métier et architecturales qui influencent l
 - **Points non tranchés :**
   - Le traitement du groupe lorsqu'un étudiant est refusé, se retire ou ne confirme pas les conditions finales reste à définir.
   - La répartition du loyer, des charges, de la caution et des paiements, la portée des engagements individuels ou solidaires, ainsi que le départ ou le remplacement d'un colocataire restent à arbitrer et à valider juridiquement (OPEN-032).
+
+## DEC-041 — Poursuite d'une colocation après le retrait ou le refus d'un membre
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-039 et DEC-040 permettent à plusieurs étudiants de candidater individuellement, puis d'être regroupés par ZEYNA dans un projet de colocation. Il fallait déterminer si le refus ou le retrait d'un membre bloque les autres.
+- **Décision :**
+  - Le refus d'une candidature par le bailleur ou le retrait volontaire d'un étudiant ne met pas automatiquement fin au projet de colocation des autres membres.
+  - L'étudiant concerné est retiré de la composition active du groupe ; sa demande individuelle conserve son statut propre (notamment Refusée ou Retirée), ses motifs éventuels et l'intégralité de son historique.
+  - Avant toute poursuite, ZEYNA présente la nouvelle composition au bailleur et à chacun des étudiants restants. La nouvelle composition n'est retenue que si le bailleur et tous les étudiants restants la confirment explicitement.
+  - Si au moins deux étudiants restent et confirment la nouvelle composition, le groupe de colocation peut poursuivre son traitement. Les décisions individuelles favorables requises pour chacun des membres restants demeurent nécessaires.
+  - Si un seul étudiant reste, le groupe de colocation est dissous comme projet collectif ; sa demande individuelle peut poursuivre le parcours de location individuelle uniquement après confirmation explicite de cet étudiant et du bailleur.
+  - Si aucun étudiant ne reste, le groupe est clôturé sans dossier contractuel commun.
+  - Aucun étudiant restant n'est engagé à poursuivre du seul fait du retrait ou du refus d'un autre membre. Le changement de composition ne crée pas de réservation automatique.
+- **Conséquences :**
+  - Le modèle conserve l'historique des participations au groupe, y compris les étudiants retirés ou refusés, sans les inclure dans la composition active.
+  - Chaque changement de composition est daté et tracé ; les confirmations du bailleur et des membres restants sont conservées.
+  - Le dossier contractuel commun ne porte que sur la composition finale confirmée et les locataires ayant accepté et obtenu l'accord du bailleur.
+  - Lorsqu'il ne reste qu'un étudiant, la demande est traitée selon le parcours individuel et non comme une colocation.
+- **Points non tranchés :** Le traitement d'un membre qui ne répond pas à la demande de reconfirmation, les délais de réponse, les effets d'un changement après signature, les remplacements en cours de bail et les engagements financiers individuels restent à préciser dans OPEN-032 ; toute clause de solidarité doit être validée juridiquement.
