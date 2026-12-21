@@ -1,10 +1,10 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 0.2  
-**Statut :** Brouillon de spécification — organisation générale du processus validée par DEC-030 ; contenu juridique, pièces exactes, modalités de signature et règles détaillées de conservation à préciser avant mise en production.  
+**Version :** 0.3  
+**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces et règles de collecte par DEC-032 ; validation juridique complète, critères de validité, modalités de signature et durées de conservation à préciser avant mise en production.  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030 et DEC-031
+**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031 et DEC-032
 
 > Cette spécification décrit le parcours contractuel qui suit le transfert d'une demande de location préparée. Elle distingue l'ouverture du dossier, les vérifications finales, la confirmation des conditions, la préparation du projet, sa validation, la signature et l'archivage. Elle ne constitue pas un modèle de contrat ni un avis juridique.
 
@@ -67,6 +67,36 @@ La trame ci-dessus est fonctionnelle et ne remplace pas la rédaction ni la vali
 
 Tous les échanges relationnels et opérationnels entre l'étudiant et le bailleur restent médiatisés par ZEYNA conformément à DEC-002. Le rôle d'intermédiaire de ZEYNA ne fait pas automatiquement d'elle une partie signataire du bail.
 
+### 2.2 Pièces justificatives et éléments de vérification — DEC-032
+
+La collecte est progressive et ne commence pas par une exigence documentaire générale au dépôt de la demande. Les catégories ci-dessous précisent ce qui est nécessaire au dossier contractuel et ce qui dépend de la situation réelle. Elles constituent des règles opérationnelles de vérification par ZEYNA, et non une affirmation selon laquelle chaque pièce serait imposée par la loi pour tout bail.
+
+**Étudiant / futur locataire**
+- **Nécessaire avant la préparation finale du contrat :** pièce permettant de vérifier l'identité (carte nationale d'identité, passeport ou autre document légalement reconnu et accepté), ainsi que les coordonnées et informations utiles à l'identification contractuelle. L'adresse de correspondance est recueillie lorsqu'elle est nécessaire ; un justificatif de domicile n'est pas exigé par défaut.
+- **Conditionnel :** carte étudiante ou certificat de scolarité si le statut doit être vérifié ou constitue un critère d'accès ; preuve ciblée de ressources ou de prise en charge si la capacité financière doit être examinée ; pièces du garant s'il intervient effectivement, après information de la personne concernée ; documents du représentant légal lorsque la situation juridique le nécessite.
+- Aucun relevé bancaire intégral ou dossier familial général n'est demandé par défaut.
+
+**Bailleur**
+- **Nécessaire :** vérification de l'identité du bailleur personne physique et document établissant son droit à louer le logement ainsi que l'étendue de ce droit.
+- Pour une personne morale, le dossier doit permettre de vérifier son existence et le pouvoir de la personne qui l'engage.
+- En cas de représentation, vérifier l'identité du représentant, le droit du mandant sur le logement et un mandat écrit, signé et vérifiable précisant les parties, le logement, la durée et les pouvoirs (proposition du logement, organisation des visites et conclusion de la location).
+- **Conditionnel :** pièces spécifiques à une copropriété, une indivision, une succession ou toute autre situation particulière, uniquement pour vérifier le droit de louer et le pouvoir du signataire.
+- En cas de sous-location, exiger la vérification de l'accord exprès et écrit du bailleur principal. L'article 577 du COCC prévoit également la notification du nom du sous-locataire et du montant du sous-loyer selon ses conditions. Un simple droit d'occupation ne prouve pas automatiquement le droit de sous-louer.
+
+**Logement**
+- **Éléments nécessaires au dossier :** adresse et désignation précise du logement loué (immeuble, chambre ou partie privative, dépendances, équipements inclus et parties communes pertinentes selon le cas), cohérentes avec le droit présenté par le bailleur.
+- **Conditionnel :** inventaire des meubles et équipements pour un logement meublé ; photos actualisées seulement si les images de l'annonce ne décrivent plus suffisamment ou fidèlement le logement.
+- Les états des lieux d'entrée et de sortie sont des documents distincts liés au bail et établis au moment de la remise ou de la restitution des clés ; ils ne sont pas exigés comme pièces initiales de constitution du dossier contractuel.
+- Les factures d'eau/électricité, avis d'imposition ou certificats techniques ne sont pas demandés systématiquement sans obligation vérifiée ou nécessité précise et proportionnée.
+
+**Collecte, accès et confidentialité**
+- Aucune pièce n'est demandée au dépôt initial de la demande de location (DEC-022 et DEC-023).
+- Avant chaque collecte, ZEYNA précise la finalité, le caractère obligatoire ou facultatif, les conséquences d'une absence de réponse, les destinataires et la durée de conservation.
+- Le dépôt s'effectue par un canal sécurisé. L'accès est limité aux membres ZEYNA habilités et tracé ; le bailleur ne reçoit que les éléments strictement nécessaires, jamais l'intégralité du dossier par défaut.
+- Les durées de conservation, les critères d'actualité, les moyens de contrôle d'authenticité et la liste des formats recevables restent à définir et à valider avant mise en production.
+
+**Précaution juridique.** Les articles 545 et 546 du COCC n'établissent pas une liste générale de justificatifs obligatoires pour chaque bail. L'article 577 encadre spécifiquement la sous-location et son autorisation écrite. La loi n° 2008-12 impose notamment la limitation des finalités, la minimisation, l'information des personnes, la confidentialité et la sécurité des accès. Les exigences opérationnelles de ZEYNA doivent donc rester justifiées, proportionnées et soumises à validation juridique.
+
 ## 3. Déroulement du processus
 
 ### Étape 1 — Ouverture du dossier contractuel
@@ -84,7 +114,7 @@ La référence du dossier contractuel et son lien avec la demande d'origine doiv
 
 ZEYNA vérifie les informations utiles sur les parties, les justificatifs nécessaires et leur cohérence apparente, ainsi que les éléments relatifs au logement.
 
-La collecte demeure progressive et proportionnée conformément à DEC-023. Les pièces demandées, leur caractère obligatoire ou conditionnel, les critères de validité, les accès autorisés et les durées de conservation doivent être précisés dans les règles détaillées et validés avant implémentation.
+La collecte demeure progressive et proportionnée conformément à DEC-023 et DEC-032. Les catégories nécessaires et conditionnelles sont décrites à la section 2.2. ZEYNA vérifie la cohérence apparente des pièces et leur adéquation avec la situation déclarée. Les formats acceptés, critères d'actualité, moyens de vérification d'authenticité, accès détaillés et durées de conservation restent à définir et à valider avant implémentation.
 
 ### Étape 3 — Confirmation des conditions de location
 
@@ -142,7 +172,7 @@ Les transmissions entre l'étudiant et le bailleur passent par ZEYNA (DEC-002). 
 
 ### 4.3 Confidentialité et accès
 
-Les pièces et le contrat ne sont accessibles qu'aux personnes habilitées selon leur rôle et le besoin d'en connaître. Les consultations, transmissions et opérations importantes doivent être tracées. Les détails de la matrice d'accès et de la conservation restent à arbitrer.
+Les pièces et le contrat ne sont accessibles qu'aux personnes ZEYNA habilitées selon leur rôle et le besoin d'en connaître. Les consultations, transmissions et opérations importantes sont tracées. Le bailleur ne reçoit que les éléments strictement nécessaires à la décision ou à la formalisation du contrat, et non l'intégralité du dossier du locataire. Les finalités, le caractère obligatoire ou facultatif, les destinataires et la durée de conservation sont communiqués au moment de la collecte. La matrice détaillée d'accès et les durées précises restent à arbitrer.
 
 ### 4.4 Articulation avec les paiements
 
@@ -157,7 +187,7 @@ La réservation temporaire reste régie par DEC-029 et est suivie séparément. 
 Les sujets suivants restent ouverts dans `OPEN-030` et les arbitrages transversaux concernés :
 
 - rédaction complète du modèle central, analyse de son applicabilité aux différentes formes de logement/occupation et validation juridique de chaque clause au regard du droit sénégalais ;
-- pièces exactes requises pour chaque partie et chaque situation, ainsi que leurs critères de validité ;
+- liste exhaustive des documents et formats recevables, critères de validité/actualité, contrôles d'authenticité et règles applicables aux situations particulières ;
 - procédure de vérification de l'identité et du pouvoir du signataire bailleur ;
 - modalités détaillées de confirmation des conditions et de gestion des désaccords ;
 - délais de production, d'examen, de correction et de signature ;
@@ -180,7 +210,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 7. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030 et DEC-031.
+- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031 et DEC-032.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014 et OPEN-030.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).
