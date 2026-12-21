@@ -4,7 +4,7 @@
 **Version :** 0.9
 **Statut :** Brouillon de spécification — soumission sans compte, rattachement par code e-mail et séparation avec la demande de location validés ; autres règles à valider  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010 et DEC-018
+**Décisions applicables :** DEC-001, DEC-002, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010 et DEC-018
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
 
@@ -44,7 +44,7 @@ Ce processus ne définit pas le contrat de location, la demande de location, le 
 
 Cette règle s'applique aux demandes, réponses, disponibilités, propositions de créneaux, confirmations, annulations et informations de suivi. Les coordonnées personnelles des deux parties ne doivent pas être échangées directement par défaut.
 
-**Précision — DEC-003 :** le circuit de communication ne dépend pas du circuit financier. Le fait qu'un loyer soit payé directement au bailleur lorsque ZEYNA n'applique pas de marge ne crée aucun droit à une communication directe. La caution continue de passer par ZEYNA.
+**Précision —  :** le circuit de communication ne dépend pas du circuit financier. Le fait qu'un loyer soit payé directement au bailleur lorsque ZEYNA n'applique pas de marge ne crée aucun droit à une communication directe. La caution continue de passer par ZEYNA.
 
 ## 3. Préconditions et données minimales
 
