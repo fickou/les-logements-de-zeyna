@@ -5,6 +5,8 @@
 
 Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. Leur présence dans ce registre ne signifie pas qu'une option est déjà retenue.
 
+Les options recommandées pour `OPEN-004` et les points de visite `VIS-OPEN-03`, `VIS-OPEN-05` et `VIS-OPEN-06` sont détaillées dans [PROP-ARB-MVP-001 — Propositions d'arbitrage métier V1.0](../01-cadrage/propositions-arbitrage-mvp-v1.md). Ce document reste consultatif : aucune proposition n'est approuvée avant validation et inscription dans le journal des décisions.
+
 | ID | Sujet | Question / décision attendue | Impact principal | État |
 |---|---|---|---|---|
 | `OPEN-001` | Périmètre d'une demande | La plateforme gère-t-elle seulement des demandes de visite, ou aussi une demande de location distincte ? | Parcours, statuts, données, API | Décidé — demande de location distincte (`DEC-018`) ; sa mise en œuvre est hors périmètre MVP V1.0 (`DEC-049`) |
