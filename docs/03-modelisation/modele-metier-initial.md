@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 0.5  
+**Version :** 0.6  
 **Date :** 21 décembre 2026  
-**Statut :** Colocation et pluralité de locataires signataires (DEC-039), regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen  
+**Statut :** Dépôts individuels et regroupement ZEYNA des demandes de colocation (DEC-040), pluralité de locataires signataires (DEC-039), regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen  
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -77,7 +77,8 @@ La démarche est la suivante :
 
 | Concept candidat | Responsabilité métier | Distinction importante |
 |---|---|---|
-| DemandeLocation | Candidature explicite d'un étudiant à un logement/une annonce. | Possède son propre identifiant, son statut et son historique. |
+| DemandeLocation | Candidature explicite d'un étudiant à un logement/une annonce. | Une demande appartient à un seul étudiant et concerne un seul logement ; elle conserve son identifiant, son statut, ses contrôles, ses décisions et son historique propres. Elle peut être rattachée à un groupe de colocation (DEC-040). |
+| GroupeCandidatureColocation | Regroupement ZEYNA de plusieurs demandes individuelles d'étudiants souhaitant louer ensemble le même logement. | Ne remplace pas les demandes individuelles ; il possède sa propre référence et permet de préparer un dossier contractuel commun après les confirmations et acceptations requises (DEC-040). |
 | HistoriqueStatutDemande | Trace les transitions des dix statuts définis par DEC-026. | Historique immuable ou append-only à préserver. |
 | DecisionBailleur | Décision motivée d'acceptation ou de refus de la candidature. | À distinguer du contrôle de recevabilité réalisé par ZEYNA. |
 | DemandeComplement | Demande ciblée d'informations ou de pièces supplémentaires. | Peut exister à plusieurs étapes et être historisée. |
@@ -157,14 +158,16 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | Demande de location — demande de visite | Une demande de location peut référencer 0..1 demande de visite d'origine ; une visite peut être liée à 0..N demandes de location. | Lien facultatif uniquement ; aucune visite préalable n'est requise. La cardinalité exacte reste à arbitrer. |
 | Demande de location — historique de statut | Une demande possède 1..N événements de statut ; chaque événement appartient à 1 demande. | Historique append-only et réexamen tracé. |
 | Demande de location — réservation temporaire | Une demande peut donner lieu à 0..N réservations successives ; chaque réservation est déclenchée dans le contexte d'une demande/location. | À préciser si la réservation est rattachée plutôt au logement, à la candidature ou aux deux. |
-| Demande de location — dossier contractuel | Une demande produit 0..1 dossier contractuel dans l'hypothèse de base ; chaque dossier découle d'une demande initiale. | Le regroupement éventuel de plusieurs demandes individuelles de colocataires dans un seul dossier/contrat n'est pas décidé (OPEN-032). |
+| Demande individuelle — dossier contractuel | Une demande individuelle peut produire 0..1 dossier contractuel lorsqu'il s'agit d'une location sans colocation ; chaque dossier individuel découle d'une demande. | Pour une colocation, le dossier contractuel commun est créé à partir du GroupeCandidatureColocation et non en fusionnant les demandes individuelles (DEC-040). |
+| GroupeCandidatureColocation — demandes individuelles | Un groupe regroupe 2..N DemandeLocation ; chaque demande appartient à 0..1 groupe. | Toutes les demandes du groupe concernent le même Logement, portent sur des étudiants distincts et restent autonomes pour leurs contrôles, décisions et historiques. Chaque étudiant confirme explicitement son souhait de faire partie du groupe (DEC-040). |
+| GroupeCandidatureColocation — dossier contractuel | Un groupe produit 0..1 DossierContractuel commun ; chaque dossier issu d'une colocation est rattaché à exactement 1 groupe. | Le dossier conserve les références de toutes les demandes individuelles du groupe. Les règles de refus, retrait ou non-confirmation d'un membre restent à préciser (OPEN-032). |
 | Dossier contractuel — versions du projet | Un dossier possède 0..N versions de projet ; chaque version appartient à 1 dossier. | Les corrections créent une nouvelle version. |
 | Version projet — version du modèle | Une version de projet utilise exactement 1 version du modèle ; une version de modèle peut générer 0..N projets. | Référence précise obligatoire pour l'audit. |
 | Dossier contractuel — contrat signé | Un dossier produit 0..1 contrat signé ; un contrat appartient à 1 dossier. | Les avenants, renouvellements et contrats successifs restent à définir. |
 | Contrat signé — signatures | Un contrat comporte la signature du bailleur et celle d'au moins un locataire ; il peut comporter les signatures de plusieurs locataires co-signataires. Chaque signature se rapporte à 1 contrat et à 1 signataire identifié. | DEC-039 autorise plusieurs étudiants locataires à signer le même contrat. Les pouvoirs de représentation et le nombre éventuel de co-bailleurs restent à traiter séparément. |
 | DossierDocumentaire — justificatifs | Un dossier documentaire reçoit 0..N justificatifs ; chaque justificatif appartient à 1 contexte de collecte. | Le contexte peut être activation bailleur, annonce ou contrat ; ne pas réutiliser librement un fichier entre finalités. |
 | Justificatif — vérifications | Un justificatif possède 0..N vérifications ; chaque vérification concerne 1 version de justificatif. | Les contrôles successifs et remplacements sont traçables. |
-| Demande de location — location | Une demande aboutit à 0..1 location ; une location provient de 1 demande initiale dans l'hypothèse de base. | Le lien entre plusieurs demandes de colocataires et un même dossier contractuel/location reste à définir (OPEN-032). |
+| Demande individuelle ou groupe de colocation — location | Une location sans colocation peut provenir d'une demande individuelle ; une location en colocation provient d'un GroupeCandidatureColocation. | Dans les deux cas, la Location concerne un seul Logement. Le groupe conserve les demandes individuelles sans les fusionner (DEC-040). |
 | Logement — location | Un logement peut être concerné par 0..N locations successives ; chaque Location concerne exactement 1 logement. | Une même Location peut réunir plusieurs étudiants locataires en colocation (DEC-039) ; la gestion de deux locations actives simultanées sur une même unité reste à examiner si nécessaire. |
 | Location — participants locataires | Une Location possède 1..N ParticipantLocation ; chaque ParticipantLocation est rattaché à exactement 1 Location. | Un participant représente un locataire individuel ; une location individuelle comporte un participant et une colocation plusieurs. |
 | Profil étudiant — participation à une location | Un profil étudiant peut participer à 0..N locations au fil du temps ; chaque ParticipantLocation est lié à exactement 1 profil étudiant. | Relation portée par l'association ParticipantLocation pour conserver l'identité individuelle de chaque colocataire. |
@@ -190,13 +193,13 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 7. Le lien entre demande de visite et demande de location est-il un simple rattachement facultatif à une visite de référence ou une relation plus large ?
 8. Une demande de location produit-elle toujours un seul dossier contractuel, y compris après interruption et reprise ?
 9. Les renouvellements et avenants sont-ils des contrats distincts dans une même location ?
-10. **Résolu sur le principe — DEC-039 :** une Location peut réunir un ou plusieurs étudiants locataires et le même ContratBail peut être signé par plusieurs colocataires. Restent à préciser le regroupement des demandes, la répartition financière, les obligations de chacun et les changements de colocataires (OPEN-032).
+10. **Résolu — DEC-039 et DEC-040 :** une Location peut réunir plusieurs étudiants locataires ; chacun dépose individuellement sa demande depuis son compte, puis ZEYNA regroupe les demandes confirmées concernant le même logement dans un GroupeCandidatureColocation et un dossier contractuel commun. Restent à préciser les cas de refus/retrait partiel, la répartition financière, les obligations de chacun et les changements de colocataires (OPEN-032).
 11. Les paiements partiels et groupés doivent-ils être permis dès la première version ?
 12. Une réclamation doit-elle obligatoirement être liée à une visite ou une location, ou un ticket général doit-il aussi exister ?
 
 ## 7. État et prochaine étape
 
-- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038) et colocation avec plusieurs locataires signataires d'un même contrat (DEC-039).
+- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039) et demandes individuelles regroupées par ZEYNA pour constituer un dossier contractuel commun (DEC-040).
 - **En cours de validation :** relations, cardinalités, optionalités et règles d'unicité (OPEN-031).
 - **Non commencé :** MCD validé, MLD, MPD, tables physiques, clés et types techniques.
 
