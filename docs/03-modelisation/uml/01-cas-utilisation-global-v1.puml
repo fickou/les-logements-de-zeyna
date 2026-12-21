@@ -44,7 +44,8 @@ rectangle "Plateforme Les Logements de ZEYNA — V1.0" {
 
   package "Espace bailleur" {
     usecase "UC-BAI-01 / 02\nDemander à devenir bailleur\net suivre le dépôt" as BAI01
-    usecase "UC-BAI-03 / 04\nActiver son espace\net se connecter" as BAI03
+    usecase "UC-BAI-03\nActiver son espace\naprès validation" as BAI03
+    usecase "UC-BAI-04\nSe connecter à l’espace bailleur" as BAI04
     usecase "UC-BAI-05 à 11\nGérer ses annonces\net leur disponibilité" as BAI05
     usecase "UC-BAI-12 à 14\nConsulter et traiter les demandes\nde visite relayées par ZEYNA" as BAI12
   }
@@ -73,7 +74,8 @@ Etudiant --> ETU01
 Etudiant --> ETU03
 
 Candidat --> BAI01
-Bailleur --> BAI03
+Candidat --> BAI03
+Bailleur --> BAI04
 Bailleur --> BAI05
 Bailleur --> BAI12
 
@@ -87,13 +89,11 @@ Zeyna --> NOT01
 Email --> AUT03
 Email --> NOT01
 
-PUB04 ..> VIS01 : <<extend>>
+VIS01 ..> PUB04 : <<extend>>
 VIS01 ..> VIS02 : <<include>>
 AUT03 ..> AUT01 : <<extend>>
-ETU03 ..> AUT02 : <<include>>
-BAI05 ..> BAI03 : <<include>>
-BAI12 ..> BAI03 : <<include>>
-OPS07 ..> OPS03 : <<include>>
+BAI05 ..> BAI04 : <<include>>
+BAI12 ..> BAI04 : <<include>>
 
 note bottom of Visiteur
   Aucun échange direct avec le bailleur.
