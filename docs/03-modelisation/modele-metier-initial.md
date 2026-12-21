@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 2.3  
+**Version :** 2.4  
 **Date :** 21 décembre 2026  
-**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; suivi détaillé des participants, compositions, arbitrages, consultations, notifications et réexamens précisé ; MCD-001 v0.9 et MLD-001 v0.7 alignés ; les attributs fonctionnels et autres points métier restent à compléter dans le périmètre prévu et OPEN-031/032
+**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; le noyau contractuel est précisé pour les parties, conditions confirmées, versions de modèle et de projet, retours, signataires et signatures ; MCD-001 v1.0 et MLD-001 v0.8 alignés ; les justificatifs détaillés et les prérequis de conformité restent ouverts dans OPEN-030
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -109,16 +109,22 @@ La démarche est la suivante :
 
 | Concept candidat | Responsabilité métier | Distinction importante |
 |---|---|---|
-| DossierContractuel | Dossier ouvert après les conditions prévues par DEC-028. | Distinct de la demande de location. |
-| ModeleContrat | Modèle centralisé du bail. | N'est pas le contrat conclu avec les parties. |
-| VersionModeleContrat | Version identifiée et juridiquement validée du modèle. | Chaque projet conserve la version exacte qui l'a généré. |
-| VersionProjetContrat | Version de travail préparée et corrigée avant signature. | Les versions antérieures ne doivent pas être écrasées. |
-| ContratBail | Document contractuel conclu et signé. | À distinguer du projet et du modèle. |
-| Signature | Signature d'une partie et preuve associée. | La méthode et la valeur probante restent à valider juridiquement. |
-| DossierDocumentaire | Regroupe les justificatifs demandés ou reçus dans le cadre d'une démarche précise. | Le contexte peut être l'activation bailleur, une annonce ou le dossier contractuel ; la réutilisation entre finalités n'est pas automatique. |
-| Justificatif | Document fourni pour établir une identité, un statut, une ressource ou un droit. | Collecte progressive et limitée à une finalité. |
-| VerificationJustificatif | Contrôle d'un justificatif, son résultat, sa date et son auteur. | Un document peut faire l'objet de plusieurs contrôles. |
-| HistoriqueDocument | Remplacement, changement de version et historique d'une pièce. | Peut être implémenté comme versionnement du justificatif. |
+| DossierContractuel | Dossier ouvert par ZEYNA après transfert d'une demande individuelle ou d'un groupe dont les conditions de préparation sont réunies. | Distinct de la demande de location, de la réservation temporaire et du contrat conclu. Il conserve une seule origine et le logement concerné. |
+| PartieContractante | Personne physique ou morale désignée dans le contrat. | À distinguer du compte et du profil opérationnel ; l'identité portée au contrat est conservée comme instantané propre au dossier. |
+| ParticipantDossierContractuel (association candidate) | Rattache une partie contractante au dossier dans un rôle précis. | Permet d'identifier le bailleur et chaque étudiant locataire, leur demande d'origine et leur qualité de signataire requis. Les profils sources peuvent rester polymorphes jusqu'à la finalisation de l'identité. |
+| VersionConditionsContrat | Photographie immuable des conditions finales soumises aux parties avant la génération du projet. | Chaque version est distincte ; une modification des conditions exige une nouvelle version et de nouvelles confirmations. Le contenu exact n'impose pas la ventilation financière des colocataires. |
+| ConfirmationConditionsContrat | Trace l'accord ou le désaccord explicite d'une partie sur une version précise des conditions. | Chaque partie confirme individuellement ; le silence n'est ni accord ni refus et aucune confirmation ne vaut pour une version ultérieure. |
+| ModeleContrat | Modèle centralisé du bail. | N'est pas le contrat conclu avec les parties. Les variantes sont conditionnées à une justification fonctionnelle et juridique. |
+| VersionModeleContrat | Version immuable, identifiée et juridiquement validée du modèle. | Conserve le contenu source, l'empreinte et l'autorité/date de validation. Une version non validée ne sert pas à générer un projet (DEC-031). |
+| VersionProjetContrat | Version de travail préparée, transmise et corrigée avant signature. | Chaque version conserve la version exacte du modèle source ; les anciennes versions ne sont jamais écrasées et chaque correction crée une nouvelle version. |
+| RetourExamenProjetContrat | Observation, demande de précision ou demande de correction formulée par une partie sur une version précise du projet. | Le retour est lié au dossier, à la version examinée et à son auteur ; il ne réécrit pas le document examiné. |
+| ContratBail | Document contractuel conclu entre les parties. | À distinguer du modèle, des conditions confirmées et du projet ; il référence la version précise du projet effectivement signée. |
+| SignataireContrat | Personne physique appelée à apposer une signature pour une partie contractante. | Permet de distinguer une personne morale de son représentant signataire ; chaque locataire appelé à signer dispose de son propre enregistrement. |
+| Signature | Acte de signature et preuve associée à un signataire précis. | Une signature ne vaut que pour ce signataire et le contrat/version concernés. La méthode et sa valeur probante restent à valider juridiquement. |
+| DossierDocumentaire | Regroupe les justificatifs demandés ou reçus dans le cadre d'une démarche précise. | Le contexte peut être l'activation bailleur, une annonce ou le dossier contractuel ; la réutilisation entre finalités n'est pas automatique. La modélisation détaillée reste soumise à OPEN-030. |
+| Justificatif | Document fourni pour établir une identité, un statut, une ressource ou un droit. | Collecte progressive, limitée à une finalité et à une personne concernée. |
+| VerificationJustificatif | Contrôle d'un justificatif, son résultat, sa date et son auteur. | Un document peut faire l'objet de plusieurs contrôles humains et de vérifications externes autorisées. |
+| HistoriqueDocument | Remplacement, changement de version, conservation ou suppression d'une pièce. | Historique append-only ou versionné ; les durées et formalités restent soumises à OPEN-030. |
 
 ### 3.6 Locations, finances et exploitation
 
@@ -234,8 +240,8 @@ Les délais et modalités de contestation/réexamen des arbitrages sont désorma
 ## 7. État et prochaine étape
 
 - **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039), regroupement des demandes individuelles (DEC-040) et règles de refus/retrait, reconfirmation, arbitrage, notification et réexamen (DEC-041 à DEC-048).
-- **MCD de travail :** MCD-001 v0.9, relations des demandes individuelles et groupes, précisions sur les participants, compositions, reconfirmations, consultations, arbitrages et éléments de réexamen.
-- **MLD de travail :** MLD-001 v0.7 ; attributs fonctionnels des annonces, demandes étudiantes, participations, compositions, reconfirmations, consultations, arbitrages, éléments de réexamen et notifications détaillés. Les points à préciser restent dans OPEN-024, OPEN-027, OPEN-028, OPEN-031 et OPEN-032.
+- **MCD de travail :** MCD-001 v1.0, relations des demandes individuelles, groupes, arbitrages et réexamens, et noyau du dossier contractuel, des parties, conditions, projets, signataires et signatures.
+- **MLD de travail :** MLD-001 v0.8 ; 42 tables logiques couvrant les annonces, demandes, colocation, arbitrage et noyau contractuel. Les justificatifs détaillés, la vérification documentaire, les accès et les durées de conservation restent à préciser dans OPEN-030 ; les points d'identité et financiers restent ouverts dans OPEN-031/032.
 - **Reporté :** les associations non résolues restent dans OPEN-031 et OPEN-032 ; elles ne sont pas transformées en décisions implicites.
 - **Prochaine étape :** compléter progressivement les attributs fonctionnels à partir des spécifications, puis préparer le MPD PostgreSQL sans figer les points métier encore ouverts.
 
