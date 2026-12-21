@@ -32,7 +32,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-018` : la demande de visite et la demande de location sont distinctes ; après une visite positive, l'étudiant doit créer explicitement une demande de location, qui possède son propre identifiant et son propre cycle de vie.
 - `DEC-019` : la structure générale du processus de demande de location et la répartition initiale des responsabilités sont validées ; les règles détaillées restent à arbitrer.
 - `DEC-020` : le dépôt d'une demande de location exige un compte étudiant connecté.
-- `DEC-021` : aucune visite préalable n'est exigée pour déposer une demande de location ; le logement doit être publié et disponible au moment du dépôt. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-021` : aucune visite préalable n'est exigée pour déposer une demande de location ; le logement doit être publié et disponible au moment du dépôt.
+- `DEC-022` : le formulaire de demande de location comporte trois parties (informations de l'étudiant, projet de location, récapitulatif/confirmation). Le téléphone et la date d'entrée souhaitée sont obligatoires ; la durée et le message sont facultatifs ; les informations du logement et les montants sont repris de l'annonce et non modifiables. Aucun justificatif n'est exigé dans le formulaire initial. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
