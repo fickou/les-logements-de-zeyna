@@ -467,3 +467,35 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - La vérification de l'état publié et disponible du logement est effectuée au moment de la soumission et doit être confirmée lors du traitement initial par ZEYNA.
   - Cette décision ne modifie pas l'obligation d'un compte étudiant authentifié prévue par `DEC-020`, ni la distinction entre les demandes de visite et de location prévue par `DEC-018`.
 - **Points restant à préciser :** La règle de réservation temporaire ou de blocage du logement pendant l'examen d'une demande, ainsi que le traitement des demandes concurrentes lorsque plusieurs étudiants sont intéressés par le même logement, restent à définir dans `OPEN-026` et dans le processus de location.
+
+
+## DEC-022 — Structure des informations du formulaire de demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — structure du formulaire
+- **Décideur :** Porteur du projet
+- **Contexte :** Après validation des conditions d'accès à la demande de location (DEC-020 et DEC-021), il restait à déterminer les informations que l'étudiant doit fournir lors du dépôt (OPEN-023).
+- **Décision :** Le formulaire de demande de location est organisé en trois parties :
+  1. **Informations de l'étudiant :**
+     - nom et prénoms préremplis à partir du compte étudiant ; ils peuvent être corrigés dans la demande si nécessaire ;
+     - adresse e-mail préremplie à partir du compte étudiant ;
+     - numéro de téléphone obligatoire, que l'étudiant doit renseigner ou confirmer avant la soumission.
+  2. **Informations sur le projet de location :**
+     - logement concerné repris automatiquement depuis l'annonce ;
+     - montant du loyer et montant de la caution affichés à titre informatif et non modifiables dans le formulaire ;
+     - date d'entrée souhaitée obligatoire ;
+     - durée de location envisagée facultative ;
+     - message ou précision libre facultatif.
+  3. **Récapitulatif et confirmation :**
+     - présentation d'un récapitulatif avant l'envoi ;
+     - confirmation par l'étudiant de l'exactitude des informations transmises ;
+     - information claire indiquant que ZEYNA relaie au bailleur les éléments nécessaires à l'examen de la demande ;
+     - indication explicite que la soumission ne constitue pas un contrat de location et ne vaut pas, à elle seule, conclusion de la location.
+- **Pièces justificatives :** Aucun document d'identité, carte d'étudiant, justificatif de revenus ou document relatif à un garant n'est exigé dans ce formulaire initial. Les justificatifs éventuels et le moment auquel ils pourront être demandés restent suivis dans OPEN-024.
+- **Conséquences :**
+  - Le formulaire doit distinguer visuellement les données du compte, les données reprises de l'annonce et les informations saisies par l'étudiant.
+  - Le logement, le loyer et la caution affichés doivent provenir de l'annonce concernée et ne peuvent pas être modifiés par l'étudiant depuis ce formulaire.
+  - La date d'entrée souhaitée et le numéro de téléphone sont obligatoires ; la durée envisagée et le message sont facultatifs.
+  - Le récapitulatif et la confirmation de l'étudiant précèdent la création effective de la demande.
+  - Une correction du nom ou des prénoms dans le formulaire ne modifie pas automatiquement les données du profil étudiant.
+- **Points restant à préciser :** Le format et les contrôles du numéro de téléphone, le mécanisme technique de confirmation éventuelle, les formats de date acceptés et les règles détaillées de conservation des données seront définis lors de la spécification détaillée et de la conception. La décision ne préjuge pas du mécanisme de vérification du numéro.
