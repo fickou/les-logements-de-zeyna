@@ -1,10 +1,10 @@
 # Processus métier — Demande et organisation d'une visite
 
 **Référence :** SPEC-VIS-001  
-**Version :** 0.6  
+**Version :** 0.7
 **Statut :** Brouillon de spécification — soumission sans compte et rattachement par code e-mail validés ; autres règles à valider  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007 et DEC-008
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008 et DEC-009
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
 
@@ -89,12 +89,14 @@ Les règles suivantes s'appliquent au code utilisé pour rattacher une demande d
 | Limite à court terme | Trois codes maximum sur une fenêtre glissante de 15 minutes pour une même adresse ; après atteinte du seuil, les émissions sont bloquées pendant 30 minutes. |
 | Limite quotidienne glissante | Dix codes maximum sur une fenêtre glissante de 24 heures pour une même adresse ; les émissions reprennent lorsqu'un code antérieur sort de la fenêtre. |
 | Remplacement du code | Toute nouvelle émission autorisée invalide immédiatement le code précédemment actif pour cette adresse et ce parcours. |
-| Détection d'abus | Les répétitions provenant d'une même IP sont surveillées comme signal de risque ; un CAPTCHA peut être demandé en cas de comportement suspect et des limitations temporaires peuvent être appliquées. |
+| Détection d'abus | Si une même IP soumet plus de cinq demandes de code en dix minutes vers plusieurs adresses e-mail différentes, un CAPTCHA est déclenché pour les demandes suivantes concernées (DEC-009). |
+| Échec du CAPTCHA | Les demandes de code sont suspendues pendant quinze minutes pour la session concernée, et non pour toutes les sessions partageant l'IP (DEC-009). |
+| Récidive | Les contrôles sont renforcés progressivement, selon des mesures graduées et proportionnées ; les niveaux supplémentaires restent à définir (DEC-009). |
 | Réseau partagé | Pas de blocage permanent et systématique d'une IP partagée, notamment sur un réseau universitaire. |
 | Confidentialité | Les réponses publiques ne révèlent pas si l'adresse e-mail possède déjà un compte. |
 | Journalisation | Les traces nécessaires peuvent être conservées, mais les codes ne sont jamais enregistrés en clair dans les journaux. |
 
-Les fenêtres de 15 minutes et de 24 heures sont glissantes et les contrôles sont appliqués côté serveur. Les compteurs et l'invalidation d'un ancien code doivent être cohérents en cas de demandes simultanées. Les seuils précis de détection IP/CAPTCHA, la conservation des journaux et la procédure de changement d'adresse restent à spécifier.
+Les fenêtres de 15 minutes, 24 heures et dix minutes sont glissantes et les contrôles sont appliqués côté serveur. Les compteurs et l'invalidation d'un ancien code doivent être cohérents en cas de demandes simultanées. Le CAPTCHA est déclenché à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses e-mail ; après échec, la session concernée est suspendue quinze minutes. La durée de conservation des journaux, les niveaux supplémentaires de renforcement et la procédure de changement d'adresse restent à spécifier.
 
 ## 4. Parcours nominal proposé## 4. Parcours nominal proposé
 
@@ -245,13 +247,13 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 ### 8.1 Règle déjà arbitrée
 
 - **VIS-OPEN-01 — Décidée par DEC-004 :** un visiteur non connecté peut soumettre une demande de visite et reçoit une référence de suivi ; sa demande peut ensuite être rattachée à son compte étudiant.
-- **VIS-OPEN-11 — Principe décidé par DEC-005 à DEC-008 :** le rattachement automatique exige la validation d'un code envoyé à l'adresse e-mail enregistrée sur la demande. Ce code est valable cinq minutes, autorise au maximum cinq tentatives de saisie et est soumis aux limites de renvoi et aux protections anti-automatisation définies par DEC-008. Cette vérification confirme le contrôle de l'adresse e-mail, pas l'identité civile. Les critères précis de détection, la conservation des journaux et les cas d'adresse inaccessible ou modifiée restent à spécifier.
+- **VIS-OPEN-11 — Principe décidé par DEC-005 à DEC-009 :** le rattachement automatique exige la validation d'un code envoyé à l'adresse e-mail enregistrée sur la demande. Ce code est valable cinq minutes, autorise au maximum cinq tentatives de saisie et est soumis aux limites de renvoi de DEC-008. Un CAPTCHA est déclenché à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses e-mail ; après échec, la session concernée est suspendue quinze minutes (DEC-009). Cette vérification confirme le contrôle de l'adresse e-mail, pas l'identité civile. Les niveaux supplémentaires en cas de récidive, la conservation des journaux et les cas d'adresse inaccessible ou modifiée restent à spécifier.
 
 ### 8.2 Questions restant ouvertes
 
 | ID proposé | Question | Pourquoi c'est nécessaire |
 |---|---|---|
-| VIS-OPEN-11 | Quels critères précis déclenchent le CAPTCHA ou une limitation temporaire, quelle durée de conservation appliquer aux traces, et comment traiter une adresse inaccessible ou modifiée ainsi que plusieurs demandes liées à la même adresse ? Les seuils de renvoi sont décidés par DEC-008. | Sécurise le rattachement, la détection des abus et le traitement des cas particuliers sans assimiler la vérification de l'e-mail à une vérification d'identité civile. |
+| VIS-OPEN-11 | Quels niveaux de contrôles supplémentaires appliquer en cas de récidive, quelle durée de conservation retenir pour les journaux et comment traiter une adresse inaccessible ou modifiée ainsi que plusieurs demandes liées à la même adresse ? Le seuil initial du CAPTCHA et la suspension de session sont fixés par DEC-009. | Sécurise le rattachement, la détection des abus et le traitement des cas particuliers sans assimiler la vérification de l'e-mail à une vérification d'identité civile. |
 | VIS-OPEN-02 | La demande doit-elle inclure une ou plusieurs préférences de créneaux dès le départ, ou les créneaux sont-ils proposés uniquement après la réponse du bailleur ? | Détermine les informations de départ et les étapes de médiation. |
 | VIS-OPEN-03 | Le bailleur peut-il refuser une demande de visite sans proposer de créneau ? Quels motifs peuvent être communiqués à l'étudiant ? | Nécessaire pour les issues du processus et les notifications. |
 | VIS-OPEN-04 | Qui confirme qu'une visite a réellement eu lieu : l'étudiant, le bailleur, ZEYNA, ou une combinaison ? | Conditionne l'état « Visite effectuée » et les réclamations possibles. |
