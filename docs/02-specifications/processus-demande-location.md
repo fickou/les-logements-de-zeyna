@@ -1,10 +1,10 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 1.4  
+**Version :** 1.5  
 **Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel et réservation temporaire validés ; motifs normalisés, réexamen détaillé et modalités contractuelles opérationnelles à préciser  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039 et DEC-040
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039, DEC-040 et DEC-041
 
 > Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général, les règles métier de délais, relances et notifications, le passage vers le processus contractuel et les règles de réservation temporaire. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités opérationnelles du processus contractuel restent à préciser.
 
@@ -124,7 +124,11 @@ Les durées précises de conservation, les pièces acceptables et leurs critère
 - ZEYNA examine chaque demande individuellement et la transmet au bailleur selon DEC-024. Le bailleur prend une décision pour chaque candidature ; un regroupement ne fusionne pas ces décisions.
 - Après réception des demandes, ZEYNA crée un GroupeCandidatureColocation lorsqu'au moins deux demandes concernent le même logement et que chaque étudiant a confirmé explicitement son souhait de participer au projet commun.
 - Le groupe conserve les liens vers chaque demande individuelle. Il ne remplace pas les dossiers individuels, ne vaut pas acceptation automatique, ne donne aucune priorité et ne réserve pas le logement.
-- Lorsque les candidatures du groupe retenues pour le projet sont acceptées et que chaque étudiant concerné confirme les conditions finales, ZEYNA peut transférer un dossier contractuel commun issu du groupe. Le traitement d'un refus, d'un retrait ou d'une absence de confirmation au sein du groupe reste ouvert dans OPEN-032.
+- Lorsque les candidatures du groupe retenues pour le projet sont acceptées et que chaque étudiant concerné confirme les conditions finales, ZEYNA peut transférer un dossier contractuel commun issu du groupe.
+- Si un étudiant est refusé par le bailleur ou retire sa demande, ZEYNA clôt sa participation active au groupe sans effacer sa demande ni son historique. ZEYNA présente alors la nouvelle composition au bailleur et à chacun des étudiants restants pour confirmation explicite (DEC-041).
+- Si tous confirment et qu'au moins deux étudiants restent, le groupe continue avec cette nouvelle composition ; les refus/retraits demeurent visibles dans l'historique et les décisions favorables individuelles des membres restants restent nécessaires.
+- Si un seul étudiant reste, le groupe est dissous comme colocation ; sa demande peut être traitée individuellement après confirmation de l'étudiant et du bailleur. Si aucun étudiant ne reste, le groupe est clôturé.
+- Le changement de composition ne vaut ni réservation du logement ni accord implicite d'un étudiant. Le traitement d'un membre qui ne répond pas à la demande de reconfirmation reste à préciser dans OPEN-032.
 
 **Absence de priorité automatique et contrôle de disponibilité**
 - L'ordre de dépôt ne crée aucune priorité automatique entre les candidats.
@@ -405,7 +409,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039 et DEC-040.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039, DEC-040 et DEC-041.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-032 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de préparation et de signature du contrat](./processus-contractuel-location.md) — SPEC-CON-001, déclenché après le transfert depuis SPEC-LOC-001.
