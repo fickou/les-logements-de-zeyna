@@ -1,0 +1,103 @@
+@startuml ZEYNA_V1_Publication_Annonce
+title Les Logements de ZEYNA — Dépôt, vérification et publication d'une annonce
+
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Manrope
+skinparam actorBorderColor #1F3A5F
+skinparam actorFontColor #1C1A17
+skinparam usecaseBorderColor #1F3A5F
+skinparam usecaseBackgroundColor #F6F1E8
+skinparam packageBorderColor #A4511F
+skinparam ArrowColor #1F3A5F
+skinparam noteBorderColor #A4511F
+skinparam noteBackgroundColor #FFFFFF
+
+actor "Bailleur validé" as Bailleur
+actor "Membre ZEYNA\nhabilité" as Zeyna
+actor "Service de courrier\nélectronique" as Email
+
+rectangle "Plateforme Les Logements de ZEYNA — V1.0" {
+
+  package "Espace bailleur" {
+    usecase "UC-BAI-05\nConsulter ses annonces\net leurs statuts" as BAI05
+    usecase "UC-BAI-06\nCréer ou reprendre\nun brouillon" as BAI06
+    usecase "UC-BAI-07\nCompléter et soumettre\nune annonce" as BAI07
+    usecase "UC-BAI-08\nConsulter la décision\nde ZEYNA" as BAI08
+    usecase "UC-BAI-09\nCorriger et resoumettre\nune annonce" as BAI09
+    usecase "UC-BAI-10\nModifier une annonce\npubliée" as BAI10
+    usecase "UC-BAI-11\nSignaler une indisponibilité\nou suspendre l'annonce" as BAI11
+  }
+
+  package "Vérification et modération ZEYNA" {
+    usecase "UC-OPS-07\nExaminer une annonce\net ses informations" as OPS07
+    usecase "UC-OPS-04\nEnregistrer le contrôle\ndu droit à proposer" as OPS04
+    usecase "UC-OPS-08\nContrôler le loyer et la caution\net établir le prix affiché" as OPS08
+    usecase "UC-OPS-09\nDemander une correction\nmotivée" as OPS09
+    usecase "UC-OPS-10\nRefuser l'annonce\navec un motif" as OPS10
+    usecase "UC-OPS-11\nConfirmer et publier\nl'annonce" as OPS11
+    usecase "UC-OPS-12\nRetirer ou suspendre\nune annonce" as OPS12
+  }
+
+  package "Services système" {
+    usecase "UC-SYS-01\nValider les données\nsoumises" as SYS01
+    usecase "UC-SYS-02\nContrôler et optimiser\nles photos" as SYS02
+    usecase "UC-SYS-05\nEnregistrer l'historique\ndes actions sensibles" as SYS05
+    usecase "UC-NOT-01\nEnvoyer une notification\ntransactionnelle" as NOT01
+  }
+}
+
+Bailleur --> BAI05
+Bailleur --> BAI06
+Bailleur --> BAI07
+Bailleur --> BAI08
+Bailleur --> BAI09
+Bailleur --> BAI10
+Bailleur --> BAI11
+
+Zeyna --> OPS07
+Zeyna --> OPS04
+Zeyna --> OPS08
+Zeyna --> OPS09
+Zeyna --> OPS10
+Zeyna --> OPS11
+Zeyna --> OPS12
+
+Email --> NOT01
+
+BAI07 ..> BAI06 : <<extend>>
+BAI07 ..> SYS01 : <<include>>
+BAI07 ..> SYS02 : <<include>>
+BAI09 ..> BAI07 : <<include>>
+BAI10 ..> OPS07 : <<include>>
+OPS07 ..> OPS04 : <<include>>
+OPS07 ..> OPS08 : <<include>>
+OPS09 ..> SYS05 : <<include>>
+OPS10 ..> SYS05 : <<include>>
+OPS11 ..> SYS05 : <<include>>
+OPS12 ..> SYS05 : <<include>>
+OPS09 ..> NOT01 : <<include>>
+OPS10 ..> NOT01 : <<include>>
+OPS11 ..> NOT01 : <<include>>
+
+note right of OPS04
+  Le contrôle du droit à proposer est humain.
+  En V1.0, l'application conserve son résultat,
+  sa date, son auteur et une référence non sensible.
+  Aucun dépôt de justificatif sensible n'est activé
+  avant validation des prérequis juridiques.
+end note
+
+note bottom of OPS08
+  Le contrôle de prix et la marge éventuelle
+  servent à établir le prix de l'annonce.
+  Aucun encaissement ni reversement n'est inclus.
+end note
+
+note bottom of OPS11
+  Une seule annonce au maximum peut être publiée
+  pour un même logement à un instant donné (DEC-036).
+  Une modification publiée suit DEC-016.
+end note
+
+@enduml
