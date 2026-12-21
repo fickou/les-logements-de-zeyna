@@ -208,7 +208,7 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 
 ## 6. Points restant à arbitrer et volontairement reportés
 
-Les relations ci-dessous ne bloquent pas la production du MCD partiel MCD-001 v0.1, car elles sont explicitement exclues de son périmètre. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
+Les relations ci-dessous restent explicitement hors du périmètre de base du MCD-001 v0.5 ; leur absence ne bloque pas la modélisation des relations déjà établies. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
 
 1. La co-gestion éventuelle d'une annonce par plusieurs bailleurs ou mandataires.
 2. La portée d'un mandat, le nombre de logements et de représentants concernés et les chevauchements de périodes.
