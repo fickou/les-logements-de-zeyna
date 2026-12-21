@@ -1,0 +1,113 @@
+@startuml ZEYNA_V1_Cas_Utilisation_Global
+title Les Logements de ZEYNA — Cas d'utilisation globaux V1.0
+
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Manrope
+skinparam actorBorderColor #1F3A5F
+skinparam actorFontColor #1C1A17
+skinparam usecaseBorderColor #1F3A5F
+skinparam usecaseBackgroundColor #F6F1E8
+skinparam packageBorderColor #A4511F
+skinparam ArrowColor #1F3A5F
+skinparam noteBorderColor #A4511F
+skinparam noteBackgroundColor #FFFFFF
+
+actor "Visiteur /\ndemandeur" as Visiteur
+actor "Étudiant\nconnecté" as Etudiant
+actor "Candidat\nbailleur" as Candidat
+actor "Bailleur\nvalidé" as Bailleur
+actor "Membre ZEYNA\nhabilité" as Zeyna
+actor "Service de courrier\nélectronique" as Email
+
+Etudiant -|> Visiteur
+Bailleur -|> Candidat
+
+rectangle "Plateforme Les Logements de ZEYNA — V1.0" {
+
+  package "Site public" {
+    usecase "UC-PUB-01\nConsulter les informations\npubliques" as PUB01
+    usecase "UC-PUB-02\nConsulter le catalogue" as PUB02
+    usecase "UC-PUB-03\nRechercher et filtrer\nles logements" as PUB03
+    usecase "UC-PUB-04\nConsulter une fiche\nlogement" as PUB04
+  }
+
+  package "Demandes de visite et espace étudiant" {
+    usecase "UC-VIS-01\nSoumettre une demande\nde visite sans compte" as VIS01
+    usecase "UC-VIS-02\nRecevoir la confirmation\net la référence" as VIS02
+    usecase "UC-AUT-01\nCréer un compte étudiant" as AUT01
+    usecase "UC-AUT-02\nSe connecter" as AUT02
+    usecase "UC-AUT-03\nRattacher une demande\naprès vérification e-mail" as AUT03
+    usecase "UC-ETU-01 / 02\nConsulter ses demandes\net leur détail" as ETU01
+    usecase "UC-ETU-03\nRépondre à une proposition\nde créneau" as ETU03
+  }
+
+  package "Espace bailleur" {
+    usecase "UC-BAI-01 / 02\nDemander à devenir bailleur\net suivre le dépôt" as BAI01
+    usecase "UC-BAI-03 / 04\nActiver son espace\net se connecter" as BAI03
+    usecase "UC-BAI-05 à 11\nGérer ses annonces\net leur disponibilité" as BAI05
+    usecase "UC-BAI-12 à 14\nConsulter et traiter les demandes\nde visite relayées par ZEYNA" as BAI12
+  }
+
+  package "Back-office et opérations ZEYNA" {
+    usecase "UC-OPS-03 à 06\nExaminer et activer\nles comptes bailleurs" as OPS03
+    usecase "UC-OPS-07 à 12\nContrôler, corriger, refuser,\npublier ou retirer une annonce" as OPS07
+    usecase "UC-VIS-03 à 05\nExaminer une demande\net relayer au bailleur" as VIS03
+    usecase "UC-VIS-06 à 09\nProposer, négocier et confirmer\nun créneau" as VIS06
+    usecase "UC-VIS-10\nTraiter refus, indisponibilité\net annulation" as VIS10
+    usecase "UC-NOT-01\nDéclencher et suivre\nles notifications essentielles" as NOT01
+  }
+}
+
+Visiteur --> PUB01
+Visiteur --> PUB02
+Visiteur --> PUB03
+Visiteur --> PUB04
+Visiteur --> VIS01
+Visiteur --> VIS02
+
+Etudiant --> AUT01
+Etudiant --> AUT02
+Etudiant --> AUT03
+Etudiant --> ETU01
+Etudiant --> ETU03
+
+Candidat --> BAI01
+Bailleur --> BAI03
+Bailleur --> BAI05
+Bailleur --> BAI12
+
+Zeyna --> OPS03
+Zeyna --> OPS07
+Zeyna --> VIS03
+Zeyna --> VIS06
+Zeyna --> VIS10
+Zeyna --> NOT01
+
+Email --> AUT03
+Email --> NOT01
+
+PUB04 ..> VIS01 : <<extend>>
+VIS01 ..> VIS02 : <<include>>
+AUT03 ..> AUT01 : <<extend>>
+ETU03 ..> AUT02 : <<include>>
+BAI05 ..> BAI03 : <<include>>
+BAI12 ..> BAI03 : <<include>>
+OPS07 ..> OPS03 : <<include>>
+
+note bottom of Visiteur
+  Aucun échange direct avec le bailleur.
+  Les demandes et réponses passent par ZEYNA.
+end note
+
+note bottom of Zeyna
+  Les opérations manuelles effectuées par l'équipe
+  sont enregistrées dans la plateforme.
+end note
+
+note bottom of Email
+  Le service e-mail transporte les messages ;
+  il ne prend aucune décision métier.
+end note
+
+@enduml
