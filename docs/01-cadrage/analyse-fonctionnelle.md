@@ -97,12 +97,12 @@ La documentation Figma identifie explicitement les profils suivants :
 - Connecter un utilisateur à partir d'un identifiant et d'un mot de passe.
 - Créer un compte étudiant avec prénom, nom, adresse e-mail, téléphone, mot de passe et confirmation.
 - Recueillir l'acceptation des conditions d'utilisation et de la politique de confidentialité.
-- Permettre à un visiteur non connecté de soumettre une demande de visite sans créer préalablement un compte étudiant.
+- Permettre à un visiteur non connecté de soumettre une demande de visite sans créer préalablement un compte étudiant, avec une adresse e-mail obligatoire.
 - Fournir une référence de suivi après l'enregistrement de la demande.
-- Après création d'un compte étudiant et vérification de l'identité du demandeur, rattacher automatiquement à ce compte la demande de visite précédemment créée.
+- Lors de la création ultérieure du compte étudiant avec la même adresse e-mail, envoyer un code de vérification à cette adresse et rattacher automatiquement la demande après validation correcte du code (DEC-004 et DEC-005).
 - Afficher les erreurs de saisie/connexion.
 
-La documentation indique que l'inscription publique crée un compte étudiant. Une demande de visite peut toutefois être créée avant l'inscription par un visiteur non connecté ; après création du compte et vérification de son identité, elle est automatiquement rattachée à ce compte conformément à DEC-004. L'activation d'un espace bailleur suit un circuit distinct après validation de sa demande.
+La documentation indique que l'inscription publique crée un compte étudiant. Une demande de visite peut toutefois être créée avant l'inscription par un visiteur non connecté ; si le visiteur crée ensuite un compte avec la même adresse e-mail et valide le code envoyé à cette adresse, la demande est automatiquement rattachée conformément à DEC-004 et DEC-005. Ce mécanisme vérifie le contrôle de l'adresse e-mail, et non l'identité civile. L'activation d'un espace bailleur suit un circuit distinct après validation de sa demande.
 
 ### 4.3 Espace étudiant et visites
 
@@ -163,7 +163,7 @@ La documentation précise que les réclamations sont des tickets simples liés �
 
 `PUB-01 Accueil → PUB-02 Catalogue → PUB-03 Détail logement → LOC-00 Demande envoyée`
 
-La demande est d'abord créée sans compte ; après inscription de l'étudiant et vérification de son identité, elle est automatiquement rattachée à son compte conformément à DEC-004. Le parcours est :
+La demande est d'abord créée sans compte ; après inscription de l'étudiant avec la même adresse e-mail et validation du code envoyé à cette adresse, elle est automatiquement rattachée à son compte conformément à DEC-004 et DEC-005. Le parcours est :
 
 `LOC-00 → AUTH-02 Inscription → LOC-01 Mes demandes`
 
@@ -200,6 +200,7 @@ Les règles ci-dessous sont reprises de la documentation Figma. Elles ne sont pa
 - L'inscription publique crée un compte étudiant.
 - Un bailleur soumet d'abord une demande ; son espace n'est activé qu'après validation.
 - Un administrateur / membre de l'équipe ZEYNA intervient dans les opérations de validation et de coordination.
+- Pour rattacher une demande de visite créée sans compte, le demandeur valide un code envoyé à l'adresse e-mail utilisée lors de la demande ; ce contrôle vérifie la possession de l'adresse, pas l'identité civile (DEC-005).
 
 ### 6.2 Intermédiation obligatoire des échanges
 
@@ -415,7 +416,8 @@ Ces noms sont des concepts de travail. Il faudra notamment déterminer si un re�
 | `DEC-001` | Un même compte ne peut pas être à la fois étudiant et bailleur. | Le modèle d'identité et les règles d'autorisation devront imposer l'exclusivité entre ces deux profils opérationnels. | Validée |
 | `DEC-002` | Tous les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA, dans les deux sens. | Les flux métier, les écrans, les notifications et le modèle de données doivent prévoir une médiation et un historique des relais ; aucun canal direct n'est ouvert entre les deux parties. | Validée |
 | `DEC-003` | Le paiement du loyer passe par ZEYNA si une marge est appliquée ; sans marge, il est payé directement au bailleur ; la caution passe toujours par ZEYNA. | Le modèle financier doit séparer le circuit conditionnel du loyer du circuit systématique de la caution, sans remettre en cause la médiation relationnelle prévue par `DEC-002`. | Validée |
-| `DEC-004` | Un visiteur non connecté peut soumettre une demande de visite ; après création d'un compte étudiant et vérification de son identité, la demande est automatiquement rattachée à ce compte. | Le parcours public doit accepter les demandes sans compte et prévoir un rattachement sécurisé après vérification d'identité. La méthode de vérification reste à spécifier. | Validée |
+| `DEC-004` | Un visiteur non connecté peut soumettre une demande de visite ; sa demande peut ensuite être rattachée à son compte étudiant après vérification. | Le parcours public accepte les demandes sans compte et prévoit un rattachement ultérieur sécurisé. | Validée |
+| `DEC-005` | Le rattachement est effectué après validation d'un code envoyé à l'adresse e-mail fournie dans la demande. | L'adresse e-mail est obligatoire dans le formulaire public ; le compte étudiant doit utiliser cette même adresse et le contrôle prouve sa possession, pas l'identité civile. | Validée |
 
 La distinction entre profil métier, rôle d'autorisation et statut du compte sera approfondie dans le modèle d'identité et la matrice RBAC. Le processus et les canaux de médiation seront détaillés dans les spécifications métier.
 
