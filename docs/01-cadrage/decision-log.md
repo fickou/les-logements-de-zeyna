@@ -143,7 +143,7 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les compteurs et les invalidations doivent être appliqués de façon atomique afin d'éviter les dépassements lors de demandes concurrentes.
   - Les réponses publiques doivent rester neutres et ne pas permettre l'énumération des comptes.
   - Les contrôles basés sur l'adresse IP doivent tenir compte des réseaux partagés et privilégier les mesures graduées.
-- **Évolution :** le seuil initial de déclenchement du CAPTCHA et la suspension de session après échec sont définis par `DEC-009`. Les critères de renforcement supplémentaire en cas de récidive, la durée de conservation des journaux, ainsi que les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
+- **Évolution :** les niveaux de contrôle en cas de récidive et les règles de conservation des journaux sont précisés par `DEC-010`. Les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
 
 
 ## DEC-009 — Déclenchement du CAPTCHA et suspension temporaire après échec
@@ -164,4 +164,29 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le contrôle doit prendre en compte la diversité des adresses e-mail ciblées afin de ne pas assimiler un usage normal multi-utilisateur à une automatisation certaine.
   - L'état de suspension de quinze minutes est associé à la session qui a échoué au CAPTCHA ; une autre session utilisant la même IP n'est pas automatiquement suspendue par cette seule règle.
   - Les événements de déclenchement, de réussite ou d'échec du CAPTCHA et de suspension doivent être journalisés sans conserver les codes de vérification en clair.
-- **Points non tranchés :** Les contrôles gradués précis en cas de récidive, les règles de détection de la diversité des adresses, la durée de conservation des journaux et les modalités de renouvellement d'une session restent à spécifier.
+- **Évolution :** les délais de suspension et la conservation des journaux de sécurité sont fixés par `DEC-010`. Les critères techniques permettant d'identifier un comportement suspect persistant, la durée exacte des contrôles renforcés en cas de récidive au-delà des règles prévues par `DEC-010`, ainsi que les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
+
+
+## DEC-010 — Renforcement après échecs répétés et conservation des journaux de sécurité
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** `DEC-009` définit le déclenchement initial du CAPTCHA et une suspension de quinze minutes après un échec. Des règles complémentaires sont nécessaires pour les récidives et la conservation des traces techniques de sécurité.
+- **Décision — récidive des échecs CAPTCHA :**
+  - Lorsqu'une session échoue une deuxième fois à un CAPTCHA dans une fenêtre glissante de 24 heures, les demandes de code depuis cette session sont suspendues pendant **une heure**.
+  - Cette suspension d'une heure remplace, pour cet événement, la suspension initiale de quinze minutes ; elle ne s'ajoute pas à celle-ci.
+  - En présence d'un comportement suspect persistant, les demandes de code suivantes de la session concernée doivent systématiquement passer par un CAPTCHA pendant **24 heures**.
+  - Les seuils techniques permettant de caractériser un comportement suspect persistant doivent être documentés et rester proportionnés au risque. Le simple partage d'une adresse IP, notamment sur un réseau universitaire, ne suffit pas à justifier un blocage permanent ou collectif.
+- **Décision — journaux de sécurité :**
+  - Les journaux de sécurité sont conservés pendant **90 jours**.
+  - Ils peuvent contenir la date et l'heure de l'événement, le type de tentative, le résultat du CAPTCHA et des identifiants techniques pseudonymisés nécessaires à la sécurité.
+  - Les codes de vérification ne doivent jamais être enregistrés en clair dans les journaux.
+  - L'accès aux journaux est réservé aux membres ZEYNA expressément autorisés pour les opérations de sécurité, de support ou d'audit.
+  - La suppression des journaux est automatisée à l'expiration des 90 jours, sous réserve des obligations légales ou réglementaires de conservation qui devront être vérifiées avant mise en production.
+- **Conséquences :**
+  - Le suivi des échecs CAPTCHA doit permettre de détecter un deuxième échec dans une fenêtre glissante de 24 heures pour une même session.
+  - Les suspensions et l'exigence de CAPTCHA systématique sont appliquées côté serveur et associées à la session concernée.
+  - Les journaux doivent être protégés contre les accès non autorisés et ne contenir que les identifiants techniques pseudonymisés nécessaires.
+  - Une politique de purge automatique doit supprimer les journaux à l'échéance, sauf conservation légalement requise et dûment encadrée.
+- **Points non tranchés :** Les critères précis du comportement suspect persistant, les rôles ZEYNA autorisés à consulter les journaux et les obligations légales/réglementaires applicables au délai de conservation doivent être confirmés avant production.
