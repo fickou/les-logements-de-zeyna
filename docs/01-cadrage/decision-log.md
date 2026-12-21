@@ -103,4 +103,19 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Un code expiré doit être refusé, même si sa valeur est correcte.
   - Le demandeur doit pouvoir engager une nouvelle demande de code selon des règles de renvoi et de limitation qui restent à définir.
   - L'expiration ne doit pas supprimer la demande de visite ; elle bloque uniquement le rattachement tant qu'un code valide n'a pas été vérifié.
-- **Points non tranchés :** Le nombre maximal de tentatives, le délai et la fréquence de renvoi, les mécanismes de limitation anti-abus, la durée de conservation des traces de vérification et le traitement des demandes multiples ou des changements d'adresse restent à spécifier.
+- **Évolution :** le nombre maximal de tentatives par code est fixé à cinq par `DEC-007`. Le délai et la fréquence de renvoi, les mécanismes de limitation anti-abus, la durée de conservation des traces de vérification et le traitement des demandes multiples ou des changements d'adresse restent à spécifier.
+
+
+## DEC-007 — Nombre maximal de tentatives de saisie d'un code e-mail
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le code de vérification par e-mail défini par `DEC-005` et limité à cinq minutes par `DEC-006` doit également être protégé contre les essais répétés.
+- **Décision :** Chaque code envoyé par e-mail autorise au maximum **cinq tentatives de saisie**. Une tentative correspond à la soumission d'une valeur de code pour vérification. Dès la cinquième saisie incorrecte, le code concerné est invalidé et toute tentative ultérieure avec ce même code est refusée.
+- **Conséquences :**
+  - Le compteur de tentatives est associé à chaque code émis.
+  - Une saisie correcte avant invalidation permet de valider l'adresse e-mail et de poursuivre le rattachement.
+  - Après cinq saisies incorrectes, le demandeur doit obtenir un nouveau code ; l'ancien code ne peut plus être utilisé, même s'il n'a pas encore atteint sa limite de cinq minutes.
+  - L'invalidation du code ne supprime pas la demande de visite et ne bloque pas à elle seule le compte étudiant. Les règles de renvoi et de limitation des nouvelles émissions restent à spécifier.
+- **Points non tranchés :** Le délai minimal entre deux émissions, le nombre de codes pouvant être demandés sur une période donnée, les éventuelles mesures temporaires anti-abus au niveau de l'adresse e-mail, du compte ou de l'adresse IP, ainsi que la durée de conservation des traces restent à spécifier.
