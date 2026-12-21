@@ -3,7 +3,7 @@
 **Référence :** MCD-001  
 **Version :** 0.7 — complétion du domaine étudiants, demandes et suivi des délais  
 **Date :** 21 décembre 2026  
-**Statut :** Base conceptuelle relue ; cette version complète les relations de traçabilité des annonces (événements, contrôles, justificatifs et notifications), en plus des reconfirmations et des liens contractuels, sans ajouter de décision métier.  
+**Statut :** Base conceptuelle relue ; cette version complète les relations des demandes individuelles, leur version d'annonce de référence, le suivi des échéances et notifications, tout en conservant la traçabilité des annonces, reconfirmations et contrats, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
