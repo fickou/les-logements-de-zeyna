@@ -185,6 +185,9 @@ Les questions suivantes ne sont pas résolues par ce MCD :
 - nombre de visiteurs par demande de visite, multiplicité des rendez-vous et preuve de visite réalisée ;
 - lien exact entre une demande de visite et une demande de location ;
 - relation entre le compte utilisateur et les profils métier, ainsi que le détail du RBAC ;
+- modèle détaillé des justificatifs contractuels, versions documentaires, vérifications, accès, durées de conservation et suppressions, tant que les arbitrages OPEN-030 et les prérequis CDP ne sont pas finalisés ;
+- modalités exactes de représentation des personnes morales, mandats, pouvoirs de signature et vérification de l'identité du représentant ;
+- méthode de signature, niveau de preuve, incidents de signature, calendrier de transmission et modalités détaillées d'approbation/correction du projet ;
 - répartition du loyer, des charges, de la caution et des obligations financières entre colocataires ;
 - paiements partiels ou groupés, échéances, reversements et mouvements de caution ;
 - départ/remplacement d'un colocataire pendant le bail, effets et avenants ;
