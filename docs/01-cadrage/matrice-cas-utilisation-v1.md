@@ -326,14 +326,22 @@ La matrice sera considérée suffisamment stabilisée pour produire les diagramm
 - les questions CU-OPEN-01 à CU-OPEN-13 sont décidées ou explicitement reportées avec leur impact ;
 - la traçabilité vers Figma, les processus métier et les décisions est conservée.
 
-## 11. Étape suivante
+## 11. Diagrammes UML produits
 
-Après validation de cette matrice :
+Les trois diagrammes de cas d'utilisation correspondant à cette matrice sont disponibles dans le dossier [UML V1.0](../03-modelisation/uml/README.md) :
 
-1. produire le diagramme global de cas d'utilisation V1.0 ;
-2. produire des diagrammes ciblés pour la publication d'annonce et l'organisation d'une visite ;
-3. détailler les scénarios nominaux et alternatifs prioritaires ;
-4. établir les diagrammes d'état des annonces, comptes bailleurs et demandes de visite ;
-5. dériver le modèle conceptuel de données V1.0 à partir des cas et des règles validées.
+1. [Vue globale des cas d'utilisation](../03-modelisation/uml/01-cas-utilisation-global-v1.puml).
+2. [Dépôt, vérification et publication d'une annonce](../03-modelisation/uml/02-cas-utilisation-publication-annonce-v1.puml).
+3. [Demande et organisation d'une visite](../03-modelisation/uml/03-cas-utilisation-visite-v1.puml).
+
+Les sources sont en PlantUML pour rester modifiables et versionnables. Le rendu SVG/PNG n'est pas encore généré ni validé visuellement ; les sources doivent être rendues puis relues avant de considérer les diagrammes comme graphiquement finalisés.
+
+## 12. Étape suivante
+
+La suite du travail consiste à :
+
+1. détailler les scénarios nominaux et alternatifs prioritaires, notamment la publication et la visite ;
+2. établir les diagrammes d'état des annonces, des comptes bailleurs et des demandes de visite ;
+3. dériver le modèle conceptuel de données V1.0 à partir des cas et des règles validées.
 
 Aucun endpoint, table ou composant ne doit être décidé uniquement à partir du nom d'un cas d'utilisation. Ces choix seront faits dans les livrables techniques correspondants.
