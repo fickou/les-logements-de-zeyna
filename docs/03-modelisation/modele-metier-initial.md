@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 0.6  
+**Version :** 0.7  
 **Date :** 21 décembre 2026  
-**Statut :** Dépôts individuels et regroupement ZEYNA des demandes de colocation (DEC-040), pluralité de locataires signataires (DEC-039), regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen  
+**Statut :** Gestion du retrait/refus d'un membre d'une colocation (DEC-041), dépôts individuels et regroupement ZEYNA (DEC-040), pluralité de locataires signataires (DEC-039), regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen  
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -78,7 +78,8 @@ La démarche est la suivante :
 | Concept candidat | Responsabilité métier | Distinction importante |
 |---|---|---|
 | DemandeLocation | Candidature explicite d'un étudiant à un logement/une annonce. | Une demande appartient à un seul étudiant et concerne un seul logement ; elle conserve son identifiant, son statut, ses contrôles, ses décisions et son historique propres. Elle peut être rattachée à un groupe de colocation (DEC-040). |
-| GroupeCandidatureColocation | Regroupement ZEYNA de plusieurs demandes individuelles d'étudiants souhaitant louer ensemble le même logement. | Ne remplace pas les demandes individuelles ; il possède sa propre référence et permet de préparer un dossier contractuel commun après les confirmations et acceptations requises (DEC-040). |
+| GroupeCandidatureColocation | Regroupement ZEYNA de plusieurs demandes individuelles d'étudiants souhaitant louer ensemble le même logement. | Ne remplace pas les demandes individuelles ; sa composition active peut évoluer après retrait ou refus d'un membre, avec reconfirmation par le bailleur et tous les étudiants restants (DEC-041). |
+| ParticipantGroupeCandidature (association candidate) | Trace l'appartenance d'une demande individuelle à un groupe de colocation, son statut de participation et ses dates d'entrée/sortie. | Préserve l'historique des membres sortis ou refusés sans les inclure dans la composition active (DEC-041). |
 | HistoriqueStatutDemande | Trace les transitions des dix statuts définis par DEC-026. | Historique immuable ou append-only à préserver. |
 | DecisionBailleur | Décision motivée d'acceptation ou de refus de la candidature. | À distinguer du contrôle de recevabilité réalisé par ZEYNA. |
 | DemandeComplement | Demande ciblée d'informations ou de pièces supplémentaires. | Peut exister à plusieurs étapes et être historisée. |
@@ -159,8 +160,9 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | Demande de location — historique de statut | Une demande possède 1..N événements de statut ; chaque événement appartient à 1 demande. | Historique append-only et réexamen tracé. |
 | Demande de location — réservation temporaire | Une demande peut donner lieu à 0..N réservations successives ; chaque réservation est déclenchée dans le contexte d'une demande/location. | À préciser si la réservation est rattachée plutôt au logement, à la candidature ou aux deux. |
 | Demande individuelle — dossier contractuel | Une demande individuelle peut produire 0..1 dossier contractuel lorsqu'il s'agit d'une location sans colocation ; chaque dossier individuel découle d'une demande. | Pour une colocation, le dossier contractuel commun est créé à partir du GroupeCandidatureColocation et non en fusionnant les demandes individuelles (DEC-040). |
-| GroupeCandidatureColocation — demandes individuelles | Un groupe regroupe 2..N DemandeLocation ; chaque demande appartient à 0..1 groupe. | Toutes les demandes du groupe concernent le même Logement, portent sur des étudiants distincts et restent autonomes pour leurs contrôles, décisions et historiques. Chaque étudiant confirme explicitement son souhait de faire partie du groupe (DEC-040). |
-| GroupeCandidatureColocation — dossier contractuel | Un groupe produit 0..1 DossierContractuel commun ; chaque dossier issu d'une colocation est rattaché à exactement 1 groupe. | Le dossier conserve les références de toutes les demandes individuelles du groupe. Les règles de refus, retrait ou non-confirmation d'un membre restent à préciser (OPEN-032). |
+| GroupeCandidatureColocation — participants | Un groupe actif comprend 2..N ParticipantGroupeCandidature ; chaque participant est rattaché à exactement 1 groupe. | Seuls les membres actifs confirmés composent le groupe courant ; un retrait ou refus met fin à la participation active sans effacer l'historique (DEC-041). Si un seul membre reste, le groupe est dissous et sa demande peut suivre le parcours individuel après confirmation. |
+| ParticipantGroupeCandidature — demande individuelle | Chaque participant référence exactement 1 DemandeLocation ; une demande appartient à 0..1 participation de groupe. | La demande garde son identité et son historique propres. Les membres sortis restent conservés dans l'historique du groupe avec leur motif et leur date de sortie (DEC-041). |
+| GroupeCandidatureColocation — dossier contractuel | Un groupe actif et reconfirmé produit 0..1 DossierContractuel commun ; chaque dossier contractuel issu d'une colocation est rattaché à exactement 1 groupe. | Le dossier porte sur la composition finale confirmée et les demandes des membres retenus ; les refus/retraits antérieurs restent dans l'historique du groupe et ne créent pas de droit à signer (DEC-041). |
 | Dossier contractuel — versions du projet | Un dossier possède 0..N versions de projet ; chaque version appartient à 1 dossier. | Les corrections créent une nouvelle version. |
 | Version projet — version du modèle | Une version de projet utilise exactement 1 version du modèle ; une version de modèle peut générer 0..N projets. | Référence précise obligatoire pour l'audit. |
 | Dossier contractuel — contrat signé | Un dossier produit 0..1 contrat signé ; un contrat appartient à 1 dossier. | Les avenants, renouvellements et contrats successifs restent à définir. |
@@ -193,13 +195,13 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 7. Le lien entre demande de visite et demande de location est-il un simple rattachement facultatif à une visite de référence ou une relation plus large ?
 8. Une demande de location produit-elle toujours un seul dossier contractuel, y compris après interruption et reprise ?
 9. Les renouvellements et avenants sont-ils des contrats distincts dans une même location ?
-10. **Résolu — DEC-039 et DEC-040 :** une Location peut réunir plusieurs étudiants locataires ; chacun dépose individuellement sa demande depuis son compte, puis ZEYNA regroupe les demandes confirmées concernant le même logement dans un GroupeCandidatureColocation et un dossier contractuel commun. Restent à préciser les cas de refus/retrait partiel, la répartition financière, les obligations de chacun et les changements de colocataires (OPEN-032).
+10. **Résolu — DEC-039 à DEC-041 :** chaque étudiant dépose individuellement sa demande ; ZEYNA regroupe les demandes du même logement et peut poursuivre avec les membres restants après retrait/refus d'un participant, sous réserve de la confirmation explicite du bailleur et de tous les étudiants restants. Si un seul étudiant reste, son dossier suit le parcours individuel. Restent à préciser les non-réponses, la répartition financière, les obligations de chacun et les changements en cours de bail (OPEN-032).
 11. Les paiements partiels et groupés doivent-ils être permis dès la première version ?
 12. Une réclamation doit-elle obligatoirement être liée à une visite ou une location, ou un ticket général doit-il aussi exister ?
 
 ## 7. État et prochaine étape
 
-- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039) et demandes individuelles regroupées par ZEYNA pour constituer un dossier contractuel commun (DEC-040).
+- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039), regroupement des demandes individuelles par ZEYNA (DEC-040) et poursuite possible après refus/retrait d'un membre sous réserve de reconfirmation (DEC-041).
 - **En cours de validation :** relations, cardinalités, optionalités et règles d'unicité (OPEN-031).
 - **Non commencé :** MCD validé, MLD, MPD, tables physiques, clés et types techniques.
 
