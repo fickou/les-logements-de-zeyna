@@ -40,6 +40,7 @@ rectangle "Plateforme Les Logements de ZEYNA — V1.0" {
     usecase "UC-AUT-03\nRattacher une demande\naprès vérification e-mail" as AUT03
     usecase "UC-ETU-01 / 02\nConsulter ses demandes\net leur détail" as ETU01
     usecase "UC-ETU-03\nRépondre à une proposition\nde créneau" as ETU03
+    usecase "UC-ETU-04\nConsulter son profil étudiant" as ETU04
   }
 
   package "Espace bailleur" {
@@ -48,9 +49,12 @@ rectangle "Plateforme Les Logements de ZEYNA — V1.0" {
     usecase "UC-BAI-04\nSe connecter à l’espace bailleur" as BAI04
     usecase "UC-BAI-05 à 11\nGérer ses annonces\net leur disponibilité" as BAI05
     usecase "UC-BAI-12 à 14\nConsulter et traiter les demandes\nde visite relayées par ZEYNA" as BAI12
+    usecase "UC-BAI-15\nConsulter son profil bailleur" as BAI15
   }
 
   package "Back-office et opérations ZEYNA" {
+    usecase "UC-OPS-01\nSe connecter au back-office" as OPS01
+    usecase "UC-OPS-02\nConsulter les priorités\net files de travail" as OPS02
     usecase "UC-OPS-03 à 06\nExaminer et activer\nles comptes bailleurs" as OPS03
     usecase "UC-OPS-07 à 12\nContrôler, corriger, refuser,\npublier ou retirer une annonce" as OPS07
     usecase "UC-VIS-03 à 05\nExaminer une demande\net relayer au bailleur" as VIS03
@@ -67,18 +71,22 @@ Visiteur --> PUB04
 Visiteur --> VIS01
 Visiteur --> VIS02
 
-Etudiant --> AUT01
+Visiteur --> AUT01
 Etudiant --> AUT02
 Etudiant --> AUT03
 Etudiant --> ETU01
 Etudiant --> ETU03
+Etudiant --> ETU04
 
 Candidat --> BAI01
 Candidat --> BAI03
 Bailleur --> BAI04
 Bailleur --> BAI05
 Bailleur --> BAI12
+Bailleur --> BAI15
 
+Zeyna --> OPS01
+Zeyna --> OPS02
 Zeyna --> OPS03
 Zeyna --> OPS07
 Zeyna --> VIS03
