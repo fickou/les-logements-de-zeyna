@@ -65,16 +65,21 @@ Zeyna --> OPS12
 
 Email --> NOT01
 
-BAI07 ..> BAI06 : <<extend>>
+BAI07 ..> BAI06 : <<include>>
 BAI07 ..> SYS01 : <<include>>
 BAI07 ..> SYS02 : <<include>>
 BAI09 ..> BAI07 : <<include>>
 BAI10 ..> OPS07 : <<include>>
 OPS07 ..> OPS04 : <<include>>
+OPS04 ..> SYS05 : <<include>>
 OPS07 ..> OPS08 : <<include>>
+OPS09 ..> OPS07 : <<include>>
 OPS09 ..> SYS05 : <<include>>
+OPS10 ..> OPS07 : <<include>>
 OPS10 ..> SYS05 : <<include>>
+OPS11 ..> OPS07 : <<include>>
 OPS11 ..> SYS05 : <<include>>
+OPS12 ..> OPS07 : <<include>>
 OPS12 ..> SYS05 : <<include>>
 OPS09 ..> NOT01 : <<include>>
 OPS10 ..> NOT01 : <<include>>
