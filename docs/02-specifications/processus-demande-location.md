@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 1.11  
-**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel, réservation temporaire, reconfirmation des compositions de colocation, arbitrage ZEYNA, critères, habilitation et modalités de notification (DEC-041 à DEC-047) définis ; calendrier ouvrable détaillé, effet des échecs techniques, voies de contestation/réexamen, motifs normalisés et modalités contractuelles opérationnelles à préciser
+**Version :** 1.12  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel, réservation temporaire, reconfirmation des compositions de colocation, arbitrage ZEYNA, critères, habilitation, notification et réexamen interne (DEC-041 à DEC-048) définis ; calendrier ouvrable détaillé, effet des échecs techniques, motifs normalisés et modalités contractuelles opérationnelles à préciser
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046 et DEC-047
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046, DEC-047 et DEC-048
 
-> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général, les règles métier de délais, relances et notifications, le passage vers le processus contractuel et les règles de réservation temporaire. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités opérationnelles du processus contractuel restent à préciser.
+> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général, les règles métier de délais, relances et notifications, le passage vers le processus contractuel et les règles de réservation temporaire. Les motifs normalisés, les critères détaillés de non-recevabilité et les modalités opérationnelles du processus contractuel restent à préciser. Le réexamen des arbitrages de colocation est encadré par DEC-048.
 
 ---
 
@@ -146,6 +146,16 @@ Après validation par le responsable habilité, ZEYNA notifie le bailleur et les
 - **Clôture du projet collectif (ClôtureGroupe) :** les étudiants et le bailleur concernés sont informés dans le même délai, avec le motif et la précision que la clôture du groupe ne refuse ni ne clôt automatiquement les demandes individuelles.
 
 Pour chaque destinataire et canal utilisé, ZEYNA trace le contenu, le canal, l'horodatage d'envoi et le résultat de transmission ; la lecture est enregistrée lorsqu'elle est disponible. Un échec de transmission est signalé au gestionnaire du dossier afin qu'il relance par un canal disponible. Le silence ne vaut jamais consentement ou refus et le transfert demeure bloqué jusqu'aux confirmations explicites de la composition finale. Les conséquences d'un échec technique sur le décompte des délais et le calendrier de référence des heures ouvrables restent à préciser dans OPEN-032.
+
+### Contestation et réexamen d'une décision d'arbitrage — DEC-048
+
+Le bailleur concerné, chacun des étudiants concernés et tout participant directement affecté par la composition proposée ou la clôture du groupe peuvent demander à ZEYNA le réexamen de l'arbitrage. La demande est déposée dans les trois jours ouvrables suivant la notification individuelle ; elle identifie la décision contestée et expose ses motifs. Un désaccord simple peut être présenté dès lors qu'il est expliqué. Les motifs peuvent notamment concerner une erreur factuelle, une réponse ou une pièce pertinente non prise en compte, une irrégularité de consultation ou de procédure, une mauvaise application des critères de DEC-045/046 ou un élément nouveau susceptible de modifier l'issue.
+
+ZEYNA accuse réception dans un délai maximal d'un jour ouvrable. Le gestionnaire du dossier recueille les éléments et trace l'instruction. Un responsable ZEYNA habilité rend une décision motivée dans les trois jours ouvrables suivant la réception ; il est distinct du décideur initial lorsque cela est possible.
+
+Pendant le réexamen, l'exécution de l'issue contestée est suspendue dans la mesure nécessaire pour préserver l'utilité du réexamen. Aucun transfert contractuel n'intervient tant que le réexamen susceptible de l'affecter n'est pas terminé et que les confirmations explicites requises ne sont pas réunies. La contestation ne suspend ni ne clôt automatiquement les demandes individuelles et ne vaut ni accord, ni refus, ni retrait, ni confirmation.
+
+Le réexamen aboutit à l'une des issues suivantes : **DecisionConfirmée** (arbitrage initial maintenu), **DecisionModifiée** (nouvelle issue formellement décidée) ou **DecisionAnnulée** (arbitrage annulé et dossier renvoyé à l'étape opérationnelle appropriée, sans conséquence automatique sur les demandes individuelles). La nouvelle décision est notifiée conformément à DEC-047. La décision initiale, la demande, ses motifs, les pièces/observations, l'accusé de réception, le responsable, la nouvelle décision et les notifications sont conservés dans l'historique. Les éventuelles voies de recours prévues par la loi restent préservées.
 
 **Absence de priorité automatique et contrôle de disponibilité**
 - L'ordre de dépôt ne crée aucune priorité automatique entre les candidats.
