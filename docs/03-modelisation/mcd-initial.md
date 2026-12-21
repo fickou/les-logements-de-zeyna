@@ -1,14 +1,14 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 0.9 — précision de l'arbitrage et du réexamen des décisions de colocation  
+**Version :** 1.0 — complétion du dossier contractuel, des parties et des signatures  
 **Date :** 21 décembre 2026  
-**Statut :** Base conceptuelle relue ; cette version précise la traçabilité des participations, des photographies de composition et des reconfirmations, et relie chaque arbitrage à la composition concernée, sans ajouter de décision métier.  
+**Statut :** Base conceptuelle relue ; cette version complète la traçabilité du dossier contractuel, des parties, des confirmations de conditions, des versions de projet, des signataires et des signatures, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
 
-Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.7.
+Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.8.
 
 Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
@@ -81,13 +81,24 @@ erDiagram
     DEMANDE_LOCATION o|--o| DOSSIER_CONTRACTUEL : origine_individuelle
     GROUPE_CANDIDATURE_COLOCATION o|--o| DOSSIER_CONTRACTUEL : origine_colocation
     PROPOSITION_COMPOSITION_GROUPE o|--o| DOSSIER_CONTRACTUEL : composition_retenue_si_applicable
-    DOSSIER_CONTRACTUEL ||--o{ VERSION_PROJET_CONTRAT : conserve
+    DOSSIER_CONTRACTUEL ||--|{ PARTICIPANT_DOSSIER_CONTRACTUEL : identifie_parties
+    PARTIE_CONTRACTANTE ||--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : representee
+    DEMANDE_LOCATION o|--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : identifie_locataire
+    GROUPE_CANDIDATURE_COLOCATION o|--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : regroupe_locataires
+    PROPOSITION_COMPOSITION_GROUPE o|--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : fixe_composition
+    DOSSIER_CONTRACTUEL ||--o{ VERSION_CONDITIONS_CONTRAT : versionne_conditions
+    VERSION_CONDITIONS_CONTRAT ||--|{ CONFIRMATION_CONDITIONS_CONTRAT : soumise_a_confirmation
+    PARTICIPANT_DOSSIER_CONTRACTUEL ||--o{ CONFIRMATION_CONDITIONS_CONTRAT : confirme
     MODELE_CONTRAT ||--|{ VERSION_MODELE_CONTRAT : versionne
     VERSION_MODELE_CONTRAT ||--o{ VERSION_PROJET_CONTRAT : sert_de_base
+    DOSSIER_CONTRACTUEL ||--o{ VERSION_PROJET_CONTRAT : conserve
+    VERSION_PROJET_CONTRAT o|--o{ RETOUR_EXAMEN_PROJET_CONTRAT : recueille
+    PARTICIPANT_DOSSIER_CONTRACTUEL ||--o{ RETOUR_EXAMEN_PROJET_CONTRAT : formule
     DOSSIER_CONTRACTUEL ||--o| CONTRAT_BAIL : aboutit
     VERSION_PROJET_CONTRAT ||--o| CONTRAT_BAIL : version_signee
-    CONTRAT_BAIL ||--|{ SIGNATURE : recoit
-    PARTIE_CONTRACTANTE ||--o{ SIGNATURE : signe
+    CONTRAT_BAIL ||--|{ SIGNATAIRE_CONTRAT : designe
+    PARTICIPANT_DOSSIER_CONTRACTUEL ||--o{ SIGNATAIRE_CONTRAT : represente
+    SIGNATAIRE_CONTRAT ||--o| SIGNATURE : signe
 ~~~
 
 ## 3. Règles de lecture et contraintes métier
@@ -153,13 +164,18 @@ erDiagram
 
 ### 3.6 Dossier contractuel et contrat
 
-- Une demande individuelle peut produire zéro ou un dossier contractuel. Un groupe de colocation peut également produire zéro ou un dossier contractuel commun (MOD-MET-001 et DEC-040).
-- Un dossier contractuel est issu d'un seul parcours : soit une demande individuelle, soit un groupe de colocation. Les deux origines sont mutuellement exclusives.
-- Un dossier contractuel conserve zéro à plusieurs versions de projet ; chaque version de projet appartient à un dossier et utilise exactement une version du modèle de bail. Les numéros de version sont uniques à l'intérieur du dossier.
-- Lorsqu'un dossier de colocation provient d'une composition proposée puis reconfirmée, il peut conserver la référence de cette proposition précise. Cette référence est absente pour une location individuelle et peut être absente lorsque la colocation conserve sa composition initiale.
-- Un modèle de bail possède une ou plusieurs versions identifiées. Chaque projet conserve la version exacte du modèle utilisée ; les numéros de version sont uniques à l'intérieur du modèle (DEC-031).
-- Un dossier contractuel produit zéro ou un contrat signé dans le périmètre de base du modèle métier. Le contrat signé référence la version précise du projet qui a été signée ; les renouvellements et avenants restent à préciser.
-- Un contrat reçoit la signature du bailleur et d'au moins un étudiant locataire. En colocation, chaque étudiant désigné comme locataire signataire signe individuellement le même contrat (DEC-039).
+- Une demande individuelle peut produire zéro ou un dossier contractuel. Un groupe de colocation peut également produire zéro ou un dossier contractuel commun. Un dossier est issu d'une seule origine : demande individuelle ou groupe ; les deux références sont mutuellement exclusives (DEC-028 et DEC-040).
+- Le dossier conserve le logement concerné, la date du transfert et son état de traitement contractuel, sans confondre transfert, préparation du projet, signature, remise des exemplaires et remise des clés.
+- Chaque dossier identifie ses parties contractantes : le bailleur et chaque étudiant appelé à devenir locataire signataire. Une partie juridique est distinguée de son compte/profil source ; l'instantané des informations destinées au contrat est conservé pour ce dossier.
+- Pour un dossier individuel, le locataire est relié à la demande qui constitue l'origine du dossier. Pour une colocation, chaque locataire est relié à une demande individuelle appartenant au groupe et, si elle est renseignée, à la composition finale proposée retenue. Les membres refusés ou retirés ne sont pas inclus parmi les locataires signataires.
+- Les conditions finales sont conservées sous forme de versions immuables. Chaque version est soumise individuellement au bailleur et à chacun des étudiants appelés à signer ; chaque accord est explicite et porte sur une version précise. Toute modification crée une nouvelle version et exige de nouvelles confirmations (DEC-028).
+- Un modèle de bail possède une ou plusieurs versions identifiées. Chaque version conserve son contenu source et les informations de validation juridique ; seule une version validée peut être utilisée pour générer un projet (DEC-031).
+- Un dossier contractuel conserve zéro à plusieurs versions de projet. Chaque projet utilise exactement une version du modèle et possède un numéro unique dans le dossier. Les corrections produisent une nouvelle version ; les retours d'examen sont liés à la version précise et à la partie qui les a formulés (DEC-030 et DEC-031).
+- Un dossier contractuel produit zéro ou un contrat conclu dans le périmètre de base. Le contrat signé référence la version précise du projet retenue. Les renouvellements et avenants restent à préciser.
+- Le contrat désigne chacun des signataires attendus. Un signataire agit pour une partie contractante du même dossier ; lorsque le bailleur est une personne morale ou agit par représentant, la partie contractante est distinguée de la personne physique qui signe en son nom.
+- Un contrat reçoit la signature du bailleur et d'au moins un étudiant locataire. En colocation, chaque étudiant désigné comme locataire signe individuellement le même contrat (DEC-039). Le contrat n'est considéré comme signé qu'après réception de toutes les signatures requises.
+- ZEYNA coordonne les échanges mais n'est pas automatiquement une partie ou une signataire du bail (DEC-030). La méthode de signature, sa preuve, les règles définitives de représentation et les délais d'examen restent à valider dans OPEN-030.
+- Le MCD ne fixe ni la répartition du loyer, des charges ou de la caution entre colocataires, ni une solidarité financière implicite. Ces points restent ouverts dans OPEN-032.
 
 ## 4. Points qui restent hors du périmètre
 
@@ -179,9 +195,9 @@ Les points ci-dessus restent suivis dans OPEN-031, OPEN-032 et les points contra
 
 ## 5. Validation de périmètre et prochaine étape
 
-Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.9 précise les traces de consultation, les responsabilités de validation, les échéances de notification et de réexamen, les éléments complémentaires et les effets ciblés d'une contestation, conformément à DEC-044 à DEC-048, sans ajouter de règle métier.
+Le MCD-001 a été accepté comme base de travail pour le MLD. La version 1.0 complète les relations du dossier contractuel, des parties contractantes, des confirmations individuelles des conditions, des retours sur projet et des signatures par partie, conformément à DEC-028 à DEC-031 et DEC-039, sans ajouter de règle métier.
 
-Le MLD-001 v0.7 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
+Le MLD-001 v0.8 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
 
 ## 6. Références
 
