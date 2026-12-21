@@ -593,7 +593,7 @@ Cette entité représente la partie au contrat et non le compte utilisateur ou l
 | id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier auquel la partie participe |
 | id_partie_contractante | FK composite (id_dossier, id_partie_contractante) → PARTIE_CONTRACTANTE(id_dossier, id_partie_contractante), NN | Instantané de la partie juridique de ce même dossier |
 | role_partie | Code, NN | Rôle dans le dossier : Bailleur, Locataire ou autre rôle justifié et autorisé |
-| id_demande | FK → DEMANDE_LOCATION.id_demande, NULL | Demande individuelle du locataire lorsque le participant est un étudiant candidat |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NULL ; FK composite (id_groupe, id_demande) → PARTICIPANT_GROUPE_CANDIDATURE(id_groupe, id_demande), NULL | Demande individuelle du locataire ; pour un dossier collectif, garantit son appartenance au groupe d'origine |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL | Groupe d'origine lorsque le participant est un locataire d'une colocation |
 | id_proposition_composition | FK composite (id_groupe, id_proposition_composition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL ; FK composite (id_groupe, id_proposition_composition, id_demande) → PROPOSITION_COMPOSITION_MEMBRE(id_groupe, id_proposition, id_demande), NULL | Composition de référence et demande membre lorsque la colocation repose sur une proposition retenue |
 | type_profil_source | Code, NN | Type du profil ou de l'identité opérationnelle à l'origine de la partie |
