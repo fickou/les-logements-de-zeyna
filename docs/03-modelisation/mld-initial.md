@@ -1,7 +1,7 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.3 — intégration de l'historique de modération et des contrôles de version d'annonce  
+**Version :** 0.4 — complétion des attributs fonctionnels du domaine immobilier et annonces  
 **Date :** 21 décembre 2026  
 **Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
 **Référence conceptuelle :** [MCD-001 v0.5](./mcd-initial.md)
@@ -29,11 +29,14 @@ Les attributs descriptifs non nécessaires à la compréhension des relations (a
 
 ### 3.1 Immobilier et annonces
 
+Les informations d'identification physique sont portées par ENSEMBLE_IMMOBILIER, BATIMENT et LOGEMENT. Les informations commerciales visibles et susceptibles d'être modifiées sont conservées dans chaque VERSION_ANNONCE afin de préserver une photographie immuable de ce qui a été soumis, contrôlé puis publié (DEC-015 et DEC-016).
+
 **ENSEMBLE_IMMOBILIER**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
 | id_ensemble | PK, NN | Identifiant de l'ensemble immobilier |
+| nom_ou_reference | Texte, NN | Nom ou référence de la résidence/du complexe |
 
 **BATIMENT**
 
@@ -41,6 +44,8 @@ Les attributs descriptifs non nécessaires à la compréhension des relations (a
 |---|---|---|
 | id_batiment | PK, NN | Identifiant du bâtiment |
 | id_ensemble | FK → ENSEMBLE_IMMOBILIER.id_ensemble, NULL | Ensemble auquel le bâtiment appartient, le cas échéant |
+| identifiant_batiment | Texte, NN | Nom, numéro ou repère permettant d'identifier le bâtiment |
+| adresse_reference | Texte, NN | Adresse de référence et informations communes de localisation du bâtiment |
 
 **LOGEMENT**
 
@@ -48,19 +53,22 @@ Les attributs descriptifs non nécessaires à la compréhension des relations (a
 |---|---|---|
 | id_logement | PK, NN | Identifiant de l'unité locative |
 | id_batiment | FK → BATIMENT.id_batiment, NN | Bâtiment qui contient le logement |
+| reference_unite_locative | Texte, NN | Numéro, étage, chambre, porte ou autre repère identifiant l'unité ; peut désigner le bâtiment entier lorsque celui-ci constitue une offre indivisible |
+
+La relation bâtiment–logement distingue l'adresse et les informations communes du bâtiment de l'identification de l'unité locative (DEC-037). Un bâtiment peut contenir plusieurs logements ; un logement appartient à un seul bâtiment.
 
 **ANNONCE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_annonce | PK, NN | Identifiant de l'annonce |
-| id_logement | FK → LOGEMENT.id_logement, NN | Logement présenté |
-| statut_annonce | Code, NN | État courant de l'annonce, selon le cycle d'annonce |
-| date_creation | DateHeure, NN | Date de création |
-| id_version_publique_validee | FK composite (id_annonce, id_version_publique_validee) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Dernière version approuvée servant de référence au contenu public ; la visibilité effective dépend aussi de statut_annonce |
+| id_annonce | PK, NN | Identifiant stable de l'annonce |
+| id_logement | FK → LOGEMENT.id_logement, NN | Unité locative présentée |
+| statut_annonce | Code, NN | État courant de l'annonce : brouillon, en vérification, à corriger, publiée, refusée, indisponible, louée ou autre état à normaliser selon le cycle complet |
+| date_creation | DateHeure, NN | Date de création de l'annonce |
+| id_version_publique_validee | FK composite (id_annonce, id_version_publique_validee) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Dernière version approuvée servant de référence au contenu public |
 | id_version_candidate | FK composite (id_annonce, id_version_candidate) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Version candidate actuellement soumise à vérification, si applicable |
 
-Les deux références de version doivent appartenir à la même annonce. La version candidate ne peut pas être la version publique validée. Ces pointeurs distinguent la version validée de la candidate sans mélanger leurs champs (DEC-016).
+Les deux références de version doivent appartenir à la même annonce. La version candidate ne peut pas être la version publique validée. Le refus initial clôt l'annonce ; une nouvelle proposition crée une nouvelle annonce et un nouvel identifiant (DEC-015). Le retrait ou la suspension d'une annonce publiée ne supprime pas l'identifiant ni les versions conservées (DEC-016).
 
 **VERSION_ANNONCE**
 
@@ -69,8 +77,29 @@ Les deux références de version doivent appartenir à la même annonce. La vers
 | id_version_annonce | PK, NN | Identifiant de la version |
 | id_annonce | FK → ANNONCE.id_annonce, NN | Annonce versionnée |
 | numero_version | Code, NN | Numéro ou référence de version |
-| statut_version | Code, NN | État de la version |
+| statut_version | Code, NN | État de traitement de cette version, distinct du statut courant de l'annonce |
 | date_creation | DateHeure, NN | Date de création de la version |
+| date_soumission | DateHeure, NULL | Date de soumission de cette version à ZEYNA |
+| titre_annonce | Texte, NN | Intitulé descriptif de l'unité locative |
+| type_logement | Code, NN | Chambre, studio, appartement, maison entière ou autre catégorie retenue |
+| est_meuble | Booléen, NN | Indique si le logement est meublé |
+| surface_m2 | Décimal logique, NN | Surface annoncée en mètres carrés |
+| nombre_pieces | Entier logique, NN | Nombre de pièces annoncé |
+| description | Texte, NN | Description textuelle du logement |
+| quartier_declare | Texte, NN | Quartier déclaré ; le référentiel géographique et sa hiérarchie restent à préciser |
+| adresse_precise | Texte, NN | Adresse ou indication permettant de localiser l'unité |
+| distance_ugb_minutes_a_pied | Entier logique, NULL | Distance annoncée en minutes à pied de l'UGB, lorsqu'elle est renseignée |
+| loyer_mensuel_demande_bailleur | MontantFCFA, NN | Loyer mensuel demandé par le bailleur, avant marge ZEYNA |
+| montant_marge_zeyna | MontantFCFA, NN | Marge fixée par ZEYNA ; zéro lorsque aucune marge n'est appliquée |
+| loyer_mensuel_affiche_etudiant | MontantFCFA, NN | Montant mensuel présenté à l'étudiant |
+| montant_caution | MontantFCFA, NN | Montant de caution demandé et contrôlé séparément du loyer |
+| date_disponibilite | Date, NN | Date à partir de laquelle le logement est annoncé disponible |
+| description_equipements | Texte, NULL | Équipements privatifs ou équipements annoncés |
+| description_sanitaires | Texte, NULL | Informations descriptives relatives aux sanitaires |
+| description_services_inclus | Texte, NULL | Services annoncés comme inclus |
+| description_charges_incluses | Texte, NULL | Charges ou prestations annoncées comme incluses |
+
+Tous les champs descriptifs et commerciaux de cette table constituent l'instantané de la version soumise. Une modification d'une information publique importante crée une nouvelle version ; elle ne modifie pas les valeurs d'une version antérieure (DEC-015 et DEC-016). La structure normalisée des équipements, services et charges pourra être détaillée si le référentiel dédié est arrêté.
 
 Contraintes : unicité de (id_annonce, numero_version) et de (id_annonce, id_version_annonce), cette seconde clé candidate permettant les références composites depuis ANNONCE et EVENEMENT_ANNONCE.
 
@@ -79,11 +108,30 @@ Contraintes : unicité de (id_annonce, numero_version) et de (id_annonce, id_ver
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
 | id_photo | PK, NN | Identifiant de la photo |
-| id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version à laquelle la photo est rattachée |
-| reference_media | Texte, NN | Référence du média stocké |
-| ordre_affichage | Entier logique, NULL | Ordre de présentation, si applicable |
+| id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version à laquelle la photo a été soumise |
+| reference_media_source | Texte, NN | Référence du fichier original stocké |
+| format_source | Code, NN | Format réellement détecté du fichier source |
+| poids_octets | Entier logique, NN | Taille du fichier original |
+| largeur_source_pixels | Entier logique, NN | Largeur du fichier source après lecture de son orientation |
+| hauteur_source_pixels | Entier logique, NN | Hauteur du fichier source après lecture de son orientation |
+| ordre_affichage | Entier logique, NN | Position dans la galerie ; la position 1 constitue la photo principale |
+| date_ajout | DateHeure, NN | Date d'ajout à la version |
 
-Contrainte : unicité de (id_version_annonce, id_photo) pour permettre les contrôles composites.
+Contraintes : unicité de (id_version_annonce, ordre_affichage) et de (id_version_annonce, id_photo) pour permettre les contrôles composites. Une version soumise comporte de 3 à 15 photos ; les formats autorisés, la limite de 8 Mo et les dimensions minimales sont vérifiés côté serveur conformément à DEC-013.
+
+**VARIANTE_PHOTO_ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_variante_photo | PK, NN | Identifiant de la variante générée |
+| id_photo | FK → PHOTO_ANNONCE.id_photo, NN | Photo source concernée |
+| type_variante | Code, NN | Variante ordinateur, tablette, mobile ou miniature |
+| reference_media_variante | Texte, NN | Référence du fichier optimisé |
+| format_diffusion | Code, NN | Format de diffusion de la variante, par exemple WebP, AVIF ou format de secours |
+| largeur_pixels | Entier logique, NN | Largeur de la variante |
+| hauteur_pixels | Entier logique, NN | Hauteur de la variante |
+
+Contrainte : unicité de (id_photo, type_variante). La correction d'orientation, la suppression des métadonnées personnelles et la génération de variantes ne doivent pas altérer le contenu représenté du logement (DEC-013).
 
 **PIECE_JUSTIFICATIVE_VERSION_ANNONCE**
 
@@ -91,12 +139,12 @@ Contrainte : unicité de (id_version_annonce, id_photo) pour permettre les contr
 |---|---|---|
 | id_piece_justificative | PK, NN | Identifiant de la pièce justificative |
 | id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version de l'annonce à laquelle la pièce est rattachée |
-| type_piece | Code, NN | Catégorie de justificatif, à normaliser selon les règles applicables |
+| type_piece | Code, NN | Catégorie du justificatif : identité, titre/droit sur le logement, mandat ou autre catégorie à valider |
 | reference_document | Texte, NN | Référence du document stocké |
 | date_depot | DateHeure, NN | Date de dépôt |
-| statut_piece | Code, NN | État du contrôle documentaire, valeurs à préciser |
+| statut_piece | Code, NN | État du contrôle documentaire, valeurs à normaliser |
 
-Contrainte : unicité de (id_version_annonce, id_piece_justificative) pour permettre les contrôles composites.
+Contrainte : unicité de (id_version_annonce, id_piece_justificative) pour permettre les contrôles composites. Les pièces sont rattachées à la version examinée ; la liste exhaustive des pièces recevables, leurs critères de validité et leur conservation restent soumis à OPEN-016 et à la revue juridique.
 
 **CONTROLE_VERSION_ANNONCE**
 
@@ -106,12 +154,35 @@ Contrainte : unicité de (id_version_annonce, id_piece_justificative) pour perme
 | id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version contrôlée |
 | id_photo | FK composite (id_version_annonce, id_photo) → PHOTO_ANNONCE(id_version_annonce, id_photo), NULL | Photo contrôlée, si le contrôle porte sur une photo précise |
 | id_piece_justificative | FK composite (id_version_annonce, id_piece_justificative) → PIECE_JUSTIFICATIVE_VERSION_ANNONCE(id_version_annonce, id_piece_justificative), NULL | Pièce contrôlée, si le contrôle porte sur un justificatif précis |
-| type_controle | Code, NN | Nature du contrôle réalisé |
+| type_controle | Code, NN | Nature du contrôle : complétude, droit à proposer, adresse, photo, prix, caution, etc. |
 | resultat | Code, NN | Résultat du contrôle |
 | date_controle | DateHeure, NN | Date et heure du contrôle |
 | type_controleur | Code, NN | Type de l'acteur ayant réalisé le contrôle |
 | ref_controleur | ID logique, NN | Référence de l'acteur ; FK à définir avec le modèle d'identité |
 | motif | Texte, NULL | Motif ou observation du contrôle |
+
+Un contrôle vise au plus une cible précise : une photo ou un justificatif. Si aucune cible n'est renseignée, le contrôle porte sur la version entière.
+
+**DETAIL_CONTROLE_PRIX_ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_controle | PK, FK → CONTROLE_VERSION_ANNONCE.id_controle, NN | Contrôle spécialisé de loyer et/ou de caution |
+| mediane_loyers_comparables | MontantFCFA, NULL | Médiane de référence lorsque cinq références comparables au moins sont disponibles |
+| nombre_references | Entier logique, NN | Nombre de références retenues pour le contrôle |
+| date_plus_ancienne_reference | Date, NULL | Date de la référence la plus ancienne retenue |
+| date_plus_recente_reference | Date, NULL | Date de la référence la plus récente retenue |
+| criteres_comparabilite | Texte, NN | Synthèse des critères examinés : catégorie, quartier, distance UGB, surface, meublé, équipements, sanitaires, charges, prestations et état |
+| ecart_pourcentage_mediane | Décimal logique, NULL | Écart du loyer demandé par rapport à la médiane, si calculable |
+| niveau_alerte_loyer | Code, NN | Niveau d'alerte appliqué selon les seuils internes |
+| justification_bailleur | Texte, NULL | Justification éventuelle fournie par le bailleur |
+| montant_caution_examine | MontantFCFA, NN | Montant de caution examiné |
+| loyer_reference_caution | MontantFCFA, NN | Loyer de référence utilisé pour l'examen de la caution |
+| regime_caution_examine | Code ou référence, NULL | Régime juridique examiné ; nomenclature et cas applicables à valider |
+| alerte_caution | Texte, NULL | Alerte ou réserve constatée lors du contrôle distinct de la caution |
+| decision_humaine | Code, NN | Résultat de l'examen humain du loyer et/ou de la caution |
+
+Cette table conserve les éléments de traçabilité demandés par DEC-014. Elle ne fige pas le référentiel des loyers comparables, sa collecte ou son dédoublonnage, qui restent ouverts dans OPEN-019. Une médiane n'est renseignée que lorsque le seuil minimum de références comparables est atteint ; un écart statistique ne provoque jamais un refus automatique.
 
 **EVENEMENT_ANNONCE**
 
@@ -120,14 +191,17 @@ Contrainte : unicité de (id_version_annonce, id_piece_justificative) pour perme
 | id_evenement_annonce | PK, NN | Identifiant de l'événement historisé |
 | id_annonce | FK → ANNONCE.id_annonce, NN | Annonce concernée |
 | id_version_annonce | FK composite (id_annonce, id_version_annonce) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Version concernée, si l'événement porte sur une version précise |
-| type_evenement | Code, NN | Soumission, demande de correction, resoumission, décision, publication, retrait, suspension ou autre événement normalisé |
+| type_evenement | Code, NN | Soumission, prise en charge, demande de correction, resoumission, décision, publication, retrait, suspension ou autre événement normalisé |
 | ancien_statut | Code, NULL | État antérieur, si applicable |
 | nouveau_statut | Code, NULL | Nouvel état, si applicable |
 | date_evenement | DateHeure, NN | Date et heure de l'événement |
 | type_auteur | Code, NN | Type de l'acteur à l'origine de l'événement |
 | ref_auteur | ID logique, NN | Référence de l'auteur ; FK à définir avec le modèle d'identité |
 | motif | Texte, NULL | Motif de la décision ou de l'événement |
+| commentaire_bailleur | Texte, NULL | Commentaire destiné au bailleur, notamment lors d'une demande de correction ou d'un refus |
 | commentaire_interne | Texte, NULL | Note interne ZEYNA, séparée du contenu communiqué au bailleur |
+
+Les dates de soumission, prise en charge, complétude, réception des pièces complémentaires, reprise du délai, décision, publication et retrait sont reconstituables à partir des événements correspondants (DEC-012, DEC-015 et DEC-016).
 
 **NOTIFICATION_ANNONCE**
 
@@ -143,9 +217,9 @@ Contrainte : unicité de (id_version_annonce, id_piece_justificative) pour perme
 | resultat_transmission | Code, NN | Résultat de transmission |
 | date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
 
-Les événements d'annonce et les résultats de contrôle sont historisés sans écrasement. Un contrôle peut porter sur une version entière, une photo ou un justificatif ; lorsqu'une cible précise est renseignée, elle doit appartenir à la version contrôlée. Les notifications sont conservées par destinataire et par canal, chaque nouvel essai constituant une ligne distincte.
+Une ligne représente un destinataire et un canal d'envoi. Les relances et tentatives supplémentaires sont conservées séparément.
 
-Avant publication, la version retenue doit avoir au moins trois photos conformes et tous les contrôles obligatoires doivent être validés conformément à SPEC-ANN-001. Les catégories de justificatifs et les référentiels de contrôle restent à normaliser.
+Les événements d'annonce et les résultats de contrôle sont historisés sans écrasement. Avant publication, la version retenue doit avoir au moins trois photos conformes et tous les contrôles obligatoires validés conformément à SPEC-ANN-001. Les statuts détaillés et la normalisation des catégories de justificatifs restent à finaliser.
 
 ### 3.2 Étudiants, demandes et historique
 
@@ -443,6 +517,10 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 17. **Historique des annonces — DEC-015 et DEC-016 :** chaque correction, soumission, décision, publication, retrait, suspension et autre changement pertinent est conservé avec sa date, son auteur et son motif lorsqu'il est applicable ; les notifications sont tracées par destinataire et canal.
 18. **Contrôles des annonces — SPEC-ANN-001 :** les contrôles de chaque version et les pièces/photos correspondantes sont historisés ; aucune version n'est publiée sans les contrôles obligatoires validés et au moins trois photos conformes.
 19. **Reconfirmations — DEC-042 et DEC-043 :** une seule reconfirmation est créée par destinataire et par proposition ; les envois et relances par canal sont conservés dans une table de détail.
+20. **Attributs de publication — SPEC-ANN-001 :** une version soumise comporte de 3 à 15 photos, avec les limites de format, poids et dimensions prévues par DEC-013 ; la photo d'ordre 1 est la photo principale.
+21. **Variantes de médias — DEC-013 :** chaque variante d'une photo est identifiée par son type d'usage et demeure rattachée à sa photo source.
+22. **Contrôle des prix — DEC-014 :** le contrôle conserve les références/statistiques et critères disponibles, le niveau d'alerte et la décision humaine ; les modalités d'alimentation du référentiel restent ouvertes dans OPEN-019.
+23. **Contenu versionné — DEC-015 et DEC-016 :** les informations publiques et commerciales de la version sont conservées ensemble ; une correction ou modification soumise ne réécrit pas la version antérieure.
 20. **Pointeurs de version d'annonce — DEC-016 :** la dernière version publique validée et la version candidate doivent appartenir à la même annonce et être deux versions distinctes ; l'appartenance à la même annonce est garantie par des clés étrangères composites.
 21. **Contrôles de version d'annonce — SPEC-ANN-001 :** un contrôle vise au plus une cible précise, soit une photo, soit une pièce justificative ; cette cible doit appartenir à la version contrôlée, ce qui est assuré par les clés étrangères composites. Si aucune cible n'est renseignée, le contrôle porte sur la version entière.
 22. **Historique d'annonce — DEC-015 et DEC-016 :** un événement lié à une version doit concerner une version de la même annonce que celle référencée par l'événement ; cette cohérence est garantie par une clé étrangère composite. Les événements et contrôles sont append-only.
@@ -451,7 +529,7 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
-## 5. Éléments non inclus dans MLD-001 v0.3
+## 5. Éléments non inclus dans MLD-001 v0.4
 
 Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
 - gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
@@ -467,7 +545,7 @@ Les omissions sont des reports de périmètre ; elles ne valent pas décision m�
 
 ## 6. Étape suivante
 
-Après revue du MLD-001 v0.3 et validation de ses relations, la prochaine étape sera de compléter les attributs fonctionnels manquants puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+Après revue du MLD-001 v0.4 et validation des attributs du domaine immobilier et annonces, la prochaine étape sera de compléter les attributs fonctionnels manquants puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
 
 ## 7. Références
 
