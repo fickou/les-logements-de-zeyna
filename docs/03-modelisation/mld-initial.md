@@ -1,14 +1,14 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.2 — corrections de traçabilité après revue du MCD-001 v0.4 et des spécifications métier  
+**Version :** 0.3 — intégration de l'historique de modération et des contrôles de version d'annonce  
 **Date :** 21 décembre 2026  
-**Statut :** Brouillon de travail relu — relations, clés et contraintes logiques revues ; compléments de traçabilité intégrés ; attributs métier complémentaires et types physiques à finaliser  
-**Référence conceptuelle :** [MCD-001 v0.4](./mcd-initial.md)
+**Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
+**Référence conceptuelle :** [MCD-001 v0.5](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
 
-Ce document traduit le MCD-001 v0.4 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
+Ce document traduit le MCD-001 v0.5 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
@@ -82,6 +82,66 @@ Contrainte : unicité de (id_annonce, numero_version).
 | id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version à laquelle la photo est rattachée |
 | reference_media | Texte, NN | Référence du média stocké |
 | ordre_affichage | Entier logique, NULL | Ordre de présentation, si applicable |
+
+**PIECE_JUSTIFICATIVE_VERSION_ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_piece_justificative | PK, NN | Identifiant de la pièce justificative |
+| id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version de l'annonce à laquelle la pièce est rattachée |
+| type_piece | Code, NN | Catégorie de justificatif, à normaliser selon les règles applicables |
+| reference_document | Texte, NN | Référence du document stocké |
+| date_depot | DateHeure, NN | Date de dépôt |
+| statut_piece | Code, NN | État du contrôle documentaire, valeurs à préciser |
+
+**CONTROLE_VERSION_ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_controle | PK, NN | Identifiant du contrôle |
+| id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version contrôlée |
+| id_photo | FK → PHOTO_ANNONCE.id_photo, NULL | Photo contrôlée, si le contrôle porte sur une photo précise |
+| id_piece_justificative | FK → PIECE_JUSTIFICATIVE_VERSION_ANNONCE.id_piece_justificative, NULL | Pièce contrôlée, si le contrôle porte sur un justificatif précis |
+| type_controle | Code, NN | Nature du contrôle réalisé |
+| resultat | Code, NN | Résultat du contrôle |
+| date_controle | DateHeure, NN | Date et heure du contrôle |
+| type_controleur | Code, NN | Type de l'acteur ayant réalisé le contrôle |
+| ref_controleur | ID logique, NN | Référence de l'acteur ; FK à définir avec le modèle d'identité |
+| motif | Texte, NULL | Motif ou observation du contrôle |
+
+**EVENEMENT_ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_evenement_annonce | PK, NN | Identifiant de l'événement historisé |
+| id_annonce | FK → ANNONCE.id_annonce, NN | Annonce concernée |
+| id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NULL | Version concernée, si l'événement porte sur une version précise |
+| type_evenement | Code, NN | Soumission, demande de correction, resoumission, décision, publication, retrait, suspension ou autre événement normalisé |
+| ancien_statut | Code, NULL | État antérieur, si applicable |
+| nouveau_statut | Code, NULL | Nouvel état, si applicable |
+| date_evenement | DateHeure, NN | Date et heure de l'événement |
+| type_auteur | Code, NN | Type de l'acteur à l'origine de l'événement |
+| ref_auteur | ID logique, NN | Référence de l'auteur ; FK à définir avec le modèle d'identité |
+| motif | Texte, NULL | Motif de la décision ou de l'événement |
+| commentaire_interne | Texte, NULL | Note interne ZEYNA, séparée du contenu communiqué au bailleur |
+
+**NOTIFICATION_ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_notification_annonce | PK, NN | Identifiant de la tentative de notification |
+| id_evenement_annonce | FK → EVENEMENT_ANNONCE.id_evenement_annonce, NN | Événement à l'origine de la notification |
+| type_destinataire | Code, NN | Type du destinataire |
+| ref_destinataire | ID logique, NN | Référence du destinataire ; FK à définir avec le modèle d'identité |
+| canal | Code, NN | Canal utilisé |
+| contenu | Texte, NN | Contenu communiqué |
+| date_envoi | DateHeure, NN | Horodatage de l'envoi |
+| resultat_transmission | Code, NN | Résultat de transmission |
+| date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
+
+Les événements d'annonce et les résultats de contrôle sont historisés sans écrasement. Un contrôle peut porter sur une version entière, une photo ou un justificatif ; lorsqu'une cible précise est renseignée, elle doit appartenir à la version contrôlée. Les notifications sont conservées par destinataire et par canal, chaque nouvel essai constituant une ligne distincte.
+
+Avant publication, la version retenue doit avoir au moins trois photos conformes et tous les contrôles obligatoires doivent être validés conformément à SPEC-ANN-001. Les catégories de justificatifs et les référentiels de contrôle restent à normaliser.
 
 ### 3.2 Étudiants, demandes et historique
 
@@ -181,7 +241,7 @@ La clé primaire composée (id_proposition, id_demande) empêche de dupliquer un
 | reponse | Code, NULL | Réponse explicite reçue |
 | date_reponse | DateHeure, NULL | Date/heure de la réponse |
 
-Chaque destinataire dispose de son propre événement, de ses échéances et de son résultat (DEC-042 et DEC-043). Le destinataire polymorphe sera raccordé au modèle de parties/comptes lorsque celui-ci sera arrêté. Les envois initiaux et relances par canal, leurs contenus et leurs résultats de transmission sont détaillés dans NOTIFICATION_RECONFIRMATION_COMPOSITION.
+Chaque destinataire dispose de son propre événement et de ses échéances (DEC-042 et DEC-043). Unicité : (id_proposition, type_destinataire, ref_destinataire), soit un événement par destinataire et par proposition. La trace des différents canaux et essais figure dans la table de notifications ci-dessous. Le destinataire polymorphe sera raccordé au modèle de parties/comptes lorsque celui-ci sera arrêté. Les envois initiaux et relances par canal, leurs contenus et leurs résultats de transmission sont détaillés dans NOTIFICATION_RECONFIRMATION_COMPOSITION.
 
 **NOTIFICATION_RECONFIRMATION_COMPOSITION**
 
@@ -196,7 +256,7 @@ Chaque destinataire dispose de son propre événement, de ses échéances et de 
 | resultat_transmission | Code, NN | Résultat de transmission |
 | date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
 
-Une ligne représente un envoi sur un canal donné. Les tentatives et canaux différents sont conservés séparément ; la date de notification initiale et la date de relance de l'événement de reconfirmation correspondent aux jalons qui déclenchent les échéances DEC-042/043.
+Une ligne représente un envoi sur un canal donné. Les tentatives et canaux différents sont conservés séparément ; la date de notification initiale et la date de relance de l'événement de reconfirmation correspondent aux jalons qui déclenchent les échéances DEC-042/043. Le traitement d'un échec de transmission et son effet éventuel sur le décompte des délais restent soumis à OPEN-032.
 
 ### 3.4 Arbitrage, consultations, notifications et réexamen
 
@@ -374,15 +434,18 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 14. **Version signée — DEC-030 et SPEC-CON-001 :** chaque contrat signé référence obligatoirement la version précise du projet qui a été signée ; une version de projet ne peut être rattachée qu'à un seul contrat signé dans le modèle de base.
 15. **Versionnement des annonces — DEC-015 et DEC-016 :** les numéros de version sont uniques par annonce ; l'annonce distingue sa dernière version publique validée et sa version candidate en vérification. Les deux références doivent appartenir à l'annonce et être différentes.
 16. **Versionnement contractuel — DEC-031 :** les numéros de version du modèle sont uniques par modèle ; les numéros de version du projet sont uniques par dossier.
+17. **Historique des annonces — DEC-015 et DEC-016 :** chaque correction, soumission, décision, publication, retrait, suspension et autre changement pertinent est conservé avec sa date, son auteur et son motif lorsqu'il est applicable ; les notifications sont tracées par destinataire et canal.
+18. **Contrôles des annonces — SPEC-ANN-001 :** les contrôles de chaque version et les pièces/photos correspondantes sont historisés ; aucune version n'est publiée sans les contrôles obligatoires validés et au moins trois photos conformes.
+19. **Reconfirmations — DEC-042 et DEC-043 :** une seule reconfirmation est créée par destinataire et par proposition ; les envois et relances par canal sont conservés dans une table de détail.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
-## 5. Éléments non inclus dans MLD-001 v0.2
+## 5. Éléments non inclus dans MLD-001 v0.3
 
 Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
 - gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
 - demandes de visite, propositions de créneau, rendez-vous et retour de visite ;
-- pièces justificatives et vérifications documentaires ;
+- gestion détaillée des pièces justificatives autres que celles rattachées aux versions d'annonce, et contrôles documentaires propres aux dossiers contractuels ;
 - réservations temporaires et leur lien exact avec demande/logement ;
 - Location opérationnelle et participants locataires après signature, notamment les effets d'un départ/remplacement ;
 - échéances, paiements, reçus, affectations, reversements, cautions et mouvements de caution ;
@@ -393,11 +456,11 @@ Les omissions sont des reports de périmètre ; elles ne valent pas décision m�
 
 ## 6. Étape suivante
 
-Après revue du MLD-001 v0.2 et validation de ses relations, la prochaine étape sera de compléter les attributs fonctionnels manquants puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+Après revue du MLD-001 v0.3 et validation de ses relations, la prochaine étape sera de compléter les attributs fonctionnels manquants puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
 
 ## 7. Références
 
-- [MCD-001 v0.4](./mcd-initial.md)
+- [MCD-001 v0.5](./mcd-initial.md)
 - [Modèle métier initial](./modele-metier-initial.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
 - [Journal des décisions](../01-cadrage/decision-log.md)
