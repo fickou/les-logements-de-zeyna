@@ -1,9 +1,9 @@
 # Les Logements de ZEYNA — Analyse fonctionnelle initiale
 
-**Version :** 1.3 — analyse initiale mise à jour après DEC-025
+**Version :** 1.4 — analyse initiale mise à jour après DEC-026
 **Date :** 21 décembre 2026
 **Source principale :** fichier Figma « Les Logements de Zeyna », pages Documentation & Références, Desktop, Tablette, Mobile et Design System.
-**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions, la demande de visite sans compte préalable, la séparation entre demande de visite et demande de location, l'obligation d'un compte étudiant authentifié, l'absence d'obligation de visite préalable, la structure du formulaire de demande de location et les principes de collecte progressive des justificatifs, la répartition entre contrôle de recevabilité par ZEYNA et décision finale du bailleur, ainsi que les règles de demandes simultanées et de prévention des doublons sont décidés.
+**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions, la demande de visite sans compte préalable, la séparation entre demande de visite et demande de location, l'obligation d'un compte étudiant authentifié, l'absence d'obligation de visite préalable, la structure du formulaire de demande de location et les principes de collecte progressive des justificatifs, la répartition entre contrôle de recevabilité par ZEYNA et décision finale du bailleur, les règles de demandes simultanées et de prévention des doublons, ainsi que le cycle de vie général des demandes de location sont décidés.
 
 ---
 
@@ -241,7 +241,7 @@ Les règles de divulgation éventuelle de coordonnées, les canaux de transmissi
 
 ## 7. États observés dans les interfaces
 
-Cette liste est une extraction des libellés et variantes de la maquette. Elle n'est pas encore un diagramme d'état validé.
+Cette liste est une extraction des libellés et variantes de la maquette. Les statuts et transitions de demande de location ont toutefois été normalisés et validés par DEC-026.
 
 ### 7.1 Annonce
 
@@ -276,13 +276,31 @@ Cette liste est une extraction des libellés et variantes de la maquette. Elle n
 
 Les statuts exacts et les événements autorisant chaque transition doivent être normalisés. Certaines vues emploient des libellés proches qui pourraient désigner des étapes différentes.
 
-### 7.4 Réclamation
+### 7.4 Demande de location — DEC-026
+
+**Statuts actifs**
+- Soumise
+- En vérification ZEYNA
+- En attente de complément
+- En examen par le bailleur
+- Acceptée — préparation
+
+**Statuts terminaux**
+- Non recevable
+- Refusée
+- Retirée
+- Clôturée — logement indisponible
+- Clôturée — location préparée
+
+Les transitions générales, les règles de complément, de retrait, de clôture et le principe de réexamen sont définis dans `SPEC-LOC-001` et le journal des décisions. Les motifs normalisés, les modalités précises du réexamen et certains cas opérationnels restent à détailler.
+
+### 7.5 Réclamation
 
 - Ouverte
 - En cours
 - Résolue
 
-### 7.5 Mouvement financier
+### 7.6 Mouvement financier
 
 Les vues affichent notamment :
 
@@ -410,7 +428,7 @@ Les concepts suivants semblent nécessaires au regard des écrans, mais la liste
 - support : `Claim`, `Notification`, `NotificationTemplate`, `NotificationLog` ;
 - gouvernance : `AuditLog`.
 
-Ces noms sont des concepts de travail et ne constituent pas le MCD définitif. Conformément à DEC-018, `RentalRequest` devra être distinct de `VisitRequest`, avec son propre identifiant et son propre cycle de vie ; le lien avec le logement et la demande de visite d'origine devra être défini. Conformément à DEC-020, une demande de location est rattachée à un compte étudiant authentifié au moment de son dépôt. Conformément à DEC-021, aucune visite préalable n'est requise, mais le logement doit être publié et disponible. Conformément à DEC-022, le formulaire de demande de location prévoit notamment les coordonnées de l'étudiant, le logement et les montants repris de l'annonce, la date d'entrée souhaitée, ainsi que des champs facultatifs de durée et de message ; ces éléments guideront l'analyse des attributs de RentalRequest sans préjuger du MCD définitif. Conformément à DEC-023, les justificatifs sont collectés progressivement, selon la nécessité du dossier, avec accès restreint et traçabilité ; les pièces acceptables et durées de conservation détaillées restent à préciser. Conformément à DEC-024, le processus distingue le contrôle initial de recevabilité et de conformité réalisé par ZEYNA de la décision finale d'acceptation ou de refus de la candidature prise par le bailleur ; les décisions et leurs motifs doivent être tracés. Conformément à DEC-025, un étudiant peut avoir plusieurs demandes simultanées pour des logements différents mais une seule demande active par logement ; plusieurs étudiants peuvent candidater au même logement tant qu'il est disponible, sans réservation ni priorité automatique au dépôt. Il faudra également déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
+Ces noms sont des concepts de travail et ne constituent pas le MCD définitif. Conformément à DEC-018, `RentalRequest` devra être distinct de `VisitRequest`, avec son propre identifiant et son propre cycle de vie ; le lien avec le logement et la demande de visite d'origine devra être défini. Conformément à DEC-020, une demande de location est rattachée à un compte étudiant authentifié au moment de son dépôt. Conformément à DEC-021, aucune visite préalable n'est requise, mais le logement doit être publié et disponible. Conformément à DEC-022, le formulaire de demande de location prévoit notamment les coordonnées de l'étudiant, le logement et les montants repris de l'annonce, la date d'entrée souhaitée, ainsi que des champs facultatifs de durée et de message ; ces éléments guideront l'analyse des attributs de RentalRequest sans préjuger du MCD définitif. Conformément à DEC-023, les justificatifs sont collectés progressivement, selon la nécessité du dossier, avec accès restreint et traçabilité ; les pièces acceptables et durées de conservation détaillées restent à préciser. Conformément à DEC-024, le processus distingue le contrôle initial de recevabilité et de conformité réalisé par ZEYNA de la décision finale d'acceptation ou de refus de la candidature prise par le bailleur ; les décisions et leurs motifs doivent être tracés. Conformément à DEC-025, un étudiant peut avoir plusieurs demandes simultanées pour des logements différents mais une seule demande active par logement ; plusieurs étudiants peuvent candidater au même logement tant qu'il est disponible, sans réservation ni priorité automatique au dépôt. Conformément à DEC-026, `RentalRequest` suit dix statuts, répartis entre états actifs et terminaux ; les transitions principales, les règles de retrait et de clôture, l'historisation append-only et le réexamen avec conservation de la décision initiale sont définis avant la modélisation détaillée. Il faudra également déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
 
 ## 12. Décisions validées depuis l’analyse
 | Référence | Décision | Conséquence | Statut |
@@ -432,6 +450,7 @@ Ces noms sont des concepts de travail et ne constituent pas le MCD définitif. C
 | `DEC-023` | Les justificatifs sont collectés progressivement et uniquement lorsqu'ils sont nécessaires à l'examen du dossier ou à la préparation du contrat. | Aucune pièce au dépôt initial ; pièces ciblées après examen par ZEYNA puis pièces nécessaires avant contrat. Transmission limitée, accès habilité et tracé, information préalable de l'étudiant ; durées de conservation à préciser. | Validée |
 | `DEC-024` | ZEYNA contrôle la recevabilité et la conformité du dossier pour la poursuite du traitement ; le bailleur prend la décision finale d'accepter ou de refuser la candidature. | Les décisions de ZEYNA concernant la transmission et celles du bailleur sont motivées lorsque nécessaire et enregistrées avec leur auteur et leur date ; ZEYNA communique la réponse à l'étudiant, sans échange direct avec le bailleur. | Validée |
 | `DEC-025` | Un étudiant peut déposer plusieurs demandes simultanées pour des logements différents, mais une seule demande active par logement ; plusieurs étudiants peuvent candidater au même logement disponible ; aucun dépôt ne réserve le logement ni ne crée de priorité automatique. | Le modèle doit gérer l'unicité d'une demande active par couple étudiant–logement, les candidatures concurrentes et les contrôles répétés de disponibilité. | Validée |
+| `DEC-026` | Le cycle de vie d'une demande de location est défini par dix statuts, des transitions contrôlées, des règles de retrait et de clôture, un historique append-only et un principe de réexamen. | Le modèle doit distinguer statuts actifs et terminaux, décisions ZEYNA/bailleur, historique de statut et réouverture éventuelle avec conservation de la décision initiale. | Validée — principes |
 
 La distinction entre profil métier, rôle d'autorisation et statut du compte sera approfondie dans le modèle d'identité et la matrice RBAC. Le processus et les canaux de médiation seront détaillés dans les spécifications métier.
 
