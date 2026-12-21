@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.4  
-**Statut :** Brouillon de spécification — exigences fonctionnelles relatives aux photos, vérification du bailleur et délais cibles de modération acceptés ; précisions techniques et juridiques restantes  
+**Version :** 0.5  
+**Statut :** Brouillon de spécification — principes de vérification du bailleur, délais de modération, exigences photo et contrôle des prix acceptés ; précisions opérationnelles et juridiques restantes  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012 et DEC-013
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013 et DEC-014
 
 > Ce document décrit le dépôt d'une annonce par un bailleur, son contrôle par ZEYNA, les issues de correction ou de refus et sa publication dans le catalogue public. Il distingue les comportements explicitement représentés dans Figma des règles proposées qui nécessitent encore un arbitrage.
 
@@ -190,6 +190,8 @@ La maquette prévoit un panneau de composition du prix présentant séparément 
 - la marge ZEYNA ;
 - le prix affiché à l'étudiant.
 
+Le contrôle de cohérence du loyer porte sur le montant demandé par le bailleur avant marge. La médiane et les seuils d'alerte sont calculés selon DEC-014 ; la caution fait l'objet d'un examen distinct.
+
 La marge est définie par ZEYNA. L'interface précise que seule ZEYNA peut la voir et la modifier dans cet écran. Un pourcentage peut être présenté à titre indicatif, mais la valeur saisie est un montant.
 
 **Règle financière — DEC-003 :**
@@ -198,7 +200,57 @@ La marge est définie par ZEYNA. L'interface précise que seule ZEYNA peut la vo
 - Lorsque ZEYNA n'applique aucune marge sur le loyer, l'étudiant paie directement le bailleur.
 - La caution passe toujours par ZEYNA, indépendamment de la marge appliquée au loyer.
 
-Les modalités détaillées de calcul, de ventilation et de justification restent à traiter dans OPEN-005 et OPEN-014.
+Les modalités détaillées de calcul, de ventilation et de justification de la marge restent à traiter dans OPEN-005 et OPEN-014.
+
+### 4.5 Contrôle du loyer et de la caution — DEC-014
+
+**Référentiel de comparaison des loyers**
+
+ZEYNA compare le loyer demandé par le bailleur, avant ajout de la marge ZEYNA, à des logements réellement comparables. Les sources sont utilisées selon l'ordre de confiance suivant :
+
+1. Loyers effectivement pratiqués et annonces vérifiées par ZEYNA.
+2. Annonces publiques d'autres plateformes, à titre indicatif et après vérification.
+3. Informations de courtiers et d'acteurs locaux, comme sources complémentaires à vérifier.
+
+Les comparaisons prennent en compte la catégorie du logement (chambre, studio, appartement), le quartier, la distance à l'UGB, la superficie, le caractère meublé, les équipements, les sanitaires, les charges et prestations incluses ainsi que l'état général du logement. Les doublons, annonces expirées et logements dont la disponibilité n'est plus confirmée sont écartés.
+
+La priorité est donnée aux références datant des **90 derniers jours**. Une médiane ne peut être produite que si au moins **cinq logements suffisamment comparables** sont disponibles ; l'équipe vise un échantillon de **huit à dix références** lorsque cela est possible. En dessous de cinq références, le dossier est examiné manuellement et l'incertitude est documentée.
+
+**Seuils d'alerte**
+
+| Écart positif par rapport à la médiane | Traitement |
+|---|---|
+| Jusqu'à +25 % | Contrôle ordinaire |
+| Au-delà de +25 % et jusqu'à +40 % | Alerte au modérateur ; justification éventuelle du bailleur |
+| Au-delà de +40 % | Vérification renforcée et validation humaine |
+
+Ces seuils sont des indicateurs internes, non des plafonds légaux. Ils n'entraînent jamais un refus automatique. Le modérateur examine les caractéristiques propres au logement et les justifications éventuelles (surface, emplacement, équipements, état et prestations).
+
+La marge ZEYNA est contrôlée séparément. Elle ne doit pas être incluse dans le loyer comparé au marché.
+
+**Contrôle distinct de la caution**
+
+La caution n'est pas estimée à partir de la médiane des loyers comparables. Elle est contrôlée séparément en fonction du loyer et du régime juridique applicable au bail.
+
+Pour les baux d'habitation dont le loyer mensuel est inférieur ou égal à **500 000 FCFA**, le décret n° 2023-382 du 24 février 2023 prévoit :
+- une caution qui ne peut dépasser l'équivalent de **deux mois de loyer** ;
+- seul l'équivalent d'un mois payable à l'entrée en jouissance ;
+- le reliquat étalé sur les douze mois suivants, à raison d'un douzième par mois.
+
+Pour les autres situations, notamment lorsque le loyer dépasse 500 000 FCFA, l'équipe ne doit pas présumer que le même régime s'applique ni que la caution est libre. Le décret n° 77-527 du 23 juin 1977, notamment son article 7 sur le cautionnement et les loyers versés d'avance à titre de garantie, doit être examiné conjointement avec le décret n° 2023-382 et ses textes modificatifs. Une validation juridique est nécessaire avant toute automatisation du contrôle ou activation du flux de caution.
+
+**Traçabilité**
+
+Pour chaque contrôle, ZEYNA conserve au minimum :
+- le loyer demandé par le bailleur avant marge ;
+- la médiane de référence, lorsqu'elle est calculable ;
+- le nombre, la date et les critères de comparabilité des références ;
+- l'écart calculé et le niveau d'alerte ;
+- les justifications fournies ;
+- l'auteur, la date et le résultat de la décision de modération ;
+- pour la caution, le montant demandé, le loyer de référence, le régime appliqué et les éventuelles alertes.
+
+Le référentiel doit être daté, actualisable et suffisamment documenté pour expliquer le contrôle réalisé.
 
 ### Étape 5 — Décision de ZEYNA
 
@@ -364,7 +416,7 @@ Les points suivants sont enregistrés dans le registre global :
 - **OPEN-016 — Justificatifs du bailleur :** quelles pièces exactes sont recevables dans chaque situation, quelles conditions de validité appliquer et comment vérifier juridiquement la portée d'un bail, d'un droit de superficie, d'une autorisation d'occuper ou d'un mandat ? Le principe de contrôle est fixé par DEC-011, mais les détails doivent être confirmés avant production.
 - **OPEN-017 — Délais de modération :** préciser le calendrier de référence des jours ouvrables, les canaux de notification des retards et le niveau de détail du suivi bailleur. Les objectifs de prise en charge, de décision, de relance et d'escalade sont fixés par DEC-012.
 - **OPEN-018 — Règles techniques des photos :** préciser les profils de redimensionnement, les formats et niveaux de compression finaux ainsi que les modalités d'échantillonnage/modération. Les exigences fonctionnelles sont fixées par DEC-013.
-- **OPEN-019 — Contrôle des prix :** selon quelles références et quelle tolérance ZEYNA juge-t-elle qu'un loyer ou une caution est incohérent avec le marché du quartier ? Comment documenter ce contrôle ?
+- **OPEN-019 — Contrôle des prix :** préciser la collecte, le dédoublonnage, la gouvernance et la mise à jour du référentiel, les critères de comparabilité pondérés, le traitement des loyers anormalement bas et la validation juridique détaillée des régimes de caution. La méthode statistique et les seuils d'alerte sont fixés par DEC-014.
 - **OPEN-020 — Correction et refus :** après correction, la même annonce est-elle réexaminée sous le même identifiant ? Après un refus, le bailleur doit-il toujours créer une nouvelle annonce ? Quel historique doit rester consultable ?
 - **OPEN-021 — Modification d'une annonce publiée :** une modification de prix fait repasser l'annonce en vérification, mais l'annonce reste-t-elle visible pendant ce contrôle ? Quelles modifications autres que le prix déclenchent une nouvelle vérification ?
 
@@ -384,17 +436,19 @@ Le processus de publication sera prêt pour validation lorsque :
 - une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
 - le bailleur est informé des décisions selon les canaux retenus ;
 - l'historique permet de retrouver les soumissions, contrôles, modifications de prix et décisions ;
-- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles restantes et OPEN-018 ses précisions techniques, conformément à DEC-012 et DEC-013.
+- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles, OPEN-018 ses précisions techniques et OPEN-019 ses précisions de collecte et de validation juridique, conformément à DEC-012, DEC-013 et DEC-014.
 
 ## 12. Références et suite
 
 - Maquette Figma : [Les Logements de ZEYNA](https://www.figma.com/design/p8gbKpfVoZxjDKXdGIAG3H/Les-Logements-de-Zeyna) — pages Desktop, Tablette et Mobile ; sections Espace bailleur et Back-office ZEYNA.
-- Références administratives sénégalaises consultées :
+- Références administratives et réglementaires sénégalaises consultées :
   - [DGID — Régularisation d'un titre foncier](https://www.dgid.sn/fiches/regularisation-tf) : décrit le titre foncier et les informations pouvant figurer dans un état des droits réels.
   - [DGID — État de droits réels](https://www.dgid.sn/fiches/etat-droits-reels) : présente ce document administratif et les pièces nécessaires à sa demande.
   - [Ministère des Finances — Transformation d'un bail en titre foncier](https://finances.gouv.sn/services-demarches/transformation-dun-bail-en-titre-foncier-SXYgqIuY_L1kggG6fLZQi) : distingue le bail, le droit de superficie et l'autorisation d'occuper dans le cadre des droits d'occupation.
 
   Ces références apportent un contexte sur les documents fonciers ; elles ne suffisent pas, à elles seules, à établir qu'un document d'occupation autorise la mise en location. La portée de chaque droit et les pièces exigibles doivent être validées juridiquement avant la mise en production.
+  - [Journal officiel du Sénégal n° 7605 du 28 février 2023 — décret n° 2023-382](https://www.vie-publique.sn/docs/88565ead-78c6-439f-8a43-0077f140871c/JO-7605-du-28-fevrier-2023.pdf) : fixe notamment la règle de caution et son échéancier pour les loyers mensuels inférieurs ou égaux à 500 000 FCFA.
+  - [Décret n° 77-527 du 23 juin 1977 — article 7](https://www.lexenegal.sn/code/decret-77-527-montant-loyer-locaux-usage-habitation/art-7) : prévoit une règle relative au cautionnement et aux loyers versés d'avance à titre de garantie. Son articulation avec le régime de 2023 pour les différentes catégories de baux doit être confirmée par une revue juridique avant automatisation.
 - Décisions applicables : [Journal des décisions](../01-cadrage/decision-log.md).
 - Sujets ouverts : [Points à arbitrer](./points-a-arbitrer.md).
 - Contexte global : [Analyse fonctionnelle](../01-cadrage/analyse-fonctionnelle.md).
