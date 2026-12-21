@@ -1,10 +1,10 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 1.8  
-**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel, réservation temporaire et reconfirmation des compositions de colocation avec délai initial de 48 heures, relance puis seconde période de 48 heures validés ; arbitrage ZEYNA après consultation en cas d'absence de réponse à la seconde échéance, motifs normalisés, réexamen détaillé et modalités contractuelles opérationnelles à préciser  
+**Version :** 1.9  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel, réservation temporaire et reconfirmation des compositions de colocation avec délai initial de 48 heures, relance puis seconde période de 48 heures validés ; arbitrage ZEYNA après consultation et trois issues possibles (maintien temporaire en attente, proposition d'une nouvelle composition ou clôture du projet collectif) définis par DEC-045 ; critères détaillés, habilitations, motifs normalisés, réexamen et modalités contractuelles opérationnelles à préciser  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043 et DEC-044
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044 et DEC-045
 
 > Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général, les règles métier de délais, relances et notifications, le passage vers le processus contractuel et les règles de réservation temporaire. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités opérationnelles du processus contractuel restent à préciser.
 
@@ -135,7 +135,7 @@ Les durées précises de conservation, les pièces acceptables et leurs critère
 - Si la seconde période expire sans réponse, le transfert demeure bloqué et ZEYNA devient responsable de l'arbitrage sur la suite opérationnelle du groupe, après consultation du bailleur et des étudiants concernés (DEC-044).
 - ZEYNA consigne les tentatives de contact, les observations et réponses recueillies, puis rend une décision explicite, datée et motivée.
 - Le silence ne vaut ni accord ni refus. L'arbitrage ne modifie pas automatiquement les statuts des demandes individuelles, ne vaut pas consentement et ne permet pas de transférer le dossier sans les confirmations explicites requises de la composition finale.
-- Les critères de décision, les suites possibles, le niveau d'habilitation interne et les délais de l'arbitrage restent ouverts dans OPEN-032.
+- Les trois issues de l'arbitrage sont définies par DEC-045 : maintien temporaire en attente avec motif, responsable et date de réexamen ; proposition d'une nouvelle composition soumise à confirmation explicite, sans retrait automatique ; ou clôture du projet collectif sans effet automatique sur les demandes individuelles. Restent ouverts dans OPEN-032 les critères détaillés de choix, l'habilitation interne, les délais, les modalités de notification et les voies de contestation/réexamen.
 
 **Absence de priorité automatique et contrôle de disponibilité**
 - L'ordre de dépôt ne crée aucune priorité automatique entre les candidats.
@@ -397,7 +397,7 @@ Les points suivants restent ouverts dans le registre transversal :
 | OPEN-028 | Les délais cibles, relances, règles de suspension des décomptes, événements, destinataires et canaux de notification sont définis par DEC-027 ; les paramètres techniques du calendrier et des prestataires restent à préciser. |
 | OPEN-029 | DEC-028 définit le passage de la candidature acceptée à la préparation contractuelle ; DEC-029 encadre la réservation temporaire par un accord explicite des deux parties, une durée limitée, une prolongation unique et la mise en attente des candidatures concurrentes. Restent à préciser la matérialisation juridique de la réservation, le délai de confirmation de l'étudiant et l'articulation opérationnelle avec le processus contractuel et les paiements. |
 | OPEN-030 | L'organisation générale du processus contractuel est définie par DEC-030 et SPEC-CON-001 : ouverture du dossier, vérifications, confirmation des conditions, projet, examen/versionnement, signature des parties, remise et archivage. Les clauses, pièces, délais, méthode et preuve de signature, conservation et prise d'effet restent à préciser. |
-| OPEN-032 | La colocation, les demandes individuelles, le retrait/refus, les deux périodes de 48 heures, la relance et la responsabilité de l'arbitrage par ZEYNA après consultation sont définis par DEC-039 à DEC-044. Restent à définir les critères et suites possibles de l'arbitrage, l'habilitation interne, les modalités/délais de consultation, les pièces et contrôles de chaque signataire, les engagements et la répartition financière, ainsi que les changements de colocataires. |
+| OPEN-032 | La colocation, les demandes individuelles, le retrait/refus, les deux périodes de 48 heures, la relance, la responsabilité de l'arbitrage par ZEYNA et ses trois issues possibles sont définis par DEC-039 à DEC-045. Restent à définir les critères détaillés de choix, l'habilitation interne, les modalités/délais de consultation et de décision, les notifications et voies de contestation/réexamen, les pièces et contrôles de chaque signataire, les engagements et la répartition financière, ainsi que les changements de colocataires. |
 
 Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Le processus général de préparation, de validation, de signature et d'archivage du contrat est défini dans `SPEC-CON-001` (DEC-030) ; ses détails juridiques et opérationnels restent suivis dans OPEN-030. La réservation temporaire est définie par DEC-029, sous réserve de sa matérialisation juridique. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts actifs et terminaux sont définis par DEC-026. Les critères précis de réexamen et le traitement opérationnel des demandes concurrentes lorsque le logement devient indisponible restent à détailler dans OPEN-027 et OPEN-028 ; une éventuelle réservation après acceptation reste liée à OPEN-029.
 
@@ -416,7 +416,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043 et DEC-044.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044 et DEC-045.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-032 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de préparation et de signature du contrat](./processus-contractuel-location.md) — SPEC-CON-001, déclenché après le transfert depuis SPEC-LOC-001.
