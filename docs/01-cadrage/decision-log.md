@@ -606,4 +606,96 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - La demande conserve sa référence lors des compléments et d'un éventuel réexamen ; une nouvelle référence n'est créée que pour une nouvelle demande.
   - Les changements de statut, décisions, motifs et réexamens doivent être retraçables et consultables par les rôles habilités.
   - L'étudiant reçoit une information claire lorsque son dossier change d'état, notamment en cas de complément, de refus, de retrait ou d'indisponibilité du logement.
-- **Points restant à préciser :** Les listes normalisées de motifs, les critères détaillés de non-recevabilité, les conditions et délais du réexamen, les règles exactes de clôture en cas de demandes concurrentes et les habilitations de consultation de l'historique seront détaillés dans OPEN-028 et les spécifications opérationnelles associées.
+- **Points restant à préciser :** Les listes normalisées de motifs, les critères détaillés de non-recevabilité, les conditions et délais du réexamen, les règles exactes de clôture en cas de demandes concurrentes et les habilitations de consultation de l'historique restent suivis dans OPEN-027 et les spécifications opérationnelles associées.
+
+## DEC-027 — Délais cibles, relances et notifications des demandes de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Les responsabilités et le cycle de vie de la demande de location sont définis par DEC-024 et DEC-026. Il fallait établir des délais cibles, des relances et des notifications cohérents avec la médiation obligatoire de ZEYNA.
+- **Décision — calendrier et délais cibles :**
+  - Les délais du processus sont exprimés en **jours ouvrables**, selon un calendrier de référence tenant compte des jours fériés au Sénégal.
+  - La confirmation de réception de la demande est envoyée immédiatement après sa soumission.
+  - ZEYNA effectue le premier contrôle dans un délai cible d'un jour ouvrable après la soumission.
+  - Après ce contrôle, ZEYNA transmet le dossier recevable au bailleur dans un délai cible d'un jour ouvrable.
+  - Le bailleur dispose d'un délai cible de trois jours ouvrables pour examiner le dossier et répondre à ZEYNA.
+  - Lorsqu'un complément est demandé, l'étudiant dispose de cinq jours ouvrables pour le transmettre à ZEYNA.
+  - Après réception des compléments, ZEYNA effectue leur vérification dans un délai cible d'un jour ouvrable.
+  - ZEYNA communique à l'étudiant toute décision ou issue à lui notifier dans un délai maximal d'un jour ouvrable après réception et qualification de cette décision.
+  - Ces délais sont des objectifs de traitement et de service ; leur dépassement ne vaut jamais acceptation, refus ou décision automatique.
+- **Décision — relances adressées à l'étudiant :**
+  - La demande de complément déclenche une notification immédiate à l'étudiant.
+  - Une première relance est envoyée après trois jours ouvrables sans réception du complément.
+  - Une relance finale est envoyée à l'échéance des cinq jours ouvrables.
+  - Si l'étudiant signale une difficulté avant l'échéance, ZEYNA peut accorder une prolongation de deux jours ouvrables.
+  - À l'expiration du délai, la demande n'est pas automatiquement refusée : ZEYNA examine la situation et décide, le cas échéant, de sa recevabilité ou de la suite à donner, avec traçabilité et information de l'étudiant.
+- **Décision — relances adressées au bailleur :**
+  - Le bailleur reçoit une notification immédiate lors de la transmission du dossier.
+  - Une première relance lui est adressée après deux jours ouvrables sans réponse.
+  - À trois jours ouvrables sans réponse, une alerte interne est générée pour ZEYNA afin de suivre le dépassement du délai cible.
+  - Au-delà de cinq jours ouvrables sans réponse, ZEYNA intervient auprès du bailleur et informe l'étudiant du retard.
+  - Le silence du bailleur ne vaut ni acceptation ni refus de la candidature.
+- **Décision — événements et destinataires des notifications :**
+  - Soumission : étudiant et équipe ZEYNA.
+  - Transmission d'un dossier complet au bailleur : étudiant, bailleur et équipe ZEYNA.
+  - Demande de complément : étudiant et équipe ZEYNA ; bailleur lorsque la demande provient de lui ou affecte son examen.
+  - Réception d'un complément : étudiant et équipe ZEYNA ; bailleur lorsque les éléments lui sont transmis ou utiles à son examen.
+  - Décision du bailleur : étudiant, bailleur et équipe ZEYNA ; la communication à l'étudiant reste effectuée par ZEYNA.
+  - Retrait ou clôture : étudiant et équipe ZEYNA ; bailleur selon son implication dans le dossier.
+  - Retard de traitement : étudiant et équipe ZEYNA ; bailleur lorsque le retard relève de son intervention.
+- **Décision — canaux :**
+  - La notification dans la plateforme constitue le canal principal de suivi.
+  - L'e-mail est utilisé pour les confirmations de réception, les demandes de complément et les décisions importantes.
+  - Le SMS ou WhatsApp peut être utilisé pour les rappels importants uniquement lorsque le canal est activé et autorisé par l'utilisateur.
+  - Ces notifications ne créent aucun canal de communication directe entre l'étudiant et le bailleur : tous les échanges opérationnels restent médiatisés par ZEYNA conformément à DEC-002.
+- **Décision — suspension des décomptes et traçabilité :**
+  - Les délais de traitement relevant de ZEYNA sont suspendus pendant l'attente d'un complément de l'étudiant ou d'une vérification externe indispensable.
+  - Les relances et notifications importantes sont émises dès le déclencheur métier correspondant.
+  - Chaque relance, notification significative, dépassement et intervention est enregistré dans l'historique du dossier ou dans son journal de notifications associé.
+  - Un dépassement déclenche une alerte ou une intervention humaine adaptée ; il ne produit jamais, à lui seul, une acceptation ou un refus automatique.
+- **Conséquences :**
+  - Le dossier doit permettre de calculer et de suivre les échéances par étape, ainsi que les périodes de suspension.
+  - Les événements de notification doivent être traçables avec leur date, leur canal, leur destinataire et leur résultat d'envoi lorsque cette information est disponible.
+  - Les interfaces ZEYNA doivent rendre visibles les dossiers en retard, les relances à effectuer et les alertes internes.
+  - Les messages destinés à l'étudiant doivent expliquer clairement les délais de complément et les éventuelles prolongations.
+- **Points restant à préciser :** La source technique du calendrier des jours fériés, la définition opérationnelle exacte des jours ouvrables et des heures de coupure, les prestataires d'e-mail/SMS/WhatsApp, les règles de reprise en cas d'échec d'envoi et les préférences de notification détaillées restent à spécifier avant l'implémentation.
+
+## DEC-028 — Passage de la demande acceptée à la préparation et à la signature du contrat
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-024 attribue au bailleur la décision finale d'accepter ou de refuser la candidature ; DEC-026 prévoit le statut « Acceptée — préparation » puis la clôture de la demande lorsque la location est préparée. Il fallait préciser la suite du parcours sans confondre acceptation, réservation, préparation contractuelle et contrat conclu.
+- **Décision — acceptation et confirmation de l'étudiant :**
+  - L'acceptation du bailleur est communiquée à l'étudiant par ZEYNA.
+  - Cette acceptation constitue un accord sur la candidature, mais ne vaut ni réservation automatique du logement ni contrat de location.
+  - L'étudiant doit confirmer explicitement à ZEYNA qu'il souhaite poursuivre la démarche avant le démarrage de la préparation contractuelle.
+  - L'étudiant conserve la possibilité de retirer sa candidature conformément à DEC-026.
+- **Décision — vérifications et préparation par ZEYNA :**
+  - Avant le transfert vers le processus contractuel, ZEYNA vérifie à nouveau la disponibilité effective du logement.
+  - ZEYNA s'assure que les informations et justificatifs nécessaires à cette étape sont disponibles et cohérents, selon le principe de collecte progressive défini par DEC-023.
+  - Les conditions finales de la location doivent être clarifiées : loyer, caution, charges éventuelles, durée, date d'entrée et autres conditions applicables.
+  - Le passage à la préparation contractuelle suppose que les deux parties aient confirmé leur accord sur les conditions finales.
+- **Décision — clôture du processus de demande :**
+  - Lorsque l'étudiant a confirmé son souhait de poursuivre, que les vérifications nécessaires sont effectuées, que le logement est toujours disponible et que les conditions finales sont confirmées par les deux parties, la demande passe au statut **Clôturée — location préparée**.
+  - Ce statut met fin au processus SPEC-LOC-001 et transfère le dossier vers le processus distinct de préparation et de signature du contrat.
+  - Le statut ne signifie pas que le contrat est déjà établi, signé ou exécuté.
+- **Décision — contrat et rôle de ZEYNA :**
+  - Le contrat est établi puis signé par l'étudiant et le bailleur.
+  - ZEYNA coordonne les échanges, la préparation et la traçabilité conformément à son rôle d'intermédiaire obligatoire (DEC-002).
+  - ZEYNA n'est pas réputée partie signataire au seul titre de son rôle d'intermédiaire ; toute intervention contractuelle spécifique de ZEYNA devra être définie séparément si elle est nécessaire.
+- **Décision — réservation éventuelle :**
+  - L'acceptation du bailleur ne bloque pas automatiquement le logement.
+  - Une réservation temporaire n'est possible que si l'étudiant et le bailleur la confirment explicitement.
+  - Toute réservation doit avoir une durée et des conditions définies et enregistrées.
+  - Les modalités détaillées, les conséquences d'une expiration et le traitement de plusieurs candidatures restent à préciser ; aucune réservation ne doit être déduite du seul statut « Acceptée — préparation ».
+- **Décision — articulation avec les paiements :**
+  - Les paiements relèvent des processus financiers distincts et doivent respecter le circuit fixé par DEC-003 : la caution passe toujours par ZEYNA ; le loyer passe par ZEYNA lorsqu'une marge est appliquée et directement du locataire au bailleur en l'absence de marge.
+  - La présente décision ne fixe ni les échéances exactes des paiements, ni leurs pièces justificatives, ni les règles de reversement ou de restitution, qui restent dans le périmètre des arbitrages financiers dédiés.
+- **Conséquences :**
+  - Le processus doit distinguer l'acceptation de la candidature, la confirmation de l'étudiant, la préparation de la location, une éventuelle réservation et la conclusion du contrat.
+  - Le passage au statut « Clôturée — location préparée » doit être conditionné par les vérifications de ZEYNA, la disponibilité du logement et l'accord des deux parties sur les conditions finales.
+  - Le futur processus contractuel doit identifier les parties signataires et tracer la préparation, la signature et les événements associés.
+  - Une acceptation ne doit jamais créer une réservation ou un contrat par automatisme.
+- **Points restant à préciser :** Les délais de confirmation de l'étudiant, les conséquences d'une absence de réponse ou d'un refus de poursuivre, le détail des pièces et contrôles finaux, les modalités de rédaction et de conservation du contrat, les étapes de signature, la réservation (durée, conditions, expiration et effet sur les candidatures concurrentes), ainsi que l'articulation temporelle avec les paiements restent à définir dans le processus contractuel et les arbitrages financiers associés.
