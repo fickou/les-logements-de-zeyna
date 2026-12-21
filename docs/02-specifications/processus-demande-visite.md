@@ -1,0 +1,252 @@
+# Processus métier — Demande et organisation d'une visite
+
+**Référence :** SPEC-VIS-001  
+**Version :** 0.1  
+**Statut :** Brouillon de spécification — à valider par le porteur du projet  
+**Date :** 21 décembre 2026  
+**Décisions applicables :** DEC-001, DEC-002 et DEC-003
+
+> Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
+
+---
+
+## 1. Objectif et périmètre
+
+Décrire le cycle de vie d'une demande de visite d'un logement, depuis sa soumission par un visiteur ou un étudiant jusqu'à la visite, son annulation ou son impossibilité, puis au recueil éventuel d'un retour de l'étudiant.
+
+Le processus couvre :
+
+- la réception et le suivi d'une demande par ZEYNA ;
+- le contrôle de la disponibilité du logement ;
+- la transmission de la demande au bailleur par ZEYNA ;
+- le retour du bailleur à ZEYNA ;
+- la proposition et la confirmation d'un créneau ;
+- l'information de l'étudiant par ZEYNA ;
+- l'annulation, l'indisponibilité et les autres issues ;
+- le suivi de la visite et le retour post-visite.
+
+Ce processus ne définit pas le contrat de location, la demande de location, le paiement du loyer ni la gestion de la caution. Ces processus seront spécifiés séparément.
+
+## 2. Acteurs et responsabilités
+
+| Acteur | Responsabilités dans le processus |
+|---|---|
+| Visiteur | Peut consulter les logements publics et, sous réserve de validation du parcours d'identification, initier une demande de visite. |
+| Étudiant | Soumet une demande, répond aux propositions de créneaux, informe ZEYNA d'un changement ou d'une annulation et peut transmettre un retour après la visite. |
+| Équipe ZEYNA | Reçoit et contrôle les demandes, contacte le bailleur, relaie les informations dans les deux sens, confirme le rendez-vous, suit les retards et conserve l'historique. |
+| Bailleur | Reçoit de ZEYNA les demandes concernant ses logements, indique ses disponibilités ou son impossibilité, puis confirme ou refuse un créneau auprès de ZEYNA. |
+| Système | Enregistre les demandes, changements d'état, échanges, dates et notifications. Il ne remplace pas les décisions opérationnelles de ZEYNA tant que le niveau d'automatisation n'est pas arbitré. |
+
+**Règle obligatoire — DEC-002 :** l'étudiant et le bailleur ne communiquent jamais directement dans le cadre du service. Les flux sont exclusivement :
+
+- Étudiant → ZEYNA → Bailleur ;
+- Bailleur → ZEYNA → Étudiant.
+
+Cette règle s'applique aux demandes, réponses, disponibilités, propositions de créneaux, confirmations, annulations et informations de suivi. Les coordonnées personnelles des deux parties ne doivent pas être échangées directement par défaut.
+
+**Précision — DEC-003 :** le circuit de communication ne dépend pas du circuit financier. Le fait qu'un loyer soit payé directement au bailleur lorsque ZEYNA n'applique pas de marge ne crée aucun droit à une communication directe. La caution continue de passer par ZEYNA.
+
+## 3. Préconditions et données minimales
+
+### 3.1 Préconditions proposées
+
+Avant qu'une demande puisse être transmise au bailleur, les conditions suivantes devraient être vérifiées :
+
+1. Le logement existe et appartient au catalogue ZEYNA.
+2. Le logement est publié et n'est pas déjà déclaré indisponible ou loué.
+3. La demande identifie le logement concerné.
+4. ZEYNA dispose d'un moyen de recontacter le demandeur.
+5. Le bailleur associé au logement dispose d'un compte ou d'un dossier exploitable par l'équipe ZEYNA.
+
+Les règles de refus automatique, de doublon et de nombre maximal de demandes actives ne sont pas encore décidées.
+
+### 3.2 Informations proposées pour une demande
+
+| Information | Nécessité | Commentaire |
+|---|---|---|
+| Référence de demande | Obligatoire | Générée par la plateforme et affichée dans la confirmation. |
+| Logement concerné | Obligatoire | Référence vers le logement demandé. |
+| Nom du demandeur | À confirmer | Le formulaire public observé demande un nom. |
+| Téléphone | Obligatoire en pratique, à confirmer | Moyen de contact opérationnel pour ZEYNA. |
+| Adresse e-mail | À confirmer | Présente dans le parcours de compte, pas explicitement obligatoire dans le formulaire public observé. |
+| Message / précision | Facultatif selon la maquette | Précisions utiles à l'équipe ZEYNA. |
+| Créneaux souhaités | À arbitrer | La maquette montre une proposition de créneau après le retour du bailleur ; la saisie de préférences dès la demande n'est pas établie. |
+| Date de création | Obligatoire | Horodatage système. |
+| Compte étudiant lié | À confirmer | La maquette montre un rattachement de la demande à l'inscription. |
+
+## 4. Parcours nominal proposé
+
+Le parcours ci-dessous est une proposition de spécification cohérente avec Figma et DEC-002. Les points non confirmés sont signalés en section 8.
+
+### Étape 1 — Soumission de la demande
+
+1. Le visiteur consulte une fiche logement.
+2. Il déclenche l'action de demande de visite.
+3. Il renseigne les informations demandées par le formulaire.
+4. La plateforme vérifie les champs obligatoires et crée une demande avec une référence unique.
+5. La demande est visible par l'équipe ZEYNA dans le back-office.
+6. Une confirmation de réception est affichée au demandeur.
+
+**Résultat attendu :** la demande est enregistrée et adressée à ZEYNA, jamais directement au bailleur.
+
+### Étape 2 — Contrôle initial par ZEYNA
+
+1. Un membre autorisé de l'équipe ZEYNA ouvre la demande.
+2. Il vérifie que le logement est toujours publié et disponible.
+3. Il vérifie que les informations du demandeur suffisent pour traiter la demande.
+4. Il peut compléter le dossier ou contacter le demandeur si une information manque.
+5. Il décide de transmettre la demande au bailleur ou de la clôturer selon un motif à définir.
+
+**Résultat attendu :** la demande est prête à être relayée ou elle est arrêtée avec un motif traçable.
+
+### Étape 3 — Transmission au bailleur
+
+1. ZEYNA transmet au bailleur la demande relative à son logement.
+2. Le message transmis contient les informations nécessaires à l'organisation de la visite, sans divulgation non nécessaire des coordonnées personnelles de l'étudiant.
+3. La plateforme enregistre la date, le canal et l'auteur du relais.
+4. La demande passe en attente de réponse du bailleur.
+
+**Résultat attendu :** le bailleur reçoit la demande de ZEYNA et répond à ZEYNA uniquement.
+
+### Étape 4 — Réponse du bailleur
+
+Le bailleur retourne sa réponse à ZEYNA. Trois cas sont à prendre en charge dans le processus proposé :
+
+- **Disponibilités fournies :** le bailleur propose un ou plusieurs créneaux.
+- **Autres informations nécessaires :** le bailleur demande une précision ; ZEYNA la demande à l'étudiant puis relaie sa réponse.
+- **Refus ou indisponibilité :** le bailleur indique qu'il ne peut pas organiser la visite ou que le logement n'est plus disponible.
+
+La réponse et son auteur doivent être enregistrés. Les réponses reçues par téléphone ou par un canal externe devront pouvoir être consignées par un membre autorisé de ZEYNA si le mode de médiation manuel ou mixte est retenu.
+
+### Étape 5 — Proposition de créneau à l'étudiant
+
+1. ZEYNA vérifie les disponibilités reçues.
+2. ZEYNA communique à l'étudiant un ou plusieurs créneaux proposés.
+3. L'étudiant accepte un créneau, demande un autre moment ou indique qu'il ne souhaite plus visiter.
+4. Sa réponse est enregistrée auprès de ZEYNA.
+
+**Résultat attendu :** aucune réponse de l'étudiant n'est envoyée directement au bailleur.
+
+### Étape 6 — Confirmation du créneau
+
+1. En cas d'acceptation d'un créneau, ZEYNA transmet ce choix au bailleur.
+2. Le bailleur confirme ou signale que le créneau n'est plus possible.
+3. Si le créneau est confirmé, ZEYNA informe séparément l'étudiant et le bailleur.
+4. Si le créneau n'est plus possible, ZEYNA reprend la proposition d'un autre créneau.
+
+**Résultat attendu :** un rendez-vous est considéré confirmé seulement après validation par ZEYNA du retour du bailleur et communication de la confirmation aux deux parties.
+
+### Étape 7 — Réalisation de la visite
+
+1. La visite a lieu au créneau confirmé.
+2. L'équipe ZEYNA met à jour le dossier lorsque la réalisation de la visite est établie.
+3. La date effective et l'issue sont conservées dans l'historique.
+
+**Point à arbitrer :** la maquette présente l'état « Visite effectuée », mais ne précise pas qui est autorisé à confirmer cet événement ni quelle preuve ou double confirmation est requise.
+
+### Étape 8 — Retour après visite
+
+1. ZEYNA invite l'étudiant à transmettre son retour.
+2. L'étudiant indique s'il est intéressé ou non et peut ajouter un commentaire, conformément à la maquette.
+3. Le retour est enregistré dans le dossier et reste accessible aux membres ZEYNA autorisés.
+4. Toute information destinée au bailleur est relayée par ZEYNA.
+
+**Point à arbitrer :** il faut confirmer si l'avis est obligatoire, facultatif, limité dans le temps, modifiable et visible par le bailleur. Ce retour ne doit pas être assimilé à une demande de location tant que OPEN-001 n'est pas tranché.
+
+## 5. Scénarios alternatifs et exceptions
+
+| Situation | Traitement proposé | État / résultat à prévoir |
+|---|---|---|
+| Logement déjà indisponible lors du contrôle | ZEYNA ne transmet pas la demande et informe l'étudiant. | Indisponible |
+| Informations du demandeur insuffisantes | ZEYNA demande un complément à l'étudiant ; le dossier reste en attente. | À compléter (état à confirmer) |
+| Bailleur ne répond pas | ZEYNA relance le bailleur ; le délai et le nombre de relances restent à définir. | En attente du bailleur |
+| Bailleur refuse la visite | ZEYNA informe l'étudiant du refus et du motif communicable. | Refusée (état à confirmer) |
+| Bailleur déclare le logement indisponible | ZEYNA informe l'étudiant et vérifie la mise à jour du catalogue. | Logement indisponible |
+| Étudiant demande un autre moment | ZEYNA relaie la demande au bailleur ; le processus revient à la négociation du créneau. | Autre moment demandé |
+| Bailleur ne confirme plus le créneau choisi | ZEYNA en informe l'étudiant et sollicite d'autres disponibilités. | En attente d'un nouveau créneau |
+| Étudiant annule | Il informe ZEYNA ; ZEYNA relaie l'annulation au bailleur et clôture ou annule le rendez-vous. | Annulée |
+| Bailleur doit annuler | Il informe ZEYNA ; ZEYNA informe l'étudiant et propose, si possible, un nouveau créneau. | Annulée ou à replanifier (à arbitrer) |
+| Une partie ne se présente pas | ZEYNA consigne l'incident après recueil des informations. | Issue « absence » à définir |
+| Aucun retour post-visite | La demande reste sans avis ou est clôturée selon une règle à définir. | Avis absent / traitée (à arbitrer) |
+
+Aucun délai de réponse, de relance, d'annulation ou de conservation n'est fixé dans ce document. Il faudra les valider avant de les implémenter.
+
+## 6. Proposition de cycle de vie et normalisation des statuts
+
+La maquette mélange des statuts de demande, des actions de traitement, des réponses et des résultats de visite. Pour éviter un état métier ambigu, la proposition ci-dessous regroupe les états principaux et sépare le retour post-visite.
+
+| Code proposé | Libellé métier | Signification |
+|---|---|---|
+| `RECEIVED` | Nouvelle | Demande créée et reçue par ZEYNA. |
+| `UNDER_REVIEW` | En vérification | Contrôle initial effectué par l'équipe ZEYNA. |
+| `AWAITING_LANDLORD` | En attente du bailleur | Demande transmise ; réponse du bailleur attendue. |
+| `AWAITING_STUDENT` | En attente de l'étudiant | Une proposition ou une question a été envoyée à l'étudiant. |
+| `SLOT_NEGOTIATION` | Créneau à convenir | Les parties transmettent leurs disponibilités par l'intermédiaire de ZEYNA. |
+| `SCHEDULED` | Confirmée / planifiée | Créneau confirmé et communiqué par ZEYNA aux deux parties. |
+| `COMPLETED` | Visite effectuée | Réalisation de la visite enregistrée selon une preuve / règle à définir. |
+| `CANCELLED` | Annulée | La demande ou le rendez-vous a été annulé. |
+| `PROPERTY_UNAVAILABLE` | Logement indisponible | La visite ne peut pas avoir lieu car le logement n'est plus disponible. |
+| `DECLINED` | Refusée | La demande de visite n'est pas acceptée ; motif et auteur du refus à enregistrer. |
+
+**À séparer du statut principal :**
+
+- le retour post-visite : `NOT_REQUESTED`, `PENDING`, `SUBMITTED` (proposition) ;
+- les événements de relais : à transmettre, transmis, échec de transmission, relance, reçu ;
+- les motifs d'annulation/refus/indisponibilité ;
+- l'historique des changements d'état.
+
+Ces codes sont des propositions de travail, pas des enums validés. La liste devra être simplifiée ou enrichie après les arbitrages.
+
+## 7. Exigences de traçabilité
+
+Pour respecter DEC-002 et permettre à ZEYNA de suivre les dossiers, la spécification doit prévoir au minimum :
+
+1. Une référence unique de demande.
+2. Un historique horodaté des changements d'état, avec l'acteur responsable.
+3. Une trace des messages ou informations reçus de l'étudiant et du bailleur.
+4. Une trace distincte de chaque relais réalisé par ZEYNA : auteur, destinataire métier, date, canal et résultat.
+5. Le motif de refus, d'annulation ou d'indisponibilité, lorsqu'il existe.
+6. Les créneaux proposés, acceptés, refusés ou remplacés avec leurs dates/heures.
+7. La preuve opérationnelle retenue pour déclarer la visite effectuée.
+8. Le retour post-visite de l'étudiant, avec date de soumission.
+
+L'historique des échanges ne doit pas être confondu avec le seul statut courant de la demande : une demande peut changer plusieurs fois d'état et comporter plusieurs relais.
+
+## 8. Arbitrages nécessaires avant validation
+
+| ID proposé | Question | Pourquoi c'est nécessaire |
+|---|---|---|
+| VIS-OPEN-01 | Un visiteur non connecté peut-il soumettre une demande complète, puis rattacher cette demande à son compte étudiant lors de l'inscription, comme le suggère le prototype ? | Détermine le parcours public, l'identification et le rattachement sécurisé. |
+| VIS-OPEN-02 | La demande doit-elle inclure une ou plusieurs préférences de créneaux dès le départ, ou les créneaux sont-ils proposés uniquement après la réponse du bailleur ? | Détermine les informations de départ et les étapes de médiation. |
+| VIS-OPEN-03 | Le bailleur peut-il refuser une demande de visite sans proposer de créneau ? Quels motifs peuvent être communiqués à l'étudiant ? | Nécessaire pour les issues du processus et les notifications. |
+| VIS-OPEN-04 | Qui confirme qu'une visite a réellement eu lieu : l'étudiant, le bailleur, ZEYNA, ou une combinaison ? | Conditionne l'état « Visite effectuée » et les réclamations possibles. |
+| VIS-OPEN-05 | Quelle est la règle de délai de réponse et de relance du bailleur par ZEYNA ? | Évite les demandes bloquées sans règle opérationnelle. |
+| VIS-OPEN-06 | Quelles règles s'appliquent à une annulation par l'étudiant ou le bailleur, notamment après confirmation ? | Détermine les transitions et les notifications. |
+| VIS-OPEN-07 | Le retour post-visite est-il facultatif ou obligatoire ? Est-il visible par le bailleur ? Peut-il être modifié ? | Détermine la clôture de la demande et la confidentialité des avis. |
+| VIS-OPEN-08 | Après une visite positive, l'étudiant fait-il une demande de location distincte, ou la visite est-elle transformée en démarche de location ? | Dépend directement de OPEN-001. |
+| VIS-OPEN-09 | Combien de demandes de visite actives un étudiant peut-il avoir pour un même logement ? Une demande peut-elle concerner plusieurs visiteurs ? | Évite les doublons et clarifie la portée d'une demande. |
+| VIS-OPEN-10 | Qui, dans l'équipe ZEYNA, peut consulter, traiter, réaffecter ou clôturer une demande ? | Dépend de la matrice des rôles internes (OPEN-010). |
+
+## 9. Critères d'acceptation du processus
+
+Le processus de visite sera prêt pour validation lorsque :
+
+- chaque demande est adressée à ZEYNA et possède une référence ;
+- aucun message ou échange direct entre étudiant et bailleur n'est possible ;
+- chaque relais de ZEYNA est traçable ;
+- la réponse du bailleur passe par ZEYNA avant d'être montrée à l'étudiant ;
+- un créneau n'est déclaré confirmé qu'après confirmation du bailleur et notification des deux parties par ZEYNA ;
+- les scénarios d'annulation, de refus et d'indisponibilité ont des règles validées ;
+- la réalisation de la visite et le retour post-visite ont des règles explicites ;
+- les transitions et les acteurs autorisés sont validés ;
+- les questions VIS-OPEN non résolues sont arbitrées ou explicitement reportées.
+
+## 10. Liens avec les autres spécifications
+
+- Décisions : [Journal des décisions](../01-cadrage/decision-log.md).
+- Analyse fonctionnelle : [Analyse fonctionnelle initiale](../01-cadrage/analyse-fonctionnelle.md).
+- Registre des sujets transversaux : [Points à arbitrer](./points-a-arbitrer.md).
+
+## 11. Suite proposée
+
+Après validation de ce processus, spécifier le processus de publication et de modération d'une annonce, puis le processus de demande de location et les processus financiers. Le MCD ne sera engagé qu'après stabilisation des processus qui déterminent les entités, leurs relations et leurs cycles de vie.
