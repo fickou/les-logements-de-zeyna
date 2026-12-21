@@ -460,6 +460,8 @@ Une ligne représente une tentative d'envoi sur un canal donné. L'unicité de (
 | type_responsable_validation | Code, NN | Type du responsable habilité des opérations locatives ayant décidé |
 | ref_responsable_validation | ID logique, NN | Référence du décideur habilité ; FK à définir avec le modèle d'identité |
 | date_reexamen_prevue | DateHeure, NULL | Date de réexamen prévue si l'issue est MaintienEnAttente, au plus tard cinq jours ouvrables après la décision |
+| type_responsable_suivi | Code, NULL | Type de l'acteur responsable du suivi si l'issue est MaintienEnAttente |
+| ref_responsable_suivi | ID logique, NULL | Référence du responsable du suivi, à raccorder au modèle d'identité/RBAC |
 
 Les références des acteurs sont raccordées à l'annuaire et à la matrice RBAC lorsqu'ils seront définis. Le gestionnaire instruit et recommande ; le responsable habilité rend et valide la décision. La décision initiale est conservée même si elle est ensuite réexaminée. Le calendrier technique des jours ouvrables reste à préciser dans OPEN-032.
 
@@ -492,7 +494,7 @@ Chaque tentative ou échange est conservé séparément, ce qui permet plusieurs
 | id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage contesté |
 | type_contestataire | Code, NN | Type du contestataire : étudiant, bailleur ou participant directement affecté |
 | ref_contestataire | ID logique, NN | Référence du contestataire ; FK à finaliser avec le modèle d'identité |
-| date_notification_reference | DateHeure, NN | Horodatage individuel retenu comme point de départ du délai de contestation |
+| id_notification_declencheur_delai | FK composite (id_arbitrage, id_notification_declencheur_delai) → NOTIFICATION_ARBITRAGE_GROUPE(id_arbitrage, id_notification), NN | Notification individuelle de l'arbitrage qui déclenche le délai de contestation |
 | date_limite_depot | DateHeure, NN | Date limite de dépôt, dans les trois jours ouvrables suivant la notification individuelle |
 | date_reception | DateHeure, NN | Date/heure de réception de la contestation par ZEYNA |
 | motifs | Texte, NN | Motifs exposés par le contestataire |
@@ -513,7 +515,7 @@ Chaque tentative ou échange est conservé séparément, ce qui permet plusieurs
 | date_fin_suspension | DateHeure, NULL | Fin de la suspension ciblée, si applicable |
 | transfert_contractuel_bloque | Booléen, NN | Indique si le transfert reste bloqué parce que le réexamen peut affecter sa légitimité ou ses conditions |
 
-Clé candidate : unicité de (id_arbitrage, id_demande_reexamen), utilisée par les notifications pour garantir qu'un réexamen notifié appartient au même arbitrage. La demande est propre à un contestataire et à un arbitrage ; plusieurs contestations peuvent être conservées. La date de notification individuelle de référence permet de calculer le délai de dépôt de trois jours ouvrables (DEC-048). L'horodatage précis qui fait foi en cas de plusieurs canaux et le calendrier ouvrable restent à préciser dans OPEN-032. Le responsable du réexamen est distinct du décideur initial lorsque cela est possible ; toute exception doit être motivée dans le dossier d'instruction.
+Clé candidate : unicité de (id_arbitrage, id_demande_reexamen), utilisée par les notifications pour garantir qu'un réexamen notifié appartient au même arbitrage. La demande est propre à un contestataire et à un arbitrage ; plusieurs contestations peuvent être conservées. Elle référence la notification individuelle qui déclenche son délai de dépôt de trois jours ouvrables ; la FK composite impose que cette notification concerne le même arbitrage. Le service vérifie aussi que le destinataire de la notification est bien le contestataire. Le choix du canal ou de l'événement horodaté faisant foi et le calendrier ouvrable restent à préciser dans OPEN-032. Le responsable du réexamen est distinct du décideur initial lorsque cela est possible ; toute exception doit être motivée dans le dossier d'instruction.
 
 **ELEMENT_REEXAMEN_ARBITRAGE**
 
@@ -547,7 +549,7 @@ Cette table permet de rattacher plusieurs observations, informations et pièces 
 | resultat_transmission | Code, NN | Résultat de transmission |
 | date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
 
-Une ligne représente une tentative d'envoi pour un destinataire, un type de notification et un canal donné. Unicité : (id_arbitrage, id_demande_reexamen, type_destinataire, ref_destinataire, type_notification, canal, numero_tentative), avec prise en charge de NULL pour les notifications de l'arbitrage initial. Plusieurs canaux et essais techniques restent distincts. Une notification liée à un réexamen doit référencer le même arbitrage que celui auquel appartient la demande de réexamen.
+Une ligne représente une tentative d'envoi pour un destinataire, un type de notification et un canal donné. Unicité : (id_arbitrage, id_demande_reexamen, type_destinataire, ref_destinataire, type_notification, canal, numero_tentative), avec prise en charge de NULL pour les notifications de l'arbitrage initial. Plusieurs canaux et essais techniques restent distincts. Une notification liée à un réexamen doit référencer le même arbitrage que celui auquel appartient la demande de réexamen. La clé candidate (id_arbitrage, id_notification) est également exposée pour permettre à DEMANDE_REEXAMEN_ARBITRAGE_GROUPE de référencer précisément la notification déclenchant le délai de contestation. Les contraintes d'unicité lorsque id_demande_reexamen est NULL sont réalisées au MPD par des index conditionnels adaptés.
 
 ### 3.5 Dossier contractuel, modèle, projet et signatures
 
