@@ -1,9 +1,9 @@
 # Les Logements de ZEYNA — Analyse fonctionnelle initiale
 
-**Version :** 0.6 — analyse initiale mise à jour après décisions DEC-001 à DEC-004
-**Date :** 20 décembre 2026
+**Version :** 0.7 — analyse initiale mise à jour après DEC-018
+**Date :** 21 décembre 2026
 **Source principale :** fichier Figma « Les Logements de Zeyna », pages Documentation & Références, Desktop, Tablette, Mobile et Design System.
-**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions et la demande de visite sans compte préalable sont prises.
+**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions, la demande de visite sans compte préalable et la séparation entre demande de visite et demande de location sont prises.
 
 ---
 
@@ -97,12 +97,12 @@ La documentation Figma identifie explicitement les profils suivants :
 - Connecter un utilisateur à partir d'un identifiant et d'un mot de passe.
 - Créer un compte étudiant avec prénom, nom, adresse e-mail, téléphone, mot de passe et confirmation.
 - Recueillir l'acceptation des conditions d'utilisation et de la politique de confidentialité.
-- Permettre à un visiteur non connecté de soumettre une demande de visite sans créer préalablement un compte étudiant.
+- Permettre à un visiteur non connecté de soumettre une demande de visite sans créer préalablement un compte étudiant, avec une adresse e-mail obligatoire.
 - Fournir une référence de suivi après l'enregistrement de la demande.
-- Après création d'un compte étudiant et vérification de l'identité du demandeur, rattacher automatiquement à ce compte la demande de visite précédemment créée.
+Les règles de renvoi sont définies par DEC-008 ; le CAPTCHA initial suit DEC-009 ; les suspensions renforcées et la conservation des journaux suivent DEC-010 (DEC-004 à DEC-010).
 - Afficher les erreurs de saisie/connexion.
 
-La documentation indique que l'inscription publique crée un compte étudiant. Une demande de visite peut toutefois être créée avant l'inscription par un visiteur non connecté ; après création du compte et vérification de son identité, elle est automatiquement rattachée à ce compte conformément à DEC-004. L'activation d'un espace bailleur suit un circuit distinct après validation de sa demande.
+La documentation indique que l'inscription publique crée un compte étudiant. Une demande de visite peut toutefois être créée avant l'inscription par un visiteur non connecté ; si le visiteur crée ensuite un compte avec la même adresse e-mail et valide le code envoyé à cette adresse, la demande est automatiquement rattachée conformément à DEC-004 et DEC-005. Ce mécanisme vérifie le contrôle de l'adresse e-mail, et non l'identité civile. L'activation d'un espace bailleur suit un circuit distinct après validation de sa demande.
 
 ### 4.3 Espace étudiant et visites
 
@@ -130,12 +130,14 @@ La maquette ne fournit pas encore tous les états finaux : en particulier, l'éc
 ### 4.5 Espace bailleur
 
 - Consulter les annonces et les filtrer par statut : toutes, publiées, en vérification, à corriger, brouillons.
-- Créer une annonce en quatre étapes :
+- Créer une annonce en quatre étapes, selon le processus détaillé dans [Processus métier — Dépôt, vérification et publication d'une annonce](../02-specifications/processus-publication-annonce.md) :
   1. **Le logement :** titre, type (chambre, studio, appartement), meublé ou non, surface, nombre de pièces, description.
   2. **Localisation et loyer :** quartier, adresse précise, distance à l'UGB, loyer mensuel, caution et date de disponibilité.
   3. **Photos :** ajouter et consulter les photos.
   4. **Récapitulatif :** vérifier les informations, accepter les conditions et soumettre.
 - Afficher la confirmation de dépôt et les prochaines étapes de vérification.
+- Enregistrer un brouillon à chaque étape ; soumettre l'annonce à ZEYNA uniquement après le récapitulatif et la confirmation d'exactitude des informations.
+- Consulter les statuts « Publiée », « En vérification », « À corriger » et « Brouillon » ; les détails du refus, des modifications et des nouvelles soumissions restent à arbitrer.
 - Consulter les demandes transmises par ZEYNA avec filtres par statut.
 - Étudier le détail d'une demande relayée par ZEYNA et communiquer ses disponibilités à ZEYNA.
 - Envoyer sa réponse à ZEYNA, qui la transmet à l'étudiant ; aucun canal direct avec l'étudiant n'est ouvert.
@@ -145,7 +147,7 @@ La maquette ne fournit pas encore tous les états finaux : en particulier, l'éc
 ### 4.6 Back-office ZEYNA
 
 - Tableau de bord : volumes à traiter, priorités du jour, visites planifiées et points d'attention.
-- Gestion des logements : liste, recherche, filtres, détail, vérification, demande de correction, refus et confirmation de publication.
+- Gestion des logements : liste, recherche, filtres, détail, vérification, contrôle des photos et des informations, vérification de l'adresse, contrôle du prix du bailleur, définition de la marge, demande de correction, refus motivé et confirmation de publication. Voir [Processus métier — Dépôt, vérification et publication d'une annonce](../02-specifications/processus-publication-annonce.md).
 - Vérification d'annonce : contrôler photos, complétude, adresse, prix du bailleur et marge ; la maquette mentionne notamment un contrôle d'au moins trois photos.
 - Gestion des comptes bailleurs : liste, étude, validation, refus, fiche active et suspension.
 - Gestion des demandes de visite : réception des demandes étudiantes, liste, filtres, détails, transmission au bailleur, réception de sa réponse, relais vers l'étudiant, proposition de créneaux, confirmation d'envoi et relance du bailleur.
@@ -163,7 +165,7 @@ La documentation précise que les réclamations sont des tickets simples liés �
 
 `PUB-01 Accueil → PUB-02 Catalogue → PUB-03 Détail logement → LOC-00 Demande envoyée`
 
-La demande est d'abord créée sans compte ; après inscription de l'étudiant et vérification de son identité, elle est automatiquement rattachée à son compte conformément à DEC-004. Le parcours est :
+La demande est d'abord créée sans compte ; après inscription de l'étudiant avec la même adresse e-mail et validation du code envoyé à cette adresse, elle est automatiquement rattachée à son compte conformément à DEC-004 et DEC-005. Le parcours est :
 
 `LOC-00 → AUTH-02 Inscription → LOC-01 Mes demandes`
 
@@ -200,6 +202,7 @@ Les règles ci-dessous sont reprises de la documentation Figma. Elles ne sont pa
 - L'inscription publique crée un compte étudiant.
 - Un bailleur soumet d'abord une demande ; son espace n'est activé qu'après validation.
 - Un administrateur / membre de l'équipe ZEYNA intervient dans les opérations de validation et de coordination.
+- Pour rattacher une demande de visite créée sans compte, le demandeur valide un code envoyé à l'adresse e-mail utilisée lors de la demande ; ce contrôle vérifie la possession de l'adresse, pas l'identité civile (DEC-005).
 
 ### 6.2 Intermédiation obligatoire des échanges
 
@@ -328,7 +331,7 @@ La conception responsive doit être vérifiée pour chaque fonctionnalité, et p
 
 1. Le parcours de connexion par profil est incomplet ; aucun écran de connexion administrateur n'est prévu dans la maquette.
 2. Le bouton « Poursuivre ma démarche » dans le détail étudiant est inactif et sa destination reste à définir.
-3. Les motifs de refus d'annonce et le parcours de correction sont dessinés, mais doivent être validés.
+3. Les motifs de refus et le parcours de correction sont couverts par DEC-015 ; les règles de modification et de maintien de visibilité des annonces publiées sont couvertes par DEC-016. La référence fonctionnelle globale est validée dans DEC-017 ; les détails d'interface, d'exploitation et de gouvernance restent à préciser.
 4. Aucun état final après refus d'un compte bailleur ni après confirmation d'une suspension n'est dessiné.
 5. Des actions de priorité du tableau de bord ADM-00 ne sont pas reliées.
 6. Le lien Nom du formulaire de PUB-03 Desktop est vide.
@@ -352,7 +355,7 @@ Certaines de ces fonctions sont indispensables au fonctionnement sécurisé et �
 
 ### 9.3 Décisions métier ouvertes
 
-1. La plateforme collecte-t-elle une demande de visite seulement, ou aussi une demande de location distincte ?
+1. Le principe de demande de location distincte, créée explicitement après une visite positive, est décidé par `DEC-018`. Le processus détaillé de demande de location reste à spécifier.
 2. Quel est le parcours exact de connexion pour étudiant, bailleur et administrateur ?
 3. Quels sont les motifs définitifs et les conséquences d'un refus ou d'une demande de correction d'annonce ?
 4. Que voit et que peut faire un bailleur après suspension ou refus ?
@@ -402,12 +405,12 @@ Les concepts suivants semblent nécessaires au regard des écrans, mais la liste
 - identité et accès : `User`, `Role`, `UserRole` (à confirmer), `StudentProfile`, `LandlordProfile`, `LandlordApplication` ;
 - catalogue : `Property`, `PropertyImage`, `PropertyFeature` ou caractéristiques équivalentes, `District`/`Neighborhood` ;
 - visites et médiation : `VisitRequest`, `VisitSlot`, `VisitResponse`, `VisitStatusHistory`, ainsi que des concepts de fil de communication, message et événement de relais à préciser ;
-- gestion locative : `Rental`, `LeaseContract`, `RentSchedule` ;
+- demandes et gestion locative : `RentalRequest` (concept de demande de location distinct de `VisitRequest`), `Rental`, `LeaseContract`, `RentSchedule` ;
 - finance : `Payment`, `PaymentReceipt`, `LandlordRemittance`, `Deposit`, `DepositMovement` ;
 - support : `Claim`, `Notification`, `NotificationTemplate`, `NotificationLog` ;
 - gouvernance : `AuditLog`.
 
-Ces noms sont des concepts de travail. Il faudra notamment déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
+Ces noms sont des concepts de travail et ne constituent pas le MCD définitif. Conformément à DEC-018, `RentalRequest` devra être distinct de `VisitRequest`, avec son propre identifiant et son propre cycle de vie ; le lien avec le logement et la demande de visite d'origine devra être défini. Il faudra également déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
 
 ## 12. Décisions validées depuis l’analyse
 | Référence | Décision | Conséquence | Statut |
@@ -415,7 +418,14 @@ Ces noms sont des concepts de travail. Il faudra notamment déterminer si un re�
 | `DEC-001` | Un même compte ne peut pas être à la fois étudiant et bailleur. | Le modèle d'identité et les règles d'autorisation devront imposer l'exclusivité entre ces deux profils opérationnels. | Validée |
 | `DEC-002` | Tous les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA, dans les deux sens. | Les flux métier, les écrans, les notifications et le modèle de données doivent prévoir une médiation et un historique des relais ; aucun canal direct n'est ouvert entre les deux parties. | Validée |
 | `DEC-003` | Le paiement du loyer passe par ZEYNA si une marge est appliquée ; sans marge, il est payé directement au bailleur ; la caution passe toujours par ZEYNA. | Le modèle financier doit séparer le circuit conditionnel du loyer du circuit systématique de la caution, sans remettre en cause la médiation relationnelle prévue par `DEC-002`. | Validée |
-| `DEC-004` | Un visiteur non connecté peut soumettre une demande de visite ; après création d'un compte étudiant et vérification de son identité, la demande est automatiquement rattachée à ce compte. | Le parcours public doit accepter les demandes sans compte et prévoir un rattachement sécurisé après vérification d'identité. La méthode de vérification reste à spécifier. | Validée |
+| `DEC-004` | Un visiteur non connecté peut soumettre une demande de visite ; sa demande peut ensuite être rattachée à son compte étudiant après vérification. | Le parcours public accepte les demandes sans compte et prévoit un rattachement ultérieur sécurisé. | Validée |
+| `DEC-005` | Le rattachement est effectué après validation d'un code envoyé à l'adresse e-mail fournie dans la demande. | L'adresse e-mail est obligatoire dans le formulaire public ; le compte étudiant doit utiliser cette même adresse et le contrôle prouve sa possession, pas l'identité civile. | Validée |
+| `DEC-006` | Le code de vérification par e-mail est valable cinq minutes à compter de son émission. | L'expiration doit être contrôlée côté serveur ; un code expiré est refusé et n'autorise pas le rattachement. | Validée |
+| `DEC-007` | Chaque code de vérification par e-mail autorise au maximum cinq tentatives ; il est invalidé après cinq saisies incorrectes. | Le compteur est géré par code ; un code invalidé ne peut plus servir au rattachement. | Validée |
+| `DEC-008` | Le renvoi est limité à un code toutes les 60 secondes, trois codes par 15 minutes (blocage 30 minutes) et dix codes par 24 heures glissantes par adresse. Des protections anti-automatisation et de confidentialité sont obligatoires. | Tout nouveau code invalide l'ancien ; CAPTCHA conditionnel, limitations temporaires graduées, messages non révélateurs et absence de codes en clair dans les journaux. | Validée |
+| `DEC-009` | Un CAPTCHA est déclenché à partir de la sixième demande de code en dix minutes depuis une même IP vers plusieurs adresses e-mail ; après échec, les demandes sont suspendues quinze minutes pour la session concernée. | Le seuil est évalué sur une fenêtre glissante ; une IP partagée n'entraîne pas de blocage permanent et systématique. Les contrôles sont renforcés progressivement en cas de récidive. | Validée |
+| `DEC-010` | Deuxième échec CAPTCHA dans les 24 heures : suspension de la session pendant une heure. Comportement suspect persistant : CAPTCHA systématique sur les demandes suivantes de la session pendant 24 heures. | Journaux de sécurité conservés 90 jours, avec date/heure, type de tentative, résultat CAPTCHA et identifiants pseudonymisés ; accès réservé aux membres autorisés, sans codes en clair, purge automatique sous réserve des obligations légales. | Validée |
+| `DEC-018` | La demande de visite et la demande de location sont deux processus distincts ; la demande de location est créée explicitement par l'étudiant et n'est jamais générée automatiquement par une visite positive. | Le futur modèle distinguera les deux demandes, leurs identifiants et leurs cycles de vie, tout en permettant un lien explicite avec le logement et la visite d'origine. | Validée |
 
 La distinction entre profil métier, rôle d'autorisation et statut du compte sera approfondie dans le modèle d'identité et la matrice RBAC. Le processus et les canaux de médiation seront détaillés dans les spécifications métier.
 

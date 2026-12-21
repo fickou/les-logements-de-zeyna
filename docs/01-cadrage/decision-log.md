@@ -60,12 +60,379 @@ Ce document conserve les décisions métier et architecturales qui influencent l
 - **Décision :**
   - Un visiteur non connecté peut soumettre une demande de visite sans créer préalablement un compte étudiant.
   - Après la soumission, la plateforme enregistre la demande et fournit au demandeur une référence de suivi.
-  - Si ce visiteur crée ensuite un compte étudiant, la demande antérieure est automatiquement rattachée à son compte après vérification de son identité.
-  - La vérification d'identité constitue une condition préalable au rattachement. La méthode de vérification n'est pas déterminée par cette décision.
+  - Si ce visiteur crée ensuite un compte étudiant avec la même adresse e-mail, la demande antérieure est automatiquement rattachée à son compte après validation du code envoyé à cette adresse (DEC-005).
+  - La validation du code envoyé par e-mail constitue une condition préalable au rattachement. La nature exacte de cette vérification est précisée par DEC-005 : elle confirme le contrôle de l'adresse e-mail, pas l'identité civile.
 - **Conséquences :**
   - Le formulaire public doit recueillir les informations nécessaires pour enregistrer la demande et permettre à ZEYNA de recontacter le demandeur.
   - Une demande créée sans compte doit pouvoir exister indépendamment d'un compte étudiant, tout en conservant une référence unique.
   - Le système doit empêcher qu'une personne accède à une demande qui ne lui appartient pas au moyen de la seule connaissance d'une référence publique.
-  - Le rattachement doit être déclenché après vérification d'identité et être traçable (date, compte associé et opération réalisée).
+  - Le rattachement doit être déclenché après validation du code envoyé à l'adresse e-mail et être traçable (date, compte associé et opération réalisée).
   - L'inscription ultérieure ne doit pas obliger le visiteur à soumettre une seconde demande pour le même logement.
-- **Points non tranchés :** Les justificatifs et le mécanisme de vérification (par exemple téléphone, e-mail ou vérification assistée par ZEYNA), la gestion des coordonnées modifiées et le traitement des demandes dont le rattachement échoue restent à spécifier.
+- **Évolution :** le mécanisme de vérification de l'adresse e-mail est décidé dans `DEC-005`. La gestion des coordonnées modifiées et le traitement des demandes dont le rattachement échoue restent à spécifier.
+
+
+## DEC-005 — Vérification de l'adresse e-mail pour le rattachement d'une demande
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La décision `DEC-004` autorise un visiteur à soumettre une demande de visite sans compte, puis à la rattacher à son compte étudiant après vérification. Le mécanisme de vérification devait être choisi.
+- **Décision :**
+  - Le visiteur doit renseigner une adresse e-mail dans sa demande de visite.
+  - Lorsqu'il crée ultérieurement son compte étudiant avec la même adresse e-mail que celle fournie dans la demande, la plateforme lui envoie un code de vérification à cette adresse.
+  - Le rattachement automatique de la demande au compte étudiant n'a lieu qu'après saisie et validation correcte du code.
+  - La seule connaissance de la référence publique de la demande ou la simple saisie de l'adresse e-mail ne suffit pas à autoriser le rattachement.
+  - Cette vérification établit que le demandeur contrôle l'adresse e-mail utilisée ; elle ne constitue pas, à elle seule, une vérification de son identité civile.
+- **Conséquences :**
+  - L'adresse e-mail devient obligatoire dans le formulaire public de demande de visite.
+  - Le compte étudiant doit utiliser la même adresse e-mail que celle enregistrée sur la demande pour bénéficier du rattachement automatique selon ce mécanisme.
+  - Une demande ne doit jamais être rattachée avant la validation du code.
+  - Le résultat de la vérification et l'opération de rattachement doivent être traçables. Le code lui-même ne doit pas être conservé en clair dans les journaux.
+- **Évolution :** la durée de validité du code est fixée à cinq minutes par `DEC-006`. Le nombre maximal de tentatives, les règles de renvoi et de limitation, la conduite à tenir en cas d'adresse inaccessible ou modifiée et le traitement de plusieurs demandes non rattachées associées à une même adresse restent à spécifier.
+
+
+## DEC-006 — Durée de validité du code de vérification par e-mail
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le mécanisme de rattachement défini par `DEC-005` nécessite une durée de validité limitée pour le code envoyé à l'adresse e-mail utilisée lors de la demande de visite.
+- **Décision :** Chaque code de vérification envoyé par e-mail est valable pendant **cinq minutes** à compter de son émission. Passé ce délai, le code est expiré et ne peut plus autoriser le rattachement de la demande au compte étudiant.
+- **Conséquences :**
+  - La plateforme doit enregistrer l'heure d'émission du code et contrôler son expiration côté serveur.
+  - Un code expiré doit être refusé, même si sa valeur est correcte.
+  - Le demandeur doit pouvoir engager une nouvelle demande de code selon des règles de renvoi et de limitation qui restent à définir.
+  - L'expiration ne doit pas supprimer la demande de visite ; elle bloque uniquement le rattachement tant qu'un code valide n'a pas été vérifié.
+- **Évolution :** le nombre maximal de tentatives par code est fixé à cinq par `DEC-007`. Le délai et la fréquence de renvoi, les mécanismes de limitation anti-abus, la durée de conservation des traces de vérification et le traitement des demandes multiples ou des changements d'adresse restent à spécifier.
+
+
+## DEC-007 — Nombre maximal de tentatives de saisie d'un code e-mail
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le code de vérification par e-mail défini par `DEC-005` et limité à cinq minutes par `DEC-006` doit également être protégé contre les essais répétés.
+- **Décision :** Chaque code envoyé par e-mail autorise au maximum **cinq tentatives de saisie**. Une tentative correspond à la soumission d'une valeur de code pour vérification. Dès la cinquième saisie incorrecte, le code concerné est invalidé et toute tentative ultérieure avec ce même code est refusée.
+- **Conséquences :**
+  - Le compteur de tentatives est associé à chaque code émis.
+  - Une saisie correcte avant invalidation permet de valider l'adresse e-mail et de poursuivre le rattachement.
+  - Après cinq saisies incorrectes, le demandeur doit obtenir un nouveau code ; l'ancien code ne peut plus être utilisé, même s'il n'a pas encore atteint sa limite de cinq minutes.
+  - L'invalidation du code ne supprime pas la demande de visite et ne bloque pas à elle seule le compte étudiant. Les règles de renvoi et de limitation des nouvelles émissions restent à spécifier.
+- **Évolution :** les règles de renvoi et de protection contre les demandes automatisées sont fixées par `DEC-008` et `DEC-009`. La durée de conservation des traces, le traitement des adresses inaccessibles ou modifiées et des demandes multiples restent à préciser.
+
+
+## DEC-008 — Renvoi des codes et protection contre les demandes automatisées
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Les décisions `DEC-005`, `DEC-006` et `DEC-007` définissent l'envoi d'un code e-mail, sa validité de cinq minutes et les cinq tentatives de saisie autorisées. Il fallait encadrer les renvois et limiter les abus automatisés.
+- **Décision — limites par adresse e-mail :**
+  - Un délai minimal de **60 secondes** doit séparer deux émissions de code vers une même adresse.
+  - La plateforme peut émettre au maximum **trois codes sur une fenêtre glissante de 15 minutes** pour une même adresse e-mail. Lorsque cette limite est atteinte, toute nouvelle émission vers cette adresse est bloquée pendant **30 minutes** à compter de l'atteinte du seuil.
+  - La plateforme peut émettre au maximum **dix codes sur une fenêtre glissante de 24 heures** pour une même adresse e-mail. Lorsque cette limite est atteinte, aucune nouvelle émission n'est autorisée tant qu'une émission antérieure n'est pas sortie de cette fenêtre.
+  - Toute nouvelle émission autorisée invalide immédiatement le code précédemment actif pour cette adresse et ce parcours de vérification.
+- **Décision — protection contre l'automatisation et confidentialité :**
+  - La plateforme détecte les demandes répétées provenant d'une même adresse IP et peut utiliser ce signal pour renforcer les contrôles.
+  - Un CAPTCHA est déclenché lorsque le comportement observé paraît suspect ou automatisé.
+  - Des limitations temporaires peuvent être appliquées en fonction du risque ; une adresse IP partagée, notamment sur un réseau universitaire, ne doit pas faire l'objet d'un blocage permanent et systématique.
+  - Les réponses affichées ne doivent pas révéler si l'adresse e-mail est déjà associée à un compte.
+  - Les traces techniques peuvent conserver les informations nécessaires à la sécurité et à l'audit, mais les codes de vérification ne doivent jamais être enregistrés en clair dans les journaux.
+- **Conséquences :**
+  - Les fenêtres de 15 minutes et de 24 heures sont évaluées côté serveur, avec une logique glissante.
+  - Les compteurs et les invalidations doivent être appliqués de façon atomique afin d'éviter les dépassements lors de demandes concurrentes.
+  - Les réponses publiques doivent rester neutres et ne pas permettre l'énumération des comptes.
+  - Les contrôles basés sur l'adresse IP doivent tenir compte des réseaux partagés et privilégier les mesures graduées.
+- **Évolution :** les niveaux de contrôle en cas de récidive et les règles de conservation des journaux sont précisés par `DEC-010`. Les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
+
+
+## DEC-009 — Déclenchement du CAPTCHA et suspension temporaire après échec
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** `DEC-008` fixe les limites d'émission des codes par adresse e-mail et prévoit un CAPTCHA conditionnel. Le seuil initial et le traitement d'un CAPTCHA échoué doivent être explicités, en tenant compte des réseaux partagés.
+- **Décision :**
+  - Lorsqu'une même adresse IP soumet **plus de cinq demandes de code en dix minutes** à destination de plusieurs adresses e-mail différentes, un CAPTCHA est déclenché pour les demandes suivantes concernées.
+  - Le seuil est évalué sur une fenêtre glissante de dix minutes. « Plus de cinq » signifie que le déclenchement intervient à partir de la sixième demande répondant à ce critère.
+  - Si le CAPTCHA échoue, les demandes de code sont suspendues pendant **quinze minutes pour la session concernée**.
+  - La suspension de quinze minutes s'applique à la session concernée, et non automatiquement à toutes les personnes partageant la même adresse IP.
+  - En cas de répétition de comportements suspects, la plateforme renforce progressivement les contrôles. Les mesures supplémentaires doivent rester graduées et proportionnées au risque.
+  - Une adresse IP partagée, notamment celle d'un réseau universitaire, ne doit pas faire l'objet d'un blocage permanent et systématique sur le seul fondement de son partage.
+- **Conséquences :**
+  - Le comptage des demandes par IP et par fenêtre glissante doit être réalisé côté serveur.
+  - Le contrôle doit prendre en compte la diversité des adresses e-mail ciblées afin de ne pas assimiler un usage normal multi-utilisateur à une automatisation certaine.
+  - L'état de suspension de quinze minutes est associé à la session qui a échoué au CAPTCHA ; une autre session utilisant la même IP n'est pas automatiquement suspendue par cette seule règle.
+  - Les événements de déclenchement, de réussite ou d'échec du CAPTCHA et de suspension doivent être journalisés sans conserver les codes de vérification en clair.
+- **Évolution :** les délais de suspension et la conservation des journaux de sécurité sont fixés par `DEC-010`. Les critères techniques permettant d'identifier un comportement suspect persistant, la durée exacte des contrôles renforcés en cas de récidive au-delà des règles prévues par `DEC-010`, ainsi que les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
+
+
+## DEC-010 — Renforcement après échecs répétés et conservation des journaux de sécurité
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** `DEC-009` définit le déclenchement initial du CAPTCHA et une suspension de quinze minutes après un échec. Des règles complémentaires sont nécessaires pour les récidives et la conservation des traces techniques de sécurité.
+- **Décision — récidive des échecs CAPTCHA :**
+  - Lorsqu'une session échoue une deuxième fois à un CAPTCHA dans une fenêtre glissante de 24 heures, les demandes de code depuis cette session sont suspendues pendant **une heure**.
+  - Cette suspension d'une heure remplace, pour cet événement, la suspension initiale de quinze minutes ; elle ne s'ajoute pas à celle-ci.
+  - En présence d'un comportement suspect persistant, les demandes de code suivantes de la session concernée doivent systématiquement passer par un CAPTCHA pendant **24 heures**.
+  - Les seuils techniques permettant de caractériser un comportement suspect persistant doivent être documentés et rester proportionnés au risque. Le simple partage d'une adresse IP, notamment sur un réseau universitaire, ne suffit pas à justifier un blocage permanent ou collectif.
+- **Décision — journaux de sécurité :**
+  - Les journaux de sécurité sont conservés pendant **90 jours**.
+  - Ils peuvent contenir la date et l'heure de l'événement, le type de tentative, le résultat du CAPTCHA et des identifiants techniques pseudonymisés nécessaires à la sécurité.
+  - Les codes de vérification ne doivent jamais être enregistrés en clair dans les journaux.
+  - L'accès aux journaux est réservé aux membres ZEYNA expressément autorisés pour les opérations de sécurité, de support ou d'audit.
+  - La suppression des journaux est automatisée à l'expiration des 90 jours, sous réserve des obligations légales ou réglementaires de conservation qui devront être vérifiées avant mise en production.
+- **Conséquences :**
+  - Le suivi des échecs CAPTCHA doit permettre de détecter un deuxième échec dans une fenêtre glissante de 24 heures pour une même session.
+  - Les suspensions et l'exigence de CAPTCHA systématique sont appliquées côté serveur et associées à la session concernée.
+  - Les journaux doivent être protégés contre les accès non autorisés et ne contenir que les identifiants techniques pseudonymisés nécessaires.
+  - Une politique de purge automatique doit supprimer les journaux à l'échéance, sauf conservation légalement requise et dûment encadrée.
+- **Points non tranchés :** Les critères précis du comportement suspect persistant, les rôles ZEYNA autorisés à consulter les journaux et les obligations légales/réglementaires applicables au délai de conservation doivent être confirmés avant production.
+
+
+## DEC-011 — Vérification du droit du bailleur à proposer un logement
+
+- **Date :** 21 décembre 2026
+- **Statut :** Principe accepté — justificatifs et contrôle juridique à préciser
+- **Décideur :** Porteur du projet
+- **Contexte :** Le processus de publication doit éviter qu'une personne propose un logement sans être propriétaire, sans détenir un droit permettant sa mise en location ou sans être autorisée par la personne qui détient ce droit. Le point était suivi dans OPEN-016.
+- **Décision :**
+  - Avant la publication d'une annonce, ZEYNA vérifie que le bailleur est dans l'une des situations suivantes : **propriétaire du logement** ; **titulaire d'un droit dont la portée permet de proposer le logement à la location** ; ou **représentant du propriétaire ou du titulaire de ce droit, muni d'un mandat écrit et vérifiable**.
+  - Le contrôle documentaire est adapté à la situation déclarée. Aucun document pris isolément n'est réputé suffisant dans tous les cas.
+  - Pour un propriétaire, ZEYNA demande une pièce d'identité et un document officiel permettant d'établir le droit de propriété sur le bien. Lorsque cela est pertinent et disponible, un état des droits réels récent peut servir à vérifier l'identité du titulaire inscrit, la désignation du bien et les charges éventuelles.
+  - Pour le titulaire d'un autre droit, ZEYNA demande une pièce d'identité et le document établissant ce droit (par exemple, selon le cas, un bail, un droit de superficie ou une autorisation d'occuper). ZEYNA doit vérifier que la portée de ce droit autorise effectivement la mise en location ; la seule présence d'un titre d'occupation ne vaut pas automatiquement autorisation de louer ou de sous-louer.
+  - Pour un représentant, ZEYNA demande sa pièce d'identité, la preuve du droit détenu par la personne qu'il représente et un mandat écrit, signé et vérifiable. Le mandat doit identifier les parties et le logement, préciser sa durée et autoriser explicitement les actes nécessaires à la proposition du logement (notamment sa publicité, l'organisation des visites et la mise en location).
+  - Si le dossier est incomplet, ZEYNA peut demander des pièces complémentaires. Si le droit ou le mandat ne peut pas être vérifié, ou ne permet pas de proposer le logement à la location, l'annonce ne peut pas être publiée. Les situations complexes ou contradictoires (notamment indivision, succession ou désaccord entre ayants droit) sont soumises à un examen humain renforcé.
+- **Conséquences :**
+  - La vérification du droit à proposer le logement devient un contrôle obligatoire du dossier avant publication.
+  - Le résultat du contrôle, la catégorie de justificatif examinée, la date et l'auteur de la vérification doivent être traçables dans le dossier d'annonce.
+  - Les écrans et les règles de publication doivent distinguer le propriétaire, le titulaire d'un autre droit et le représentant mandaté.
+  - Les pièces exactes acceptées, les modalités de vérification auprès des autorités ou émetteurs, les règles applicables aux cas particuliers et la durée de conservation des documents doivent être confirmées dans le cadre d'une revue juridique et de protection des données avant la mise en production.
+- **Points restant à préciser :** La liste exhaustive des justificatifs recevables selon chaque situation, les conditions de validité et d'actualité des pièces, les contrôles applicables aux indivisions et successions, ainsi que les obligations de conservation et de protection des documents.
+
+
+## DEC-012 — Délais cibles de modération des annonces
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le processus de dépôt et de publication d'une annonce nécessite des délais de traitement visibles pour le bailleur, des mécanismes de relance internes et une règle explicite en cas de retard. Le sujet était suivi dans OPEN-017.
+- **Décision :**
+  - **Confirmation du dépôt :** le système envoie une confirmation automatique dès la soumission de l'annonce.
+  - **Première prise en charge :** un membre de l'équipe ZEYNA doit prendre en charge le dossier dans un délai maximal d'**un jour ouvrable** après son dépôt.
+  - **Décision de modération :** lorsque le dossier est complet, ZEYNA vise une décision dans un délai maximal de **deux jours ouvrables** à compter de la réception du dossier complet.
+  - **Nouvelle vérification après correction :** après réception de l'annonce corrigée et resoumise par le bailleur, ZEYNA vise une nouvelle décision dans un délai maximal de **deux jours ouvrables**.
+  - **Dossier incomplet ou vérification externe :** lorsque des justificatifs ou informations manquent, ou qu'une vérification externe est nécessaire, le bailleur en est informé. Le délai de décision est suspendu pendant l'attente des éléments ou du résultat externe, puis reprend à leur réception. Le dossier ne doit jamais rester silencieusement bloqué.
+  - **Relance interne :** si le dossier n'a pas été pris en charge dans le délai d'un jour ouvrable, une relance est adressée à l'équipe ZEYNA.
+  - **Escalade :** si aucune décision n'a été prise après deux jours ouvrables alors que le dossier est complet et que le délai de traitement court, le dossier est signalé au responsable de la modération.
+  - **Absence d'approbation automatique :** le dépassement d'un délai ne déclenche jamais automatiquement la publication. Toutes les vérifications obligatoires et une décision explicite de ZEYNA restent nécessaires.
+- **Conséquences :**
+  - Le système doit enregistrer les dates de soumission, de prise en charge, de réception des éléments complémentaires, de reprise du délai et de décision.
+  - Le bailleur doit pouvoir connaître l'état de traitement de son annonce et être informé d'un retard ou d'une attente liée à des éléments manquants ou à une vérification externe.
+  - Les relances et escalades doivent être suivies dans le back-office et rester traçables.
+  - Le calcul opérationnel des jours ouvrables (notamment le calendrier de référence et les jours fériés applicables) devra être précisé avant la mise en production.
+- **Points restant à préciser :** Les règles de calendrier et d'horodatage des jours ouvrables, les canaux exacts de notification des retards et le niveau de détail du suivi affiché au bailleur.
+
+
+## DEC-013 — Exigences techniques et qualité des photos d'une annonce
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le dépôt d'annonce exige au moins trois photos du logement. Les limites techniques d'envoi, les critères minimaux de qualité et le traitement automatique des images devaient être définis. Le sujet était suivi dans OPEN-018.
+- **Décision — nombre et organisation :**
+  - Une annonce doit comporter au minimum **trois photos conformes** et peut en comporter au maximum **quinze**.
+  - La première photo de la galerie est la photo principale.
+  - Le bailleur peut réorganiser les photos et supprimer ou remplacer une photo avant la soumission.
+- **Décision — formats et poids :**
+  - Les formats acceptés à l'envoi sont **JPEG/JPG et PNG**.
+  - Chaque fichier ne doit pas dépasser **8 Mo**.
+  - Les fichiers SVG, GIF animés et tout fichier qui n'est pas une image valide dans un format autorisé sont refusés.
+  - Le format réel du fichier doit être vérifié ; l'extension ou le type MIME déclaré par le client ne suffit pas à lui seul.
+- **Décision — dimensions et qualité :**
+  - Les dimensions minimales sont de **1 000 pixels sur le grand côté et 700 pixels sur le petit côté**.
+  - Les photos doivent être nettes, suffisamment lumineuses et ne pas être excessivement compressées ou pixélisées.
+  - Les photos floues, trop sombres, trompeuses, sans rapport avec le logement, les captures d'écran et les collages ne sont pas conformes.
+- **Décision — traitement automatique :**
+  - La plateforme corrige l'orientation à partir des métadonnées nécessaires au traitement, puis supprime les métadonnées personnelles, notamment les coordonnées GPS, des versions conservées et diffusées.
+  - Elle génère des versions optimisées pour les usages ordinateur, tablette et mobile ainsi que des miniatures pour les listes d'annonces.
+  - Les formats WebP ou AVIF peuvent être produits pour la diffusion, avec un format de secours adapté lorsque nécessaire.
+  - Le traitement automatique peut redimensionner, réencoder, compresser raisonnablement et corriger l'orientation, mais ne doit pas modifier le contenu représenté du logement.
+- **Décision — fidélité et modération :**
+  - Les photos doivent représenter fidèlement le logement réel.
+  - Il est interdit d'ajouter ou de supprimer artificiellement des éléments, de créer du mobilier fictif, de masquer des défauts ou de modifier les caractéristiques du logement d'une manière susceptible d'induire l'étudiant en erreur.
+  - ZEYNA vérifie la conformité des photos avant publication. Elle peut les accepter, demander leur remplacement ou refuser les images trompeuses, hors sujet ou portant atteinte à la vie privée.
+  - Une annonce ne peut pas être publiée tant qu'elle ne comporte pas au moins trois photos conformes.
+- **Conséquences :**
+  - Le formulaire et l'API doivent faire respecter les limites de nombre, de format, de poids et de dimensions côté serveur.
+  - Le stockage et la diffusion doivent utiliser des variantes optimisées afin de limiter les temps de chargement sur mobile.
+  - Le contrôle qualité des photos devient une vérification obligatoire de la modération.
+  - Les règles de traitement doivent préserver la fidélité du contenu et éviter la diffusion de métadonnées personnelles inutiles.
+- **Points restant à préciser :** Les formats et niveaux de compression finaux des variantes de diffusion, les profils précis de redimensionnement et les modalités d'échantillonnage/modération des photos restent à définir lors de la conception technique. Ces précisions ne modifient pas les limites fonctionnelles décidées ci-dessus.
+
+ 
+## DEC-014 — Méthode de contrôle du loyer et de la caution
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — application réglementaire de la caution à sécuriser juridiquement
+- **Décideur :** Porteur du projet
+- **Contexte :** Le contrôle de cohérence du loyer demandé par le bailleur et de la caution devait être défini, sans appliquer un tarif uniforme à des logements différents. Le sujet était suivi dans OPEN-019.
+- **Décision — référentiel de comparaison des loyers :**
+  - ZEYNA constitue un référentiel à partir de logements réellement comparables, en privilégiant les loyers effectivement pratiqués et les annonces vérifiées par ZEYNA.
+  - Les annonces publiques d'autres plateformes et les informations de courtiers ou d'acteurs locaux peuvent compléter le référentiel, mais restent des sources indicatives à vérifier.
+  - Les références doivent être rapprochées selon la catégorie du logement (chambre, studio, appartement), le quartier, la distance à l'UGB, la superficie, le caractère meublé, les équipements, les sanitaires, les charges et prestations incluses ainsi que l'état général du logement.
+  - Les doublons, annonces expirées et logements dont la disponibilité n'est plus confirmée doivent être écartés.
+  - La priorité est donnée aux données datant des **90 derniers jours**.
+  - Un repère statistique ne peut être calculé que si au moins **cinq logements suffisamment comparables** sont disponibles. Un échantillon de **huit à dix références** est recherché lorsque les données le permettent.
+  - La **médiane** est utilisée comme repère central afin de limiter l'influence des valeurs extrêmes. Elle ne constitue ni un prix obligatoire ni un plafond de loyer.
+  - Lorsque moins de cinq références fiables sont disponibles, ZEYNA ne produit pas de médiane présentée comme fiable : le contrôle est réalisé manuellement et l'incertitude est documentée.
+- **Décision — seuils d'alerte sur le loyer :**
+  - Jusqu'à **25 % au-dessus de la médiane**, le dossier suit le contrôle ordinaire.
+  - Au-delà de **25 %** et jusqu'à **40 % au-dessus de la médiane**, une alerte est présentée au modérateur et une justification peut être demandée au bailleur.
+  - Au-delà de **40 % au-dessus de la médiane**, une vérification renforcée et une validation humaine sont requises.
+  - Ces seuils sont des seuils internes d'aide à la modération ; ils ne constituent pas des plafonds légaux.
+  - Un écart ne provoque jamais à lui seul un refus automatique. Le modérateur examine les caractéristiques particulières du logement et les justificatifs ou explications fournis (surface, emplacement, équipements, état, prestations, etc.).
+- **Décision — séparation de la marge ZEYNA :**
+  - Le contrôle du marché porte sur le **loyer demandé par le bailleur avant ajout de la marge ZEYNA**.
+  - La marge et le prix final affiché à l'étudiant sont contrôlés séparément conformément à DEC-003.
+- **Décision — contrôle distinct de la caution :**
+  - La caution n'est pas calculée à partir de la médiane des loyers comparables. Elle fait l'objet d'un contrôle distinct, tenant compte du montant du loyer et du régime juridique applicable au bail concerné.
+  - Le décret sénégalais n° 2023-382 du 24 février 2023 prévoit, pour les baux d'habitation dont le loyer mensuel est inférieur ou égal à **500 000 FCFA**, que la caution ne peut dépasser l'équivalent de **deux mois de loyer** ; seul l'équivalent d'un mois est payable à l'entrée en jouissance et le reliquat est étalé sur les douze mois suivants, à raison d'un douzième par mois.
+  - Pour les autres situations, notamment les loyers supérieurs à 500 000 FCFA, ZEYNA ne doit pas supposer que le régime est identique ou que la caution est libre. Le décret n° 77-527 du 23 juin 1977, notamment son article 7 relatif au cautionnement et aux loyers versés d'avance à titre de garantie, et ses modifications doivent être examinés conjointement avec le décret n° 2023-382.
+  - Les règles applicables à chaque catégorie de bail et leur articulation doivent faire l'objet d'une validation juridique avant toute automatisation ou activation des flux de caution.
+- **Décision — traçabilité du contrôle :**
+  - Pour chaque contrôle de loyer, ZEYNA conserve le loyer demandé avant marge, la médiane de référence si elle est calculable, le nombre et la date des références, les critères de comparabilité, l'écart calculé, les justifications éventuelles ainsi que l'auteur, la date et le résultat de la décision humaine.
+  - Pour la caution, ZEYNA conserve le montant demandé, le loyer de référence, le régime de contrôle appliqué, les éventuelles alertes et la décision du modérateur.
+- **Conséquences :**
+  - Le back-office doit distinguer le contrôle du loyer bailleur, le calcul de la marge ZEYNA et le prix final affiché à l'étudiant.
+  - Le référentiel de comparaison doit être daté, traçable et actualisable ; les contrôles réalisés doivent pouvoir être expliqués.
+  - L'absence de données suffisantes déclenche un examen manuel et non une estimation présentée comme certaine.
+  - Aucune annonce ne peut être refusée sur le seul fondement d'un écart statistique de loyer.
+  - Le contrôle de la caution doit être isolé du contrôle statistique du loyer et respecter le régime juridique applicable au bail concerné.
+- **Points restant à préciser :** La méthode opérationnelle de collecte et de dédoublonnage des données, la gouvernance et la fréquence de mise à jour du référentiel, les critères de comparabilité pondérés, les règles de traitement d'un loyer anormalement bas et la validation juridique détaillée des régimes de caution, notamment au-delà de 500 000 FCFA.
+
+
+## DEC-015 — Versionnement des annonces, corrections et refus
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — règles de cycle de vie et de versionnement
+- **Décideur :** Porteur du projet
+- **Contexte :** Le processus de modération devait distinguer une annonce qui peut être corrigée d'une annonce refusée, tout en conservant la traçabilité des informations soumises et des décisions de ZEYNA. Le sujet était suivi dans OPEN-020.
+- **Décision — correction et nouvelle soumission :**
+  - Lorsqu'une correction est demandée, l'annonce conserve son identifiant métier initial.
+  - L'annonce passe à l'état **« À corriger »** et reste hors du catalogue public jusqu'à une nouvelle soumission et une décision favorable de ZEYNA.
+  - Le bailleur modifie l'annonce existante. Chaque nouvelle soumission crée une **nouvelle version immuable** du dossier, rattachée au même identifiant d'annonce.
+  - Les versions précédentes ne sont pas écrasées. La nouvelle vérification porte sur la version resoumise et sur les éléments concernés ; les contrôles obligatoires doivent néanmoins être satisfaits avant toute publication.
+  - Le nombre maximal de cycles de correction n'est pas fixé par cette décision. Les dossiers qui n'aboutissent pas peuvent être examinés au cas par cas par ZEYNA.
+- **Décision — refus :**
+  - Le refus clôt le dossier de l'annonce concernée. Son état devient **« Refusée »** et cette annonce ne peut pas être réactivée directement ni republiée sous son identifiant initial.
+  - Le bailleur reçoit le motif du refus et, le cas échéant, les explications complémentaires.
+  - Le bailleur qui souhaite proposer à nouveau le logement doit créer une **nouvelle annonce avec un nouvel identifiant**, qui suit l'intégralité du processus de vérification.
+  - Une fonction de duplication peut faciliter la saisie en reprenant certaines informations non sensibles de l'annonce refusée. Elle crée obligatoirement un nouveau brouillon et un nouvel identifiant ; elle ne reprend ni la décision de modération, ni les validations, ni les justificatifs personnels comme éléments réputés encore valides. Toutes les vérifications sont recommencées.
+- **Décision — historique et traçabilité :**
+  - Toutes les versions soumises et les événements associés doivent être conservés dans l'historique de l'annonce, sans écrasement silencieux.
+  - L'historique comprend notamment les données de chaque version soumise, les photos et justificatifs rattachés à cette version, les demandes de correction et leurs commentaires, les refus et leurs motifs, les décisions de publication, les auteurs et dates, ainsi que les notifications et leurs traces d'envoi.
+  - Les notes internes de ZEYNA doivent être séparées des commentaires et motifs communiqués au bailleur.
+  - Les pièces et photos doivent rester rattachées à la version à laquelle elles ont été soumises afin de pouvoir reconstituer le dossier examiné lors de chaque décision.
+  - Les droits d'accès à l'historique doivent respecter les rôles autorisés et le principe du besoin d'en connaître.
+- **Conséquences :**
+  - Le modèle métier doit distinguer l'identifiant stable de l'annonce, ses versions successives et les décisions de modération portant sur une version déterminée.
+  - L'état « Refusée » est un état final du dossier correspondant ; une nouvelle proposition crée un nouvel objet annonce.
+  - Le back-office doit permettre de consulter les versions précédentes et de comparer les modifications sans les altérer.
+  - Une duplication éventuelle doit être explicitement identifiée comme une nouvelle annonce et relancer tous les contrôles.
+  - Les événements de correction, de resoumission, de refus, de publication et de notification doivent être horodatés et attribués à leur auteur.
+- **Points restant à préciser :** La durée de conservation des versions, justificatifs, photos, décisions et journaux associés ; les rôles habilités à consulter chaque catégorie d'historique ; les modalités d'archivage, d'effacement et d'exercice des droits des personnes doivent être définis dans la politique transversale de conservation et de protection des données avant production.
+
+
+## DEC-016 — Modification d'une annonce publiée et maintien de sa visibilité
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — principe de continuité sous réserve de fiabilité
+- **Décideur :** Porteur du projet
+- **Contexte :** Une modification apportée par un bailleur à une annonce déjà publiée doit être vérifiée par ZEYNA sans entraîner systématiquement sa disparition du catalogue. Il faut distinguer la version actuellement publiée de la nouvelle version en cours d'examen. Le sujet était suivi dans OPEN-021.
+- **Décision — modifications soumises à vérification :**
+  - Toute modification d'une information publique susceptible d'influencer la décision de l'étudiant déclenche une nouvelle vérification par ZEYNA.
+  - Sont notamment concernés : le loyer, la caution, l'adresse ou la localisation, le type de logement, la superficie, le nombre de pièces, le caractère meublé, les équipements et services inclus, les charges annoncées, la date de disponibilité, la description, les photos et la photo principale.
+  - Toute modification des justificatifs établissant le droit du bailleur à proposer le logement déclenche également une vérification.
+  - Les notes et commentaires purement internes à ZEYNA ne déclenchent pas, à eux seuls, une nouvelle vérification de publication ; ils restent historisés. Si ces informations révèlent un risque sérieux, les règles de retrait immédiat ci-dessous s'appliquent.
+- **Décision — version publiée et version candidate :**
+  - La modification crée une nouvelle version immuable sous le même identifiant d'annonce, conformément à DEC-015.
+  - La plateforme distingue la **dernière version publiée et validée** de la **version candidate en cours de vérification**. Le statut de traitement de la version candidate ne remplace pas le statut de publication de la version actuellement visible.
+  - Tant que la nouvelle version n'est pas approuvée, le catalogue public continue de servir exclusivement la dernière version validée, si celle-ci demeure exacte, disponible et sans risque sérieux connu.
+  - La version candidate n'est jamais visible publiquement avant la décision favorable explicite de ZEYNA.
+  - Après approbation, la nouvelle version remplace la précédente dans le catalogue. Le basculement doit être cohérent : les étudiants ne doivent pas recevoir un assemblage de champs provenant de deux versions différentes.
+  - Si la modification est refusée ou renvoyée pour correction, la version candidate n'est pas publiée. La dernière version publiée reste active si elle demeure exacte, disponible et sans risque. La version candidate, la décision et son motif restent dans l'historique. Cette règle concerne le refus d'une modification candidate et ne remet pas en cause la règle DEC-015 applicable au refus initial d'une annonce.
+- **Décision — retrait immédiat et suspension volontaire :**
+  - La dernière version publiée est retirée immédiatement du catalogue si elle est devenue inexacte, si le logement n'est plus disponible, ou si ZEYNA constate un risque sérieux relatif à la sécurité, à une fraude ou au droit de proposer le logement.
+  - Le bailleur peut également suspendre volontairement son annonce ; celle-ci est alors retirée du catalogue jusqu'à une nouvelle demande de remise en ligne et aux contrôles requis.
+  - Le retrait et sa cause sont horodatés et historisés. Le bailleur est informé du retrait, sauf restriction nécessaire à une investigation ou à la sécurité.
+- **Décision — délais :**
+  - La nouvelle vérification suit les délais cibles de **deux jours ouvrables** après réception d'un dossier complet, conformément à DEC-012.
+  - Une demande de pièces complémentaires ou une vérification externe suspend le délai dans les conditions prévues par DEC-012.
+  - Un dépassement du délai ne déclenche jamais la publication automatique de la version candidate.
+- **Conséquences :**
+  - Le modèle de données et les API doivent distinguer l'identifiant de l'annonce, la version actuellement publiée, la version candidate et l'état de modération de cette dernière.
+  - Le catalogue public ne doit exposer que la version publiée et validée, jamais la version candidate.
+  - Le back-office doit permettre de comparer la version publiée et la version candidate, de connaître les champs modifiés et de décider de l'approbation, de la correction ou du refus de la candidate.
+  - Les opérations de publication, de retrait et de suspension doivent conserver leur auteur, leur date et leur motif.
+  - L'historique de versions prévu par DEC-015 doit permettre de reconstituer les versions publiées, les candidates, les décisions et les périodes de visibilité.
+- **Points restant à préciser :** La classification exhaustive des attributs purement techniques ou internes, les détails d'interface pour distinguer l'état de l'annonce et celui de la version candidate, ainsi que les transitions techniques de retrait, de suspension et de remise en ligne devront être définis dans la conception fonctionnelle et technique.
+
+
+## DEC-017 — Validation globale du processus métier de publication des annonces
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — référence fonctionnelle globale
+- **Décideur :** Porteur du projet
+- **Contexte :** Les règles de dépôt, de vérification, de modération, de publication, de correction, de refus et de modification des annonces ont été consolidées dans la spécification `SPEC-ANN-001`. Une validation globale était nécessaire avant de poursuivre vers les modèles de données et les contrats d'API.
+- **Décision :** Le processus métier décrit dans [`processus-publication-annonce.md`](../02-specifications/processus-publication-annonce.md), version **0.8**, est validé comme référence fonctionnelle pour la suite du projet.
+- **Périmètre de la validation :**
+  - Le cycle de dépôt, de soumission et de contrôle d'une annonce par ZEYNA.
+  - Les décisions de publication, de demande de correction et de refus initial, conformément à DEC-015.
+  - La création de versions immuables, le maintien de l'identifiant lors des corrections et l'utilisation d'un nouvel identifiant après un refus initial.
+  - La modification d'une annonce publiée par version candidate, le maintien de la dernière version approuvée lorsqu'elle reste fiable et le retrait immédiat en cas d'inexactitude, d'indisponibilité ou de risque sérieux, conformément à DEC-016.
+  - Les principes de contrôle du droit à proposer le logement, des délais de modération, des photos, des loyers et des cautions, tels que définis par DEC-011 à DEC-014.
+- **Réserves :** cette validation porte sur les règles métier et leur cohérence d'ensemble. Elle ne clôt pas les précisions recensées dans OPEN-016 à OPEN-021, qui doivent être arbitrées ou explicitement reportées selon leur criticité avant la mise en production. Elle ne vaut pas validation du MCD, des contrats OpenAPI, de l'architecture technique détaillée, des habilitations finales ni des modalités juridiques et opérationnelles des flux financiers.
+- **Conséquences :** la spécification `SPEC-ANN-001` devient la référence fonctionnelle pour la modélisation et la conception technique. Les règles validées doivent être reprises sans contradiction dans le MCD, les contrats d'API, les parcours d'interface et les tests d'acceptation ; les points encore ouverts restent tracés dans le registre des arbitrages.
+
+
+## DEC-018 — Séparation entre demande de visite et demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le périmètre des démarches permettant à un étudiant de passer d'une visite à une éventuelle location devait être clarifié (`OPEN-001` et `VIS-OPEN-08`). Il fallait éviter de confondre une demande de visite, l'expression d'un intérêt et une démarche explicite de location.
+- **Décision :**
+  - La demande de visite et la demande de location sont deux processus métier distincts.
+  - Une visite effectuée ou un retour positif de l'étudiant ne crée jamais automatiquement une demande de location.
+  - Après la visite, l'étudiant qui souhaite poursuivre doit engager explicitement une demande de location selon le parcours qui sera spécifié séparément.
+  - La demande de location possède sa propre référence, son propre cycle de vie et ses propres décisions. Elle est liée au logement concerné et peut référencer la demande de visite à l'origine de la démarche.
+  - Le retour post-visite reste une information propre au processus de visite ; il ne vaut ni demande de location ni acceptation du bailleur.
+  - Les échanges liés à la demande de location restent soumis à la médiation obligatoire de ZEYNA prévue par `DEC-002`.
+- **Conséquences :**
+  - Le processus de visite se termine indépendamment de l'ouverture et du traitement d'une demande de location.
+  - Le modèle de données devra distinguer les objets « demande de visite » et « demande de location », avec des identifiants et des statuts propres. Le lien éventuel entre les deux devra être explicite et traçable.
+  - Le parcours étudiant devra proposer une action explicite pour initier une demande de location après une visite, sans conversion automatique du dossier de visite.
+  - Le processus de demande de location devra être spécifié avant la validation définitive du MCD et des contrats OpenAPI.
+- **Points restant à préciser :** Les critères d'éligibilité au dépôt d'une demande de location, les informations et justificatifs demandés, les étapes de traitement par ZEYNA et le bailleur, les motifs de décision, les délais, les règles de priorité ou de doublon et le passage éventuel au contrat de location restent à définir dans une spécification dédiée.
+
+
+## DEC-019 — Validation de la structure générale du processus de demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — structure initiale uniquement
+- **Décideur :** Porteur du projet
+- **Contexte :** Après la décision DEC-018 de distinguer la demande de location de la demande de visite, une structure générale du processus de location a été proposée pour clarifier les responsabilités et les grandes étapes avant d'en détailler les règles.
+- **Décision :** La structure générale du processus `SPEC-LOC-001` est validée selon les sept étapes suivantes :
+  1. Manifestation explicite de l'intérêt par l'étudiant.
+  2. Soumission de la demande et création d'une référence unique.
+  3. Vérification initiale du dossier par ZEYNA.
+  4. Transmission du dossier au bailleur par ZEYNA.
+  5. Examen de la demande par le bailleur et réponse transmise à ZEYNA.
+  6. Communication de la décision à l'étudiant par ZEYNA, avec demande de complément si nécessaire.
+  7. En cas d'issue favorable, passage vers une étape distincte de préparation de la location.
+- **Responsabilités retenues :** l'étudiant initie la demande, suit son dossier et fournit les compléments ; ZEYNA reçoit, vérifie, transmet et assure la médiation ; le bailleur examine la demande qui lui est transmise et communique sa réponse à ZEYNA ; la plateforme enregistre la demande, son historique et les notifications prévues.
+- **Réserves :** cette validation porte uniquement sur l'enchaînement général et la répartition de responsabilités. Elle ne valide pas les conditions d'éligibilité, l'obligation d'un compte ou d'une visite préalable, les informations et justificatifs, le pouvoir de décision final, les demandes simultanées, les statuts et transitions, les délais ni les modalités contractuelles.
+- **Conséquences :** le processus est documenté dans `SPEC-LOC-001` version 0.1. Les points restant à préciser sont suivis dans `OPEN-022` à `OPEN-029`. Le MCD et les contrats OpenAPI ne doivent pas être considérés comme validés sur la seule base de cette structure initiale.

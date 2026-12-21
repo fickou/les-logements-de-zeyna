@@ -1,10 +1,10 @@
 # Processus métier — Demande et organisation d'une visite
 
 **Référence :** SPEC-VIS-001  
-**Version :** 0.2  
-**Statut :** Brouillon de spécification — règle d'accès sans compte validée ; autres règles à valider  
+**Version :** 0.9
+**Statut :** Brouillon de spécification — soumission sans compte, rattachement par code e-mail et séparation avec la demande de location validés ; autres règles à valider  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003 et DEC-004
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010 et DEC-018
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
 
@@ -58,7 +58,7 @@ Avant qu'une demande puisse être transmise au bailleur, les conditions suivante
 4. ZEYNA dispose d'un moyen de recontacter le demandeur.
 5. Le bailleur associé au logement dispose d'un compte ou d'un dossier exploitable par l'équipe ZEYNA.
 6. Le demandeur peut être non connecté au moment de la soumission ; la création préalable d'un compte étudiant n'est pas exigée (DEC-004).
-7. Si le demandeur crée ensuite un compte étudiant, la demande ne lui est rattachée qu'après vérification de son identité. La méthode de cette vérification reste à spécifier.
+7. Si le demandeur crée ensuite un compte étudiant, il doit utiliser la même adresse e-mail que celle fournie dans la demande. La plateforme envoie un code à cette adresse ; le rattachement n'est effectué qu'après validation du code (DEC-005). Cette vérification confirme le contrôle de l'adresse e-mail, pas l'identité civile du demandeur.
 
 Les règles de refus automatique, de doublon et de nombre maximal de demandes actives ne sont pas encore décidées.
 
@@ -70,16 +70,38 @@ Les règles de refus automatique, de doublon et de nombre maximal de demandes ac
 | Logement concerné | Obligatoire | Référence vers le logement demandé. |
 | Nom du demandeur | À confirmer | Le formulaire public observé demande un nom. |
 | Téléphone | Obligatoire en pratique, à confirmer | Moyen de contact opérationnel pour ZEYNA. |
-| Adresse e-mail | À confirmer | Présente dans le parcours de compte, pas explicitement obligatoire dans le formulaire public observé. |
+| Adresse e-mail | Obligatoire | Adresse utilisée pour envoyer le code de vérification avant le rattachement ultérieur au compte étudiant (DEC-005). |
 | Message / précision | Facultatif selon la maquette | Précisions utiles à l'équipe ZEYNA. |
 | Créneaux souhaités | À arbitrer | La maquette montre une proposition de créneau après le retour du bailleur ; la saisie de préférences dès la demande n'est pas établie. |
 | Date de création | Obligatoire | Horodatage système. |
-| Compte étudiant lié | Non requis à la soumission | Si le visiteur crée ensuite un compte étudiant, la demande est automatiquement rattachée après vérification de son identité (DEC-004). |
-| Vérification d'identité | Requise avant rattachement | Le mécanisme, les justificatifs et le traitement des échecs restent à spécifier. |
+| Compte étudiant lié | Non requis à la soumission | Si le visiteur crée ensuite un compte étudiant avec la même adresse e-mail, la demande est rattachée après validation du code envoyé à cette adresse (DEC-004 et DEC-005). |
+| Vérification de l'adresse e-mail | Requise avant rattachement | Un code envoyé à l'adresse enregistrée dans la demande doit être validé. Il prouve le contrôle de cette adresse, pas l'identité civile (DEC-005). Il est valable cinq minutes et autorise au maximum cinq tentatives (DEC-006 et DEC-007). Les règles d'émission et de renvoi sont définies par DEC-008. |
 
-## 4. Parcours nominal proposé
+## 3.3 Émission, vérification et renvoi des codes e-mail
 
-Le parcours ci-dessous combine les règles validées et les propositions de fonctionnement cohérentes avec Figma. La possibilité de soumettre une demande sans compte et son rattachement ultérieur après vérification d'identité sont validés par DEC-004 ; les autres points non confirmés sont signalés en section 8.
+Les règles suivantes s'appliquent au code utilisé pour rattacher une demande de visite à un compte étudiant (DEC-005 à DEC-008) :
+
+| Règle | Valeur / comportement |
+|---|---|
+| Validité d'un code | Cinq minutes à compter de son émission (DEC-006). |
+| Tentatives de saisie | Cinq tentatives maximum par code ; après cinq saisies incorrectes, le code est invalidé (DEC-007). |
+| Délai minimal entre deux émissions | 60 secondes pour une même adresse e-mail. |
+| Limite à court terme | Trois codes maximum sur une fenêtre glissante de 15 minutes pour une même adresse ; après atteinte du seuil, les émissions sont bloquées pendant 30 minutes. |
+| Limite quotidienne glissante | Dix codes maximum sur une fenêtre glissante de 24 heures pour une même adresse ; les émissions reprennent lorsqu'un code antérieur sort de la fenêtre. |
+| Remplacement du code | Toute nouvelle émission autorisée invalide immédiatement le code précédemment actif pour cette adresse et ce parcours. |
+| Détection d'abus | Si une même IP soumet plus de cinq demandes de code en dix minutes vers plusieurs adresses e-mail différentes, un CAPTCHA est déclenché pour les demandes suivantes concernées (DEC-009). |
+| Échec du CAPTCHA | Les demandes de code sont suspendues pendant quinze minutes pour la session concernée, et non pour toutes les sessions partageant l'IP (DEC-009). |
+| Récidive | Après un deuxième échec du CAPTCHA dans une fenêtre glissante de 24 heures, suspension des demandes de code pendant une heure pour la session concernée. En cas de comportement suspect persistant, CAPTCHA systématique sur les demandes suivantes de cette session pendant 24 heures (DEC-010). |
+| Journaux de sécurité | Conservation pendant 90 jours ; date/heure, type de tentative, résultat CAPTCHA et identifiants techniques pseudonymisés. Accès réservé aux membres ZEYNA autorisés ; aucun code en clair. Purge automatique à 90 jours sous réserve des obligations légales à vérifier (DEC-010). |
+| Réseau partagé | Pas de blocage permanent et systématique d'une IP partagée, notamment sur un réseau universitaire. |
+| Confidentialité | Les réponses publiques ne révèlent pas si l'adresse e-mail possède déjà un compte. |
+| Journalisation | Les traces nécessaires peuvent être conservées, mais les codes ne sont jamais enregistrés en clair dans les journaux. |
+
+Les fenêtres de 15 minutes, 24 heures et dix minutes sont glissantes et les contrôles sont appliqués côté serveur. Les compteurs et l'invalidation d'un ancien code doivent être cohérents en cas de demandes simultanées. Le CAPTCHA est déclenché à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses e-mail ; après le premier échec, la session concernée est suspendue quinze minutes. Après un deuxième échec dans une fenêtre glissante de 24 heures, cette suspension passe à une heure ; un comportement suspect persistant entraîne un CAPTCHA systématique sur les demandes suivantes de la session pendant 24 heures (DEC-009 et DEC-010). Les journaux sont conservés 90 jours avec purge automatique, sous réserve des obligations légales à vérifier. Les critères techniques de récidive, la procédure de changement d'adresse et les rôles autorisés à consulter les journaux restent à spécifier.
+
+## 4. Parcours nominal proposé## 4. Parcours nominal proposé
+
+Le parcours ci-dessous combine les règles validées et les propositions de fonctionnement cohérentes avec Figma. La soumission sans compte est validée par DEC-004 ; le rattachement ultérieur après validation d'un code envoyé à l'adresse e-mail de la demande est fixé par DEC-005. Les autres points non confirmés sont signalés en section 8.
 
 ### Étape 1 — Soumission de la demande
 
@@ -89,9 +111,12 @@ Le parcours ci-dessous combine les règles validées et les propositions de fonc
 4. La plateforme vérifie les champs obligatoires et crée une demande avec une référence unique.
 5. La demande est visible par l'équipe ZEYNA dans le back-office.
 6. Une confirmation de réception est affichée au demandeur et contient la référence de suivi.
-7. Si le visiteur crée ultérieurement un compte étudiant, la plateforme rattache automatiquement la demande à ce compte après vérification de son identité. Il n'a pas à soumettre une seconde fois la même demande.
+7. Si le visiteur crée ultérieurement un compte étudiant avec la même adresse e-mail que celle indiquée dans la demande, la plateforme envoie un code de vérification à cette adresse en respectant les limites de renvoi et de protection définies par DEC-008. Ce code est valable cinq minutes à compter de son émission (DEC-006).
+8. Le visiteur saisit le code reçu. Il dispose d'au maximum cinq tentatives ; après cinq saisies incorrectes, le code est invalidé et ne peut plus être utilisé (DEC-007).
+9. Après validation correcte du code, la plateforme rattache automatiquement la demande concernée à son compte étudiant ; il n'a pas à soumettre une seconde fois la même demande.
+10. Si l'adresse e-mail du compte diffère de celle de la demande, si le code expire ou s'il est invalidé après cinq saisies incorrectes, aucun rattachement automatique n'est effectué.
 
-**Résultat attendu :** la demande est enregistrée et adressée à ZEYNA, jamais directement au bailleur. Un compte étudiant n'est pas une précondition à la soumission ; le rattachement ultérieur est conditionné à la vérification d'identité (DEC-004).
+**Résultat attendu :** la demande est enregistrée et adressée à ZEYNA, jamais directement au bailleur. Un compte étudiant n'est pas une précondition à la soumission. Le rattachement ultérieur exige la validation du code envoyé à l'adresse e-mail enregistrée sur la demande (DEC-004 et DEC-005).
 
 ### Étape 2 — Contrôle initial par ZEYNA
 
@@ -155,7 +180,7 @@ La réponse et son auteur doivent être enregistrés. Les réponses reçues par 
 3. Le retour est enregistré dans le dossier et reste accessible aux membres ZEYNA autorisés.
 4. Toute information destinée au bailleur est relayée par ZEYNA.
 
-**Point à arbitrer :** il faut confirmer si l'avis est obligatoire, facultatif, limité dans le temps, modifiable et visible par le bailleur. Ce retour ne doit pas être assimilé à une demande de location tant que OPEN-001 n'est pas tranché.
+**Point à arbitrer :** il faut confirmer si l'avis est obligatoire, facultatif, limité dans le temps, modifiable et visible par le bailleur. Conformément à DEC-018, ce retour reste propre au processus de visite : même positif, il ne constitue pas une demande de location et n'en crée pas une automatiquement. L'étudiant doit engager explicitement une demande de location distincte s'il souhaite poursuivre.
 
 ## 5. Scénarios alternatifs et exceptions
 
@@ -163,6 +188,8 @@ La réponse et son auteur doivent être enregistrés. Les réponses reçues par 
 |---|---|---|
 | Logement déjà indisponible lors du contrôle | ZEYNA ne transmet pas la demande et informe l'étudiant. | Indisponible |
 | Informations du demandeur insuffisantes | ZEYNA demande un complément à l'étudiant ; le dossier reste en attente. | À compléter (état à confirmer) |
+| Code e-mail incorrect ou expiré | Le rattachement est refusé. Après cinq saisies incorrectes, le code est invalidé (DEC-007). Le demandeur doit obtenir un nouveau code selon les règles de renvoi qui restent à définir. | Demande non rattachée |
+| Adresse e-mail du compte différente de celle de la demande | Aucun rattachement automatique n'est effectué. Une procédure de correction ou de vérification alternative reste à définir. | Demande non rattachée |
 | Bailleur ne répond pas | ZEYNA relance le bailleur ; le délai et le nombre de relances restent à définir. | En attente du bailleur |
 | Bailleur refuse la visite | ZEYNA informe l'étudiant du refus et du motif communicable. | Refusée (état à confirmer) |
 | Bailleur déclare le logement indisponible | ZEYNA informe l'étudiant et vérifie la mise à jour du catalogue. | Logement indisponible |
@@ -220,20 +247,21 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 
 ### 8.1 Règle déjà arbitrée
 
-- **VIS-OPEN-01 — Décidée par DEC-004 :** un visiteur non connecté peut soumettre une demande de visite, reçoit une référence de suivi, puis sa demande est automatiquement rattachée à son compte étudiant après création de celui-ci et vérification de son identité.
+- **VIS-OPEN-01 — Décidée par DEC-004 :** un visiteur non connecté peut soumettre une demande de visite et reçoit une référence de suivi ; sa demande peut ensuite être rattachée à son compte étudiant.
+- **VIS-OPEN-11 — Principe décidé par DEC-005 à DEC-010 :** le rattachement automatique exige la validation d'un code envoyé à l'adresse e-mail enregistrée sur la demande. Ce code est valable cinq minutes, autorise au maximum cinq tentatives et est soumis aux limites de renvoi de DEC-008. Le CAPTCHA est déclenché à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses e-mail ; après un premier échec, la session est suspendue quinze minutes et après un deuxième échec dans les 24 heures, une heure. Un comportement suspect persistant entraîne un CAPTCHA systématique sur les demandes suivantes pendant 24 heures. Les journaux de sécurité sont conservés 90 jours avec accès réservé aux membres ZEYNA autorisés et sans code en clair (DEC-009 et DEC-010). Les critères techniques de récidive, les rôles exacts et les cas d'adresse inaccessible ou modifiée restent à spécifier.
 
 ### 8.2 Questions restant ouvertes
 
 | ID proposé | Question | Pourquoi c'est nécessaire |
 |---|---|---|
-| VIS-OPEN-11 | Quelle méthode et quelles preuves permettent de vérifier l'identité du visiteur avant le rattachement de sa demande à son compte étudiant ? Comment traiter un échec de vérification ou des coordonnées modifiées ? | Sécurise le rattachement et évite qu'un compte accède à la demande d'une autre personne. |
+| VIS-OPEN-11 | Quels critères techniques définissent un comportement suspect persistant, quels rôles ZEYNA peuvent consulter les journaux et quelles obligations légales ou réglementaires de conservation doivent être vérifiées ? Les suspensions et la conservation standard de 90 jours sont décidées par DEC-009 et DEC-010. Les procédures d'adresse inaccessible/modifiée et de demandes multiples restent à définir. | Sécurité du rattachement, gouvernance des journaux, conformité et accès aux demandes | Partiellement décidé (`DEC-005` à `DEC-010`) — précisions restantes avant production |
 | VIS-OPEN-02 | La demande doit-elle inclure une ou plusieurs préférences de créneaux dès le départ, ou les créneaux sont-ils proposés uniquement après la réponse du bailleur ? | Détermine les informations de départ et les étapes de médiation. |
 | VIS-OPEN-03 | Le bailleur peut-il refuser une demande de visite sans proposer de créneau ? Quels motifs peuvent être communiqués à l'étudiant ? | Nécessaire pour les issues du processus et les notifications. |
 | VIS-OPEN-04 | Qui confirme qu'une visite a réellement eu lieu : l'étudiant, le bailleur, ZEYNA, ou une combinaison ? | Conditionne l'état « Visite effectuée » et les réclamations possibles. |
 | VIS-OPEN-05 | Quelle est la règle de délai de réponse et de relance du bailleur par ZEYNA ? | Évite les demandes bloquées sans règle opérationnelle. |
 | VIS-OPEN-06 | Quelles règles s'appliquent à une annulation par l'étudiant ou le bailleur, notamment après confirmation ? | Détermine les transitions et les notifications. |
 | VIS-OPEN-07 | Le retour post-visite est-il facultatif ou obligatoire ? Est-il visible par le bailleur ? Peut-il être modifié ? | Détermine la clôture de la demande et la confidentialité des avis. |
-| VIS-OPEN-08 | Après une visite positive, l'étudiant fait-il une demande de location distincte, ou la visite est-elle transformée en démarche de location ? | Dépend directement de OPEN-001. |
+| VIS-OPEN-08 | Après une visite positive, l'étudiant fait-il une demande de location distincte, ou la visite est-elle transformée en démarche de location ? | Décidé par DEC-018 : le processus de location est distinct et doit être spécifié séparément. |
 | VIS-OPEN-09 | Combien de demandes de visite actives un étudiant peut-il avoir pour un même logement ? Une demande peut-elle concerner plusieurs visiteurs ? | Évite les doublons et clarifie la portée d'une demande. |
 | VIS-OPEN-10 | Qui, dans l'équipe ZEYNA, peut consulter, traiter, réaffecter ou clôturer une demande ? | Dépend de la matrice des rôles internes (OPEN-010). |
 
@@ -242,7 +270,7 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 Le processus de visite sera prêt pour validation lorsque :
 
 - chaque demande peut être soumise sans compte étudiant préalable, est adressée à ZEYNA et possède une référence ;
-- après création d'un compte étudiant et vérification de l'identité, la demande préexistante est automatiquement rattachée à ce compte conformément à DEC-004 ;
+- après création d'un compte étudiant utilisant la même adresse e-mail que la demande et validation du code envoyé à cette adresse, la demande préexistante est automatiquement rattachée conformément à DEC-004 et DEC-005 ;
 - aucun message ou échange direct entre étudiant et bailleur n'est possible ;
 - chaque relais de ZEYNA est traçable ;
 - la réponse du bailleur passe par ZEYNA avant d'être montrée à l'étudiant ;
@@ -260,4 +288,4 @@ Le processus de visite sera prêt pour validation lorsque :
 
 ## 11. Suite proposée
 
-Après validation de ce processus, spécifier le processus de publication et de modération d'une annonce, puis le processus de demande de location et les processus financiers. Le MCD ne sera engagé qu'après stabilisation des processus qui déterminent les entités, leurs relations et leurs cycles de vie.
+La séparation entre visite et demande de location est décidée par `DEC-018`. La prochaine spécification métier à élaborer est celle de la demande de location : elle devra définir ses acteurs, ses préconditions, ses données, ses états, ses décisions et ses liens avec une visite et un logement. Le MCD ne sera engagé qu'après stabilisation des processus qui déterminent les entités, leurs relations et leurs cycles de vie.
