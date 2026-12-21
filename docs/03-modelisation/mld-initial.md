@@ -57,8 +57,8 @@ Les attributs descriptifs non nécessaires à la compréhension des relations (a
 | id_logement | FK → LOGEMENT.id_logement, NN | Logement présenté |
 | statut_annonce | Code, NN | État courant de l'annonce, selon le cycle d'annonce |
 | date_creation | DateHeure, NN | Date de création |
-| id_version_publique_validee | FK → VERSION_ANNONCE.id_version_annonce, NULL | Dernière version approuvée servant de référence au contenu public ; la visibilité effective dépend aussi de statut_annonce |
-| id_version_candidate | FK → VERSION_ANNONCE.id_version_annonce, NULL | Version candidate actuellement soumise à vérification, si applicable |
+| id_version_publique_validee | FK composite (id_annonce, id_version_publique_validee) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Dernière version approuvée servant de référence au contenu public ; la visibilité effective dépend aussi de statut_annonce |
+| id_version_candidate | FK composite (id_annonce, id_version_candidate) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Version candidate actuellement soumise à vérification, si applicable |
 
 Les deux références de version doivent appartenir à la même annonce. La version candidate ne peut pas être la version publique validée. Ces pointeurs distinguent la version validée de la candidate sans mélanger leurs champs (DEC-016).
 
@@ -72,7 +72,7 @@ Les deux références de version doivent appartenir à la même annonce. La vers
 | statut_version | Code, NN | État de la version |
 | date_creation | DateHeure, NN | Date de création de la version |
 
-Contrainte : unicité de (id_annonce, numero_version).
+Contraintes : unicité de (id_annonce, numero_version) et de (id_annonce, id_version_annonce), cette seconde clé candidate permettant les références composites depuis ANNONCE et EVENEMENT_ANNONCE.
 
 **PHOTO_ANNONCE**
 
@@ -82,6 +82,8 @@ Contrainte : unicité de (id_annonce, numero_version).
 | id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version à laquelle la photo est rattachée |
 | reference_media | Texte, NN | Référence du média stocké |
 | ordre_affichage | Entier logique, NULL | Ordre de présentation, si applicable |
+
+Contrainte : unicité de (id_version_annonce, id_photo) pour permettre les contrôles composites.
 
 **PIECE_JUSTIFICATIVE_VERSION_ANNONCE**
 
@@ -94,14 +96,16 @@ Contrainte : unicité de (id_annonce, numero_version).
 | date_depot | DateHeure, NN | Date de dépôt |
 | statut_piece | Code, NN | État du contrôle documentaire, valeurs à préciser |
 
+Contrainte : unicité de (id_version_annonce, id_piece_justificative) pour permettre les contrôles composites.
+
 **CONTROLE_VERSION_ANNONCE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
 | id_controle | PK, NN | Identifiant du contrôle |
 | id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version contrôlée |
-| id_photo | FK → PHOTO_ANNONCE.id_photo, NULL | Photo contrôlée, si le contrôle porte sur une photo précise |
-| id_piece_justificative | FK → PIECE_JUSTIFICATIVE_VERSION_ANNONCE.id_piece_justificative, NULL | Pièce contrôlée, si le contrôle porte sur un justificatif précis |
+| id_photo | FK composite (id_version_annonce, id_photo) → PHOTO_ANNONCE(id_version_annonce, id_photo), NULL | Photo contrôlée, si le contrôle porte sur une photo précise |
+| id_piece_justificative | FK composite (id_version_annonce, id_piece_justificative) → PIECE_JUSTIFICATIVE_VERSION_ANNONCE(id_version_annonce, id_piece_justificative), NULL | Pièce contrôlée, si le contrôle porte sur un justificatif précis |
 | type_controle | Code, NN | Nature du contrôle réalisé |
 | resultat | Code, NN | Résultat du contrôle |
 | date_controle | DateHeure, NN | Date et heure du contrôle |
@@ -115,7 +119,7 @@ Contrainte : unicité de (id_annonce, numero_version).
 |---|---|---|
 | id_evenement_annonce | PK, NN | Identifiant de l'événement historisé |
 | id_annonce | FK → ANNONCE.id_annonce, NN | Annonce concernée |
-| id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NULL | Version concernée, si l'événement porte sur une version précise |
+| id_version_annonce | FK composite (id_annonce, id_version_annonce) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Version concernée, si l'événement porte sur une version précise |
 | type_evenement | Code, NN | Soumission, demande de correction, resoumission, décision, publication, retrait, suspension ou autre événement normalisé |
 | ancien_statut | Code, NULL | État antérieur, si applicable |
 | nouveau_statut | Code, NULL | Nouvel état, si applicable |
@@ -214,6 +218,8 @@ L'unicité de id_demande traduit la règle DEC-040 : une demande individuelle ap
 | date_proposition | DateHeure, NN | Date de création de la proposition |
 | type_auteur | Code, NN | Type de l'auteur de la proposition |
 | ref_auteur | ID logique, NN | Référence de l'auteur ; FK à définir avec le modèle d'identité |
+
+Contrainte : unicité de (id_groupe, id_proposition), clé candidate utilisée pour vérifier qu'une proposition retenue appartient bien au groupe du dossier.
 
 Cette table conserve une photographie stable de chaque composition soumise à confirmation ; une proposition antérieure ne doit pas être réécrite lorsque le groupe évolue.
 
@@ -338,7 +344,7 @@ Une ligne représente un destinataire et un canal d'envoi. Les relances ou nouve
 | id_dossier | PK, NN | Identifiant du dossier contractuel |
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NULL, UQ | Origine individuelle, si location individuelle |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL, UQ | Origine colocation, si location collective |
-| id_proposition_composition_retenue | FK → PROPOSITION_COMPOSITION_GROUPE.id_proposition, NULL | Proposition précise retenue, lorsqu'une composition proposée a été reconfirmée avant le transfert |
+| id_proposition_composition_retenue | FK composite (id_groupe, id_proposition_composition_retenue) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL | Proposition précise retenue, lorsqu'une composition proposée a été reconfirmée avant le transfert |
 | date_ouverture | DateHeure, NN | Ouverture du dossier |
 | statut_dossier | Code, NN | État du dossier contractuel, valeurs à normaliser |
 
@@ -378,7 +384,7 @@ Le numéro de version est unique à l'intérieur d'un modèle. Une version non v
 | statut_version_projet | Code, NN | État de la version du projet |
 | reference_document | Texte, NN | Référence du document conservé |
 
-Chaque correction crée une nouvelle version ; les versions antérieures ne sont pas écrasées. Chaque version de projet conserve exactement la version du modèle qui l'a générée (DEC-030 et DEC-031). Le numéro de version est unique à l'intérieur d'un dossier.
+Chaque correction crée une nouvelle version ; les versions antérieures ne sont pas écrasées. Chaque version de projet conserve exactement la version du modèle qui l'a générée (DEC-030 et DEC-031). Les numéros (id_dossier, numero_version_projet) sont uniques à l'intérieur d'un dossier ; la paire (id_dossier, id_version_projet) est également unique afin de permettre le lien composite depuis CONTRAT_BAIL.
 
 **CONTRAT_BAIL**
 
@@ -388,7 +394,7 @@ Chaque correction crée une nouvelle version ; les versions antérieures ne sont
 | id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN, UQ | Dossier d'origine ; au plus un contrat signé par dossier dans le modèle de base |
 | date_conclusion | DateHeure, NULL | Date de conclusion effective |
 | reference_contrat | Code, NN, UQ | Référence du contrat signé |
-| id_version_projet_signee | FK → VERSION_PROJET_CONTRAT.id_version_projet, NN, UQ | Version exacte du projet ayant donné lieu au contrat signé |
+| id_version_projet_signee | FK composite (id_dossier, id_version_projet_signee) → VERSION_PROJET_CONTRAT(id_dossier, id_version_projet), NN, UQ | Version exacte du projet ayant donné lieu au contrat signé |
 | reference_document_signe | Texte, NN | Référence du fichier contractuel signé |
 
 La méthode de signature et les exigences de preuve restent à valider juridiquement avant activation.
@@ -437,11 +443,11 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 17. **Historique des annonces — DEC-015 et DEC-016 :** chaque correction, soumission, décision, publication, retrait, suspension et autre changement pertinent est conservé avec sa date, son auteur et son motif lorsqu'il est applicable ; les notifications sont tracées par destinataire et canal.
 18. **Contrôles des annonces — SPEC-ANN-001 :** les contrôles de chaque version et les pièces/photos correspondantes sont historisés ; aucune version n'est publiée sans les contrôles obligatoires validés et au moins trois photos conformes.
 19. **Reconfirmations — DEC-042 et DEC-043 :** une seule reconfirmation est créée par destinataire et par proposition ; les envois et relances par canal sont conservés dans une table de détail.
-20. **Pointeurs de version d'annonce — DEC-016 :** la dernière version publique validée et la version candidate doivent appartenir à la même annonce et être deux versions distinctes.
-21. **Contrôles de version d'annonce — SPEC-ANN-001 :** un contrôle ne peut viser au plus qu'une photo ou une pièce justificative précise ; si cette cible est renseignée, elle doit appartenir à la version contrôlée. Un contrôle sans cible précise porte sur la version entière.
-22. **Historique d'annonce — DEC-015 et DEC-016 :** un événement lié à une version doit concerner une version de la même annonce que celle référencée par l'événement ; les événements et contrôles sont append-only.
-23. **Composition et dossier — DEC-041 à DEC-043 :** lorsqu'une proposition est référencée par un dossier, elle doit appartenir au groupe d'origine de ce dossier.
-24. **Projet signé — DEC-030 et DEC-031 :** la version de projet référencée par un contrat signé doit appartenir au même dossier contractuel que ce contrat.
+20. **Pointeurs de version d'annonce — DEC-016 :** la dernière version publique validée et la version candidate doivent appartenir à la même annonce et être deux versions distinctes ; l'appartenance à la même annonce est garantie par des clés étrangères composites.
+21. **Contrôles de version d'annonce — SPEC-ANN-001 :** un contrôle vise au plus une cible précise, soit une photo, soit une pièce justificative ; cette cible doit appartenir à la version contrôlée, ce qui est assuré par les clés étrangères composites. Si aucune cible n'est renseignée, le contrôle porte sur la version entière.
+22. **Historique d'annonce — DEC-015 et DEC-016 :** un événement lié à une version doit concerner une version de la même annonce que celle référencée par l'événement ; cette cohérence est garantie par une clé étrangère composite. Les événements et contrôles sont append-only.
+23. **Composition et dossier — DEC-041 à DEC-043 :** lorsqu'une proposition est référencée par un dossier, elle doit appartenir au groupe d'origine de ce dossier ; cette cohérence est garantie par une clé étrangère composite.
+24. **Projet signé — DEC-030 et DEC-031 :** la version de projet référencée par un contrat signé doit appartenir au même dossier contractuel que ce contrat ; cette cohérence est garantie par une clé étrangère composite.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
