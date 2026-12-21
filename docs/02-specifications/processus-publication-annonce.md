@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.2  
-**Statut :** Brouillon de spécification — principe de vérification du droit à proposer un logement accepté ; justificatifs et détails juridiques à confirmer  
+**Version :** 0.3  
+**Statut :** Brouillon de spécification — principes de vérification du bailleur et délais cibles de modération acceptés ; précisions juridiques et opérationnelles restantes  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003 et DEC-011
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011 et DEC-012
 
 > Ce document décrit le dépôt d'une annonce par un bailleur, son contrôle par ZEYNA, les issues de correction ou de refus et sa publication dans le catalogue public. Il distingue les comportements explicitement représentés dans Figma des règles proposées qui nécessitent encore un arbitrage.
 
@@ -209,6 +209,28 @@ Après confirmation :
 
 **Résultat attendu :** une annonce n'est visible dans le catalogue public qu'après confirmation de publication par ZEYNA.
 
+### Engagements de délai et escalade — DEC-012
+
+Les délais ci-dessous sont des objectifs maximaux de traitement exprimés en jours ouvrables :
+
+| Événement | Délai cible | Point de départ |
+|---|---:|---|
+| Confirmation automatique du dépôt | Immédiate | Soumission de l'annonce |
+| Première prise en charge par ZEYNA | 1 jour ouvrable maximum | Dépôt de l'annonce |
+| Décision de modération sur un dossier complet | 2 jours ouvrables maximum | Réception d'un dossier complet |
+| Nouvelle vérification après correction | 2 jours ouvrables maximum | Réception de l'annonce corrigée et resoumise |
+
+**Relances et escalade :**
+
+1. Si l'annonce n'a pas été prise en charge dans le délai d'un jour ouvrable, le système adresse une relance interne à l'équipe ZEYNA.
+2. Si aucune décision n'a été prise après deux jours ouvrables alors que le dossier est complet et que le délai de traitement court, le dossier est signalé au responsable de la modération.
+3. Si des justificatifs ou informations manquent, ou si une vérification externe est nécessaire, le bailleur est informé de l'attente et de sa cause. Le délai de décision est suspendu pendant cette attente et reprend à réception des éléments manquants ou du résultat externe.
+4. Le bailleur doit être informé en cas de retard ; son dossier ne doit jamais rester silencieusement bloqué.
+
+**Règle impérative :** le dépassement d'un délai ne vaut jamais acceptation et ne déclenche jamais une publication automatique. La publication nécessite toujours la validation des contrôles obligatoires et une décision explicite de ZEYNA.
+
+Le calendrier exact utilisé pour déterminer les jours ouvrables (jours fériés, jours non travaillés et règles d'horodatage) ainsi que les canaux de notification des retards restent à préciser avant la mise en production.
+
 ## 6. Issues alternatives
 
 ### 6.1 Demande de correction
@@ -276,7 +298,18 @@ Dans le back-office, le statut « À vérifier » correspond à l'annonce soumis
 
 La confirmation de dépôt informe également le bailleur que ZEYNA vérifie les informations et les photos, puis le prévient lorsque l'annonce est publiée ou lorsqu'une précision est nécessaire.
 
-### 8.2 Historique minimal proposé
+### 8.2 Notifications de suivi des délais — DEC-012
+
+| Événement | Destinataire | Comportement attendu |
+|---|---|---|
+| Soumission de l'annonce | Bailleur | Confirmation automatique immédiate du dépôt. |
+| Délai dépassé ou retard de traitement | Bailleur | Information sur le retard et sur l'état courant du dossier. |
+| Justificatif ou information manquante | Bailleur | Information sur les éléments attendus ; le délai de décision est suspendu jusqu'à leur réception. |
+| Vérification externe en attente | Bailleur | Information sur la vérification nécessaire et le fait que le dossier reste en cours de traitement. |
+
+Les relances après un jour ouvrable sans prise en charge et l'escalade après deux jours ouvrables sans décision sont internes à ZEYNA et doivent être visibles dans le suivi opérationnel du back-office.
+
+### 8.3 Historique minimal proposé
 
 Pour chaque annonce, l'historique doit pouvoir retracer :
 
@@ -301,13 +334,15 @@ Chaque événement doit conserver au minimum son type, sa date et son auteur. Le
 - Toute modification de prix après publication fait repasser l'annonce en vérification ; l'effet de ce retour sur la visibilité de l'annonce reste à arbitrer (OPEN-021).
 - Le refus doit être accompagné d'un motif communicable au bailleur.
 - Les changements d'état, les décisions de modération et les modifications de prix doivent être traçables.
+- Les dates de soumission, de prise en charge, de complétude du dossier, de réception des pièces complémentaires, de reprise du délai et de décision doivent être conservées pour calculer et auditer les délais (DEC-012).
+- Un dépassement des délais de modération ne doit jamais entraîner une publication automatique.
 
 ## 10. Questions à arbitrer avant validation du processus
 
 Les points suivants sont enregistrés dans le registre global :
 
 - **OPEN-016 — Justificatifs du bailleur :** quelles pièces exactes sont recevables dans chaque situation, quelles conditions de validité appliquer et comment vérifier juridiquement la portée d'un bail, d'un droit de superficie, d'une autorisation d'occuper ou d'un mandat ? Le principe de contrôle est fixé par DEC-011, mais les détails doivent être confirmés avant production.
-- **OPEN-017 — Délais de modération :** quel délai ZEYNA s'engage-t-elle à respecter pour prendre en charge et traiter une annonce ? Existe-t-il une règle de relance ?
+- **OPEN-017 — Délais de modération :** préciser le calendrier de référence des jours ouvrables, les canaux de notification des retards et le niveau de détail du suivi bailleur. Les objectifs de prise en charge, de décision, de relance et d'escalade sont fixés par DEC-012.
 - **OPEN-018 — Règles techniques des photos :** quelles tailles maximales, résolutions minimales, limites de nombre et règles de contenu appliquer aux images ?
 - **OPEN-019 — Contrôle des prix :** selon quelles références et quelle tolérance ZEYNA juge-t-elle qu'un loyer ou une caution est incohérent avec le marché du quartier ? Comment documenter ce contrôle ?
 - **OPEN-020 — Correction et refus :** après correction, la même annonce est-elle réexaminée sous le même identifiant ? Après un refus, le bailleur doit-il toujours créer une nouvelle annonce ? Quel historique doit rester consultable ?
@@ -327,7 +362,7 @@ Le processus de publication sera prêt pour validation lorsque :
 - une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
 - le bailleur est informé des décisions selon les canaux retenus ;
 - l'historique permet de retrouver les soumissions, contrôles, modifications de prix et décisions ;
-- les six questions OPEN-016 à OPEN-021 sont arbitrées ou explicitement reportées.
+- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 est partiellement décidé par DEC-012 et conserve uniquement ses précisions opérationnelles restantes.
 
 ## 12. Références et suite
 
