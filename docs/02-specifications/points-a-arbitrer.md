@@ -28,6 +28,24 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 - `DEC-002` — tous les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA dans les deux sens. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
 - `DEC-003` — le paiement du loyer passe par ZEYNA si une marge est appliquée ; sans marge, il est payé directement au bailleur ; la caution passe toujours par ZEYNA. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
 
+
+## Questions spécifiques au processus de visite
+
+Le détail de ces questions figure dans [Processus métier — Demande et organisation d'une visite](./processus-demande-visite.md). Elles ne sont pas considérées comme décidées tant qu'elles ne sont pas arbitrées.
+
+| Référence | Question | Impact principal | État |
+|---|---|---|---|
+| `VIS-OPEN-01` | Un visiteur non connecté peut-il soumettre une demande complète, puis rattacher cette demande à son compte étudiant lors de l'inscription ? | Identification, rattachement, parcours public | À arbitrer |
+| `VIS-OPEN-02` | Les préférences de créneaux sont-elles saisies dès la demande ou proposées seulement après la réponse du bailleur ? | Données et séquence de médiation | À arbitrer |
+| `VIS-OPEN-03` | Le bailleur peut-il refuser une demande sans proposer de créneau, et quels motifs peuvent être communiqués ? | Issues, motifs, notifications | À arbitrer |
+| `VIS-OPEN-04` | Qui confirme qu'une visite a réellement eu lieu ? | Statut, preuve, réclamations | À arbitrer |
+| `VIS-OPEN-05` | Quels délais de réponse et de relance ZEYNA applique-t-elle au bailleur ? | Exploitation, notifications, SLA | À arbitrer |
+| `VIS-OPEN-06` | Quelles règles s'appliquent aux annulations par l'étudiant ou le bailleur, notamment après confirmation ? | Transitions et notifications | À arbitrer |
+| `VIS-OPEN-07` | Le retour post-visite est-il facultatif ou obligatoire, visible par le bailleur et modifiable ? | Confidentialité, clôture, expérience étudiant | À arbitrer |
+| `VIS-OPEN-08` | Après une visite positive, l'étudiant soumet-il une demande de location distincte ? | Parcours location, entités et contrats | À arbitrer — lié à OPEN-001 |
+| `VIS-OPEN-09` | Combien de demandes actives un étudiant peut-il avoir pour un même logement, et une demande peut-elle couvrir plusieurs visiteurs ? | Doublons, cardinalités et capacité | À arbitrer |
+| `VIS-OPEN-10` | Quels membres ZEYNA peuvent consulter, traiter, réaffecter ou clôturer une demande ? | RBAC, confidentialité, audit | À arbitrer — lié à OPEN-010 |
+
 ## Règle de gestion du registre
 
 Chaque arbitrage doit être reporté dans `decision-log.md` avec une référence `DEC-NNN`, sa date, son contexte, la décision et ses conséquences. Une question ne doit pas être supprimée silencieusement : son état doit être mis à jour (`Décidée`, `Reportée`, `Hors périmètre` ou `À arbitrer`).
