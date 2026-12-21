@@ -12,7 +12,7 @@ Ce document traduit le MCD-001 v0.3 en relations logiques. Il identifie les tabl
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
-Les attributs descriptifs non nécessaires à la compréhension des relations (adresse détaillée, équipements, descriptions, médias, etc.) ne sont pas exhaustivement inventoriés dans cette version. Ils seront complétés à partir des spécifications fonctionnelles.
+Les attributs descriptifs non nécessaires à la compréhension des relations (adresse détaillée, équipements, descriptions, médias, etc.) ne sont pas exhaustivement inventoriés dans cette version. Ils seront complétés à partir des spécifications fonctionnelles. Les associations et règles encore en attente de décision restent inscrites dans OPEN-031 et OPEN-032 ; elles ne sont pas ajoutées comme contraintes au présent MLD.
 
 ## 2. Conventions
 
