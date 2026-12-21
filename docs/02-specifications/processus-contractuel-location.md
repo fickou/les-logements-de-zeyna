@@ -1,10 +1,10 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 0.3  
-**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces et règles de collecte par DEC-032 ; validation juridique complète, critères de validité, modalités de signature et durées de conservation à préciser avant mise en production.  
+**Version :** 0.4  
+**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032 et principes de vérification par DEC-033 ; validation juridique complète et critères spécifiques par catégorie, modalités de signature et durées de conservation à préciser avant mise en production.  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031 et DEC-032
+**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032 et DEC-033
 
 > Cette spécification décrit le parcours contractuel qui suit le transfert d'une demande de location préparée. Elle distingue l'ouverture du dossier, les vérifications finales, la confirmation des conditions, la préparation du projet, sa validation, la signature et l'archivage. Elle ne constitue pas un modèle de contrat ni un avis juridique.
 
@@ -97,6 +97,50 @@ La collecte est progressive et ne commence pas par une exigence documentaire gé
 
 **Précaution juridique.** Les articles 545 et 546 du COCC n'établissent pas une liste générale de justificatifs obligatoires pour chaque bail. L'article 577 encadre spécifiquement la sous-location et son autorisation écrite. La loi n° 2008-12 impose notamment la limitation des finalités, la minimisation, l'information des personnes, la confidentialité et la sécurité des accès. Les exigences opérationnelles de ZEYNA doivent donc rester justifiées, proportionnées et soumises à validation juridique.
 
+### 2.3 Critères et procédure de vérification des justificatifs — DEC-033
+
+Les contrôles sont appliqués à chaque document selon sa nature et la finalité de sa collecte. Ils ne remplacent pas la validation juridique du modèle contractuel et ne constituent pas une certification d'authenticité par ZEYNA.
+
+**Contrôles communs**
+- Vérifier la lisibilité, la complétude et la présence des pages/faces utiles.
+- Examiner l'intégrité apparente du document, les références, signatures et cachets visibles. Une anomalie est un signal à examiner, pas une preuve automatique de fraude.
+- Comparer les informations utiles avec le dossier et les autres pièces : identité, qualité, références, dates, adresse et désignation du logement.
+- Vérifier l'expiration lorsqu'une date de validité est prévue. Pour les documents sans échéance formelle mais dont le contenu peut évoluer, apprécier l'actualité en fonction de la finalité ; aucune durée uniforme de fraîcheur n'est fixée.
+- Identifier l'émetteur et, lorsque cela est pertinent, possible et autorisé, confirmer les informations par une source officielle ou un canal fiable. En cas de doute, demander un original, une copie certifiée lorsque cela est pertinent, une pièce plus récente ou une confirmation externe.
+- Les outils d'extraction, l'OCR et la détection automatique d'anomalies ne fournissent qu'une aide. La décision de valider ou de ne pas valider revient à un membre ZEYNA habilité après examen humain.
+
+**Contrôles ciblés**
+- **Identité :** type de pièce admis, lisibilité et complétude des informations utiles, expiration le cas échéant, concordance avec le rôle et le dossier. Toute différence de nom doit être expliquée et documentée si nécessaire.
+- **Statut étudiant :** lorsque le contrôle est nécessaire, vérifier l'établissement et l'année ou la période couverte ; une confirmation auprès de l'établissement doit emprunter un canal approprié et juridiquement fondé.
+- **Ressources et garant :** contrôler uniquement les éléments nécessaires à la finalité annoncée, leur période de référence et leur cohérence. Les pièces du garant ne sont contrôlées que si son intervention est effective ; pas de relevé bancaire intégral par défaut.
+- **Droit du bailleur :** vérifier le titulaire, la désignation du bien, la nature et l'étendue du droit et les restrictions pertinentes. Pour un bien relevant d'un titre foncier, un état des droits réels délivré par le Conservateur compétent peut permettre de vérifier les informations enregistrées ; il n'est pas imposé automatiquement dans tous les dossiers.
+- **Personne morale et mandat :** vérifier l'existence de la personne morale, le pouvoir du signataire et les parties, l'objet, le bien, la durée et l'étendue des pouvoirs conférés par le mandat.
+- **Sous-location d'un logement d'habitation :** contrôler l'accord exprès et écrit du bailleur principal et les informations prévues par l'article 577 du COCC, dont le nom du sous-locataire et le montant du sous-loyer. L'article 557 porte la règle générale ; l'article 577 est la disposition spécifique aux baux à usage d'habitation.
+- **Logement :** faire correspondre adresse, chambre ou partie privative, équipements et parties communes avec l'annonce et le titre présenté. L'inventaire est contrôlé pour un logement meublé. Les photographies documentent l'apparence, pas la propriété ou le droit de louer.
+- **Copropriété, indivision, succession ou situation de représentation complexe :** imposer un examen humain renforcé et, lorsque nécessaire, demander des éléments complémentaires ciblés ou un avis juridique avant validation.
+
+**Statuts de vérification d'une pièce**
+
+| Statut | Signification et règle de gestion |
+|---|---|
+| Reçu | Document transmis ; le contrôle de fond n'est pas conclu. |
+| En vérification | Examen en cours par un membre habilité. |
+| Complément demandé | Une information ou pièce ciblée manque ; le motif et l'attendu sont communiqués. |
+| Vérification externe | Confirmation auprès d'une source ou d'un organisme compétent en cours, si possible et autorisée. |
+| Validé | Les contrôles requis pour la finalité déclarée sont satisfaits. |
+| Non validé | Le document n'établit pas le fait attendu ou une anomalie non résolue subsiste ; motif obligatoire et régularisation proposée lorsqu'elle est possible. |
+| Remplacé | Une nouvelle version ou une autre pièce remplace le document ; l'historique est conservé. |
+
+Ces statuts s'appliquent à chaque justificatif et ne remplacent pas les statuts du dossier de location ou du dossier contractuel. Une pièce conditionnelle non applicable ne constitue pas une pièce manquante. Une pièce nécessaire non validée bloque la préparation finale jusqu'à régularisation ou décision humaine motivée. Aucun refus global automatique ne résulte d'un signal algorithmique.
+
+**Traçabilité et protection**
+- Pour chaque contrôle, conserver les éléments strictement nécessaires : type/version de pièce, date, contrôleur habilité, critères examinés, résultat et motif, éventuelle source externe et date de décision.
+- Journaliser les consultations, transmissions, remplacements et changements de statut. Restreindre les accès au besoin d'en connaître.
+- Toute vérification externe doit reposer sur une base juridique et respecter les obligations d'information, de confidentialité et de minimisation.
+- Définir séparément les durées de conservation des pièces, des résultats de contrôle et des journaux. Ne pas recopier dans les traces les données qui ne sont pas utiles à l'audit.
+
+**Portée et limites.** Les principes ci-dessus sont décidés, mais les formats exacts, les critères spécifiques de validité/fraîcheur par catégorie, les canaux externes autorisés, les délais de contrôle, les règles de second regard et les durées de conservation restent à préciser et à valider avant mise en production.
+
 ## 3. Déroulement du processus
 
 ### Étape 1 — Ouverture du dossier contractuel
@@ -114,7 +158,7 @@ La référence du dossier contractuel et son lien avec la demande d'origine doiv
 
 ZEYNA vérifie les informations utiles sur les parties, les justificatifs nécessaires et leur cohérence apparente, ainsi que les éléments relatifs au logement.
 
-La collecte demeure progressive et proportionnée conformément à DEC-023 et DEC-032. Les catégories nécessaires et conditionnelles sont décrites à la section 2.2. ZEYNA vérifie la cohérence apparente des pièces et leur adéquation avec la situation déclarée. Les formats acceptés, critères d'actualité, moyens de vérification d'authenticité, accès détaillés et durées de conservation restent à définir et à valider avant implémentation.
+La collecte demeure progressive et proportionnée conformément à DEC-023 et DEC-032. Les catégories nécessaires et conditionnelles sont décrites à la section 2.2 ; les critères communs, contrôles ciblés et statuts documentaires sont définis à la section 2.3 conformément à DEC-033. Les formats acceptés, critères spécifiques d'actualité par catégorie, canaux externes autorisés, modalités de second contrôle et durées de conservation restent à définir et à valider avant implémentation.
 
 ### Étape 3 — Confirmation des conditions de location
 
@@ -210,7 +254,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 7. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031 et DEC-032.
+- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032 et DEC-033.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014 et OPEN-030.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).
