@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 1.9  
+**Version :** 2.0  
 **Date :** 21 décembre 2026  
-**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; MCD-001 v0.5 et MLD-001 v0.3 alignés sur les décisions et spécifications ; traçabilité des annonces, reconfirmations et contrats intégrée ; les attributs fonctionnels et autres points métier restent à compléter dans le périmètre prévu et OPEN-031/032
+**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; MCD-001 v0.6 et MLD-001 v0.4 alignés sur les décisions et spécifications ; attributs du domaine immobilier et annonces complétés à partir des sources existantes ; les attributs fonctionnels et autres points métier restent à compléter dans le périmètre prévu et OPEN-031/032
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -55,10 +55,10 @@ La démarche est la suivante :
 | Bâtiment | Construction physique qui accueille une ou plusieurs unités locatives. | Porte les informations physiques et d'adresse propres au bâtiment ; il appartient à zéro ou un ensemble immobilier. |
 | Logement | Unité ou partie de bien effectivement proposée à la location comme offre autonome : chambre, studio, appartement, maison entière ou autre unité reconnue. | Chaque logement appartient à un bâtiment ; les caractéristiques et conditions propres à l'offre sont portées par le logement. |
 | Annonce | Offre commerciale publiée ou en cours de publication pour un logement. | Une annonce n'est pas le logement lui-même. |
-| VersionAnnonce | Version soumise, corrigée, validée ou publiée d'une annonce. | L'historique des versions doit être conservé. |
-| PhotoAnnonce | Image liée à une version d'annonce. | Le rattachement à une version permet de préserver l'historique éditorial. |
-| PieceJustificativeVersionAnnonce | Justificatif déposé pour une annonce. | Le document est rattaché à la version exacte sur laquelle il a été soumis. |
-| ControleVersionAnnonce | Contrôle réalisé sur une version, une photo ou un justificatif. | Le résultat, la date, le contrôleur et le motif éventuel doivent rester traçables. |
+| VersionAnnonce | Version immuable de l'offre soumise, contrôlée et éventuellement publiée. | Conserve un instantané cohérent des informations publiques et commerciales susceptibles de changer ; une correction ne réécrit pas une version antérieure (DEC-015 et DEC-016). |
+| PhotoAnnonce | Image source liée à une version d'annonce. | Le rattachement à une version permet de préserver l'historique éditorial ; nombre, format, poids, dimensions, ordre et photo principale sont suivis selon DEC-013. |
+| VariantePhotoAnnonce | Fichier optimisé généré à partir d'une photo source pour un usage ordinateur, tablette, mobile ou miniature. | Chaque variante reste rattachée à sa photo d'origine ; le format et les dimensions sont conservés (DEC-013). |\n| PieceJustificativeVersionAnnonce | Justificatif déposé pour une annonce. | Le document est rattaché à la version exacte sur laquelle il a été soumis. |
+| ControleVersionAnnonce | Contrôle réalisé sur une version, une photo ou un justificatif. | Le résultat, la date, le contrôleur et le motif éventuel doivent rester traçables. |\n| DetailControlePrixAnnonce | Détail spécialisé d'un contrôle du loyer et/ou de la caution. | Conserve médiane lorsqu'elle est calculable, nombre et dates des références, critères de comparabilité, écart, niveau d'alerte, justification et décision humaine (DEC-014). |
 | EvenementAnnonce | Trace les soumissions, corrections, resoumissions, décisions, publications, retraits, suspensions et autres événements pertinents. | L'événement appartient à une annonce et peut être rattaché à une version précise ; son auteur, sa date et son motif sont conservés lorsqu'ils sont applicables. |
 | NotificationAnnonce | Message émis à la suite d'un événement de gestion d'annonce. | Chaque destinataire et chaque canal disposent de leur propre trace d'envoi, de résultat et de lecture lorsqu'elle est disponible. |
 | CaracteristiqueLogement | Type d'équipement ou attribut descriptif normalisé. | Plusieurs caractéristiques peuvent être associées à un logement. |
@@ -226,8 +226,8 @@ Les délais et modalités de contestation/réexamen des arbitrages sont désorma
 ## 7. État et prochaine étape
 
 - **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039), regroupement des demandes individuelles (DEC-040) et règles de refus/retrait, reconfirmation, arbitrage, notification et réexamen (DEC-041 à DEC-048).
-- **MCD de travail :** MCD-001 v0.5, base conceptuelle relue et alignée sur les décisions et spécifications applicables.
-- **MLD de travail :** MLD-001 v0.3 créé et relu ; tables, clés, contraintes déductibles et liens de traçabilité sont recensés.
+- **MCD de travail :** MCD-001 v0.6, relations du domaine immobilier et annonces complétées à partir des décisions et spécifications applicables.
+- **MLD de travail :** MLD-001 v0.4 ; attributs fonctionnels du domaine immobilier et annonces ajoutés, avec conservation des points à préciser dans OPEN-016, OPEN-018, OPEN-019, OPEN-020 et OPEN-031.
 - **Reporté :** les associations non résolues restent dans OPEN-031 et OPEN-032 ; elles ne sont pas transformées en décisions implicites.
 - **Prochaine étape :** compléter progressivement les attributs fonctionnels à partir des spécifications, puis préparer le MPD PostgreSQL sans figer les points métier encore ouverts.
 
