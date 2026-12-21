@@ -8,7 +8,7 @@
 
 ## 1. Objectif et limites
 
-Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.1.
+Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.2.
 
 Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
