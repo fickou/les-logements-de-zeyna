@@ -54,7 +54,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-040` : chaque colocataire dépose sa propre demande depuis son compte ; ZEYNA regroupe les demandes confirmées concernant le même logement dans un GroupeCandidatureColocation puis dans un dossier contractuel commun, sans fusionner les demandes ni effacer les décisions individuelles.
 - `DEC-041` : le refus ou le retrait d'un membre ne bloque pas automatiquement les autres. Le bailleur et tous les étudiants restants doivent confirmer la nouvelle composition ; avec au moins deux étudiants le groupe poursuit, avec un seul le parcours redevient individuel.
 - `DEC-042` : après une modification de composition, chaque étudiant restant et le bailleur disposent de 48 heures à compter de leur notification pour confirmer. En l'absence de réponse, ZEYNA relance la personne concernée et bloque le transfert contractuel.
-- `DEC-043` : après la relance, le destinataire dispose d'une seconde période de 48 heures. Si elle expire sans réponse, aucune poursuite, clôture ou suppression automatique n'est déclenchée ; le transfert reste bloqué jusqu'à un arbitrage explicite. Les critères de cet arbitrage, les finances et les changements en cours de bail restent à préciser dans OPEN-032.
+- `DEC-043` : après la relance, le destinataire dispose d'une seconde période de 48 heures. Si elle expire sans réponse, le transfert reste bloqué et un arbitrage explicite est nécessaire.
+- `DEC-044` : ZEYNA est responsable de cet arbitrage après consultation du bailleur et des étudiants concernés. Sa décision doit être motivée et tracée ; elle ne vaut pas consentement et ne permet pas de transférer un dossier sans les confirmations explicites requises. Les critères et les suites possibles restent à préciser dans OPEN-032.
 
 ## Documentation
 
