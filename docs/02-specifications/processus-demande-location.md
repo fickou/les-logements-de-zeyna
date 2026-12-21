@@ -70,7 +70,7 @@ Le caractère obligatoire ou non d'une visite préalable reste à arbitrer (OPEN
 
 L'étudiant renseigne le formulaire et transmet les informations demandées. La plateforme crée une demande de location dotée d'une référence unique et confirme sa réception.
 
-Le caractère obligatoire d'un compte étudiant, les informations à recueillir et les justificatifs éventuels restent à définir (OPEN-023 et OPEN-024).
+Le caractère obligatoire d'un compte étudiant et d'une visite préalable reste à définir (OPEN-022). Les informations à recueillir et les justificatifs éventuels restent à définir (OPEN-023 et OPEN-024).
 
 ### Étape 3 — Vérification initiale par ZEYNA
 
@@ -98,13 +98,13 @@ La portée de la décision du bailleur, les contrôles ou validations complémen
 
 ZEYNA communique la réponse à l'étudiant et lui indique la suite à donner. Si le dossier doit être complété, l'étudiant fournit les éléments demandés à ZEYNA, qui les relaie au bailleur lorsque nécessaire.
 
-Les délais, relances, motifs, notifications et transitions détaillées restent à définir (OPEN-026 et OPEN-027).
+Les statuts, transitions, motifs, retraits et règles de clôture restent à définir (OPEN-027). Les délais, relances et notifications restent à définir (OPEN-028).
 
 ### Étape 7 — Préparation de la location
 
 En cas d'issue favorable, le dossier peut passer vers une étape distincte de préparation de la location : vérification des conditions finales, préparation du contrat et formalisation de l'accord entre les parties.
 
-L'accord de principe ne doit pas être confondu avec la signature du contrat, l'entrée dans les lieux ou l'exécution des paiements. Les conditions de passage entre ces étapes devront être définies dans la spécification contractuelle et les processus financiers (OPEN-028, OPEN-005, OPEN-006 et OPEN-014).
+L'accord de principe ne doit pas être confondu avec la signature du contrat, l'entrée dans les lieux ou l'exécution des paiements. Les conditions de passage entre ces étapes devront être définies dans la spécification contractuelle et les processus financiers (OPEN-029, OPEN-005, OPEN-006 et OPEN-014).
 
 ## 5. Issues à prendre en compte — propositions non encore validées comme statuts
 
@@ -142,7 +142,8 @@ Les points suivants restent ouverts dans le registre transversal :
 | OPEN-025 | Qui prend la décision finale d'acceptation : le bailleur, ZEYNA ou une combinaison de décision du bailleur et de contrôles ZEYNA ? |
 | OPEN-026 | Une demande peut-elle être déposée pour plusieurs logements ou auprès de plusieurs bailleurs simultanément ? Quelles limites s'appliquent au même logement ? |
 | OPEN-027 | Quels statuts, transitions, motifs de refus, règles de complément, de retrait, de clôture et de réexamen sont autorisés ? |
-| OPEN-028 | Quels délais de traitement, relances, notifications et règles de passage à la préparation et à la signature du contrat faut-il appliquer ? |
+| OPEN-028 | Quels délais de traitement, relances et notifications faut-il appliquer à chaque étape ? |
+| OPEN-029 | Quelles vérifications et validations marquent la fin de la demande et le début de la préparation, de la validation et de la signature du contrat ? |
 
 Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données.
 
@@ -162,7 +163,7 @@ La spécification pourra être proposée à validation complète lorsque :
 ## 9. Documents liés
 
 - [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018 et DEC-019.
-- [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-022 à OPEN-028 et points financiers transversaux.
+- [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-022 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
 
