@@ -74,7 +74,7 @@ Les règles de refus automatique, de doublon et de nombre maximal de demandes ac
 | Message / précision | Facultatif selon la maquette | Précisions utiles à l'équipe ZEYNA. |
 | Créneaux souhaités | À arbitrer | La maquette montre une proposition de créneau après le retour du bailleur ; la saisie de préférences dès la demande n'est pas établie. |
 | Date de création | Obligatoire | Horodatage système. |
-| Compte étudiant lié | Non requis à la soumission | Si le visiteur crée ensuite un compte étudiant, la demande est automatiquement rattachée après vérification de son identité (DEC-004). |
+| Compte étudiant lié | Non requis à la soumission | Si le visiteur crée ensuite un compte étudiant avec la même adresse e-mail, la demande est rattachée après validation du code envoyé à cette adresse (DEC-004 et DEC-005). |
 | Vérification de l'adresse e-mail | Requise avant rattachement | Un code envoyé à l'adresse enregistrée dans la demande doit être validé. Cela prouve le contrôle de cette adresse, pas l'identité civile. Les paramètres du code et les cas d'échec restent à spécifier (DEC-005). |
 
 ## 4. Parcours nominal proposé
