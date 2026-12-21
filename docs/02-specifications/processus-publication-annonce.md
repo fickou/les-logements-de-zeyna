@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.1  
-**Statut :** Brouillon de spécification — parcours extrait de Figma ; règles détaillées à arbitrer  
+**Version :** 0.2  
+**Statut :** Brouillon de spécification — principe de vérification du droit à proposer un logement accepté ; justificatifs et détails juridiques à confirmer  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002 et DEC-003
+**Décisions applicables :** DEC-001, DEC-002, DEC-003 et DEC-011
 
 > Ce document décrit le dépôt d'une annonce par un bailleur, son contrôle par ZEYNA, les issues de correction ou de refus et sa publication dans le catalogue public. Il distingue les comportements explicitement représentés dans Figma des règles proposées qui nécessitent encore un arbitrage.
 
@@ -48,7 +48,26 @@ Avant de créer une annonce :
 3. Le bailleur doit pouvoir enregistrer son travail sans être obligé de soumettre immédiatement l'annonce.
 4. La publication publique reste impossible tant que les contrôles ZEYNA ne sont pas terminés et validés.
 
-Les justificatifs nécessaires pour prouver la propriété du logement ou le mandat du bailleur ne sont pas déterminés par les écrans examinés ; ce point est suivi dans OPEN-016.
+Le principe de vérification est fixé par **DEC-011** : avant toute publication, ZEYNA doit établir que le bailleur est propriétaire, titulaire d'un droit dont la portée permet la mise en location ou représentant disposant d'un mandat écrit et vérifiable. Les pièces exactes et les modalités de contrôle restent à confirmer juridiquement dans OPEN-016.
+
+### 3.1 Vérification du droit à proposer le logement
+
+Le dossier doit permettre de classer le bailleur dans l'une des situations suivantes :
+
+| Situation déclarée | Éléments à demander et à vérifier |
+|---|---|
+| Propriétaire | Pièce d'identité et document officiel établissant le droit de propriété sur le logement. Lorsque cela est pertinent et disponible, un état des droits réels récent peut compléter le contrôle en renseignant sur le titulaire inscrit, le bien et les charges éventuelles. |
+| Titulaire d'un autre droit | Pièce d'identité et document établissant le droit invoqué (par exemple, selon le cas, bail, droit de superficie ou autorisation d'occuper). ZEYNA doit vérifier la portée exacte de ce droit et établir qu'il permet effectivement de proposer le logement à la location. |
+| Représentant mandaté | Pièce d'identité du représentant, justificatif du droit détenu par la personne représentée et mandat écrit, signé et vérifiable. Le mandat identifie les parties et le logement, précise sa durée et autorise explicitement la publicité du logement, l'organisation des visites et sa mise en location. |
+
+**Issues du contrôle :**
+
+- **Dossier recevable :** la qualité déclarée et le pouvoir de proposer le logement sont suffisamment établis ; le contrôle peut être marqué comme validé.
+- **Dossier incomplet :** ZEYNA demande des pièces ou précisions complémentaires ; l'annonce ne peut pas être publiée tant que le contrôle n'est pas validé.
+- **Droit ou mandat non vérifiable / insuffisant :** la publication est bloquée.
+- **Situation complexe ou contradictoire :** le dossier est orienté vers un examen humain renforcé, notamment en présence d'une indivision, d'une succession ou de droits concurrents.
+
+Un bail, un droit de superficie ou une autorisation d'occuper ne doit pas être considéré automatiquement comme un titre de propriété ni comme une autorisation générale de louer ou de sous-louer. La portée du document doit être examinée au cas par cas. La liste exhaustive des pièces recevables, les vérifications à effectuer auprès des autorités ou émetteurs et les durées de conservation doivent faire l'objet d'une revue juridique et de protection des données avant la mise en production.
 
 ## 4. Données à renseigner dans l'annonce
 
@@ -134,6 +153,7 @@ Les contrôles visibles dans l'interface sont :
 
 | Contrôle | Résultat attendu |
 |---|---|
+| Droit du bailleur à proposer le logement | Les justificatifs établissent la qualité de propriétaire, un droit permettant la mise en location ou un mandat écrit et vérifiable ; les situations incertaines sont soumises à un examen humain. (DEC-011) |
 | Au moins 3 photos | Le dossier comporte le minimum de photos demandé. |
 | Informations complètes | Les champs requis pour présenter le logement sont renseignés. |
 | Adresse vérifiée | ZEYNA a pu vérifier ou confirmer l'emplacement déclaré. |
@@ -275,7 +295,7 @@ Chaque événement doit conserver au minimum son type, sa date et son auteur. Le
 ## 9. Points de vigilance et règles de sécurité
 
 - Une annonce non publiée ne doit pas être exposée dans le catalogue public.
-- Un agent ne doit pas pouvoir publier une annonce tant qu'un contrôle obligatoire est incomplet.
+- Un agent ne doit pas pouvoir publier une annonce tant qu'un contrôle obligatoire est incomplet, y compris la vérification du droit du bailleur à proposer le logement (DEC-011).
 - La marge ZEYNA doit rester modifiable uniquement par les personnes ZEYNA autorisées.
 - La confirmation de publication doit présenter clairement les montants et le circuit financier appliqué, conformément à DEC-003.
 - Toute modification de prix après publication fait repasser l'annonce en vérification ; l'effet de ce retour sur la visibilité de l'annonce reste à arbitrer (OPEN-021).
@@ -286,7 +306,7 @@ Chaque événement doit conserver au minimum son type, sa date et son auteur. Le
 
 Les points suivants sont enregistrés dans le registre global :
 
-- **OPEN-016 — Justificatifs du bailleur :** quels documents prouvent que le bailleur est propriétaire ou mandaté pour proposer le logement ?
+- **OPEN-016 — Justificatifs du bailleur :** quelles pièces exactes sont recevables dans chaque situation, quelles conditions de validité appliquer et comment vérifier juridiquement la portée d'un bail, d'un droit de superficie, d'une autorisation d'occuper ou d'un mandat ? Le principe de contrôle est fixé par DEC-011, mais les détails doivent être confirmés avant production.
 - **OPEN-017 — Délais de modération :** quel délai ZEYNA s'engage-t-elle à respecter pour prendre en charge et traiter une annonce ? Existe-t-il une règle de relance ?
 - **OPEN-018 — Règles techniques des photos :** quelles tailles maximales, résolutions minimales, limites de nombre et règles de contenu appliquer aux images ?
 - **OPEN-019 — Contrôle des prix :** selon quelles références et quelle tolérance ZEYNA juge-t-elle qu'un loyer ou une caution est incohérent avec le marché du quartier ? Comment documenter ce contrôle ?
@@ -301,7 +321,7 @@ Le processus de publication sera prêt pour validation lorsque :
 - le formulaire permet de renseigner les informations des quatre étapes ;
 - la règle des trois photos minimum et les formats acceptés sont contrôlés ;
 - la soumission envoie l'annonce dans la file de vérification ZEYNA sans la publier ;
-- les cinq contrôles de publication sont vérifiables et bloquent effectivement la publication tant qu'ils ne sont pas validés ;
+- les six contrôles de publication, dont la vérification du droit du bailleur à proposer le logement, sont vérifiables et bloquent effectivement la publication tant qu'ils ne sont pas validés ;
 - la marge est définie par ZEYNA et les prix présentés respectent DEC-003 ;
 - ZEYNA peut publier, demander une correction ou refuser avec un motif ;
 - une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
@@ -312,6 +332,12 @@ Le processus de publication sera prêt pour validation lorsque :
 ## 12. Références et suite
 
 - Maquette Figma : [Les Logements de ZEYNA](https://www.figma.com/design/p8gbKpfVoZxjDKXdGIAG3H/Les-Logements-de-Zeyna) — pages Desktop, Tablette et Mobile ; sections Espace bailleur et Back-office ZEYNA.
+- Références administratives sénégalaises consultées :
+  - [DGID — Régularisation d'un titre foncier](https://www.dgid.sn/fiches/regularisation-tf) : décrit le titre foncier et les informations pouvant figurer dans un état des droits réels.
+  - [DGID — État de droits réels](https://www.dgid.sn/fiches/etat-droits-reels) : présente ce document administratif et les pièces nécessaires à sa demande.
+  - [Ministère des Finances — Transformation d'un bail en titre foncier](https://finances.gouv.sn/services-demarches/transformation-dun-bail-en-titre-foncier-SXYgqIuY_L1kggG6fLZQi) : distingue le bail, le droit de superficie et l'autorisation d'occuper dans le cadre des droits d'occupation.
+
+  Ces références apportent un contexte sur les documents fonciers ; elles ne suffisent pas, à elles seules, à établir qu'un document d'occupation autorise la mise en location. La portée de chaque droit et les pièces exigibles doivent être validées juridiquement avant la mise en production.
 - Décisions applicables : [Journal des décisions](../01-cadrage/decision-log.md).
 - Sujets ouverts : [Points à arbitrer](./points-a-arbitrer.md).
 - Contexte global : [Analyse fonctionnelle](../01-cadrage/analyse-fonctionnelle.md).
