@@ -436,3 +436,18 @@ Ce document conserve les décisions métier et architecturales qui influencent l
 - **Responsabilités retenues :** l'étudiant initie la demande, suit son dossier et fournit les compléments ; ZEYNA reçoit, vérifie, transmet et assure la médiation ; le bailleur examine la demande qui lui est transmise et communique sa réponse à ZEYNA ; la plateforme enregistre la demande, son historique et les notifications prévues.
 - **Réserves :** cette validation porte uniquement sur l'enchaînement général et la répartition de responsabilités. Elle ne valide pas les conditions d'éligibilité, l'obligation d'un compte ou d'une visite préalable, les informations et justificatifs, le pouvoir de décision final, les demandes simultanées, les statuts et transitions, les délais ni les modalités contractuelles.
 - **Conséquences :** le processus est documenté dans `SPEC-LOC-001` version 0.1. Les points restant à préciser sont suivis dans `OPEN-022` à `OPEN-029`. Le MCD et les contrats OpenAPI ne doivent pas être considérés comme validés sur la seule base de cette structure initiale.
+
+
+## DEC-020 — Compte étudiant connecté obligatoire pour soumettre une demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Les conditions d'accès au dépôt d'une demande de location devaient être distinguées du parcours de demande de visite, qui autorise une soumission sans compte étudiant (`DEC-004`).
+- **Décision :** La soumission d'une demande de location est réservée à un étudiant disposant d'un compte étudiant et authentifié sur la plateforme au moment du dépôt. Une personne non connectée ne peut pas soumettre une demande de location.
+- **Conséquences :**
+  - Le parcours de dépôt doit être accessible depuis un espace étudiant authentifié.
+  - La demande doit être rattachée au compte étudiant qui l'a soumise et son auteur doit être traçable.
+  - Le parcours doit prévoir une redirection ou une invitation à se connecter avant de permettre le dépôt lorsqu'un visiteur non connecté tente d'engager cette démarche.
+  - Cette exigence ne modifie pas le parcours de demande de visite : un visiteur non connecté peut toujours soumettre une demande de visite selon DEC-004.
+- **Point restant à arbitrer :** Cette décision ne détermine pas si une visite préalable du logement est obligatoire avant le dépôt d'une demande de location. Cette question reste suivie dans `OPEN-022`.
