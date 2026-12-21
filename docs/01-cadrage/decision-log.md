@@ -1055,3 +1055,26 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - La répartition du loyer, des charges, de la caution et des paiements entre colocataires n'est pas décidée.
   - Aucune solidarité financière ou responsabilité conjointe ne doit être présumée sans clause et validation juridique adaptées.
   - Les règles de départ, de remplacement ou d'ajout d'un colocataire pendant le bail, ainsi que leurs éventuels avenants, restent à définir.
+
+## DEC-040 — Demandes individuelles regroupées par ZEYNA pour une colocation
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-039 valide la possibilité pour plusieurs étudiants de louer ensemble un même logement et de signer un contrat commun. Il fallait définir comment ils déposent leur candidature et comment ZEYNA constitue le dossier commun.
+- **Décision :**
+  - Chaque étudiant dépose sa propre demande de location depuis son compte étudiant personnel. Une demande concerne un seul étudiant et un seul logement, et conserve son identifiant, son statut, ses pièces, ses contrôles, ses décisions et son historique propres.
+  - Les étudiants souhaitant louer ensemble le même logement ne déposent donc pas une demande collective unique. Ils déposent des demandes individuelles distinctes.
+  - Après réception des demandes, ZEYNA peut les regrouper dans un même GroupeCandidatureColocation lorsqu'elles concernent le même logement et que chaque étudiant concerné a explicitement confirmé son souhait de participer à ce projet commun.
+  - ZEYNA examine chaque demande individuellement et transmet chaque candidature au bailleur selon DEC-024. Le regroupement ne fusionne pas les dossiers individuels, ne remplace pas les décisions individuelles et ne vaut pas acceptation automatique.
+  - Une fois les candidatures nécessaires acceptées et les confirmations requises recueillies, ZEYNA rattache le groupe à un seul dossier contractuel, puis à une seule Location et à un même ContratBail mentionnant tous les colocataires signataires conformément à DEC-039.
+  - La même colocation ne crée pas une nouvelle unité locative : toutes les demandes du groupe portent sur le même Logement.
+- **Conséquences :**
+  - MOD-MET-001 introduit le concept candidat GroupeCandidatureColocation pour regrouper 2..N DemandeLocation individuelles ; une demande individuelle appartient à zéro ou un groupe de colocation.
+  - Le groupe est lié à un seul Logement. Chaque demande qui le compose concerne ce même Logement et un étudiant distinct.
+  - Un groupe peut conduire à zéro ou un DossierContractuel commun. Le dossier contractuel conserve les références de toutes les demandes individuelles qui ont contribué au projet de colocation.
+  - Les données, contrôles, décisions, consentements et historiques individuels restent accessibles et traçables séparément ; le groupe conserve l'état et les confirmations utiles au projet commun.
+  - La création d'un groupe ne réserve pas le logement. Les règles de disponibilité et de réservation de DEC-021, DEC-025 et DEC-029 continuent de s'appliquer.
+- **Points non tranchés :**
+  - Le traitement du groupe lorsqu'un étudiant est refusé, se retire ou ne confirme pas les conditions finales reste à définir.
+  - La répartition du loyer, des charges, de la caution et des paiements, la portée des engagements individuels ou solidaires, ainsi que le départ ou le remplacement d'un colocataire restent à arbitrer et à valider juridiquement (OPEN-032).
