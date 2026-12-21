@@ -594,7 +594,7 @@ Cette entité représente la partie au contrat et non le compte utilisateur ou l
 | role_partie | Code, NN | Rôle dans le dossier : Bailleur, Locataire ou autre rôle justifié et autorisé |
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NULL | Demande individuelle du locataire lorsque le participant est un étudiant candidat |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL | Groupe d'origine lorsque le participant est un locataire d'une colocation |
-| id_proposition_composition | FK composite (id_groupe, id_proposition_composition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL | Composition de référence, si une proposition a été retenue |
+| id_proposition_composition | FK composite (id_groupe, id_proposition_composition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL ; FK composite (id_groupe, id_proposition_composition, id_demande) → PROPOSITION_COMPOSITION_MEMBRE(id_groupe, id_proposition, id_demande), NULL | Composition de référence et demande membre lorsque la colocation repose sur une proposition retenue |
 | type_profil_source | Code, NN | Type du profil ou de l'identité opérationnelle à l'origine de la partie |
 | ref_profil_source | ID logique, NN | Référence du profil source ; FK à finaliser avec le modèle d'identité |
 | est_signataire_requis | Booléen, NN | Indique si cette partie doit signer le contrat |
