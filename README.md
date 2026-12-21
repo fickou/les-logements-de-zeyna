@@ -34,6 +34,7 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-020` : le dépôt d'une demande de location exige un compte étudiant connecté.
 - `DEC-021` : aucune visite préalable n'est exigée pour déposer une demande de location ; le logement doit être publié et disponible au moment du dépôt.
 - `DEC-022` : le formulaire de demande de location comporte trois parties (informations de l'étudiant, projet de location, récapitulatif/confirmation). Le téléphone et la date d'entrée souhaitée sont obligatoires ; la durée et le message sont facultatifs ; les informations du logement et les montants sont repris de l'annonce et non modifiables. Aucun justificatif n'est exigé dans le formulaire initial. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-023` : les justificatifs sont collectés progressivement et uniquement lorsqu'ils sont nécessaires. Aucune pièce au dépôt initial ; pièces ciblées après examen par ZEYNA et pièces nécessaires avant contrat. Accès limité et tracé, transmission au bailleur restreinte aux éléments utiles, durées précises de conservation à définir. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
