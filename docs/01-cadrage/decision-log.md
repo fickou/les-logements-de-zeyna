@@ -527,3 +527,27 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les documents fournis doivent être associés au dossier concerné et leur accès limité et traçable.
   - Les pièces transmises au bailleur sont limitées à celles nécessaires à son examen et passent obligatoirement par ZEYNA conformément à DEC-002.
 - **Points restant à préciser :** La liste exhaustive des pièces acceptables selon les situations, leurs critères de validité, les durées précises de conservation, les rôles techniques et niveaux d'habilitation, les modalités de suppression et les exigences de sécurité détaillées seront spécifiés avant la mise en production. La conformité juridique des cas particuliers devra être vérifiée.
+
+## DEC-024 — Répartition du contrôle du dossier et du pouvoir de décision sur une demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La structure du processus de demande de location et les rôles initiaux étaient définis par DEC-019, mais la portée du contrôle effectué par ZEYNA et le pouvoir d'acceptation ou de refus de la candidature restaient à arbitrer (OPEN-025).
+- **Décision :**
+  - **ZEYNA assure le contrôle initial du dossier :** complétude, cohérence apparente des informations et justificatifs requis à l'étape concernée, respect des règles de la plateforme et disponibilité du logement.
+  - **ZEYNA décide de la recevabilité pour la poursuite du traitement.** Elle peut demander des compléments ou suspendre/refuser la transmission lorsqu'un dossier est incomplet, présente des éléments frauduleux ou ne respecte pas les règles de la plateforme. Toute décision de non-transmission ou de refus de traitement doit être motivée et enregistrée.
+  - **Le bailleur prend la décision finale d'accepter ou de refuser la candidature à son logement**, après examen des éléments que ZEYNA lui transmet et des critères de location applicables, dans le respect des règles légales et du principe de non-discrimination.
+  - Le bailleur adresse sa réponse et, le cas échéant, son motif à ZEYNA. Toute demande d'information complémentaire passe également par ZEYNA.
+  - **ZEYNA communique la décision du bailleur à l'étudiant** et assure le suivi opérationnel. Aucun échange direct étudiant–bailleur n'est créé.
+  - L'accord du bailleur sur la candidature ne vaut pas, à lui seul, conclusion ou signature d'un contrat de location.
+- **Traçabilité :** Les contrôles, demandes de compléments, décisions de recevabilité de ZEYNA et décisions du bailleur doivent être enregistrés avec leur auteur, leur date et leur motif lorsque celui-ci est applicable.
+- **Conséquences :**
+  - Le processus distingue explicitement le contrôle de recevabilité effectué par ZEYNA de la décision finale du bailleur sur la candidature.
+  - ZEYNA ne se substitue pas au bailleur pour apprécier et accepter ou refuser une candidature ; elle reste responsable du contrôle initial et de la conformité du traitement sur la plateforme.
+  - Le bailleur ne peut communiquer sa réponse à l'étudiant que par l'intermédiaire de ZEYNA conformément à DEC-002.
+  - Les décisions de non-transmission ou de refus de traitement par ZEYNA doivent être explicites, motivées et auditables.
+  - Les motifs de décision doivent respecter les règles applicables et ne pas être discriminatoires.
+  - Une candidature acceptée passe ensuite à une étape distincte de préparation de la location et du contrat.
+- **Points restant à préciser :** Les critères détaillés de recevabilité, les catégories de non-conformité, les motifs normalisés, les niveaux d'habilitation internes ZEYNA et les modalités de contestation ou de réexamen restent à définir dans les spécifications détaillées et les points transversaux correspondants.
+
