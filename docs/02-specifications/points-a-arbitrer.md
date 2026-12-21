@@ -84,7 +84,7 @@ Le principe de séparation entre demande de visite et demande de location est d�
 |---|---|---|---|
 | `VIS-OPEN-01` | Un visiteur non connecté peut soumettre une demande de visite ; sa demande peut ensuite être rattachée à son compte étudiant après vérification. | Création de demande sans compte, rattachement ultérieur | Décidé — `DEC-004` |
 | `VIS-OPEN-02` | Les préférences de créneaux sont-elles saisies dès la demande ou proposées seulement après la réponse du bailleur ? | Données et séquence de médiation | À arbitrer |
-| `VIS-OPEN-03` | Le bailleur peut-il refuser une demande sans proposer de créneau, et quels motifs peuvent être communiqués ? | Issues, motifs, notifications | À arbitrer |
+| `VIS-OPEN-03` | La possibilité de refus sans proposition de créneau, le motif obligatoire, le contrôle par ZEYNA, la communication médiatisée et la distinction entre refus et indisponibilité sont décidés par DEC-053. Restent à définir la liste normalisée des motifs, les formulations types et les précisions d'habilitation de clôture. | Issues, motifs, notifications | Partiellement décidé — DEC-053 ; précisions restantes à spécifier |
 | `VIS-OPEN-04` | Qui confirme qu'une visite a réellement eu lieu ? | Statut, preuve, réclamations | À arbitrer |
 | `VIS-OPEN-05` | Quels délais de réponse et de relance ZEYNA applique-t-elle au bailleur ? | Exploitation, notifications, SLA | À arbitrer |
 | `VIS-OPEN-06` | Quelles règles s'appliquent aux annulations par l'étudiant ou le bailleur, notamment après confirmation ? | Transitions et notifications | À arbitrer |
