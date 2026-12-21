@@ -1,9 +1,9 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 0.1 — périmètre partiel fondé sur les règles déjà décidées  
+**Version :** 0.2 — revue de cohérence et retrait des cardinalités non établies  
 **Date :** 21 décembre 2026  
-**Statut :** Brouillon de travail — relations établies représentées ; aucun choix supplémentaire n'est considéré comme validé  
+**Statut :** Brouillon revu — seules les cardinalités considérées comme établies sont tracées ; plusieurs relations conceptuelles restent hors diagramme dans l'attente de leur arbitrage  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
@@ -26,18 +26,13 @@ erDiagram
     PROFIL_ETUDIANT ||--o{ DEMANDE_LOCATION : depose
     LOGEMENT ||--o{ DEMANDE_LOCATION : cible
 
-    LOGEMENT ||--o{ GROUPE_CANDIDATURE_COLOCATION : concerne
     GROUPE_CANDIDATURE_COLOCATION ||--o{ PARTICIPANT_GROUPE_CANDIDATURE : conserve
-    DEMANDE_LOCATION ||--o| PARTICIPANT_GROUPE_CANDIDATURE : rattache
 
     GROUPE_CANDIDATURE_COLOCATION ||--o{ RECONFIRMATION_COMPOSITION_GROUPE : declenche
     GROUPE_CANDIDATURE_COLOCATION ||--o{ ARBITRAGE_GROUPE_COLOCATION : fait_arbitrer
     ARBITRAGE_GROUPE_COLOCATION ||--o{ NOTIFICATION_ARBITRAGE_GROUPE : notifie
     ARBITRAGE_GROUPE_COLOCATION ||--o{ DEMANDE_REEXAMEN_ARBITRAGE_GROUPE : peut_etre_conteste
 
-    DEMANDE_LOCATION ||--o| DOSSIER_CONTRACTUEL : origine_individuelle
-    GROUPE_CANDIDATURE_COLOCATION ||--o| DOSSIER_CONTRACTUEL : origine_colocation
-    DOSSIER_CONTRACTUEL ||--o| CONTRAT_BAIL : aboutit
     CONTRAT_BAIL ||--|{ SIGNATURE : recoit
     PARTIE_CONTRACTANTE ||--o{ SIGNATURE : signe
 ```
@@ -55,8 +50,8 @@ erDiagram
 
 - Chaque demande de location appartient à un seul étudiant et cible un seul logement.
 - Un étudiant peut déposer plusieurs demandes pour des logements différents, mais ne peut avoir qu'une demande active par logement (DEC-025).
-- Un groupe de colocation concerne un seul logement et rassemble des demandes individuelles portant sur ce même logement (DEC-040).
-- Une demande individuelle est rattachée à zéro ou une participation de groupe dans le périmètre actuellement défini. Le rattachement ne fusionne pas les demandes.
+- Un groupe de colocation rassemble des demandes individuelles portant sur le même logement (DEC-040). Le fait qu'un groupe se rapporte à un seul logement est établi ; le nombre de groupes pouvant être rattachés à un même logement et leur éventuel chevauchement restent à clarifier, ils ne sont donc pas représentés par une cardinalité dans le diagramme.
+- Une demande individuelle peut être associée à une participation de groupe sans être fusionnée avec les autres demandes. Le nombre de participations historiques qu'une demande peut avoir, notamment en cas de changements successifs de groupe, n'est pas encore arbitré ; cette association est volontairement absente du diagramme.
 - Un groupe actif comprend au moins deux étudiants participants. Les participations terminées restent conservées pour l'historique ; le groupe peut donc conserver des participants inactifs après un retrait, un refus ou une clôture (DEC-041).
 
 ### 3.3 Reconfirmation, arbitrage et réexamen
@@ -69,9 +64,8 @@ erDiagram
 
 ### 3.4 Dossier contractuel et contrat
 
-- Une location individuelle peut ouvrir un dossier contractuel à partir d'une demande individuelle ; une colocation peut ouvrir un dossier à partir du groupe confirmé.
-- Le lien d'origine du dossier est exclusif : un dossier contractuel provient soit d'une demande individuelle, soit d'un groupe de colocation, jamais des deux à la fois.
-- Un dossier contractuel peut aboutir à zéro ou un contrat signé dans ce périmètre initial. Les renouvellements, avenants et dossiers successifs restent à clarifier.
+- Le processus métier prévoit le passage vers un dossier contractuel à partir d'une demande individuelle ou d'un groupe de colocation confirmé.
+- Le dossier est issu de l'un ou de l'autre parcours, jamais des deux à la fois, mais les cardinalités, les possibilités de reprise après interruption et le lien dossier–contrat restent à confirmer. Ces relations ne figurent donc pas encore dans le diagramme.
 - Un contrat reçoit les signatures de ses parties contractantes. Le contrat doit comprendre la signature du bailleur et d'au moins un étudiant locataire ; en colocation, chaque étudiant désigné comme locataire signataire signe individuellement (DEC-039).
 
 ## 4. Éléments volontairement laissés hors de ce MCD
@@ -82,7 +76,9 @@ Les éléments suivants ne sont pas tranchés et ne sont donc pas représentés 
 - cardinalités, chevauchements de périodes et portée des mandats ;
 - nombre de visiteurs par demande de visite, multiplicité des rendez-vous et preuve de visite réalisée ;
 - relation exacte entre une demande de visite et une demande de location ;
-- cardinalité et reprise éventuelle des dossiers contractuels après interruption ;
+- cardinalité des groupes de colocation par logement et éventuel chevauchement de groupes ;
+- nombre de participations historiques d'une même demande de location dans des groupes successifs ;
+- cardinalité et reprise éventuelle des dossiers contractuels après interruption, caractère exclusif des liens d'origine et relation dossier–contrat ;
 - modélisation des renouvellements, avenants et contrats successifs ;
 - liens détaillés entre paiements, échéances, paiements partiels ou groupés, reversements et cautions ;
 - répartition des obligations financières entre colocataires et effets d'un départ/remplacement ;
@@ -90,11 +86,15 @@ Les éléments suivants ne sont pas tranchés et ne sont donc pas représentés 
 - rattachement des destinataires polymorphes des notifications et événements de reconfirmation ;
 - règles détaillées de RBAC, de journalisation et d'audit.
 
-Ces sujets restent ouverts dans OPEN-031 et OPEN-032. Leur absence du diagramme ne vaut ni rejet ni décision.
+Ces sujets restent ouverts dans OPEN-031 et OPEN-032. Leur absence du diagramme ne vaut ni rejet ni décision. Les liens dossier–demande/groupe et dossier–contrat sont décrits fonctionnellement, mais leurs cardinalités ne sont pas encore représentées comme acquises.
 
-## 5. Prochaine étape
+## 5. Résultat de la première revue de cohérence
 
-Relire ce MCD partiel et vérifier sa cohérence avec les règles déjà décidées. Après validation du périmètre et des relations représentées, les relations reportées pourront être intégrées au fur et à mesure de leur arbitrage. Le MLD, le MPD et les contraintes physiques ne seront préparés qu'ensuite.
+La revue confirme que les relations EnsembleImmobilier–Bâtiment, Bâtiment–Logement, Logement–Annonce, Annonce–VersionAnnonce, VersionAnnonce–PhotoAnnonce, ProfilEtudiant–DemandeLocation, Logement–DemandeLocation, Groupe–Participant, Groupe–Reconfirmation, Groupe–Arbitrage, Arbitrage–Notification, Arbitrage–DemandeReexamen et Contrat–Signature peuvent rester représentées dans ce périmètre de travail, sous réserve des contraintes complémentaires précisées dans les sections précédentes.
+
+Les cardinalités non établies ont été retirées du diagramme et reportées dans OPEN-031 : groupe–logement (nombre de groupes par logement), demande–participation de groupe (historique des appartenances) et les liens vers le dossier contractuel. Cette correction évite de présenter des hypothèses de cardinalité comme des décisions métier.
+
+Le MCD-001 v0.2 reste un brouillon partiel à relire et valider. Après validation de son périmètre et des relations représentées, un MLD limité aux éléments confirmés pourra être préparé sans attendre la résolution de tous les autres points.
 
 ## 6. Références
 
