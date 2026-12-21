@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 0.7  
-**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision et règles de demandes simultanées validés ; statuts et règles détaillées à arbitrer  
+**Version :** 0.8  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées et cycle de vie général validés ; motifs normalisés, réexamen détaillé, délais et modalités contractuelles à préciser  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024 et DEC-025
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025 et DEC-026
 
-> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, ainsi que les règles générales de demandes simultanées et de doublons. Elle ne constitue pas encore une validation complète des règles métier : les critères détaillés de validité des pièces, les délais, les statuts et les modalités contractuelles restent à préciser.
+> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées et le cycle de vie général des demandes. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen, les délais et les modalités contractuelles restent à préciser.
 
 ---
 
@@ -171,7 +171,7 @@ Le bailleur adresse sa réponse et, le cas échéant, son motif à ZEYNA. Toute 
 
 ZEYNA communique à l'étudiant la décision prise par le bailleur et lui indique la suite à donner. Elle communique également toute décision de non-transmission ou de refus de traitement prise par ZEYNA, avec son motif. Si un complément est nécessaire, l'étudiant le transmet à ZEYNA, qui le relaie au bailleur lorsque cela est utile.
 
-Les statuts, transitions, motifs normalisés, retraits et règles de clôture restent à définir (OPEN-027). Les délais, relances et notifications restent à définir (OPEN-028).
+Les statuts, transitions de principe, règles de retrait, de clôture et de réexamen sont définis par DEC-026. Les motifs normalisés et les critères détaillés du réexamen restent à préciser dans OPEN-027 ; les délais, relances et notifications relèvent d'OPEN-028.
 
 ### Étape 7 — Préparation de la location
 
@@ -179,18 +179,105 @@ En cas d'issue favorable, le dossier peut passer vers une étape distincte de pr
 
 L'accord de principe ne doit pas être confondu avec la signature du contrat, l'entrée dans les lieux ou l'exécution des paiements. Les conditions de passage entre ces étapes devront être définies dans la spécification contractuelle et les processus financiers (OPEN-029, OPEN-005, OPEN-006 et OPEN-014).
 
-## 5. Issues à prendre en compte — propositions non encore validées comme statuts
+## 5. Cycle de vie de la demande — DEC-026
 
-Le traitement doit au minimum pouvoir distinguer les situations métier suivantes :
+### 5.1 Statuts
 
-- demande acceptée ou favorable à la poursuite ;
-- demande refusée ;
-- dossier à compléter ;
-- demande retirée par l'étudiant ;
-- logement devenu indisponible ;
-- demande clôturée après traitement.
+Chaque demande de location utilise les dix statuts métier suivants :
 
-Cette liste décrit des issues à étudier. Elle ne fixe pas encore les codes de statut, les transitions autorisées, les motifs, ni le caractère définitif de chaque issue. Ces éléments restent à arbitrer (OPEN-027).
+| Statut | Signification | Responsable principal |
+|---|---|---|
+| **Soumise** | La demande est enregistrée et possède une référence unique. | Plateforme |
+| **En vérification ZEYNA** | ZEYNA contrôle le dossier et la disponibilité du logement. | ZEYNA |
+| **En attente de complément** | L'étudiant doit fournir des informations ou justificatifs complémentaires. | Étudiant |
+| **En examen par le bailleur** | ZEYNA a transmis un dossier recevable ; le bailleur doit examiner la candidature. | Bailleur |
+| **Acceptée — préparation** | Le bailleur a accepté la candidature ; les opérations de préparation de la location sont en cours. | ZEYNA et bailleur |
+| **Non recevable** | ZEYNA a décidé de ne pas transmettre le dossier en raison d'une non-conformité ou d'un problème de recevabilité. | ZEYNA |
+| **Refusée** | Le bailleur a refusé la candidature après examen. | Bailleur |
+| **Retirée** | L'étudiant a demandé le retrait de sa candidature avant la conclusion du contrat. | Étudiant |
+| **Clôturée — logement indisponible** | Le logement est devenu indisponible et la demande ne peut plus aboutir. | ZEYNA |
+| **Clôturée — location préparée** | Le traitement de la demande est terminé et le dossier est transféré au processus contractuel distinct. Ce statut ne signifie pas que le contrat est signé. | ZEYNA |
+
+Les statuts **Soumise**, **En vérification ZEYNA**, **En attente de complément**, **En examen par le bailleur** et **Acceptée — préparation** sont actifs. Les statuts **Non recevable**, **Refusée**, **Retirée**, **Clôturée — logement indisponible** et **Clôturée — location préparée** sont terminaux. Une demande rouverte à la suite d'un réexamen redevient active. Cette définition complète la règle d'unicité d'une demande active par couple étudiant–logement de DEC-025.
+
+### 5.2 Transitions autorisées
+
+Les transitions ordinaires sont les suivantes :
+
+```mermaid
+flowchart TD
+    A[Soumise] --> B[En vérification ZEYNA]
+    B -->|Complément nécessaire| C[En attente de complément]
+    C -->|Compléments reçus| B
+    B -->|Dossier recevable| D[En examen par le bailleur]
+    B -->|Non-conformité| E[Non recevable]
+    D -->|Complément demandé| C
+    D -->|Acceptation| F[Acceptée - préparation]
+    D -->|Refus| G[Refusée]
+    F -->|Préparation terminée| H[Clôturée - location préparée]
+    A --> I[Retirée]
+    B --> I
+    C --> I
+    D --> I
+    F --> I
+    A --> J[Clôturée - logement indisponible]
+    B --> J
+    C --> J
+    D --> J
+    F --> J
+    E -. Réexamen admis .-> B
+    G -. Réexamen admis .-> B
+    J -. Réexamen admis .-> B
+```
+
+Les statuts terminaux ne disposent pas de transition ordinaire. Une réouverture exceptionnelle après réexamen admis déclenche un nouveau cycle de vérification ZEYNA sur le même dossier et la même référence ; la décision antérieure reste conservée dans l'historique.
+
+### 5.3 Règles de traitement
+
+**Demandes de complément**
+- Toute demande de complément indique les informations ou pièces attendues ainsi que le motif de la demande.
+- L'étudiant transmet les éléments à ZEYNA. ZEYNA les vérifie puis les relaie au bailleur lorsque cela est nécessaire.
+- La demande conserve sa référence initiale ; un complément ne crée pas une nouvelle demande.
+
+**Non-recevabilité et refus**
+- La non-recevabilité relève de ZEYNA, avant ou au stade du contrôle de transmission, et doit être distinguée du refus du bailleur.
+- Le refus relève du bailleur après examen de la candidature.
+- Dans les deux cas, la décision et son motif lorsqu'il est applicable sont enregistrés et communiqués à l'étudiant par ZEYNA.
+
+**Retrait par l'étudiant**
+- L'étudiant peut demander le retrait de sa candidature tant que le contrat n'est pas conclu.
+- Le retrait est enregistré et confirmé à l'étudiant.
+- Le retrait est possible depuis les statuts Soumise, En vérification ZEYNA, En attente de complément, En examen par le bailleur et Acceptée — préparation.
+
+**Logement devenu indisponible**
+- Si le logement devient indisponible avant la conclusion du contrat et que la demande ne peut plus aboutir, ZEYNA clôture la demande avec le statut Clôturée — logement indisponible.
+- L'étudiant concerné est informé de cette clôture.
+- Les modalités détaillées de traitement simultané des autres demandes liées au même logement restent à préciser dans les règles opérationnelles et le calendrier de notifications.
+
+**Fin du processus de demande**
+- Le statut Clôturée — location préparée met fin au cycle de la demande dans SPEC-LOC-001 et marque le transfert vers le processus contractuel distinct.
+- Ce statut ne signifie ni que le contrat est signé, ni que l'étudiant est entré dans les lieux, ni que les paiements ont été réalisés.
+
+### 5.4 Historique et traçabilité
+
+Chaque transition conserve au minimum :
+- l'ancien statut et le nouveau statut ;
+- la date et l'heure du changement ;
+- l'auteur de l'action ;
+- le motif, lorsqu'il est applicable ;
+- les commentaires internes éventuels de ZEYNA, séparés des messages destinés à l'étudiant.
+
+L'historique des décisions et des transitions est append-only : il ne peut pas être effacé ou réécrit à l'occasion d'une mise à jour de statut. L'accès à cet historique est réservé aux rôles habilités.
+
+### 5.5 Réexamen d'une décision
+
+- L'étudiant peut solliciter un réexamen lorsqu'il identifie une erreur manifeste ou dispose d'une information nouvelle.
+- ZEYNA examine la demande de réexamen avant toute nouvelle transmission au bailleur.
+- Si le réexamen est admis, le même dossier et la même référence peuvent être rouverts dans un nouveau cycle de vérification ZEYNA ; la décision initiale et son historique sont conservés.
+- Si le réexamen n'est pas admis, le statut terminal et la décision initiale sont conservés.
+- Un réexamen ne crée pas automatiquement une nouvelle demande de location.
+
+Les critères détaillés de non-recevabilité, les motifs normalisés, les conditions et délais du réexamen, ainsi que les règles précises de clôture en présence de candidatures concurrentes restent à détailler dans OPEN-027 et OPEN-028.
 
 ## 6. Limites avec les processus voisins
 
@@ -212,12 +299,12 @@ Les points suivants restent ouverts dans le registre transversal :
 | OPEN-023 | La structure du formulaire est définie par DEC-022 ; les précisions techniques restantes sont suivies dans le registre transversal. |
 | OPEN-024 | Le principe de collecte progressive et les catégories conditionnelles de justificatifs sont définis par DEC-023 ; les pièces acceptables, critères de validité, habilitations et durées de conservation restent à préciser. |
 | OPEN-025 | Le principe est décidé par `DEC-024` : ZEYNA contrôle la recevabilité et la conformité du dossier pour la poursuite du traitement ; le bailleur prend la décision finale d'accepter ou de refuser la candidature ; ZEYNA relaie la réponse. Les critères détaillés, motifs normalisés et habilitations restent à préciser. |
-| OPEN-026 | Une demande peut-elle être déposée pour plusieurs logements ou auprès de plusieurs bailleurs simultanément ? Quelles limites s'appliquent au même logement ? |
-| OPEN-027 | Quels statuts, transitions, motifs de refus, règles de complément, de retrait, de clôture et de réexamen sont autorisés ? |
+| OPEN-026 | Les règles sont définies par DEC-025 : plusieurs demandes d'un étudiant pour des logements différents, une seule demande active par étudiant et logement, candidatures concurrentes possibles pour un logement disponible, sans réservation ni priorité automatique. |
+| OPEN-027 | Les statuts, transitions générales, règles de complément, de retrait, de clôture, d'historisation et le principe de réexamen sont définis par DEC-026. Les motifs normalisés, les critères détaillés de non-recevabilité et les modalités précises du réexamen restent à préciser. |
 | OPEN-028 | Quels délais de traitement, relances et notifications faut-il appliquer à chaque étape ? |
 | OPEN-029 | Quelles vérifications et validations marquent la fin de la demande et le début de la préparation, de la validation et de la signature du contrat ? |
 
-Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts précis permettant de déterminer qu'une demande est active ou terminale et le traitement des demandes en cours lorsque le logement devient indisponible restent à préciser dans OPEN-027 ; les conditions d'une éventuelle réservation après décision favorable restent liées à OPEN-029.
+Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts actifs et terminaux sont définis par DEC-026. Les critères précis de réexamen et le traitement opérationnel des demandes concurrentes lorsque le logement devient indisponible restent à détailler dans OPEN-027 et OPEN-028 ; une éventuelle réservation après acceptation reste liée à OPEN-029.
 
 ## 8. Critères de validation complète
 
@@ -226,7 +313,7 @@ La spécification pourra être proposée à validation complète lorsque :
 - les conditions d'éligibilité et de dépôt seront définies ;
 - la structure du formulaire et les informations demandées au dépôt seront définies ; les justificatifs éventuels et leur moment de collecte seront arbitrés ;
 - les responsabilités de ZEYNA dans le contrôle de recevabilité et du bailleur dans la décision finale seront appliquées conformément à `DEC-024` ;
-- les issues, statuts et transitions seront normalisés ;
+- les statuts, transitions et principes d'historisation définis par DEC-026 seront implémentés ;
 - les délais, notifications, compléments et possibilités de retrait seront décidés ;
 - le passage de la demande acceptée au contrat sera décrit sans ambiguïté ;
 - les liens avec le processus de visite et les processus financiers seront cohérents ;
@@ -234,7 +321,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024 et DEC-025.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025 et DEC-026.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
