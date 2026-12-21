@@ -30,7 +30,7 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 | `OPEN-021` | Modification d'une annonce publiée | Préciser la classification exhaustive des attributs techniques/internes et les transitions d'interface et de remise en ligne. Les règles de déclenchement, de maintien de la version publiée, de validation de la version candidate et de retrait immédiat sont fixées par `DEC-016`. | Publication, catalogue public, modération, historique des versions | Principe décidé — précisions fonctionnelles et techniques restantes |
 
 | `OPEN-022` | Conditions d'éligibilité à une demande de location | Le compte étudiant connecté est obligatoire conformément à `DEC-020` ; une visite préalable n'est pas exigée conformément à `DEC-021`. Le logement doit être publié et disponible au moment du dépôt. | Accès au parcours, rattachement au compte, règles d'éligibilité | Décidé (`DEC-020` et `DEC-021`) |
-| `OPEN-023` | Informations à fournir | Quelles informations, coordonnées et préférences l'étudiant doit-il renseigner lors du dépôt ? | Formulaire, données personnelles, traitement du dossier | À arbitrer (`SPEC-LOC-001`) |
+| `OPEN-023` | Informations à fournir | La structure du formulaire est définie par `DEC-022` : identité et coordonnées préremplies/complétées, données du logement reprises de l'annonce, date d'entrée souhaitée et récapitulatif avant envoi. | Formulaire, données personnelles, traitement du dossier | Décidé — structure validée (`DEC-022`) ; précisions techniques restantes |
 | `OPEN-024` | Justificatifs de l'étudiant | Quels justificatifs sont nécessaires, à quel moment sont-ils demandés, et selon quelles règles de vérification, d'accès et de conservation ? | Éligibilité, conformité, protection des données | À arbitrer (`SPEC-LOC-001`) |
 | `OPEN-025` | Pouvoir de décision sur la demande | Le bailleur prend-il la décision finale d'acceptation, ou ZEYNA exerce-t-elle une validation complémentaire ? Comment séparer contrôle de conformité et décision du bailleur ? | Responsabilités, modération, notifications, audit | À arbitrer (`SPEC-LOC-001`) |
 | `OPEN-026` | Demandes simultanées et doublons | L'étudiant peut-il déposer plusieurs demandes pour différents logements ou auprès de plusieurs bailleurs en même temps ? Quelles limites s'appliquent à un même logement ? | Cardinalités, règles de gestion, disponibilité | À arbitrer (`SPEC-LOC-001`) |
@@ -40,6 +40,7 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 
 - `DEC-020` — la soumission d'une demande de location exige un compte étudiant et une authentification au moment du dépôt ; le caractère obligatoire d'une visite préalable est traité par `DEC-021`.
 - `DEC-021` — aucune visite préalable n'est exigée pour déposer une demande de location ; le logement doit être publié et disponible au moment du dépôt.
+- `DEC-022` — la structure du formulaire de demande de location est définie en trois parties : informations de l'étudiant, projet de location, récapitulatif et confirmation ; la date d'entrée et le téléphone sont obligatoires, la durée et le message facultatifs. Aucun justificatif n'est exigé dans le formulaire initial.
 
 ## Décisions liées
 
