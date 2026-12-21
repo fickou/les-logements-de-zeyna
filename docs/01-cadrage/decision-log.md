@@ -491,7 +491,7 @@ Ce document conserve les décisions métier et architecturales qui influencent l
      - confirmation par l'étudiant de l'exactitude des informations transmises ;
      - information claire indiquant que ZEYNA relaie au bailleur les éléments nécessaires à l'examen de la demande ;
      - indication explicite que la soumission ne constitue pas un contrat de location et ne vaut pas, à elle seule, conclusion de la location.
-- **Pièces justificatives :** Aucun document d'identité, carte d'étudiant, justificatif de revenus ou document relatif à un garant n'est exigé dans ce formulaire initial. Les justificatifs éventuels et le moment auquel ils pourront être demandés restent suivis dans OPEN-024.
+- **Pièces justificatives :** Aucun document d'identité, carte d'étudiant, justificatif de revenus ou document relatif à un garant n'est exigé dans ce formulaire initial. Les principes de collecte progressive et les catégories conditionnelles de justificatifs sont définis par DEC-023.
 - **Conséquences :**
   - Le formulaire doit distinguer visuellement les données du compte, les données reprises de l'annonce et les informations saisies par l'étudiant.
   - Le logement, le loyer et la caution affichés doivent provenir de l'annonce concernée et ne peuvent pas être modifiés par l'étudiant depuis ce formulaire.
@@ -499,3 +499,31 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le récapitulatif et la confirmation de l'étudiant précèdent la création effective de la demande.
   - Une correction du nom ou des prénoms dans le formulaire ne modifie pas automatiquement les données du profil étudiant.
 - **Points restant à préciser :** Le format et les contrôles du numéro de téléphone, le mécanisme technique de confirmation éventuelle, les formats de date acceptés et les règles détaillées de conservation des données seront définis lors de la spécification détaillée et de la conception. La décision ne préjuge pas du mécanisme de vérification du numéro.
+
+
+## DEC-023 — Collecte progressive et proportionnée des justificatifs de l'étudiant
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — principes de collecte
+- **Décideur :** Porteur du projet
+- **Contexte :** Après validation du formulaire initial sans pièce jointe obligatoire (DEC-022), il restait à définir le moment et les principes de collecte des justificatifs de l'étudiant (OPEN-024).
+- **Décision :** Les justificatifs sont demandés progressivement, uniquement lorsque leur utilité pour l'examen de la candidature ou la préparation de la location est établie :
+  1. **Au dépôt initial :** aucun justificatif n'est exigé. L'étudiant soumet d'abord sa demande avec les informations prévues par DEC-022.
+  2. **Après le premier examen par ZEYNA :** des pièces complémentaires peuvent être demandées si elles sont nécessaires à l'examen de la candidature. À titre conditionnel :
+     - un certificat de scolarité ou une carte étudiante, uniquement lorsque le statut étudiant doit être vérifié ou constitue un critère d'accès au logement ;
+     - un justificatif de ressources ou de prise en charge, uniquement lorsqu'une vérification de capacité de paiement est nécessaire ;
+     - les documents relatifs à un garant, uniquement lorsqu'un garant est prévu ou demandé pour le dossier, après information et accord de la personne concernée.
+  3. **Avant la préparation du contrat :** une pièce d'identité et les autres pièces strictement nécessaires à l'identification des parties et à la formalisation de la location peuvent être demandées à ce stade.
+- **Transmission et accès :**
+  - Les justificatifs sont transmis par un espace sécurisé de la plateforme.
+  - ZEYNA réalise les vérifications nécessaires à l'étape concernée et conserve une trace des opérations d'accès et de traitement.
+  - L'accès est limité aux membres ZEYNA expressément habilités pour le traitement du dossier.
+  - Le bailleur ne reçoit, par l'intermédiaire de ZEYNA, que les informations ou pièces strictement nécessaires à l'examen de la candidature ; aucun accès général au dossier documentaire n'est accordé par défaut.
+- **Information et minimisation :** avant toute collecte, l'étudiant est informé de la finalité de la pièce demandée, de son caractère obligatoire ou facultatif, de ses destinataires et de la durée de conservation applicable. Les documents excessifs au regard de la finalité ne doivent pas être demandés, notamment les relevés bancaires complets ou les documents de membres de la famille sans nécessité établie.
+- **Conservation :** les justificatifs ne sont pas conservés indéfiniment. Une durée adaptée à chaque finalité doit être définie et documentée avant la mise en production, en tenant compte des obligations applicables.
+- **Conséquences :**
+  - Le dépôt initial d'une demande de location reste possible sans téléversement de justificatif.
+  - La plateforme doit permettre à ZEYNA de demander des pièces complémentaires de manière ciblée, en précisant le motif et l'étape du dossier.
+  - Les documents fournis doivent être associés au dossier concerné et leur accès limité et traçable.
+  - Les pièces transmises au bailleur sont limitées à celles nécessaires à son examen et passent obligatoirement par ZEYNA conformément à DEC-002.
+- **Points restant à préciser :** La liste exhaustive des pièces acceptables selon les situations, leurs critères de validité, les durées précises de conservation, les rôles techniques et niveaux d'habilitation, les modalités de suppression et les exigences de sécurité détaillées seront spécifiés avant la mise en production. La conformité juridique des cas particuliers devra être vérifiée.
