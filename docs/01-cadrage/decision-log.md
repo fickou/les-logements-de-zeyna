@@ -1117,4 +1117,24 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Pour chaque destinataire et chaque composition proposée, le système doit tracer l'horodatage de notification, l'échéance calculée à +48 heures, l'état et la date de la réponse explicite ainsi que les relances envoyées.
   - Le groupe et son transfert contractuel restent en attente tant que les confirmations exigées ne sont pas toutes enregistrées.
   - L'historique des compositions proposées, des destinataires, des réponses et des relances doit être conservé, sans écraser les propositions précédentes.
-- **Points non tranchés :** La conduite à tenir après une première relance restée sans réponse, le nombre et la cadence d'éventuelles relances supplémentaires, une éventuelle échéance finale ou procédure de clôture, ainsi que les canaux de notification et les modalités techniques de calendrier restent à définir dans OPEN-032. Les règles financières, les changements après signature et les remplacements en cours de bail restent également ouverts.
+- **Évolution :** La seconde période de réponse de 48 heures après relance est fixée par DEC-043.
+- **Points non tranchés :** Les conséquences d'une absence de réponse à l'issue de la seconde période, les règles de décision explicite sur la poursuite du groupe, les canaux de notification et les modalités techniques de calendrier restent à définir dans OPEN-032. Les règles financières, les changements après signature et les remplacements en cours de bail restent également ouverts.
+
+
+## DEC-043 — Seconde période de réponse après relance d'une reconfirmation de colocation
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-042 fixe un premier délai de 48 heures pour confirmer une nouvelle composition de colocation, puis prévoit une relance et le blocage du transfert contractuel en l'absence de réponse. Une seconde échéance devait être définie avant toute décision sur la poursuite du groupe.
+- **Décision :**
+  - Lorsqu'un étudiant restant ou le bailleur n'a pas répondu dans le premier délai de 48 heures, ZEYNA lui adresse une relance conformément à DEC-042.
+  - À compter de l'horodatage d'envoi de cette relance, le destinataire dispose d'une **seconde période de 48 heures** pour transmettre sa confirmation explicite.
+  - Pendant cette seconde période, le transfert contractuel demeure bloqué jusqu'à réception de toutes les confirmations explicites requises.
+  - Si la personne ne répond toujours pas à l'expiration de la seconde période, son silence ne vaut toujours ni accord ni refus. Il ne provoque aucun retrait automatique du groupe, aucune modification du statut de sa demande individuelle et aucune clôture automatique du groupe.
+  - À cette échéance, aucune poursuite ni clôture automatique n'est autorisée sur le seul fondement du silence. Le transfert reste bloqué et la situation doit faire l'objet d'un arbitrage explicite sur la poursuite du groupe, selon une règle qui reste à définir dans OPEN-032.
+- **Conséquences :**
+  - Le suivi de chaque reconfirmation doit conserver l'envoi initial, l'échéance initiale à +48 heures, l'envoi et l'horodatage de la relance, la seconde échéance à +48 heures après la relance, ainsi que la réponse éventuelle.
+  - L'état du groupe doit permettre d'identifier une confirmation en attente, une première relance envoyée et une seconde échéance expirée sans réponse.
+  - Les décisions ultérieures sur la poursuite ou l'arrêt du groupe doivent être explicites, attribuées à un acteur habilité et historisées ; elles ne sont pas déduites d'un traitement automatique du délai.
+- **Points non tranchés :** Les critères, l'acteur habilité et la procédure d'arbitrage après expiration de la seconde période, les modalités de notification, ainsi que les éventuelles voies de résolution avec les parties restent à définir dans OPEN-032. Les engagements financiers, les changements après signature et les remplacements en cours de bail restent également ouverts.
