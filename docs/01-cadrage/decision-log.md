@@ -698,4 +698,40 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le passage au statut « Clôturée — location préparée » doit être conditionné par les vérifications de ZEYNA, la disponibilité du logement et l'accord des deux parties sur les conditions finales.
   - Le futur processus contractuel doit identifier les parties signataires et tracer la préparation, la signature et les événements associés.
   - Une acceptation ne doit jamais créer une réservation ou un contrat par automatisme.
-- **Points restant à préciser :** Les délais de confirmation de l'étudiant, les conséquences d'une absence de réponse ou d'un refus de poursuivre, le détail des pièces et contrôles finaux, les modalités de rédaction et de conservation du contrat, les étapes de signature, la réservation (durée, conditions, expiration et effet sur les candidatures concurrentes), ainsi que l'articulation temporelle avec les paiements restent à définir dans le processus contractuel et les arbitrages financiers associés.
+- **Points restant à préciser :** Les délais de confirmation de l'étudiant, les conséquences d'une absence de réponse ou d'un refus de poursuivre, le détail des pièces et contrôles finaux, les modalités de rédaction et de conservation du contrat, les étapes de signature ainsi que l'articulation temporelle avec les paiements restent à définir dans le processus contractuel et les arbitrages financiers associés. Les règles de réservation temporaire sont précisées par DEC-029.
+
+
+## DEC-029 — Encadrement de la réservation temporaire d'un logement
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-028 autorise une réservation temporaire uniquement après confirmation explicite de l'étudiant et du bailleur, sans réservation automatique à la suite de l'acceptation d'une candidature. La durée, les effets sur les candidatures concurrentes, les conditions d'expiration et l'articulation avec les paiements devaient être précisés.
+- **Décision — déclenchement et durée :**
+  - Une réservation temporaire ne peut commencer qu'après confirmation explicite de l'étudiant et du bailleur, recueillie et enregistrée par ZEYNA.
+  - La durée initiale est de **trois jours ouvrables**, calculée à partir de la dernière des deux confirmations enregistrées par ZEYNA.
+  - Une seule prolongation de **deux jours ouvrables** est possible. Elle doit être explicitement acceptée par l'étudiant et le bailleur avant l'expiration de la période initiale.
+  - La date et l'heure de début, l'échéance initiale, les confirmations et, le cas échéant, la prolongation sont enregistrées dans le dossier.
+- **Décision — effet sur le logement et les candidatures concurrentes :**
+  - Pendant la réservation, le logement est signalé comme « Réservé temporairement » et les nouvelles candidatures sont suspendues.
+  - Les candidatures déjà déposées pour ce logement sont conservées et leur traitement est mis en attente pendant la réservation ; elles ne sont ni supprimées ni automatiquement refusées.
+  - Si la réservation expire ou est annulée, ces candidatures peuvent reprendre leur cours uniquement après confirmation par le bailleur que le logement est toujours disponible.
+  - Cette réservation ne crée pas un nouveau statut de demande de location et ne modifie pas les dix statuts définis par DEC-026.
+- **Décision — expiration et annulation :**
+  - À l'échéance, en l'absence de contrat signé ou de prolongation valablement convenue, la réservation prend automatiquement fin.
+  - La fin de la réservation ne remet pas automatiquement le logement en disponibilité publique : le bailleur doit confirmer qu'il est toujours disponible avant sa remise à disposition et la reprise du traitement des candidatures en attente.
+  - L'étudiant ou le bailleur peut demander l'annulation avant l'échéance par l'intermédiaire de ZEYNA. La demande, son traitement, la date de fin et les notifications sont tracés.
+  - Les parties concernées sont informées de l'expiration ou de l'annulation.
+- **Décision — absence de paiement de réservation :**
+  - Aucun frais ni acompte de réservation n'est exigé dans le mécanisme initial.
+  - La réservation ne déclenche pas automatiquement le paiement du loyer ou de la caution.
+  - Les paiements éventuels restent soumis à DEC-003 et aux processus financiers dédiés ; les modalités et échéances financières ne sont pas modifiées par la réservation.
+- **Décision — traçabilité :**
+  - ZEYNA conserve les confirmations des deux parties, les dates de début et d'échéance, toute prolongation, les demandes d'annulation, l'expiration, la confirmation de disponibilité du bailleur et les notifications émises.
+  - La réservation est gérée séparément du cycle de vie de la demande de location ; elle ne doit pas créer, à elle seule, une transition de statut de cette demande.
+- **Conséquences :**
+  - La plateforme doit empêcher la création de nouvelles candidatures pendant une réservation temporaire active.
+  - Les candidatures antérieures doivent rester consultables et pouvoir être reprises après la fin de la réservation, sous réserve de la confirmation de disponibilité du bailleur.
+  - La réservation initiale et son unique prolongation doivent être bornées dans le temps et contrôlées côté serveur.
+  - Aucun encaissement spécifique de réservation ne doit être déclenché dans le périmètre de cette décision.
+- **Points restant à préciser :** La matérialisation juridique de l'accord de réservation, les preuves et mentions à recueillir, les règles de calcul technique des échéances (heures de coupure, jours fériés et calendrier de référence), ainsi que le détail du processus contractuel et des paiements restent à préciser avant implémentation ou activation opérationnelle.
