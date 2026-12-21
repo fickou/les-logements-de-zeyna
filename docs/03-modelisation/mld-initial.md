@@ -3,7 +3,7 @@
 **Référence :** MLD-001  
 **Version :** 0.7 — complétion de l'arbitrage et du réexamen des décisions de colocation  
 **Date :** 21 décembre 2026  
-**Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
+**Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions, arbitrages, consultations, notifications, réexamens et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
 **Référence conceptuelle :** [MCD-001 v0.9](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
