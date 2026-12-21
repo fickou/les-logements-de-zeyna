@@ -60,13 +60,13 @@ Ce document conserve les décisions métier et architecturales qui influencent l
 - **Décision :**
   - Un visiteur non connecté peut soumettre une demande de visite sans créer préalablement un compte étudiant.
   - Après la soumission, la plateforme enregistre la demande et fournit au demandeur une référence de suivi.
-  - Si ce visiteur crée ensuite un compte étudiant, la demande antérieure est automatiquement rattachée à son compte après vérification de son identité.
-  - La vérification d'identité constitue une condition préalable au rattachement. La méthode de vérification n'est pas déterminée par cette décision.
+  - Si ce visiteur crée ensuite un compte étudiant avec la même adresse e-mail, la demande antérieure est automatiquement rattachée à son compte après validation du code envoyé à cette adresse (DEC-005).
+  - La validation du code envoyé par e-mail constitue une condition préalable au rattachement. La nature exacte de cette vérification est précisée par DEC-005 : elle confirme le contrôle de l'adresse e-mail, pas l'identité civile.
 - **Conséquences :**
   - Le formulaire public doit recueillir les informations nécessaires pour enregistrer la demande et permettre à ZEYNA de recontacter le demandeur.
   - Une demande créée sans compte doit pouvoir exister indépendamment d'un compte étudiant, tout en conservant une référence unique.
   - Le système doit empêcher qu'une personne accède à une demande qui ne lui appartient pas au moyen de la seule connaissance d'une référence publique.
-  - Le rattachement doit être déclenché après vérification d'identité et être traçable (date, compte associé et opération réalisée).
+  - Le rattachement doit être déclenché après validation du code envoyé à l'adresse e-mail et être traçable (date, compte associé et opération réalisée).
   - L'inscription ultérieure ne doit pas obliger le visiteur à soumettre une seconde demande pour le même logement.
 - **Évolution :** le mécanisme de vérification de l'adresse e-mail est décidé dans `DEC-005`. La gestion des coordonnées modifiées et le traitement des demandes dont le rattachement échoue restent à spécifier.
 
