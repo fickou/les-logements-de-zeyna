@@ -1,16 +1,16 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 0.3 — réintégration des relations déjà décidées et préparation du MLD  
+**Version :** 0.4 — revue des liens de versionnement, reconfirmation et contractualisation  
 **Date :** 21 décembre 2026  
-**Statut :** Base de travail acceptée pour l'élaboration du MLD ; cette version corrige des omissions de la v0.2 en s'alignant sur DEC-026, DEC-030, DEC-031, DEC-040 et MOD-MET-001.  
+**Statut :** Base conceptuelle relue ; cette version complète la traçabilité des versions d'annonce, des notifications de reconfirmation et des liens vers la composition et le projet signés, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
 
 Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.1.
 
-Cette révision ne crée pas de nouvelle règle métier. Elle réintègre notamment :
+Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
 - le lien entre un groupe et son logement, ainsi que le lien entre un participant et sa demande individuelle ; chaque demande appartient à zéro ou un groupe (DEC-040) ;
 - le passage d'une demande individuelle ou d'un groupe vers un dossier contractuel, et du dossier vers le contrat signé (DEC-030, DEC-040 et MOD-MET-001) ;
@@ -28,6 +28,8 @@ erDiagram
 
     LOGEMENT ||--o{ ANNONCE : concerne
     ANNONCE ||--|{ VERSION_ANNONCE : versionne
+    ANNONCE o|--o| VERSION_ANNONCE : derniere_version_publique_validee
+    ANNONCE o|--o| VERSION_ANNONCE : version_candidate
     VERSION_ANNONCE ||--o{ PHOTO_ANNONCE : illustre
 
     PROFIL_ETUDIANT ||--o{ DEMANDE_LOCATION : depose
@@ -42,6 +44,7 @@ erDiagram
     PROPOSITION_COMPOSITION_GROUPE ||--|{ PROPOSITION_COMPOSITION_MEMBRE : contient
     DEMANDE_LOCATION ||--o{ PROPOSITION_COMPOSITION_MEMBRE : est_candidat
     PROPOSITION_COMPOSITION_GROUPE ||--o{ RECONFIRMATION_COMPOSITION_GROUPE : declenche
+    RECONFIRMATION_COMPOSITION_GROUPE ||--o{ NOTIFICATION_RECONFIRMATION_COMPOSITION : notifie_par
 
     GROUPE_CANDIDATURE_COLOCATION ||--o{ ARBITRAGE_GROUPE_COLOCATION : fait_arbitrer
     ARBITRAGE_GROUPE_COLOCATION ||--o{ CONSULTATION_ARBITRAGE : trace
@@ -51,10 +54,12 @@ erDiagram
 
     DEMANDE_LOCATION o|--o| DOSSIER_CONTRACTUEL : origine_individuelle
     GROUPE_CANDIDATURE_COLOCATION o|--o| DOSSIER_CONTRACTUEL : origine_colocation
+    PROPOSITION_COMPOSITION_GROUPE o|--o| DOSSIER_CONTRACTUEL : composition_retenue_si_applicable
     DOSSIER_CONTRACTUEL ||--o{ VERSION_PROJET_CONTRAT : conserve
     MODELE_CONTRAT ||--|{ VERSION_MODELE_CONTRAT : versionne
     VERSION_MODELE_CONTRAT ||--o{ VERSION_PROJET_CONTRAT : sert_de_base
     DOSSIER_CONTRACTUEL ||--o| CONTRAT_BAIL : aboutit
+    VERSION_PROJET_CONTRAT ||--o| CONTRAT_BAIL : version_signee
     CONTRAT_BAIL ||--|{ SIGNATURE : recoit
     PARTIE_CONTRACTANTE ||--o{ SIGNATURE : signe
 ~~~
@@ -66,7 +71,8 @@ erDiagram
 - Un bâtiment appartient à zéro ou un ensemble immobilier ; un ensemble immobilier regroupe au moins deux bâtiments.
 - Chaque logement est rattaché à un seul bâtiment ; un bâtiment regroupe une ou plusieurs unités locatives.
 - Chaque annonce concerne un seul logement. Un logement peut avoir plusieurs annonces successives, mais une seule annonce au maximum peut être publiée à un instant donné (DEC-036).
-- Une annonce possède au moins une version ; chaque version appartient à une annonce. Une version peut être illustrée par zéro à plusieurs photos.
+- Une annonce possède au moins une version ; chaque version appartient à une annonce. Une version peut être illustrée par zéro à plusieurs photos. Le numéro de version est unique à l'intérieur d'une annonce.
+- Une annonce distingue sa dernière version publique validée de sa version candidate en cours de vérification. Ces références pointent vers deux versions distinctes de la même annonce ; la candidate ne devient publique qu'après décision favorable explicite de ZEYNA (DEC-016). Le statut de l'annonce détermine si la dernière version validée demeure effectivement visible, notamment en cas de retrait ou de suspension.
 - Les versions d'annonce ne s'écrasent pas. La contrainte d'unicité de publication est temporelle et doit aussi être protégée contre les validations concurrentes.
 
 ### 3.2 Demandes et groupes de colocation
@@ -82,7 +88,7 @@ erDiagram
 - Chaque demande possède un ou plusieurs événements d'historique de statut. Les transitions conservent l'ancien et le nouveau statut, la date/heure, l'auteur et, si applicable, le motif. Cet historique est append-only (DEC-026).
 - Un groupe peut porter plusieurs propositions de composition historisées. Une proposition conserve la liste exacte des demandes individuelles proposées ; cette photographie évite de confondre une réponse avec une composition ultérieure.
 - Une proposition peut donner lieu à plusieurs événements de reconfirmation, un par destinataire. Le destinataire est un étudiant concerné ou le bailleur. Le lien vers son profil métier précis reste polymorphe et doit être résolu dans la conception de l'identité/RBAC.
-- Chaque reconfirmation conserve la notification initiale, la première échéance de 48 heures, la relance, la seconde échéance de 48 heures et la réponse éventuelle (DEC-042 et DEC-043).
+- Chaque reconfirmation conserve la notification initiale, la première échéance de 48 heures, la relance, la seconde échéance de 48 heures et la réponse éventuelle (DEC-042 et DEC-043). Les envois effectifs par canal, leur contenu, leur horodatage, leur résultat de transmission et la lecture disponible sont enregistrés dans des notifications distinctes.
 
 ### 3.4 Arbitrage, notification et réexamen
 
@@ -96,9 +102,10 @@ erDiagram
 
 - Une demande individuelle peut produire zéro ou un dossier contractuel. Un groupe de colocation peut également produire zéro ou un dossier contractuel commun (MOD-MET-001 et DEC-040).
 - Un dossier contractuel est issu d'un seul parcours : soit une demande individuelle, soit un groupe de colocation. Les deux origines sont mutuellement exclusives.
-- Un dossier contractuel conserve zéro à plusieurs versions de projet ; chaque version de projet appartient à un dossier et utilise exactement une version du modèle de bail.
-- Un modèle de bail possède une ou plusieurs versions identifiées. Chaque projet conserve la version exacte du modèle utilisée (DEC-031).
-- Un dossier contractuel produit zéro ou un contrat signé dans le périmètre de base du modèle métier. Les renouvellements et avenants restent à préciser.
+- Un dossier contractuel conserve zéro à plusieurs versions de projet ; chaque version de projet appartient à un dossier et utilise exactement une version du modèle de bail. Les numéros de version sont uniques à l'intérieur du dossier.
+- Lorsqu'un dossier de colocation provient d'une composition proposée puis reconfirmée, il peut conserver la référence de cette proposition précise. Cette référence est absente pour une location individuelle et peut être absente lorsque la colocation conserve sa composition initiale.
+- Un modèle de bail possède une ou plusieurs versions identifiées. Chaque projet conserve la version exacte du modèle utilisée ; les numéros de version sont uniques à l'intérieur du modèle (DEC-031).
+- Un dossier contractuel produit zéro ou un contrat signé dans le périmètre de base du modèle métier. Le contrat signé référence la version précise du projet qui a été signée ; les renouvellements et avenants restent à préciser.
 - Un contrat reçoit la signature du bailleur et d'au moins un étudiant locataire. En colocation, chaque étudiant désigné comme locataire signataire signe individuellement le même contrat (DEC-039).
 
 ## 4. Points qui restent hors du périmètre
@@ -121,7 +128,7 @@ Les points ci-dessus restent suivis dans OPEN-031, OPEN-032 et les points contra
 
 Le MCD-001 a été accepté comme base de travail pour passer au MLD. La version 0.3 corrige les omissions relevées lors de la traduction en relations logiques : les règles explicites de DEC-026, DEC-030, DEC-031 et DEC-040 sont réintégrées sans ajouter de choix métier.
 
-Le MLD-001 v0.1 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
+Le MLD-001 v0.2 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
 
 ## 6. Références
 
