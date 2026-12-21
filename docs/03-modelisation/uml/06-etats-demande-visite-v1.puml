@@ -27,7 +27,7 @@ Verification --> Indisponible : logement déjà indisponible
 Verification --> Refusee : clôture après contrôle\n[motifs et règle à arbitrer]
 
 AttenteBailleur --> Negociation : le bailleur communique\nses disponibilités à ZEYNA
-AttenteBailleur --> Refusee : refus du bailleur relayé par ZEYNA\n[VIS-OPEN-03]
+AttenteBailleur --> Refusee : refus motivé transmis à ZEYNA\n/ ZEYNA contrôle, décide et informe l'étudiant (DEC-053)
 AttenteBailleur --> Indisponible : le bailleur signale\nl'indisponibilité du logement
 
 Negociation --> AttenteEtudiant : ZEYNA propose un créneau
@@ -66,9 +66,24 @@ note left of AttenteBailleur
 end note
 
 note bottom of Refusee
-  Le refus du bailleur, ses motifs et les
-  conséquences sur la demande ne sont pas
-  encore validés (VIS-OPEN-03).
+  DEC-053 : le bailleur transmet son refus
+  motivé à ZEYNA uniquement.
+
+  ZEYNA contrôle le motif, décide de clôturer
+  la demande et choisit l'information utile à
+  communiquer à l'étudiant. Le motif interne
+  n'est pas transmis automatiquement mot pour
+  mot ; les notes internes et données sensibles
+  restent non communicables.
+
+  Le refus de cette demande ne signifie pas
+  que le logement est indisponible. La liste
+  normalisée des motifs et les formulations
+  types restent à préciser.
+
+  Le code DECLINED demeure proposé tant que
+  l'énumération définitive de SPEC-VIS-001
+  n'est pas stabilisée.
 end note
 
 note bottom
