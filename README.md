@@ -35,6 +35,7 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - [`Analyse fonctionnelle`](docs/01-cadrage/analyse-fonctionnelle.md) — inventaire initial des domaines, acteurs, fonctionnalités, parcours, règles et points ouverts issus de Figma.
 - [`Journal des décisions`](docs/01-cadrage/decision-log.md) — décisions métier et architecturales traçables.
 - [`Points à arbitrer`](docs/02-specifications/points-a-arbitrer.md) — sujets restant à clarifier avant la modélisation et les contrats.
+- [`Processus de demande de visite`](docs/02-specifications/processus-demande-visite.md) — cycle de vie d'une demande de visite et médiation entre étudiant, ZEYNA et bailleur.
 - [`Méthode de travail`](docs/CONTRIBUTING.md) — conventions de documentation, commits et validation.
 
 ## Référence de conception
