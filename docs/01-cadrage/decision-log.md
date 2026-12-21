@@ -1329,3 +1329,20 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le traitement de la nouvelle demande suit le processus normal d'examen par ZEYNA et les contrôles applicables avant activation et publication.
 - **Points restant à préciser dans OPEN-004 :** Les modalités d'un éventuel réexamen de la décision initiale, les rôles habilités, les motifs normalisés, les notifications et les conditions de réactivation d'un compte suspendu restent à définir. Aucun délai minimal ni nombre maximal de nouvelles demandes n'est fixé par cette décision.
 
+## DEC-052 — Réexamen interne d'une décision de refus d'une candidature bailleur
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-051 autorise le dépôt d'une nouvelle demande après un refus lorsque la situation du candidat a évolué ou que des informations complémentaires sont apportées. Il fallait distinguer cette nouvelle candidature d'une demande de réexamen de la décision initiale.
+- **Décision :**
+  - Le candidat peut demander **une seule fois le réexamen motivé d'une décision de refus donnée** concernant sa demande de devenir bailleur.
+  - Le réexamen constitue une démarche distincte d'une nouvelle demande prévue par DEC-051 ; il porte sur la décision initiale et ne crée pas une nouvelle candidature.
+  - Le réexamen est confié à un autre membre de l'équipe ZEYNA habilité à examiner ce type de décision, lorsque cela est possible.
+  - La demande de réexamen ne vaut ni acceptation de la candidature ni activation d'un compte bailleur. La décision initiale reste historisée.
+- **Conséquences :**
+  - Le système doit distinguer et historiser la demande initiale, la décision de refus et l'éventuelle demande unique de réexamen, avec leurs liens et leurs auteurs.
+  - Le réexamen doit être identifiable comme une opération séparée de la création d'une nouvelle candidature.
+  - L'identité du membre chargé du réexamen et le lien avec la décision initiale doivent être traçables.
+- **Points restant à préciser dans OPEN-004 :** Le délai et le canal de dépôt, le contenu minimal de la motivation, les pièces éventuellement recevables, les issues possibles et leurs effets sur la demande initiale, les modalités de notification, ainsi que la conduite à tenir lorsqu'aucun autre membre habilité n'est disponible restent à définir. Aucun délai de réponse n'est fixé par cette décision.
+
