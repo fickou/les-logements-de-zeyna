@@ -1310,3 +1310,22 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le back-office doit permettre à ZEYNA d'identifier les annonces associées au bailleur suspendu et de consigner, pour chacune, le résultat de son examen ainsi que toute décision de maintien ou de retrait.
   - Aucun retrait collectif ou automatique de toutes les annonces ne doit être déclenché uniquement par le changement d'état du compte.
 - **Points restant à préciser dans OPEN-004 :** Les motifs normalisés de suspension, les rôles ZEYNA habilités à décider et à lever une suspension, les notifications et informations communiquées au bailleur, les modalités et conditions de réactivation, ainsi que le parcours d'une demande bailleur refusée restent à définir.
+
+## DEC-051 — Nouvelle demande de validation après refus d'une candidature bailleur
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** OPEN-004 ne précisait pas si un candidat dont la demande de devenir bailleur avait été refusée pouvait présenter une nouvelle demande lorsque sa situation évoluait ou lorsqu'il disposait d'informations complémentaires.
+- **Décision :**
+  - Un candidat dont la demande a été refusée peut déposer une nouvelle demande lorsqu'il apporte des informations complémentaires ou que sa situation a évolué.
+  - Chaque nouvelle demande constitue un dossier distinct et reçoit un nouvel identifiant. La demande initiale refusée n'est ni réouverte ni réutilisée.
+  - La demande initiale, sa décision de refus et son historique sont conservés.
+  - La nouvelle demande fait l'objet d'un examen indépendant par ZEYNA. Son dépôt ne vaut ni acceptation automatique ni activation automatique d'un compte bailleur.
+  - Cette possibilité de nouvelle demande ne constitue pas une procédure de recours ou de réexamen de la décision initiale.
+- **Conséquences :**
+  - Le système doit permettre de conserver plusieurs demandes successives d'un même candidat, chacune avec son propre identifiant et son historique.
+  - Le statut et le motif de refus de la demande initiale restent inchangés lorsqu'une nouvelle demande est déposée.
+  - Le traitement de la nouvelle demande suit le processus normal d'examen par ZEYNA et les contrôles applicables avant activation et publication.
+- **Points restant à préciser dans OPEN-004 :** Les modalités d'un éventuel réexamen de la décision initiale, les rôles habilités, les motifs normalisés, les notifications et les conditions de réactivation d'un compte suspendu restent à définir. Aucun délai minimal ni nombre maximal de nouvelles demandes n'est fixé par cette décision.
+
