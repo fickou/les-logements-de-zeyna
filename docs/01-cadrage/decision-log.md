@@ -68,4 +68,24 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le système doit empêcher qu'une personne accède à une demande qui ne lui appartient pas au moyen de la seule connaissance d'une référence publique.
   - Le rattachement doit être déclenché après vérification d'identité et être traçable (date, compte associé et opération réalisée).
   - L'inscription ultérieure ne doit pas obliger le visiteur à soumettre une seconde demande pour le même logement.
-- **Points non tranchés :** Les justificatifs et le mécanisme de vérification (par exemple téléphone, e-mail ou vérification assistée par ZEYNA), la gestion des coordonnées modifiées et le traitement des demandes dont le rattachement échoue restent à spécifier.
+- **Évolution :** le mécanisme de vérification de l'adresse e-mail est décidé dans `DEC-005`. La gestion des coordonnées modifiées et le traitement des demandes dont le rattachement échoue restent à spécifier.
+
+
+## DEC-005 — Vérification de l'adresse e-mail pour le rattachement d'une demande
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La décision `DEC-004` autorise un visiteur à soumettre une demande de visite sans compte, puis à la rattacher à son compte étudiant après vérification. Le mécanisme de vérification devait être choisi.
+- **Décision :**
+  - Le visiteur doit renseigner une adresse e-mail dans sa demande de visite.
+  - Lorsqu'il crée ultérieurement son compte étudiant avec la même adresse e-mail que celle fournie dans la demande, la plateforme lui envoie un code de vérification à cette adresse.
+  - Le rattachement automatique de la demande au compte étudiant n'a lieu qu'après saisie et validation correcte du code.
+  - La seule connaissance de la référence publique de la demande ou la simple saisie de l'adresse e-mail ne suffit pas à autoriser le rattachement.
+  - Cette vérification établit que le demandeur contrôle l'adresse e-mail utilisée ; elle ne constitue pas, à elle seule, une vérification de son identité civile.
+- **Conséquences :**
+  - L'adresse e-mail devient obligatoire dans le formulaire public de demande de visite.
+  - Le compte étudiant doit utiliser la même adresse e-mail que celle enregistrée sur la demande pour bénéficier du rattachement automatique selon ce mécanisme.
+  - Une demande ne doit jamais être rattachée avant la validation du code.
+  - Le résultat de la vérification et l'opération de rattachement doivent être traçables. Le code lui-même ne doit pas être conservé en clair dans les journaux.
+- **Points non tranchés :** La durée de validité du code, le nombre maximal de tentatives, les règles de renvoi et de limitation, la conduite à tenir en cas d'adresse inaccessible ou modifiée et le traitement de plusieurs demandes non rattachées associées à une même adresse restent à spécifier.
