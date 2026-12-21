@@ -991,3 +991,26 @@ Ce document conserve les décisions métier et architecturales qui influencent l
 - **Limites :**
   - La décision ne définit pas encore la totalité des états finaux d'une annonce ni la règle de réactivation d'une ancienne annonce ; ces comportements restent soumis aux états et transitions de SPEC-ANN-001 et aux arbitrages restants.
   - La notion de logement s'applique à l'unité locative identifiée par la plateforme ; la granularité immeuble/bâtiment/chambre/unité doit être cohérente avec la définition retenue dans DEC-035.
+
+
+## DEC-037 — Distinction entre bâtiment et unité locative
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — distinction métier et relation Bâtiment–Logement ; regroupement éventuel en ensemble immobilier restant à examiner
+- **Décideur :** Porteur du projet
+- **Contexte :** Un même bâtiment physique peut contenir plusieurs unités indépendantes proposées séparément à la location, notamment des chambres, studios ou appartements. Le modèle doit distinguer l'adresse et le support physique de l'unité précise qui constitue l'offre locative.
+- **Décision :**
+  - Le modèle distingue le **Bâtiment**, construction physique, du **Logement**, unité ou partie de bien proposée comme une offre locative autonome.
+  - Un Bâtiment peut regrouper une ou plusieurs unités locatives ; un Logement appartient à un seul Bâtiment dans le périmètre du modèle initial.
+  - Une unité locative peut être une chambre, un studio, un appartement, une maison entière ou une autre partie autonome clairement identifiée et légalement proposée à la location.
+  - Les caractéristiques propres à l'offre — type, surface, nombre de pièces, état meublé, disponibilité, équipements privatifs et conditions de location — sont rattachées au Logement. Les informations physiques communes, telles que l'adresse de référence ou la désignation du bâtiment, sont rattachées au Bâtiment.
+  - Une Annonce porte sur un seul Logement, et non indistinctement sur tout le Bâtiment lorsque celui-ci contient plusieurs unités indépendantes. Si le bâtiment entier constitue une seule offre locative indivisible, cette offre est représentée par un seul Logement correspondant à l'ensemble proposé.
+  - Les contrôles du droit à louer doivent permettre d'établir que le droit ou le mandat couvre l'unité locative précisément proposée ; un document portant sur le bâtiment entier peut servir de preuve si sa portée couvre effectivement cette unité et l'acte de location envisagé.
+- **Conséquences :**
+  - MOD-MET-001 introduit le concept Bâtiment et une relation Bâtiment–Logement de travail : un Bâtiment contient 1..N Logements enregistrés ; chaque Logement est rattaché à exactement 1 Bâtiment.
+  - SPEC-ANN-001 distingue les informations communes au bâtiment de celles propres à l'unité locative et exige une identification précise de cette unité dans l'annonce.
+  - Le lien Logement–Annonce et la règle d'unicité de publication de DEC-036 continuent de s'appliquer à l'unité locative : au plus une annonce publiée par Logement à un instant donné.
+- **Limites :**
+  - La décision ne crée pas encore d'entité « Ensemble immobilier » regroupant plusieurs bâtiments ; cette éventuelle hiérarchie reste à examiner.
+  - Les cas de sous-location de chambre, de colocation, de résidence avec parties communes et de location d'une portion non autonome doivent être examinés selon la portée du droit et du contrat, sans présumer que toute pièce physique est automatiquement une unité locative distincte.
+  - La cardinalité et la possibilité de rattacher un logement à plusieurs bâtiments ne sont pas prévues dans le modèle initial ; toute exception devra être examinée explicitement.
