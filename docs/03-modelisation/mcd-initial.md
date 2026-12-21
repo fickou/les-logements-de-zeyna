@@ -1,14 +1,14 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 0.7 — complétion du domaine étudiants, demandes et suivi des délais  
+**Version :** 0.8 — précision des participants, compositions et reconfirmations de colocation  
 **Date :** 21 décembre 2026  
-**Statut :** Base conceptuelle relue ; cette version complète les relations des demandes individuelles, leur version d'annonce de référence, le suivi des échéances et notifications, tout en conservant la traçabilité des annonces, reconfirmations et contrats, sans ajouter de décision métier.  
+**Statut :** Base conceptuelle relue ; cette version précise la traçabilité des participations, des photographies de composition et des reconfirmations, et relie chaque arbitrage à la composition concernée, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
 
-Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.5.
+Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.6.
 
 Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
@@ -70,6 +70,7 @@ erDiagram
     RECONFIRMATION_COMPOSITION_GROUPE ||--o{ NOTIFICATION_RECONFIRMATION_COMPOSITION : notifie_par
 
     GROUPE_CANDIDATURE_COLOCATION ||--o{ ARBITRAGE_GROUPE_COLOCATION : fait_arbitrer
+    PROPOSITION_COMPOSITION_GROUPE ||--o{ ARBITRAGE_GROUPE_COLOCATION : fait_objet_arbitrage
     ARBITRAGE_GROUPE_COLOCATION ||--o{ CONSULTATION_ARBITRAGE : trace
     ARBITRAGE_GROUPE_COLOCATION ||--o{ NOTIFICATION_ARBITRAGE_GROUPE : notifie
     ARBITRAGE_GROUPE_COLOCATION ||--o{ DEMANDE_REEXAMEN_ARBITRAGE_GROUPE : peut_etre_conteste
@@ -111,9 +112,11 @@ erDiagram
 - La demande est déposée depuis un compte étudiant authentifié et vise une annonce publiée pour un logement disponible. Une visite préalable n'est pas requise ; l'association avec une demande de visite éventuelle reste facultative et son lien exact demeure ouvert (DEC-020 et DEC-021).
 - Aucun justificatif n'est demandé lors du dépôt initial ; la collecte progressive et proportionnée intervient ultérieurement si nécessaire (DEC-023).
 - Un étudiant peut avoir plusieurs demandes sur des logements différents, mais au plus une demande active pour un même logement (DEC-025 et DEC-026).
-- Chaque groupe de colocation concerne exactement un logement. Il regroupe deux demandes individuelles ou davantage, concernant ce même logement et des étudiants distincts (DEC-040).
-- Chaque participation historique appartient à un seul groupe et référence exactement une demande individuelle. Une demande appartient à zéro ou un groupe de colocation (DEC-040). Le retrait ou le refus d'un participant met fin à sa participation active sans effacer la demande ni l'historique (DEC-041).
-- Un groupe actif comprend au moins deux étudiants participants. Le contrôle de ce minimum porte sur les participants actifs ; les participations terminées restent historisées.
+- Chaque groupe de colocation concerne exactement un logement. Il regroupe au moins deux demandes individuelles portant sur ce même logement et déposées par des étudiants distincts (DEC-040).
+- La constitution du groupe intervient après confirmation explicite de la volonté de participer de chaque étudiant. Chaque participation conserve son statut, la date et le canal de confirmation, sa date d'entrée ainsi que, le cas échéant, sa date et son motif de sortie.
+- Chaque demande appartient à zéro ou un groupe. Le refus ou le retrait d'un participant met fin à sa participation active sans effacer la demande ni son historique (DEC-040 et DEC-041).
+- Un groupe actif comprend au moins deux étudiants participants. Les participations terminées restent historisées. Si un seul étudiant reste, le projet collectif est dissous et sa demande peut poursuivre un parcours individuel seulement après confirmation explicite de l'étudiant et du bailleur ; si aucun étudiant ne reste, le groupe est clôturé (DEC-041).
+- Les états du groupe et les dates de fin permettent de distinguer un groupe actif, une reconfirmation en cours, un arbitrage requis, un groupe maintenu en attente, une clôture et une dissolution vers le parcours individuel.
 
 ### 3.3 Suivi individuel, statuts, échéances et notifications
 
@@ -127,13 +130,16 @@ erDiagram
 ### 3.4 Statuts, propositions et reconfirmations
 
 - Chaque demande possède un ou plusieurs événements d'historique de statut. Les transitions conservent l'ancien et le nouveau statut, la date/heure, l'auteur et, si applicable, le motif. Cet historique est append-only (DEC-026).
-- Un groupe peut porter plusieurs propositions de composition historisées. Une proposition conserve la liste exacte des demandes individuelles proposées ; cette photographie évite de confondre une réponse avec une composition ultérieure.
-- Une proposition peut donner lieu à plusieurs événements de reconfirmation, un par destinataire. Le destinataire est un étudiant concerné ou le bailleur. Le lien vers son profil métier précis reste polymorphe et doit être résolu dans la conception de l'identité/RBAC.
-- Chaque reconfirmation conserve la notification initiale, la première échéance de 48 heures, la relance, la seconde échéance de 48 heures et la réponse éventuelle (DEC-042 et DEC-043). Les envois effectifs par canal, leur contenu, leur horodatage, leur résultat de transmission et la lecture disponible sont enregistrés dans des notifications distinctes.
+- Un groupe peut porter plusieurs propositions de composition historisées, numérotées dans le groupe. Chaque proposition conserve une photographie immuable des demandes individuelles incluses ; une nouvelle composition crée une nouvelle proposition sans écraser les précédentes.
+- Les demandes incluses dans une proposition doivent déjà être des participations actives du même groupe. La proposition comporte au moins deux étudiants distincts qui concernent le logement du groupe.
+- Une proposition modifiée doit être explicitement confirmée par le bailleur et par chacun des étudiants qu'elle inclut. Une proposition peut donner lieu à plusieurs événements de reconfirmation, un par destinataire et par proposition. Le destinataire est un étudiant concerné ou le bailleur ; le lien vers son profil métier précis reste polymorphe jusqu'à la finalisation du modèle d'identité/RBAC.
+- Chaque reconfirmation conserve l'état de suivi, la notification initiale, la première échéance de 48 heures, l'unique relance, la seconde échéance de 48 heures après relance et la réponse explicite éventuelle (DEC-042 et DEC-043). Les valeurs « accord explicite » et « refus explicite » sont distinctes de l'absence de réponse.
+- Le silence ne vaut ni accord ni refus, ne retire aucun participant et ne modifie pas le statut d'une demande. Après expiration de la seconde période sans réponse, le groupe passe à un état signalant qu'un arbitrage explicite est requis ; le transfert contractuel reste bloqué.
+- Les envois effectifs par canal, leur contenu, leur horodatage, leur résultat de transmission, le numéro de tentative et la lecture disponible sont enregistrés dans des notifications distinctes. Les essais techniques supplémentaires ne créent pas une nouvelle relance métier.
 
 ### 3.5 Arbitrage, notification et réexamen
 
-- Un groupe peut faire l'objet de plusieurs arbitrages historisés ; chaque arbitrage porte sur un seul groupe.
+- Un groupe peut faire l'objet de plusieurs arbitrages historisés ; chaque arbitrage porte sur un seul groupe et référence la proposition de composition précise qui est soumise à arbitrage. La proposition doit appartenir au groupe arbitré.
 - Les consultations effectuées avant l'arbitrage sont conservées individuellement avec leur destinataire, leur date, le canal, les observations et la réponse éventuelle.
 - Chaque notification est liée à l'arbitrage concerné. Lorsqu'elle communique le résultat d'un réexamen, elle référence également la demande de réexamen correspondante (DEC-047 et DEC-048).
 - Chaque demande de réexamen porte sur un seul arbitrage. Un arbitrage peut ne faire l'objet d'aucune contestation ou en recevoir plusieurs.
@@ -167,9 +173,9 @@ Les points ci-dessus restent suivis dans OPEN-031, OPEN-032 et les points contra
 
 ## 5. Validation de périmètre et prochaine étape
 
-Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.7 complète les relations de demande individuelle, de référencement de l'annonce, de suivi des échéances et de notifications à partir de DEC-020 à DEC-027, sans ajouter de règle métier.
+Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.8 précise les participants et compositions de colocation, les états de reconfirmation et le lien entre arbitrage et proposition concernée, conformément à DEC-040 à DEC-046, sans ajouter de règle métier.
 
-Le MLD-001 v0.5 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
+Le MLD-001 v0.6 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
 
 ## 6. Références
 
