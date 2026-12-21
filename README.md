@@ -24,7 +24,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-003` : les loyers passent par ZEYNA lorsqu'une marge est appliquée ; sans marge, ils sont payés directement au bailleur ; les cautions passent toujours par ZEYNA.
 - `DEC-004` : un visiteur non connecté peut soumettre une demande de visite ; sa demande peut ensuite être rattachée à son compte étudiant après vérification.
 - `DEC-005` : le rattachement est effectué après validation d'un code envoyé à l'adresse e-mail fournie dans la demande ; ce contrôle prouve la possession de cette adresse, pas l'identité civile.
-- `DEC-006` : le code de vérification par e-mail est valable cinq minutes à compter de son émission. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-006` : le code de vérification par e-mail est valable cinq minutes à compter de son émission.
+- `DEC-007` : chaque code autorise au maximum cinq tentatives ; après cinq saisies incorrectes, il est invalidé. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
