@@ -1,10 +1,10 @@
 # Processus métier — Demande et organisation d'une visite
 
 **Référence :** SPEC-VIS-001  
-**Version :** 0.5  
+**Version :** 0.6  
 **Statut :** Brouillon de spécification — soumission sans compte et rattachement par code e-mail validés ; autres règles à valider  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006 et DEC-007
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007 et DEC-008
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
 
@@ -75,9 +75,28 @@ Les règles de refus automatique, de doublon et de nombre maximal de demandes ac
 | Créneaux souhaités | À arbitrer | La maquette montre une proposition de créneau après le retour du bailleur ; la saisie de préférences dès la demande n'est pas établie. |
 | Date de création | Obligatoire | Horodatage système. |
 | Compte étudiant lié | Non requis à la soumission | Si le visiteur crée ensuite un compte étudiant avec la même adresse e-mail, la demande est rattachée après validation du code envoyé à cette adresse (DEC-004 et DEC-005). |
-| Vérification de l'adresse e-mail | Requise avant rattachement | Un code envoyé à l'adresse enregistrée dans la demande doit être validé. Il prouve le contrôle de cette adresse, pas l'identité civile (DEC-005). Le code est valable cinq minutes (DEC-006) et autorise au maximum cinq tentatives de saisie ; après cinq saisies incorrectes, il est invalidé (DEC-007). |
+| Vérification de l'adresse e-mail | Requise avant rattachement | Un code envoyé à l'adresse enregistrée dans la demande doit être validé. Il prouve le contrôle de cette adresse, pas l'identité civile (DEC-005). Il est valable cinq minutes et autorise au maximum cinq tentatives (DEC-006 et DEC-007). Les règles d'émission et de renvoi sont définies par DEC-008. |
 
-## 4. Parcours nominal proposé
+## 3.3 Émission, vérification et renvoi des codes e-mail
+
+Les règles suivantes s'appliquent au code utilisé pour rattacher une demande de visite à un compte étudiant (DEC-005 à DEC-008) :
+
+| Règle | Valeur / comportement |
+|---|---|
+| Validité d'un code | Cinq minutes à compter de son émission (DEC-006). |
+| Tentatives de saisie | Cinq tentatives maximum par code ; après cinq saisies incorrectes, le code est invalidé (DEC-007). |
+| Délai minimal entre deux émissions | 60 secondes pour une même adresse e-mail. |
+| Limite à court terme | Trois codes maximum sur une fenêtre glissante de 15 minutes pour une même adresse ; après atteinte du seuil, les émissions sont bloquées pendant 30 minutes. |
+| Limite quotidienne glissante | Dix codes maximum sur une fenêtre glissante de 24 heures pour une même adresse ; les émissions reprennent lorsqu'un code antérieur sort de la fenêtre. |
+| Remplacement du code | Toute nouvelle émission autorisée invalide immédiatement le code précédemment actif pour cette adresse et ce parcours. |
+| Détection d'abus | Les répétitions provenant d'une même IP sont surveillées comme signal de risque ; un CAPTCHA peut être demandé en cas de comportement suspect et des limitations temporaires peuvent être appliquées. |
+| Réseau partagé | Pas de blocage permanent et systématique d'une IP partagée, notamment sur un réseau universitaire. |
+| Confidentialité | Les réponses publiques ne révèlent pas si l'adresse e-mail possède déjà un compte. |
+| Journalisation | Les traces nécessaires peuvent être conservées, mais les codes ne sont jamais enregistrés en clair dans les journaux. |
+
+Les fenêtres de 15 minutes et de 24 heures sont glissantes et les contrôles sont appliqués côté serveur. Les compteurs et l'invalidation d'un ancien code doivent être cohérents en cas de demandes simultanées. Les seuils précis de détection IP/CAPTCHA, la conservation des journaux et la procédure de changement d'adresse restent à spécifier.
+
+## 4. Parcours nominal proposé## 4. Parcours nominal proposé
 
 Le parcours ci-dessous combine les règles validées et les propositions de fonctionnement cohérentes avec Figma. La soumission sans compte est validée par DEC-004 ; le rattachement ultérieur après validation d'un code envoyé à l'adresse e-mail de la demande est fixé par DEC-005. Les autres points non confirmés sont signalés en section 8.
 
@@ -89,7 +108,7 @@ Le parcours ci-dessous combine les règles validées et les propositions de fonc
 4. La plateforme vérifie les champs obligatoires et crée une demande avec une référence unique.
 5. La demande est visible par l'équipe ZEYNA dans le back-office.
 6. Une confirmation de réception est affichée au demandeur et contient la référence de suivi.
-7. Si le visiteur crée ultérieurement un compte étudiant avec la même adresse e-mail que celle indiquée dans la demande, la plateforme envoie un code de vérification à cette adresse. Ce code est valable cinq minutes à compter de son émission (DEC-006).
+7. Si le visiteur crée ultérieurement un compte étudiant avec la même adresse e-mail que celle indiquée dans la demande, la plateforme envoie un code de vérification à cette adresse en respectant les limites de renvoi et de protection définies par DEC-008. Ce code est valable cinq minutes à compter de son émission (DEC-006).
 8. Le visiteur saisit le code reçu. Il dispose d'au maximum cinq tentatives ; après cinq saisies incorrectes, le code est invalidé et ne peut plus être utilisé (DEC-007).
 9. Après validation correcte du code, la plateforme rattache automatiquement la demande concernée à son compte étudiant ; il n'a pas à soumettre une seconde fois la même demande.
 10. Si l'adresse e-mail du compte diffère de celle de la demande, si le code expire ou s'il est invalidé après cinq saisies incorrectes, aucun rattachement automatique n'est effectué.
@@ -226,13 +245,13 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 ### 8.1 Règle déjà arbitrée
 
 - **VIS-OPEN-01 — Décidée par DEC-004 :** un visiteur non connecté peut soumettre une demande de visite et reçoit une référence de suivi ; sa demande peut ensuite être rattachée à son compte étudiant.
-- **VIS-OPEN-11 — Principe décidé par DEC-005, DEC-006 et DEC-007 :** le rattachement automatique exige la validation d'un code envoyé à l'adresse e-mail enregistrée sur la demande. Ce code est valable cinq minutes et autorise au maximum cinq tentatives de saisie ; il est invalidé après cinq saisies incorrectes. Cette vérification confirme le contrôle de l'adresse e-mail, pas l'identité civile. Les règles de renvoi et de limitation des nouvelles émissions restent à arbitrer.
+- **VIS-OPEN-11 — Principe décidé par DEC-005 à DEC-008 :** le rattachement automatique exige la validation d'un code envoyé à l'adresse e-mail enregistrée sur la demande. Ce code est valable cinq minutes, autorise au maximum cinq tentatives de saisie et est soumis aux limites de renvoi et aux protections anti-automatisation définies par DEC-008. Cette vérification confirme le contrôle de l'adresse e-mail, pas l'identité civile. Les critères précis de détection, la conservation des journaux et les cas d'adresse inaccessible ou modifiée restent à spécifier.
 
 ### 8.2 Questions restant ouvertes
 
 | ID proposé | Question | Pourquoi c'est nécessaire |
 |---|---|---|
-| VIS-OPEN-11 | Quelles règles de renvoi et de limitation des nouvelles émissions prévoir, et comment traiter une adresse inaccessible ou modifiée ainsi que plusieurs demandes liées à la même adresse ? La validité de cinq minutes et la limite de cinq tentatives par code sont fixées par DEC-006 et DEC-007. | Sécurise le rattachement et couvre les cas d'échec sans assimiler la vérification de l'e-mail à une vérification d'identité civile. |
+| VIS-OPEN-11 | Quels critères précis déclenchent le CAPTCHA ou une limitation temporaire, quelle durée de conservation appliquer aux traces, et comment traiter une adresse inaccessible ou modifiée ainsi que plusieurs demandes liées à la même adresse ? Les seuils de renvoi sont décidés par DEC-008. | Sécurise le rattachement, la détection des abus et le traitement des cas particuliers sans assimiler la vérification de l'e-mail à une vérification d'identité civile. |
 | VIS-OPEN-02 | La demande doit-elle inclure une ou plusieurs préférences de créneaux dès le départ, ou les créneaux sont-ils proposés uniquement après la réponse du bailleur ? | Détermine les informations de départ et les étapes de médiation. |
 | VIS-OPEN-03 | Le bailleur peut-il refuser une demande de visite sans proposer de créneau ? Quels motifs peuvent être communiqués à l'étudiant ? | Nécessaire pour les issues du processus et les notifications. |
 | VIS-OPEN-04 | Qui confirme qu'une visite a réellement eu lieu : l'étudiant, le bailleur, ZEYNA, ou une combinaison ? | Conditionne l'état « Visite effectuée » et les réclamations possibles. |
