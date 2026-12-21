@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.3  
-**Statut :** Brouillon de spécification — principes de vérification du bailleur et délais cibles de modération acceptés ; précisions juridiques et opérationnelles restantes  
+**Version :** 0.4  
+**Statut :** Brouillon de spécification — exigences fonctionnelles relatives aux photos, vérification du bailleur et délais cibles de modération acceptés ; précisions techniques et juridiques restantes  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011 et DEC-012
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012 et DEC-013
 
 > Ce document décrit le dépôt d'une annonce par un bailleur, son contrôle par ZEYNA, les issues de correction ou de refus et sa publication dans le catalogue public. Il distingue les comportements explicitement représentés dans Figma des règles proposées qui nécessitent encore un arbitrage.
 
@@ -99,15 +99,34 @@ Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante.
 
 Le bailleur peut revenir à l'étape précédente, enregistrer un brouillon ou continuer.
 
-### 4.3 Étape 3 — Photos
+### 4.3 Étape 3 — Photos — DEC-013
 
-- Le formulaire demande **au moins trois photos** du logement.
-- Les formats affichés sont **JPG et PNG**.
-- La première photo est utilisée comme photo principale de l'annonce.
-- Le bailleur peut modifier l'ordre des photos.
-- Le bailleur peut enregistrer un brouillon ou continuer.
+Le bailleur doit ajouter au minimum **3 photos conformes** et peut en ajouter jusqu'à **15**. La première photo de la galerie constitue la photo principale ; le bailleur peut réorganiser, supprimer ou remplacer les photos avant la soumission.
 
-Les limites de taille, de résolution, de nombre maximal et les autres règles de qualité ou de modération des images ne sont pas précisées dans Figma ; elles restent à arbitrer dans OPEN-018.
+| Paramètre | Règle |
+|---|---|
+| Formats acceptés à l'envoi | JPEG/JPG et PNG |
+| Taille maximale | 8 Mo par photo |
+| Dimensions minimales | 1 000 pixels sur le grand côté et 700 pixels sur le petit côté |
+| Nombre de photos | 3 minimum, 15 maximum |
+| Formats refusés | SVG, GIF animé et tout fichier qui n'est pas une image valide dans un format autorisé |
+
+**Qualité attendue :**
+- Les photos doivent être nettes, suffisamment lumineuses et ne pas être excessivement compressées ou pixélisées.
+- Les photos floues, trop sombres, trompeuses ou sans rapport avec le logement ne sont pas conformes.
+- Les captures d'écran et les collages ne sont pas acceptés.
+- Les images doivent représenter fidèlement le logement réel. Il est interdit d'ajouter ou de supprimer artificiellement des éléments, d'ajouter du mobilier fictif, de masquer des défauts ou de modifier des caractéristiques du logement de façon trompeuse.
+
+**Traitement automatique par ZEYNA :**
+- Le système vérifie le format réel du fichier, sa validité, son poids et ses dimensions côté serveur ; il ne se fie pas uniquement à l'extension ou au type MIME déclaré par le navigateur.
+- L'orientation est corrigée à partir des métadonnées nécessaires au traitement, puis les métadonnées personnelles, notamment les coordonnées GPS, sont supprimées des versions stockées et diffusées.
+- Des versions optimisées pour ordinateur, tablette et mobile ainsi que des miniatures pour les listes d'annonces sont générées.
+- WebP ou AVIF peuvent être utilisés pour la diffusion, avec un format de secours adapté lorsque nécessaire.
+- Le traitement peut redimensionner, réencoder, compresser raisonnablement et corriger l'orientation ; il ne doit pas modifier le contenu représenté du logement.
+
+ZEYNA vérifie la conformité des photos avant publication. Elle peut les accepter, demander leur remplacement ou refuser les images trompeuses, hors sujet ou portant atteinte à la vie privée. Une annonce ne peut pas être publiée tant qu'elle ne comporte pas au moins trois photos conformes.
+
+Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante. Les profils exacts de redimensionnement, les paramètres de compression et les modalités d'échantillonnage de la modération restent à préciser lors de la conception technique.
 
 ### 4.4 Étape 4 — Récapitulatif et soumission
 
@@ -154,7 +173,8 @@ Les contrôles visibles dans l'interface sont :
 | Contrôle | Résultat attendu |
 |---|---|
 | Droit du bailleur à proposer le logement | Les justificatifs établissent la qualité de propriétaire, un droit permettant la mise en location ou un mandat écrit et vérifiable ; les situations incertaines sont soumises à un examen humain. (DEC-011) |
-| Au moins 3 photos | Le dossier comporte le minimum de photos demandé. |
+| Nombre de photos | Le dossier comporte entre 3 et 15 photos. |
+| Qualité et conformité des photos | Les images respectent les dimensions minimales, représentent fidèlement le logement et ne présentent pas de contenu trompeur ou hors sujet. (DEC-013) |
 | Informations complètes | Les champs requis pour présenter le logement sont renseignés. |
 | Adresse vérifiée | ZEYNA a pu vérifier ou confirmer l'emplacement déclaré. |
 | Prix du bailleur contrôlé | Le montant demandé par le bailleur a été contrôlé par ZEYNA. |
@@ -343,7 +363,7 @@ Les points suivants sont enregistrés dans le registre global :
 
 - **OPEN-016 — Justificatifs du bailleur :** quelles pièces exactes sont recevables dans chaque situation, quelles conditions de validité appliquer et comment vérifier juridiquement la portée d'un bail, d'un droit de superficie, d'une autorisation d'occuper ou d'un mandat ? Le principe de contrôle est fixé par DEC-011, mais les détails doivent être confirmés avant production.
 - **OPEN-017 — Délais de modération :** préciser le calendrier de référence des jours ouvrables, les canaux de notification des retards et le niveau de détail du suivi bailleur. Les objectifs de prise en charge, de décision, de relance et d'escalade sont fixés par DEC-012.
-- **OPEN-018 — Règles techniques des photos :** quelles tailles maximales, résolutions minimales, limites de nombre et règles de contenu appliquer aux images ?
+- **OPEN-018 — Règles techniques des photos :** préciser les profils de redimensionnement, les formats et niveaux de compression finaux ainsi que les modalités d'échantillonnage/modération. Les exigences fonctionnelles sont fixées par DEC-013.
 - **OPEN-019 — Contrôle des prix :** selon quelles références et quelle tolérance ZEYNA juge-t-elle qu'un loyer ou une caution est incohérent avec le marché du quartier ? Comment documenter ce contrôle ?
 - **OPEN-020 — Correction et refus :** après correction, la même annonce est-elle réexaminée sous le même identifiant ? Après un refus, le bailleur doit-il toujours créer une nouvelle annonce ? Quel historique doit rester consultable ?
 - **OPEN-021 — Modification d'une annonce publiée :** une modification de prix fait repasser l'annonce en vérification, mais l'annonce reste-t-elle visible pendant ce contrôle ? Quelles modifications autres que le prix déclenchent une nouvelle vérification ?
@@ -354,15 +374,17 @@ Le processus de publication sera prêt pour validation lorsque :
 
 - le bailleur peut créer, enregistrer et reprendre un brouillon ;
 - le formulaire permet de renseigner les informations des quatre étapes ;
-- la règle des trois photos minimum et les formats acceptés sont contrôlés ;
+- les limites de 3 à 15 photos, les formats JPEG/JPG et PNG, le poids maximal de 8 Mo et les dimensions minimales de 1 000 × 700 pixels sont contrôlés côté serveur ;
+- les photos sont optimisées et leurs métadonnées personnelles supprimées sans altérer artificiellement le logement ;
+- au moins trois photos jugées conformes sont obligatoires avant publication ;
 - la soumission envoie l'annonce dans la file de vérification ZEYNA sans la publier ;
-- les six contrôles de publication, dont la vérification du droit du bailleur à proposer le logement, sont vérifiables et bloquent effectivement la publication tant qu'ils ne sont pas validés ;
+- les contrôles obligatoires de publication, y compris le droit du bailleur à proposer le logement, le nombre minimal et la qualité des photos, sont vérifiables et bloquent effectivement la publication tant qu'ils ne sont pas validés ;
 - la marge est définie par ZEYNA et les prix présentés respectent DEC-003 ;
 - ZEYNA peut publier, demander une correction ou refuser avec un motif ;
 - une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
 - le bailleur est informé des décisions selon les canaux retenus ;
 - l'historique permet de retrouver les soumissions, contrôles, modifications de prix et décisions ;
-- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 est partiellement décidé par DEC-012 et conserve uniquement ses précisions opérationnelles restantes.
+- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles restantes et OPEN-018 ses précisions techniques, conformément à DEC-012 et DEC-013.
 
 ## 12. Références et suite
 
