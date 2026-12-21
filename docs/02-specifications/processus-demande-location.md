@@ -1,10 +1,10 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 1.1  
+**Version :** 1.2  
 **Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel et réservation temporaire validés ; motifs normalisés, réexamen détaillé et modalités contractuelles opérationnelles à préciser  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028 et DEC-029
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029 et DEC-030
 
 > Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général, les règles métier de délais, relances et notifications, le passage vers le processus contractuel et les règles de réservation temporaire. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités opérationnelles du processus contractuel restent à préciser.
 
@@ -183,7 +183,7 @@ Le passage vers la préparation contractuelle suit les règles suivantes :
 2. **Vérifications et préparation par ZEYNA.** ZEYNA vérifie une nouvelle fois que le logement est disponible, contrôle les informations et justificatifs nécessaires à cette étape selon DEC-023, puis clarifie les conditions finales : loyer, caution, charges éventuelles, durée et date d'entrée.
 3. **Accord sur les conditions finales.** Les deux parties doivent confirmer leur accord sur les conditions finales avant le transfert vers le processus contractuel.
 4. **Clôture de la demande et transfert.** Lorsque l'étudiant a confirmé son intention, que les vérifications nécessaires sont réalisées, que le logement est toujours disponible et que les deux parties ont confirmé les conditions finales, la demande passe au statut **Clôturée — location préparée**. Ce statut met fin au processus SPEC-LOC-001 et transfère le dossier vers un processus distinct de préparation et de signature du contrat. Il ne signifie pas que le contrat est déjà établi ou signé.
-5. **Établissement et signature du contrat.** Le contrat est établi puis signé par l'étudiant et le bailleur. ZEYNA coordonne les échanges et assure la traçabilité ; son rôle d'intermédiaire ne fait pas automatiquement d'elle une partie signataire.
+5. **Processus contractuel distinct.** Après le transfert, la préparation du projet, son examen, la signature par l'étudiant et le bailleur, puis la remise et l'archivage sont régis par le processus autonome `SPEC-CON-001` conformément à DEC-030. Ces opérations ne font pas partie du cycle de vie de la demande `SPEC-LOC-001`.
 
 **Réservation temporaire — DEC-029**
 - L'acceptation du bailleur ne bloque jamais automatiquement le logement. Une réservation temporaire ne commence qu'après confirmation explicite de l'étudiant et du bailleur, enregistrée par ZEYNA.
@@ -359,7 +359,7 @@ Les délais de traitement de ZEYNA sont suspendus pendant l'attente d'un complé
 |---|---|
 | Demande de visite | Objet et identifiant distincts ; aucun passage automatique d'une visite positive à une demande de location (DEC-018). |
 | Publication et disponibilité du logement | La demande de location ne peut pas rendre disponible un logement qui ne l'est plus ; les contrôles de catalogue et de disponibilité doivent être cohérents avec l'annonce publiée. |
-| Contrat de location | L'acceptation de la demande ne vaut pas automatiquement contrat signé. Le parcours contractuel devra être spécifié séparément. |
+| Contrat de location | L'acceptation de la demande ne vaut pas contrat signé. Le transfert vers le dossier contractuel est effectué à la clôture « Clôturée — location préparée » ; la préparation, la validation, la signature et l'archivage sont décrits dans `SPEC-CON-001` (DEC-030). |
 | Loyer et marge ZEYNA | Le circuit du loyer dépend de l'application d'une marge, selon DEC-003. Les modalités opérationnelles et juridiques restent à préciser dans OPEN-005 et OPEN-014. |
 | Caution | La caution passe toujours par ZEYNA selon DEC-003 ; sa remise, sa détention, sa restitution et ses éventuelles retenues restent à détailler dans OPEN-006. |
 | Communication | Tous les échanges étudiant–bailleur demeurent médiatisés par ZEYNA conformément à DEC-002. |
@@ -376,9 +376,10 @@ Les points suivants restent ouverts dans le registre transversal :
 | OPEN-026 | Les règles sont définies par DEC-025 : plusieurs demandes d'un étudiant pour des logements différents, une seule demande active par étudiant et logement, candidatures concurrentes possibles pour un logement disponible, sans réservation ni priorité automatique. |
 | OPEN-027 | Les statuts, transitions générales, règles de complément, de retrait, de clôture, d'historisation et le principe de réexamen sont définis par DEC-026. Les motifs normalisés, les critères détaillés de non-recevabilité et les modalités précises du réexamen restent à préciser. |
 | OPEN-028 | Les délais cibles, relances, règles de suspension des décomptes, événements, destinataires et canaux de notification sont définis par DEC-027 ; les paramètres techniques du calendrier et des prestataires restent à préciser. |
-| OPEN-029 | Les principes de passage au contrat sont définis par DEC-028 ; DEC-029 encadre la réservation temporaire : accord explicite des deux parties, durée initiale de trois jours ouvrables, unique prolongation de deux jours ouvrables, suspension des nouvelles candidatures, mise en attente des dossiers déjà déposés, expiration ou annulation tracée, confirmation du bailleur avant remise en disponibilité et absence de frais de réservation. Restent à préciser la matérialisation juridique de l'accord, les délais de confirmation de l'étudiant, les pièces et contrôles finaux, ainsi que les modalités de rédaction et de signature du contrat. |
+| OPEN-029 | DEC-028 définit le passage de la candidature acceptée à la préparation contractuelle ; DEC-029 encadre la réservation temporaire par un accord explicite des deux parties, une durée limitée, une prolongation unique et la mise en attente des candidatures concurrentes. Restent à préciser la matérialisation juridique de la réservation, le délai de confirmation de l'étudiant et l'articulation opérationnelle avec le processus contractuel et les paiements. |
+| OPEN-030 | L'organisation générale du processus contractuel est définie par DEC-030 et SPEC-CON-001 : ouverture du dossier, vérifications, confirmation des conditions, projet, examen/versionnement, signature des deux parties, remise et archivage. Les clauses, pièces, délais, méthode et preuve de signature, conservation et prise d'effet restent à préciser. |
 
-Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les modalités de rédaction et de signature du contrat restent à préciser après les principes validés par DEC-028 ; les règles métier de réservation temporaire sont définies par DEC-029, sous réserve de la validation de leur matérialisation juridique. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts actifs et terminaux sont définis par DEC-026. Les critères précis de réexamen et le traitement opérationnel des demandes concurrentes lorsque le logement devient indisponible restent à détailler dans OPEN-027 et OPEN-028 ; une éventuelle réservation après acceptation reste liée à OPEN-029.
+Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Le processus général de préparation, de validation, de signature et d'archivage du contrat est défini dans `SPEC-CON-001` (DEC-030) ; ses détails juridiques et opérationnels restent suivis dans OPEN-030. La réservation temporaire est définie par DEC-029, sous réserve de sa matérialisation juridique. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts actifs et terminaux sont définis par DEC-026. Les critères précis de réexamen et le traitement opérationnel des demandes concurrentes lorsque le logement devient indisponible restent à détailler dans OPEN-027 et OPEN-028 ; une éventuelle réservation après acceptation reste liée à OPEN-029.
 
 ## 8. Critères de validation complète
 
@@ -395,11 +396,12 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028 et DEC-029.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029 et DEC-030.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
+- [Processus de préparation et de signature du contrat](./processus-contractuel-location.md) — SPEC-CON-001, déclenché après le transfert depuis SPEC-LOC-001.
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
 
 ## 10. Suite proposée
 
-Après stabilisation des règles de demande de location, décrire le processus de préparation et de conclusion du contrat, puis les processus financiers associés. Le MCD ne devra être validé qu'après stabilisation des processus qui déterminent les entités, leurs relations, leurs identifiants et leurs cycles de vie.
+Après stabilisation des règles de demande de location, poursuivre la spécification des détails contractuels de SPEC-CON-001 et des processus financiers associés. Le MCD ne devra être validé qu'après stabilisation des processus qui déterminent les entités, leurs relations, leurs identifiants et leurs cycles de vie.
