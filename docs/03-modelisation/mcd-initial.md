@@ -1,14 +1,14 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 0.6 — complétion des attributs fonctionnels et des dépendances du domaine immobilier et annonces  
+**Version :** 0.7 — complétion du domaine étudiants, demandes et suivi des délais  
 **Date :** 21 décembre 2026  
 **Statut :** Base conceptuelle relue ; cette version complète les relations de traçabilité des annonces (événements, contrôles, justificatifs et notifications), en plus des reconfirmations et des liens contractuels, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
 
-Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.4.
+Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.5.
 
 Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
@@ -18,7 +18,10 @@ Cette révision ne crée pas de nouvelle règle métier. Elle explicite les lien
 - le versionnement du modèle de bail et des projets contractuels (DEC-030 et DEC-031) ;
 - l'historisation des événements de modération, contrôles par version, justificatifs et notifications d'annonce (DEC-015, DEC-016 et SPEC-ANN-001) ;
 - la génération de variantes de diffusion à partir des photos sources (DEC-013) ;
-- le détail de traçabilité des contrôles de loyer et de caution (DEC-014).
+- le détail de traçabilité des contrôles de loyer et de caution (DEC-014) ;
+- le rattachement d'une demande à une version précise de l'annonce consultée et la conservation de ses données de formulaire (DEC-020 à DEC-025) ;
+- l'historisation des statuts et la réouverture éventuelle d'une demande sur le même identifiant (DEC-026) ;
+- le suivi des échéances, ajustements, suspensions et notifications du parcours (DEC-027).
 
 Les points non tranchés restent suivis dans OPEN-031 et OPEN-032. Les attributs détaillés, types SQL, index physiques et choix d'implémentation ne sont pas fixés à cette étape.
 
@@ -46,7 +49,15 @@ erDiagram
 
     PROFIL_ETUDIANT ||--o{ DEMANDE_LOCATION : depose
     LOGEMENT ||--o{ DEMANDE_LOCATION : cible
+    ANNONCE ||--o{ DEMANDE_LOCATION : source_annonce
+    VERSION_ANNONCE ||--o{ DEMANDE_LOCATION : version_offre_reference
     DEMANDE_LOCATION ||--|{ HISTORIQUE_STATUT_DEMANDE : historise
+    DEMANDE_LOCATION ||--o{ ECHEANCE_DEMANDE_LOCATION : planifie
+    ECHEANCE_DEMANDE_LOCATION ||--o{ AJUSTEMENT_ECHEANCE_DEMANDE : ajuste
+    ECHEANCE_DEMANDE_LOCATION ||--o{ SUSPENSION_ECHEANCE_DEMANDE : suspendue
+    DEMANDE_LOCATION ||--o{ NOTIFICATION_DEMANDE_LOCATION : notifie
+    HISTORIQUE_STATUT_DEMANDE o|--o{ NOTIFICATION_DEMANDE_LOCATION : declenche
+    ECHEANCE_DEMANDE_LOCATION o|--o{ NOTIFICATION_DEMANDE_LOCATION : declenche_relance
 
     LOGEMENT ||--o{ GROUPE_CANDIDATURE_COLOCATION : concerne
     GROUPE_CANDIDATURE_COLOCATION ||--|{ PARTICIPANT_GROUPE_CANDIDATURE : rassemble
@@ -94,20 +105,33 @@ erDiagram
 
 ### 3.2 Demandes et groupes de colocation
 
-- Chaque demande de location appartient à un seul étudiant et concerne un seul logement.
+- Chaque demande de location appartient à un seul étudiant et concerne un seul logement. Elle référence l'annonce et la version exacte de l'offre présentée au dépôt ; l'annonce et la version doivent correspondre au logement demandé.
+- Les informations d'identité et de contact affichées dans la demande sont reprises du compte étudiant ; le nom et les prénoms peuvent être corrigés dans cette demande sans modifier le profil. Le téléphone est requis, tandis que la durée envisagée et le message libre sont facultatifs (DEC-022).
+- La demande conserve la date d'entrée souhaitée et l'horodatage de la confirmation explicite du récapitulatif. Le loyer et la caution sont lus depuis la version de l'annonce référencée, sans copie indépendante dans la demande.
+- La demande est déposée depuis un compte étudiant authentifié et vise une annonce publiée pour un logement disponible. Une visite préalable n'est pas requise ; l'association avec une demande de visite éventuelle reste facultative et son lien exact demeure ouvert (DEC-020 et DEC-021).
+- Aucun justificatif n'est demandé lors du dépôt initial ; la collecte progressive et proportionnée intervient ultérieurement si nécessaire (DEC-023).
 - Un étudiant peut avoir plusieurs demandes sur des logements différents, mais au plus une demande active pour un même logement (DEC-025 et DEC-026).
 - Chaque groupe de colocation concerne exactement un logement. Il regroupe deux demandes individuelles ou davantage, concernant ce même logement et des étudiants distincts (DEC-040).
 - Chaque participation historique appartient à un seul groupe et référence exactement une demande individuelle. Une demande appartient à zéro ou un groupe de colocation (DEC-040). Le retrait ou le refus d'un participant met fin à sa participation active sans effacer la demande ni l'historique (DEC-041).
 - Un groupe actif comprend au moins deux étudiants participants. Le contrôle de ce minimum porte sur les participants actifs ; les participations terminées restent historisées.
 
-### 3.3 Statuts, propositions et reconfirmations
+### 3.3 Suivi individuel, statuts, échéances et notifications
+
+- Chaque demande utilise les dix statuts de DEC-026 : Soumise, En vérification ZEYNA, En attente de complément, En examen par le bailleur, Acceptée — préparation, Non recevable, Refusée, Retirée, Clôturée — logement indisponible et Clôturée — location préparée. Les cinq premiers sont actifs ; les cinq derniers sont terminaux.
+- Les transitions de statut conservent l'ancien et le nouveau statut, l'horodatage, l'auteur, le motif lorsqu'il est applicable et les commentaires internes séparés du message destiné à l'étudiant. L'historique est append-only.
+- Une demande rouverte après réexamen conserve son identifiant et sa référence. Le nouveau cycle de traitement et la décision initiale restent retraçables dans l'historique (DEC-026).
+- Les étapes du processus disposent d'échéances distinctes, identifiées par étape et partie responsable. Les échéances conservent leur déclencheur, leur date limite, leur réalisation et leur état de suivi (DEC-027).
+- Les ajustements et les suspensions d'échéance sont historisés. Seuls les délais relevant de ZEYNA sont suspendus pendant l'attente d'un complément étudiant ou d'une vérification externe indispensable ; les délais dus par l'étudiant ou le bailleur ne sont pas suspendus (DEC-027).
+- Les notifications sont conservées par demande, destinataire et canal. Elles peuvent être reliées à une transition ou à une échéance ; chaque tentative conserve son contenu, son horodatage, son résultat de transmission et la lecture disponible. Aucun échange direct étudiant–bailleur n'est créé (DEC-002 et DEC-027).
+
+### 3.4 Statuts, propositions et reconfirmations
 
 - Chaque demande possède un ou plusieurs événements d'historique de statut. Les transitions conservent l'ancien et le nouveau statut, la date/heure, l'auteur et, si applicable, le motif. Cet historique est append-only (DEC-026).
 - Un groupe peut porter plusieurs propositions de composition historisées. Une proposition conserve la liste exacte des demandes individuelles proposées ; cette photographie évite de confondre une réponse avec une composition ultérieure.
 - Une proposition peut donner lieu à plusieurs événements de reconfirmation, un par destinataire. Le destinataire est un étudiant concerné ou le bailleur. Le lien vers son profil métier précis reste polymorphe et doit être résolu dans la conception de l'identité/RBAC.
 - Chaque reconfirmation conserve la notification initiale, la première échéance de 48 heures, la relance, la seconde échéance de 48 heures et la réponse éventuelle (DEC-042 et DEC-043). Les envois effectifs par canal, leur contenu, leur horodatage, leur résultat de transmission et la lecture disponible sont enregistrés dans des notifications distinctes.
 
-### 3.4 Arbitrage, notification et réexamen
+### 3.5 Arbitrage, notification et réexamen
 
 - Un groupe peut faire l'objet de plusieurs arbitrages historisés ; chaque arbitrage porte sur un seul groupe.
 - Les consultations effectuées avant l'arbitrage sont conservées individuellement avec leur destinataire, leur date, le canal, les observations et la réponse éventuelle.
@@ -115,7 +139,7 @@ erDiagram
 - Chaque demande de réexamen porte sur un seul arbitrage. Un arbitrage peut ne faire l'objet d'aucune contestation ou en recevoir plusieurs.
 - Le silence ne constitue jamais un accord, un refus ou un retrait. Les arbitrages et réexamens ne modifient pas automatiquement les demandes individuelles.
 
-### 3.5 Dossier contractuel et contrat
+### 3.6 Dossier contractuel et contrat
 
 - Une demande individuelle peut produire zéro ou un dossier contractuel. Un groupe de colocation peut également produire zéro ou un dossier contractuel commun (MOD-MET-001 et DEC-040).
 - Un dossier contractuel est issu d'un seul parcours : soit une demande individuelle, soit un groupe de colocation. Les deux origines sont mutuellement exclusives.
@@ -143,9 +167,9 @@ Les points ci-dessus restent suivis dans OPEN-031, OPEN-032 et les points contra
 
 ## 5. Validation de périmètre et prochaine étape
 
-Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.6 complète les relations nécessaires aux variantes de photos et au détail des contrôles de prix, et conserve les règles de traçabilité des annonces, reconfirmations et contrats sans créer de nouvelles règles métier.
+Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.7 complète les relations de demande individuelle, de référencement de l'annonce, de suivi des échéances et de notifications à partir de DEC-020 à DEC-027, sans ajouter de règle métier.
 
-Le MLD-001 v0.4 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
+Le MLD-001 v0.5 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
 
 ## 6. Références
 
