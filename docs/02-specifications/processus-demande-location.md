@@ -1,10 +1,10 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 0.1  
+**Version :** 0.2  
 **Statut :** Brouillon de spécification — structure générale et responsabilités validées ; règles détaillées à arbitrer  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018 et DEC-019
+**Décisions applicables :** DEC-002, DEC-018, DEC-019 et DEC-020
 
 > Cette première version formalise la structure générale du processus approuvée par le porteur du projet. Elle ne constitue pas encore une validation complète des règles métier : les conditions de dépôt, les données, les justificatifs, les décisions, les délais et les modalités contractuelles restent à préciser.
 
@@ -34,7 +34,13 @@ L'étudiant doit déclencher explicitement la demande de location. Le système n
 
 La demande de location dispose de son propre identifiant et de son propre suivi. Elle peut conserver une référence vers le logement concerné et, lorsqu'elle existe, vers la demande de visite d'origine.
 
-### 2.2 Médiation obligatoire par ZEYNA — DEC-002
+### 2.2 Accès au dépôt avec un compte étudiant authentifié — DEC-020
+
+La soumission d'une demande de location exige que l'étudiant dispose d'un compte étudiant et soit authentifié sur la plateforme au moment du dépôt. Une personne non connectée ne peut pas soumettre cette demande. Le système doit rattacher la demande au compte étudiant connecté et conserver la traçabilité de son auteur.
+
+Cette exigence est propre à la demande de location et ne change pas la possibilité de soumettre une demande de visite sans compte (DEC-004). Elle ne détermine pas si une visite préalable est obligatoire ; ce point reste ouvert dans OPEN-022.
+
+### 2.3 Médiation obligatoire par ZEYNA — DEC-002
 
 Tous les échanges opérationnels entre l'étudiant et le bailleur passent par ZEYNA, dans les deux sens :
 
@@ -43,7 +49,7 @@ Tous les échanges opérationnels entre l'étudiant et le bailleur passent par Z
 
 La décision de confier au bailleur l'examen de la candidature ne crée donc pas de canal direct entre les parties. Les modalités opérationnelles de cette médiation restent à préciser.
 
-### 2.3 Distinction entre accord et location effective
+### 2.4 Distinction entre accord et location effective
 
 Une réponse favorable à la demande ne signifie pas à elle seule que le contrat est conclu, signé ou que les paiements ont été réalisés. Les conditions de passage de la demande acceptée à la préparation du contrat et à la location effective devront être décrites dans les spécifications correspondantes.
 
@@ -62,15 +68,15 @@ La répartition précise des pouvoirs de décision entre ZEYNA et le bailleur n'
 
 ### Étape 1 — Manifestation de l'intérêt
 
-Après une visite, l'étudiant peut décider de poursuivre sa démarche. Il choisit explicitement l'action permettant d'initier une demande de location.
+L'étudiant se connecte à son compte étudiant puis choisit explicitement l'action permettant d'initier une demande de location. S'il souhaite poursuivre après une visite, il peut utiliser le logement et, lorsqu'elle existe, la demande de visite comme contexte de sa démarche.
 
-Le caractère obligatoire ou non d'une visite préalable reste à arbitrer (OPEN-022).
+La demande doit être soumise depuis une session authentifiée conformément à DEC-020. Le caractère obligatoire ou non d'une visite préalable reste à arbitrer (OPEN-022).
 
 ### Étape 2 — Soumission de la demande
 
-L'étudiant renseigne le formulaire et transmet les informations demandées. La plateforme crée une demande de location dotée d'une référence unique et confirme sa réception.
+L'étudiant connecté renseigne le formulaire et transmet les informations demandées. La plateforme vérifie l'authentification, rattache la demande au compte étudiant connecté, crée une référence unique et confirme la réception.
 
-Le caractère obligatoire d'un compte étudiant et d'une visite préalable reste à définir (OPEN-022). Les informations à recueillir et les justificatifs éventuels restent à définir (OPEN-023 et OPEN-024).
+L'obligation d'un compte étudiant connecté est décidée par DEC-020. Seule l'obligation éventuelle d'une visite préalable reste à arbitrer (OPEN-022). Les informations à recueillir et les justificatifs éventuels restent à définir (OPEN-023 et OPEN-024).
 
 ### Étape 3 — Vérification initiale par ZEYNA
 
@@ -136,7 +142,7 @@ Les points suivants restent ouverts dans le registre transversal :
 
 | Référence | Sujet restant à préciser |
 |---|---|
-| OPEN-022 | Le compte étudiant est-il obligatoire pour soumettre une demande de location ? Une visite préalable est-elle obligatoire ? |
+| OPEN-022 | Une visite préalable du logement est-elle obligatoire pour pouvoir déposer une demande de location ? Le compte étudiant connecté est déjà obligatoire conformément à DEC-020. |
 | OPEN-023 | Quelles informations, coordonnées et préférences l'étudiant doit-il fournir dans le formulaire ? |
 | OPEN-024 | Quels justificatifs sont nécessaires, à quel moment sont-ils demandés et comment sont-ils vérifiés et conservés ? |
 | OPEN-025 | Qui prend la décision finale d'acceptation : le bailleur, ZEYNA ou une combinaison de décision du bailleur et de contrôles ZEYNA ? |
@@ -162,7 +168,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018 et DEC-019.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019 et DEC-020.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-022 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
