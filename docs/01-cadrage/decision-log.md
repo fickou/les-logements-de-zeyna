@@ -1032,3 +1032,26 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les informations physiques et de localisation propres à chaque bâtiment restent portées par le Bâtiment ; les caractéristiques et conditions de location restent portées par le Logement.
   - La règle d'unicité de publication de DEC-036 reste appliquée par Logement. L'ajout d'un ensemble immobilier ne change ni l'identifiant de l'annonce ni l'unité faisant l'objet de l'offre.
 - **Points non tranchés :** Les attributs détaillés d'un ensemble immobilier (adresse commune éventuelle, nom, accès et informations partagées), son affichage et ses fonctions de recherche seront précisés ultérieurement. Cette décision ne fixe pas encore leur représentation technique dans le MCD.
+
+## DEC-039 — Colocation de plusieurs étudiants dans un même logement et contrat commun
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le modèle devait déterminer si un même logement pouvait être loué en colocation à plusieurs étudiants et si ces derniers pouvaient être plusieurs locataires signataires d'un même contrat.
+- **Décision :**
+  - Un même Logement peut faire l'objet d'une location partagée par plusieurs étudiants dans le cadre d'une colocation.
+  - Une Location peut donc réunir **un ou plusieurs étudiants locataires** : un locataire dans une location individuelle, plusieurs dans une colocation.
+  - Les colocataires sont des personnes distinctes, identifiées individuellement ; ils ne partagent pas un même compte étudiant.
+  - Un même ContratBail peut désigner plusieurs étudiants comme locataires et recueillir séparément la signature de chacun d'eux, en plus de la signature du bailleur.
+  - La colocation ne crée pas artificiellement un Logement par étudiant : les colocataires partagent la même unité locative et le même contrat de location.
+- **Conséquences :**
+  - MOD-MET-001 introduit l'association candidate ParticipantLocation pour relier chaque profil étudiant à une Location en qualité de locataire.
+  - Une Location est liée à un seul Logement et comporte 1..N participants locataires ; chaque participant correspond à un profil étudiant et à une Location.
+  - Le ContratBail et son historique de signatures doivent pouvoir identifier chaque locataire signataire et conserver la preuve de sa signature sur la même version contractuelle.
+  - Le processus contractuel doit vérifier et identifier chacun des locataires appelés à signer, leur transmettre la version destinée à signature et leur remettre un exemplaire signé.
+- **Limites et points non tranchés :**
+  - DEC-039 ne définit pas si les colocataires déposent des demandes séparées, une demande commune ou rejoignent le dossier à une étape ultérieure. Le processus de regroupement des candidatures et d'ajout des colocataires reste à définir.
+  - La répartition du loyer, des charges, de la caution et des paiements entre colocataires n'est pas décidée.
+  - Aucune solidarité financière ou responsabilité conjointe ne doit être présumée sans clause et validation juridique adaptées.
+  - Les règles de départ, de remplacement ou d'ajout d'un colocataire pendant le bail, ainsi que leurs éventuels avenants, restent à définir.
