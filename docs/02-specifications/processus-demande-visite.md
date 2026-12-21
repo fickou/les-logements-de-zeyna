@@ -1,10 +1,10 @@
 # Processus métier — Demande et organisation d'une visite
 
 **Référence :** SPEC-VIS-001  
-**Version :** 0.8
-**Statut :** Brouillon de spécification — soumission sans compte et rattachement par code e-mail validés ; autres règles à valider  
+**Version :** 0.9
+**Statut :** Brouillon de spécification — soumission sans compte, rattachement par code e-mail et séparation avec la demande de location validés ; autres règles à valider  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009 et DEC-010
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010 et DEC-018
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
 
@@ -180,7 +180,7 @@ La réponse et son auteur doivent être enregistrés. Les réponses reçues par 
 3. Le retour est enregistré dans le dossier et reste accessible aux membres ZEYNA autorisés.
 4. Toute information destinée au bailleur est relayée par ZEYNA.
 
-**Point à arbitrer :** il faut confirmer si l'avis est obligatoire, facultatif, limité dans le temps, modifiable et visible par le bailleur. Ce retour ne doit pas être assimilé à une demande de location tant que OPEN-001 n'est pas tranché.
+**Point à arbitrer :** il faut confirmer si l'avis est obligatoire, facultatif, limité dans le temps, modifiable et visible par le bailleur. Conformément à DEC-018, ce retour reste propre au processus de visite : même positif, il ne constitue pas une demande de location et n'en crée pas une automatiquement. L'étudiant doit engager explicitement une demande de location distincte s'il souhaite poursuivre.
 
 ## 5. Scénarios alternatifs et exceptions
 
@@ -261,7 +261,7 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 | VIS-OPEN-05 | Quelle est la règle de délai de réponse et de relance du bailleur par ZEYNA ? | Évite les demandes bloquées sans règle opérationnelle. |
 | VIS-OPEN-06 | Quelles règles s'appliquent à une annulation par l'étudiant ou le bailleur, notamment après confirmation ? | Détermine les transitions et les notifications. |
 | VIS-OPEN-07 | Le retour post-visite est-il facultatif ou obligatoire ? Est-il visible par le bailleur ? Peut-il être modifié ? | Détermine la clôture de la demande et la confidentialité des avis. |
-| VIS-OPEN-08 | Après une visite positive, l'étudiant fait-il une demande de location distincte, ou la visite est-elle transformée en démarche de location ? | Dépend directement de OPEN-001. |
+| VIS-OPEN-08 | Après une visite positive, l'étudiant fait-il une demande de location distincte, ou la visite est-elle transformée en démarche de location ? | Décidé par DEC-018 : le processus de location est distinct et doit être spécifié séparément. |
 | VIS-OPEN-09 | Combien de demandes de visite actives un étudiant peut-il avoir pour un même logement ? Une demande peut-elle concerner plusieurs visiteurs ? | Évite les doublons et clarifie la portée d'une demande. |
 | VIS-OPEN-10 | Qui, dans l'équipe ZEYNA, peut consulter, traiter, réaffecter ou clôturer une demande ? | Dépend de la matrice des rôles internes (OPEN-010). |
 
@@ -288,4 +288,4 @@ Le processus de visite sera prêt pour validation lorsque :
 
 ## 11. Suite proposée
 
-Après validation de ce processus, spécifier le processus de publication et de modération d'une annonce, puis le processus de demande de location et les processus financiers. Le MCD ne sera engagé qu'après stabilisation des processus qui déterminent les entités, leurs relations et leurs cycles de vie.
+La séparation entre visite et demande de location est décidée par `DEC-018`. La prochaine spécification métier à élaborer est celle de la demande de location : elle devra définir ses acteurs, ses préconditions, ses données, ses états, ses décisions et ses liens avec une visite et un logement. Le MCD ne sera engagé qu'après stabilisation des processus qui déterminent les entités, leurs relations et leurs cycles de vie.
