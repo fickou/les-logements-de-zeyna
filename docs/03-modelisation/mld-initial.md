@@ -1,14 +1,14 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.4 — complétion des attributs fonctionnels du domaine immobilier et annonces  
+**Version :** 0.5 — complétion du domaine étudiants, demandes et suivi des délais  
 **Date :** 21 décembre 2026  
 **Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
-**Référence conceptuelle :** [MCD-001 v0.6](./mcd-initial.md)
+**Référence conceptuelle :** [MCD-001 v0.7](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
 
-Ce document traduit le MCD-001 v0.6 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
+Ce document traduit le MCD-001 v0.7 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
@@ -68,7 +68,7 @@ La relation bâtiment–logement distingue l'adresse et les informations commune
 | id_version_publique_validee | FK composite (id_annonce, id_version_publique_validee) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Dernière version approuvée servant de référence au contenu public |
 | id_version_candidate | FK composite (id_annonce, id_version_candidate) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Version candidate actuellement soumise à vérification, si applicable |
 
-Les deux références de version doivent appartenir à la même annonce. La version candidate ne peut pas être la version publique validée. Le refus initial clôt l'annonce ; une nouvelle proposition crée une nouvelle annonce et un nouvel identifiant (DEC-015). Le retrait ou la suspension d'une annonce publiée ne supprime pas l'identifiant ni les versions conservées (DEC-016).
+Contrainte : unicité de (id_logement, id_annonce), utilisée pour garantir que la demande référence une annonce portant sur le même logement.\n\nLes deux références de version doivent appartenir à la même annonce. La version candidate ne peut pas être la version publique validée. Le refus initial clôt l'annonce ; une nouvelle proposition crée une nouvelle annonce et un nouvel identifiant (DEC-015). Le retrait ou la suspension d'une annonce publiée ne supprime pas l'identifiant ni les versions conservées (DEC-016).
 
 **VERSION_ANNONCE**
 
@@ -229,33 +229,121 @@ Les événements d'annonce et les résultats de contrôle sont historisés sans 
 |---|---|---|
 | id_profil_etudiant | PK, NN | Identifiant du profil étudiant |
 
-Le lien entre PROFIL_ETUDIANT et COMPTE_UTILISATEUR n'est pas encore inclus dans le MCD de base ; il devra être ajouté lorsque la relation d'identité et le modèle RBAC seront finalisés.
+Le rattachement du profil au compte authentifié n'est pas matérialisé par une FK dans ce MLD : le modèle commun des comptes, identités et habilitations reste à finaliser dans OPEN-031. La demande conserve les informations de contact utilisées lors de son dépôt pour ne pas dépendre d'une modification ultérieure du profil.
 
 **DEMANDE_LOCATION**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_demande | PK, NN | Identifiant de la demande |
-| reference_demande | Code, NN, UQ | Référence de suivi |
-| id_profil_etudiant | FK → PROFIL_ETUDIANT.id_profil_etudiant, NN | Étudiant demandeur |
-| id_logement | FK → LOGEMENT.id_logement, NN | Logement demandé |
-| statut_demande | Code, NN | Statut courant parmi les dix statuts de DEC-026 |
-| date_soumission | DateHeure, NN | Date et heure de dépôt |
+| id_demande | PK, NN | Identifiant propre à la demande individuelle |
+| reference_demande | Code, NN, UQ | Référence unique communiquée pour le suivi |
+| id_profil_etudiant | FK → PROFIL_ETUDIANT.id_profil_etudiant, NN | Étudiant auquel la demande est rattachée |
+| id_logement | FK → LOGEMENT.id_logement, NN | Unité locative demandée |
+| id_annonce | FK composite (id_logement, id_annonce) → ANNONCE(id_logement, id_annonce), NN | Annonce publiée depuis laquelle la demande a été initiée |
+| id_version_annonce_reference | FK composite (id_annonce, id_version_annonce_reference) → VERSION_ANNONCE(id_annonce, id_version_annonce), NN | Version exacte de l'offre affichée au moment du dépôt |
+| nom_etudiant | Texte, NN | Nom repris du compte et éventuellement corrigé pour cette demande sans modifier le profil |
+| prenoms_etudiant | Texte, NN | Prénoms repris du compte et éventuellement corrigés pour cette demande sans modifier le profil |
+| email_contact | Texte, NN | Adresse e-mail préremplie depuis le compte étudiant |
+| telephone_contact | Texte, NN | Numéro de téléphone renseigné ou confirmé avant la soumission |
+| date_entree_souhaitee | Date, NN | Date d'entrée souhaitée |
+| duree_location_envisagee | Texte, NULL | Durée envisagée, facultative ; format et unité à normaliser ultérieurement |
+| message_complementaire | Texte, NULL | Message ou précision libre facultative |
+| date_confirmation_exactitude | DateHeure, NN | Horodatage de la confirmation explicite de l'exactitude des informations |
+| date_soumission | DateHeure, NN | Date et heure d'enregistrement de la demande |
+| statut_demande | Code, NN | Statut courant parmi les dix statuts définis par DEC-026 |
+
+La demande conserve une photographie des coordonnées et des informations saisies pour cette candidature. Une correction du nom ou des prénoms dans la demande ne modifie pas le profil étudiant. Le loyer et la caution affichés ne sont pas dupliqués : ils sont consultables dans la VERSION_ANNONCE exacte référencée par id_version_annonce_reference. L'annonce et la version référencées doivent correspondre au même logement.
+
+La demande est créée uniquement après authentification, confirmation du récapitulatif, et vérification que l'annonce est publiée et que le logement est disponible. La disponibilité est contrôlée de nouveau lors du premier examen ZEYNA et avant le passage à la préparation de la location (DEC-020 à DEC-022, DEC-025 et DEC-028). Aucune visite préalable n'est exigée ; le lien optionnel avec une demande de visite reste hors du MLD tant que son association précise n'est pas arrêtée dans OPEN-031.
+
+Aucun justificatif n'est exigé au dépôt initial. Les pièces conditionnelles, leur rattachement, leurs critères de validité, leurs habilitations et leur conservation restent à traiter dans OPEN-024 et dans le processus contractuel ; aucune table de justificatifs étudiants n'est créée dans cette version (DEC-023).
 
 **HISTORIQUE_STATUT_DEMANDE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_historique_statut | PK, NN | Identifiant de l'événement |
+| id_historique_statut | PK, NN | Identifiant de la transition historisée |
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NN | Demande concernée |
-| ancien_statut | Code, NULL | Statut précédent ; nul pour l'événement initial |
+| numero_cycle_traitement | Entier logique, NN | Numéro du cycle de traitement ; augmente lors d'une réouverture admise après réexamen |
+| type_transition | Code, NN | Nature de la transition : soumission initiale, transition ordinaire ou réouverture après réexamen |
+| ancien_statut | Code, NULL | Statut précédent ; nul pour l'enregistrement initial |
 | nouveau_statut | Code, NN | Statut obtenu |
 | date_changement | DateHeure, NN | Horodatage de la transition |
-| type_auteur | Code, NN | Type d'acteur ayant réalisé la transition |
+| type_auteur | Code, NN | Type de l'acteur ayant réalisé ou déclenché la transition |
 | ref_auteur | ID logique, NN | Référence de l'acteur ; FK à définir avec le modèle d'identité |
-| motif | Texte, NULL | Motif lorsque nécessaire |
+| code_motif | Code, NULL | Motif normalisé lorsqu'il est défini ; référentiel encore ouvert dans OPEN-027 |
+| motif_detaille | Texte, NULL | Motif circonstancié de la décision ou de la transition |
+| message_etudiant | Texte, NULL | Information destinée à l'étudiant, séparée des notes internes |
+| commentaire_interne | Texte, NULL | Commentaire interne éventuel de ZEYNA |
 
-L'historique est append-only : une transition enregistrée ne doit pas être écrasée ni supprimée par une mise à jour ultérieure du statut courant (DEC-026).
+Les dix statuts sont : **Soumise**, **En vérification ZEYNA**, **En attente de complément**, **En examen par le bailleur**, **Acceptée — préparation**, **Non recevable**, **Refusée**, **Retirée**, **Clôturée — logement indisponible** et **Clôturée — location préparée**. Les cinq premiers sont actifs ; les cinq derniers sont terminaux. Une demande rouverte après réexamen conserve son identifiant et sa référence, démarre un nouveau cycle de traitement et conserve la décision initiale dans l'historique (DEC-026).
+
+L'historique est append-only : une transition enregistrée ne peut pas être effacée ni réécrite lors d'une mise à jour du statut courant. Les motifs détaillés et les critères de non-recevabilité restent à normaliser dans OPEN-027.
+
+**ECHEANCE_DEMANDE_LOCATION**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_echeance_demande | PK, NN | Identifiant de l'échéance de traitement |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NN | Demande concernée |
+| type_echeance | Code, NN | Étape concernée : premier contrôle ZEYNA, transmission au bailleur, réponse du bailleur, complément étudiant, vérification du complément ou communication de décision |
+| partie_responsable | Code, NN | Partie responsable du délai : ZEYNA, étudiant ou bailleur |
+| date_declenchement | DateHeure, NN | Date et heure à partir desquelles le délai court |
+| date_limite_initiale | DateHeure, NN | Échéance calculée selon le délai cible applicable |
+| date_limite_actuelle | DateHeure, NN | Échéance actuellement applicable après un éventuel ajustement |
+| date_traitement_effectif | DateHeure, NULL | Date et heure de réalisation de l'étape |
+| statut_echeance | Code, NN | État de suivi de l'échéance : à suivre, réalisée, dépassée, suspendue ou annulée, à normaliser au MPD |
+
+Une ligne représente une échéance d'une étape précise du parcours. Les délais cibles de DEC-027 sont exprimés en jours ouvrables ; les règles exactes du calendrier, des jours fériés et des heures de coupure restent à paramétrer dans OPEN-028. Un dépassement ne provoque jamais une acceptation, un refus ou une clôture automatique.
+
+**AJUSTEMENT_ECHEANCE_DEMANDE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_ajustement_echeance | PK, NN | Identifiant de l'ajustement |
+| id_echeance_demande | FK → ECHEANCE_DEMANDE_LOCATION.id_echeance_demande, NN | Échéance concernée |
+| date_limite_precedente | DateHeure, NN | Échéance avant ajustement |
+| date_limite_nouvelle | DateHeure, NN | Nouvelle échéance applicable |
+| date_ajustement | DateHeure, NN | Date et heure de décision de l'ajustement |
+| type_auteur | Code, NN | Type de l'acteur ayant autorisé ou appliqué l'ajustement |
+| ref_auteur | ID logique, NN | Référence de l'acteur ; FK à définir avec le modèle d'identité |
+| motif_ajustement | Texte, NN | Motif de la prolongation ou du recalcul |
+
+Les ajustements sont historisés ; ils permettent notamment de conserver la trace d'une prolongation de deux jours ouvrables accordée par ZEYNA à un étudiant ayant signalé une difficulté avant l'échéance (DEC-027).
+
+**SUSPENSION_ECHEANCE_DEMANDE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_suspension_echeance | PK, NN | Identifiant de la période de suspension |
+| id_echeance_demande | FK → ECHEANCE_DEMANDE_LOCATION.id_echeance_demande, NN | Échéance de traitement concernée |
+| cause_suspension | Code, NN | Attente d'un complément étudiant ou vérification externe indispensable |
+| date_debut_suspension | DateHeure, NN | Début de la suspension |
+| date_fin_suspension | DateHeure, NULL | Fin de la suspension ; nulle tant que la suspension est en cours |
+| motif | Texte, NULL | Précision sur la cause de la suspension |
+| type_auteur | Code, NN | Type de l'acteur ayant déclenché ou enregistré la suspension |
+| ref_auteur | ID logique, NN | Référence de l'acteur ; FK à définir avec le modèle d'identité |
+
+Seuls les délais relevant de ZEYNA sont suspendus pendant l'attente d'un complément ou d'une vérification externe indispensable. Les délais de réponse dus par l'étudiant ou le bailleur ne sont pas suspendus par cette règle (DEC-027).
+
+**NOTIFICATION_DEMANDE_LOCATION**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_notification_demande | PK, NN | Identifiant de la tentative de notification |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NN | Demande concernée |
+| id_historique_statut | FK → HISTORIQUE_STATUT_DEMANDE.id_historique_statut, NULL | Transition à l'origine de la notification, si applicable |
+| id_echeance_demande | FK → ECHEANCE_DEMANDE_LOCATION.id_echeance_demande, NULL | Échéance ou relance à laquelle la notification se rapporte, si applicable |
+| type_destinataire | Code, NN | Type du destinataire : étudiant, bailleur ou équipe ZEYNA |
+| ref_destinataire | ID logique, NN | Référence du destinataire ; FK à définir avec le modèle d'identité |
+| type_notification | Code, NN | Confirmation, transmission, demande de complément, rappel, décision, retrait, clôture, retard ou autre événement normalisé |
+| canal | Code, NN | Canal utilisé : plateforme, e-mail, SMS ou WhatsApp lorsque ce canal est activé et autorisé |
+| contenu | Texte, NN | Contenu communiqué |
+| date_envoi | DateHeure, NN | Date et heure de la tentative d'envoi |
+| resultat_transmission | Code, NN | Résultat de transmission |
+| date_lecture | DateHeure, NULL | Date de lecture lorsqu'elle est disponible |
+
+Une ligne représente une tentative pour un destinataire et un canal. Les nouvelles tentatives sont conservées séparément. Les notifications, relances et alertes sont médiatisées par ZEYNA ; elles ne créent aucun canal direct entre l'étudiant et le bailleur (DEC-002 et DEC-027).
 
 ### 3.3 Groupes de colocation, participants et compositions proposées
 
@@ -526,10 +614,18 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 26. **Historique d'annonce — DEC-015 et DEC-016 :** un événement lié à une version doit concerner une version de la même annonce que celle référencée par l'événement ; cette cohérence est garantie par une clé étrangère composite. Les événements et contrôles sont append-only.
 27. **Composition et dossier — DEC-041 à DEC-043 :** lorsqu'une proposition est référencée par un dossier, elle doit appartenir au groupe d'origine de ce dossier ; cette cohérence est garantie par une clé étrangère composite.
 28. **Projet signé — DEC-030 et DEC-031 :** la version de projet référencée par un contrat signé doit appartenir au même dossier contractuel que ce contrat ; cette cohérence est garantie par une clé étrangère composite.
+29. **Demande individuelle — DEC-020, DEC-022 et DEC-040 :** chaque demande appartient à un seul profil étudiant et conserve son propre identifiant, ses coordonnées de contact, son projet de location et sa décision ; un regroupement de colocation ne fusionne pas les demandes.
+30. **Annonce de référence — DEC-021 et DEC-022 :** la demande référence l'annonce et la version précise affichée lors du dépôt ; l'annonce doit correspondre au logement demandé et la version doit appartenir à cette annonce. Le loyer et la caution présentés sont lus depuis cette version immuable.
+31. **Éligibilité au dépôt — DEC-020 et DEC-021 :** la demande est créée par un étudiant authentifié et uniquement depuis une annonce publiée pour un logement disponible ; cette condition est vérifiée au dépôt et de nouveau lors du contrôle initial ZEYNA. Aucune visite préalable n'est exigée.
+32. **Justificatifs initiaux — DEC-022 et DEC-023 :** aucun justificatif n'est exigé à la soumission initiale ; les pièces complémentaires sont collectées progressivement et ne sont pas modélisées dans ce périmètre tant que leur structure et leurs règles restent ouvertes.
+33. **Cycle de statut — DEC-026 :** les statuts actifs et terminaux sont ceux énumérés dans la section 3.2. Une réouverture après réexamen conserve l'identifiant et la référence de la demande, augmente le numéro de cycle et ajoute de nouveaux événements à l'historique append-only.
+34. **Échéances — DEC-027 :** les échéances conservent leur déclencheur, leur responsable, leur échéance calculée et leur réalisation ; les ajustements et périodes de suspension sont historisés séparément.
+35. **Suspension des délais — DEC-027 :** seules les échéances relevant de ZEYNA peuvent être suspendues pendant l'attente d'un complément étudiant ou d'une vérification externe indispensable. Les délais de réponse de l'étudiant et du bailleur ne sont pas suspendus.
+36. **Notifications — DEC-002 et DEC-027 :** les notifications sont tracées par destinataire, canal, contenu, date, résultat et lecture disponible ; les tentatives multiples restent distinctes et aucun canal direct étudiant–bailleur n'est créé.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
-## 5. Éléments non inclus dans MLD-001 v0.4
+## 5. Éléments non inclus dans MLD-001 v0.5
 
 Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
 - gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
@@ -545,11 +641,11 @@ Les omissions sont des reports de périmètre ; elles ne valent pas décision m�
 
 ## 6. Étape suivante
 
-Après revue du MLD-001 v0.4 et validation des attributs du domaine immobilier et annonces, la prochaine étape sera de compléter les attributs fonctionnels manquants puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+Après revue du MLD-001 v0.5 et validation des attributs du domaine étudiants/demandes, la prochaine étape sera de compléter les attributs fonctionnels manquants puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
 
 ## 7. Références
 
-- [MCD-001 v0.6](./mcd-initial.md)
+- [MCD-001 v0.7](./mcd-initial.md)
 - [Modèle métier initial](./modele-metier-initial.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
 - [Journal des décisions](../01-cadrage/decision-log.md)
