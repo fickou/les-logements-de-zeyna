@@ -1,9 +1,9 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.1 — traduction logique du MCD-001 v0.3  
+**Version :** 0.2 — corrections de traçabilité après revue du MCD-001 v0.3 et des spécifications métier  
 **Date :** 21 décembre 2026  
-**Statut :** Brouillon de travail — tables, clés primaires, clés étrangères et contraintes déductibles identifiées ; attributs métier complémentaires et types physiques à finaliser  
+**Statut :** Brouillon de travail relu — relations, clés et contraintes logiques revues ; compléments de traçabilité intégrés ; attributs métier complémentaires et types physiques à finaliser  
 **Référence conceptuelle :** [MCD-001 v0.3](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
@@ -57,6 +57,10 @@ Les attributs descriptifs non nécessaires à la compréhension des relations (a
 | id_logement | FK → LOGEMENT.id_logement, NN | Logement présenté |
 | statut_annonce | Code, NN | État courant de l'annonce, selon le cycle d'annonce |
 | date_creation | DateHeure, NN | Date de création |
+| id_version_publique_validee | FK → VERSION_ANNONCE.id_version_annonce, NULL | Dernière version approuvée servant de référence au contenu public ; la visibilité effective dépend aussi de statut_annonce |
+| id_version_candidate | FK → VERSION_ANNONCE.id_version_annonce, NULL | Version candidate actuellement soumise à vérification, si applicable |
+
+Les deux références de version doivent appartenir à la même annonce. La version candidate ne peut pas être la version publique validée. Ces pointeurs distinguent la version validée de la candidate sans mélanger leurs champs (DEC-016).
 
 **VERSION_ANNONCE**
 
@@ -67,6 +71,8 @@ Les attributs descriptifs non nécessaires à la compréhension des relations (a
 | numero_version | Code, NN | Numéro ou référence de version |
 | statut_version | Code, NN | État de la version |
 | date_creation | DateHeure, NN | Date de création de la version |
+
+Contrainte : unicité de (id_annonce, numero_version).
 
 **PHOTO_ANNONCE**
 
@@ -175,7 +181,22 @@ La clé primaire composée (id_proposition, id_demande) empêche de dupliquer un
 | reponse | Code, NULL | Réponse explicite reçue |
 | date_reponse | DateHeure, NULL | Date/heure de la réponse |
 
-Chaque destinataire dispose de son propre événement, de ses échéances et de son résultat (DEC-042 et DEC-043). Le destinataire polymorphe sera raccordé au modèle de parties/comptes lorsque celui-ci sera arrêté.
+Chaque destinataire dispose de son propre événement, de ses échéances et de son résultat (DEC-042 et DEC-043). Le destinataire polymorphe sera raccordé au modèle de parties/comptes lorsque celui-ci sera arrêté. Les envois initiaux et relances par canal, leurs contenus et leurs résultats de transmission sont détaillés dans NOTIFICATION_RECONFIRMATION_COMPOSITION.
+
+**NOTIFICATION_RECONFIRMATION_COMPOSITION**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_notification_reconfirmation | PK, NN | Identifiant de la tentative de notification |
+| id_reconfirmation | FK → RECONFIRMATION_COMPOSITION_GROUPE.id_reconfirmation, NN | Événement individuel concerné |
+| type_envoi | Code, NN | Notification initiale ou relance |
+| canal | Code, NN | Canal utilisé : application, e-mail ou SMS, selon les règles applicables |
+| contenu | Texte, NN | Contenu communiqué au destinataire |
+| date_envoi | DateHeure, NN | Horodatage de cet envoi ou de cette nouvelle tentative |
+| resultat_transmission | Code, NN | Résultat de transmission |
+| date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
+
+Une ligne représente un envoi sur un canal donné. Les tentatives et canaux différents sont conservés séparément ; la date de notification initiale et la date de relance de l'événement de reconfirmation correspondent aux jalons qui déclenchent les échéances DEC-042/043.
 
 ### 3.4 Arbitrage, consultations, notifications et réexamen
 
@@ -257,10 +278,11 @@ Une ligne représente un destinataire et un canal d'envoi. Les relances ou nouve
 | id_dossier | PK, NN | Identifiant du dossier contractuel |
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NULL, UQ | Origine individuelle, si location individuelle |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL, UQ | Origine colocation, si location collective |
+| id_proposition_composition_retenue | FK → PROPOSITION_COMPOSITION_GROUPE.id_proposition, NULL | Proposition précise retenue, lorsqu'une composition proposée a été reconfirmée avant le transfert |
 | date_ouverture | DateHeure, NN | Ouverture du dossier |
 | statut_dossier | Code, NN | État du dossier contractuel, valeurs à normaliser |
 
-Contrainte logique obligatoire : une et une seule des deux références d'origine est renseignée (id_demande XOR id_groupe). Les deux champs sont uniques lorsqu'ils sont renseignés : une demande individuelle et un groupe produisent chacun au plus un dossier contractuel dans le périmètre de MOD-MET-001.
+Contrainte logique obligatoire : une et une seule des deux références d'origine est renseignée (id_demande XOR id_groupe). Les deux champs sont uniques lorsqu'ils sont renseignés : une demande individuelle et un groupe produisent chacun au plus un dossier contractuel dans le périmètre de MOD-MET-001. Si id_proposition_composition_retenue est renseigné, la proposition doit appartenir au groupe référencé par id_groupe ; ce champ reste nul pour une location individuelle et peut rester nul lorsque le groupe conserve sa composition initiale sans proposition de reconfirmation. Il permet de figer la proposition finale lorsqu'elle existe.
 
 **MODELE_CONTRAT**
 
@@ -282,7 +304,7 @@ Contrainte logique obligatoire : une et une seule des deux références d'origin
 | autorite_validation | Texte ou référence d'acteur, NULL | Autorité/personne ayant validé |
 | date_validation | DateHeure, NULL | Date de validation |
 
-La contrainte d'unicité du numéro de version à l'intérieur d'un modèle est attendue. Une version non validée juridiquement ne doit pas être utilisée pour générer un contrat (DEC-031).
+Le numéro de version est unique à l'intérieur d'un modèle. Une version non validée juridiquement ne doit pas être utilisée pour générer un contrat (DEC-031).
 
 **VERSION_PROJET_CONTRAT**
 
@@ -296,7 +318,7 @@ La contrainte d'unicité du numéro de version à l'intérieur d'un modèle est 
 | statut_version_projet | Code, NN | État de la version du projet |
 | reference_document | Texte, NN | Référence du document conservé |
 
-Chaque correction crée une nouvelle version ; les versions antérieures ne sont pas écrasées. Chaque version de projet conserve exactement la version du modèle qui l'a générée (DEC-030 et DEC-031).
+Chaque correction crée une nouvelle version ; les versions antérieures ne sont pas écrasées. Chaque version de projet conserve exactement la version du modèle qui l'a générée (DEC-030 et DEC-031). Le numéro de version est unique à l'intérieur d'un dossier.
 
 **CONTRAT_BAIL**
 
@@ -306,6 +328,7 @@ Chaque correction crée une nouvelle version ; les versions antérieures ne sont
 | id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN, UQ | Dossier d'origine ; au plus un contrat signé par dossier dans le modèle de base |
 | date_conclusion | DateHeure, NULL | Date de conclusion effective |
 | reference_contrat | Code, NN, UQ | Référence du contrat signé |
+| id_version_projet_signee | FK → VERSION_PROJET_CONTRAT.id_version_projet, NN, UQ | Version exacte du projet ayant donné lieu au contrat signé |
 | reference_document_signe | Texte, NN | Référence du fichier contractuel signé |
 
 La méthode de signature et les exigences de preuve restent à valider juridiquement avant activation.
@@ -345,7 +368,12 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 8. **Contrat par dossier — MOD-MET-001 :** un dossier produit zéro ou un contrat signé ; chaque contrat appartient à exactement un dossier.
 9. **Signature complète — DEC-039 :** la finalisation vérifie la présence d'une signature du bailleur et d'au moins un étudiant locataire ; chaque colocataire désigné doit signer individuellement.
 10. **Versionnement — DEC-030 et DEC-031 :** aucune version de projet ou du modèle n'est écrasée ; le projet conserve la référence exacte du modèle utilisé.
-11. **Notifications et destinataires — DEC-047 et DEC-048 :** chaque destinataire et chaque canal possèdent leur propre trace ; les références d'acteurs restent polymorphes tant que l'entité commune d'identité n'est pas définie.
+11. **Notifications d'arbitrage et de réexamen — DEC-047 et DEC-048 :** chaque destinataire et chaque canal possèdent leur propre trace ; les références d'acteurs restent polymorphes tant que l'entité commune d'identité n'est pas définie.
+12. **Notifications de reconfirmation — DEC-042 et DEC-043 :** les envois initiaux, relances, canaux, contenus, horodatages, résultats de transmission et lectures disponibles sont conservés par notification.
+13. **Composition retenue — DEC-041 à DEC-043 et SPEC-CON-001 :** lorsqu'une composition proposée a été reconfirmée avant transfert, le dossier conserve la référence de cette proposition ; la proposition doit appartenir au groupe d'origine.
+14. **Version signée — DEC-030 et SPEC-CON-001 :** chaque contrat signé référence obligatoirement la version précise du projet qui a été signée ; une version de projet ne peut être rattachée qu'à un seul contrat signé dans le modèle de base.
+15. **Versionnement des annonces — DEC-015 et DEC-016 :** les numéros de version sont uniques par annonce ; l'annonce distingue sa dernière version publique validée et sa version candidate en vérification. Les deux références doivent appartenir à l'annonce et être différentes.
+16. **Versionnement contractuel — DEC-031 :** les numéros de version du modèle sont uniques par modèle ; les numéros de version du projet sont uniques par dossier.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
