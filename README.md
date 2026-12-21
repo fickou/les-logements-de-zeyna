@@ -67,6 +67,7 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 
 ## Documentation
 
+- [`Matrice des cas d'utilisation V1.0`](docs/01-cadrage/matrice-cas-utilisation-v1.md) — CU-MVP-001, services attendus par acteur et scénarios du MVP.
 - [`Périmètre du MVP V1.0`](docs/01-cadrage/perimetre-mvp-v1.md) — PER-MVP-001, référence normative des fonctionnalités incluses et reportées.
 - [`Analyse fonctionnelle`](docs/01-cadrage/analyse-fonctionnelle.md) — inventaire initial des domaines, acteurs, fonctionnalités, parcours, règles et points ouverts issus de Figma.
 - [`Modèle métier initial`](docs/03-modelisation/modele-metier-initial.md) — MOD-MET-001 v2.5, inventaire conceptuel des domaines, entités candidates, responsabilités et règles métier.
