@@ -1346,3 +1346,22 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - L'identité du membre chargé du réexamen et le lien avec la décision initiale doivent être traçables.
 - **Points restant à préciser dans OPEN-004 :** Le délai et le canal de dépôt, le contenu minimal de la motivation, les pièces éventuellement recevables, les issues possibles et leurs effets sur la demande initiale, les modalités de notification, ainsi que la conduite à tenir lorsqu'aucun autre membre habilité n'est disponible restent à définir. Aucun délai de réponse n'est fixé par cette décision.
 
+## DEC-053 — Refus d'une demande de visite par le bailleur et communication médiatisée par ZEYNA
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** VIS-OPEN-03 devait préciser si le bailleur peut refuser une demande de visite sans proposer de créneau, comment le motif est enregistré et quelle information est transmise à l'étudiant, tout en respectant l'intermédiation obligatoire de DEC-002.
+- **Décision :**
+  - Le bailleur peut refuser une demande de visite sans proposer de créneau. Il transmet son refus à ZEYNA uniquement ; aucun refus ni message relatif à la demande n'est communiqué directement à l'étudiant par le bailleur.
+  - Le bailleur doit fournir un motif avec sa réponse. Ce motif est enregistré dans le dossier interne de la demande.
+  - ZEYNA examine la réponse et décide de l'information utile à communiquer à l'étudiant. ZEYNA peut reformuler le motif ; elle ne transmet pas automatiquement le motif interne mot pour mot.
+  - L'étudiant ne reçoit ni notes internes, ni données personnelles ou confidentielles, ni appréciations discriminatoires.
+  - Le refus n'est enregistré comme issue de clôture de la demande qu'après décision de ZEYNA. Le code de statut proposé `DECLINED` représente cette issue, mais son intégration définitive à l'énumération des statuts reste soumise à la stabilisation de la SPEC-VIS-001.
+  - Le refus d'une demande de visite est distinct de l'indisponibilité du logement : `PROPERTY_UNAVAILABLE` concerne le logement lui-même, tandis que `DECLINED` concerne la demande considérée et n'implique pas à lui seul que le logement soit indisponible.
+- **Conséquences :**
+  - Le dossier doit conserver l'auteur et la date de la réponse, le motif interne fourni par le bailleur, l'information retenue pour l'étudiant, la décision de ZEYNA et la trace de la notification.
+  - Les écrans et notifications du bailleur doivent adresser sa réponse à ZEYNA ; les écrans et notifications de l'étudiant doivent présenter uniquement l'information validée par ZEYNA.
+  - Le back-office doit permettre à ZEYNA d'examiner le motif, de décider de la clôture et de consigner le motif communicable ainsi que l'envoi de l'information.
+- **Points restant à préciser dans VIS-OPEN-03 :** La liste normalisée des motifs, les éventuels motifs prédéfinis et commentaires requis, les formulations types destinées à l'étudiant et les règles détaillées d'habilitation de clôture restent à spécifier. Aucun délai de réponse ou de notification n'est fixé par cette décision.
+
