@@ -30,7 +30,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-009` : CAPTCHA à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses ; après échec, suspension de quinze minutes pour la session concernée, avec renforcement progressif en cas de récidive.
 - `DEC-010` : après un deuxième échec CAPTCHA dans les 24 heures, suspension d'une heure ; en cas de comportement suspect persistant, CAPTCHA systématique pendant 24 heures. Journaux de sécurité conservés 90 jours, protégés et purgés automatiquement sous réserve des obligations légales.
 - `DEC-018` : la demande de visite et la demande de location sont distinctes ; après une visite positive, l'étudiant doit créer explicitement une demande de location, qui possède son propre identifiant et son propre cycle de vie.
-- `DEC-019` : la structure générale du processus de demande de location et la répartition initiale des responsabilités sont validées ; les règles détaillées restent à arbitrer. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-019` : la structure générale du processus de demande de location et la répartition initiale des responsabilités sont validées ; les règles détaillées restent à arbitrer.
+- `DEC-020` : le dépôt d'une demande de location exige un compte étudiant connecté ; l'obligation d'une visite préalable reste à arbitrer. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
