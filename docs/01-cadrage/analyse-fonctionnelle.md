@@ -1,9 +1,9 @@
 # Les Logements de ZEYNA — Analyse fonctionnelle initiale
 
-**Version :** 0.5 — analyse initiale mise à jour après décisions DEC-001, DEC-002 et DEC-003
+**Version :** 0.6 — analyse initiale mise à jour après décisions DEC-001 à DEC-004
 **Date :** 20 décembre 2026
 **Source principale :** fichier Figma « Les Logements de Zeyna », pages Documentation & Références, Desktop, Tablette, Mobile et Design System.
-**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA et le circuit de paiement des loyers/cautions sont prises.
+**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions et la demande de visite sans compte préalable sont prises.
 
 ---
 
@@ -97,10 +97,12 @@ La documentation Figma identifie explicitement les profils suivants :
 - Connecter un utilisateur à partir d'un identifiant et d'un mot de passe.
 - Créer un compte étudiant avec prénom, nom, adresse e-mail, téléphone, mot de passe et confirmation.
 - Recueillir l'acceptation des conditions d'utilisation et de la politique de confidentialité.
-- Rattacher la demande de visite précédemment créée au compte lors de l'inscription.
+- Permettre à un visiteur non connecté de soumettre une demande de visite sans créer préalablement un compte étudiant.
+- Fournir une référence de suivi après l'enregistrement de la demande.
+- Après création d'un compte étudiant et vérification de l'identité du demandeur, rattacher automatiquement à ce compte la demande de visite précédemment créée.
 - Afficher les erreurs de saisie/connexion.
 
-La documentation indique que l'inscription publique crée un compte étudiant. L'activation d'un espace bailleur suit un circuit distinct après validation de sa demande.
+La documentation indique que l'inscription publique crée un compte étudiant. Une demande de visite peut toutefois être créée avant l'inscription par un visiteur non connecté ; après création du compte et vérification de son identité, elle est automatiquement rattachée à ce compte conformément à DEC-004. L'activation d'un espace bailleur suit un circuit distinct après validation de sa demande.
 
 ### 4.3 Espace étudiant et visites
 
@@ -161,7 +163,7 @@ La documentation précise que les réclamations sont des tickets simples liés �
 
 `PUB-01 Accueil → PUB-02 Catalogue → PUB-03 Détail logement → LOC-00 Demande envoyée`
 
-La demande peut ensuite être rattachée à un compte au moyen du parcours :
+La demande est d'abord créée sans compte ; après inscription de l'étudiant et vérification de son identité, elle est automatiquement rattachée à son compte conformément à DEC-004. Le parcours est :
 
 `LOC-00 → AUTH-02 Inscription → LOC-01 Mes demandes`
 
@@ -413,6 +415,7 @@ Ces noms sont des concepts de travail. Il faudra notamment déterminer si un re�
 | `DEC-001` | Un même compte ne peut pas être à la fois étudiant et bailleur. | Le modèle d'identité et les règles d'autorisation devront imposer l'exclusivité entre ces deux profils opérationnels. | Validée |
 | `DEC-002` | Tous les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA, dans les deux sens. | Les flux métier, les écrans, les notifications et le modèle de données doivent prévoir une médiation et un historique des relais ; aucun canal direct n'est ouvert entre les deux parties. | Validée |
 | `DEC-003` | Le paiement du loyer passe par ZEYNA si une marge est appliquée ; sans marge, il est payé directement au bailleur ; la caution passe toujours par ZEYNA. | Le modèle financier doit séparer le circuit conditionnel du loyer du circuit systématique de la caution, sans remettre en cause la médiation relationnelle prévue par `DEC-002`. | Validée |
+| `DEC-004` | Un visiteur non connecté peut soumettre une demande de visite ; après création d'un compte étudiant et vérification de son identité, la demande est automatiquement rattachée à ce compte. | Le parcours public doit accepter les demandes sans compte et prévoir un rattachement sécurisé après vérification d'identité. La méthode de vérification reste à spécifier. | Validée |
 
 La distinction entre profil métier, rôle d'autorisation et statut du compte sera approfondie dans le modèle d'identité et la matrice RBAC. Le processus et les canaux de médiation seront détaillés dans les spécifications métier.
 
