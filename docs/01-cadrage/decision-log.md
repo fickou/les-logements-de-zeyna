@@ -969,3 +969,25 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le document docs/03-modelisation/modele-metier-initial.md devient la base de travail de la modélisation conceptuelle.
   - OPEN-031 suit la définition et la validation des relations, cardinalités, règles d'unicité et cas d'exception.
   - Le MCD ne sera pas considéré comme prêt tant que les relations structurantes et les règles d'unicité n'auront pas été relues et validées.
+
+
+## DEC-036 — Annonces successives et unicité de publication par logement
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le modèle métier distingue le logement physique de l'annonce qui présente une offre de location. Il doit préserver l'historique des offres successives tout en évitant que le même logement apparaisse plusieurs fois dans le catalogue public au même moment.
+- **Décision :**
+  - Un même logement peut être associé à plusieurs annonces successives au cours du temps ; chaque nouvelle offre distincte conserve son propre identifiant d'annonce et son historique.
+  - Pour un même logement, **une seule annonce au maximum peut être à l'état « Publiée » à un instant donné** et être visible dans le catalogue public.
+  - Avant de publier une nouvelle annonce pour ce logement, toute annonce précédemment publiée doit avoir cessé d'être publiée et être retirée du catalogue public. Le changement d'état et la nouvelle publication doivent préserver l'invariant d'unicité, y compris en cas de validations concurrentes.
+  - Cette règle n'interdit pas, à elle seule, l'existence de brouillons, d'annonces en vérification ou d'annonces à corriger pour le même logement ; ces annonces ne sont pas visibles dans le catalogue public.
+  - Une correction ou une modification d'une annonce déjà publiée continue de créer une version candidate sous le même identifiant d'annonce, conformément à DEC-016 ; elle ne constitue pas une nouvelle annonce successive.
+  - Une nouvelle offre distincte après clôture d'une annonce précédente utilise un nouvel identifiant et repasse par le processus complet de vérification, conformément à DEC-015.
+- **Conséquences :**
+  - Le lien Logement–Annonce est de type un-à-plusieurs dans l'historique, avec une contrainte métier temporelle : au plus une annonce publiée par logement à tout instant.
+  - SPEC-ANN-001 décrit le contrôle d'unicité au moment de la publication ; MOD-MET-001 met à jour la cardinalité proposée.
+  - Le futur MCD/MLD devra préserver l'historique des annonces successives et représenter ou garantir la contrainte d'unicité de publication par logement.
+- **Limites :**
+  - La décision ne définit pas encore la totalité des états finaux d'une annonce ni la règle de réactivation d'une ancienne annonce ; ces comportements restent soumis aux états et transitions de SPEC-ANN-001 et aux arbitrages restants.
+  - La notion de logement s'applique à l'unité locative identifiée par la plateforme ; la granularité immeuble/bâtiment/chambre/unité doit être cohérente avec la définition retenue dans DEC-035.
