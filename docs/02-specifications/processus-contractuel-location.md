@@ -2,7 +2,7 @@
 
 **Référence :** SPEC-CON-001  
 **Version :** 1.5  
-**Statut :** Brouillon de spécification — organisation générale, modèle, justificatifs, colocation, reconfirmation et arbitrage ZEYNA définis par DEC-030 à DEC-046 ; modalités de notification de l'arbitrage définies par DEC-047 ; pièces détaillées, calendrier ouvrable, délais d'instruction avant arbitrage, effet des échecs techniques, réexamen interne des arbitrages défini par DEC-048 ; calendrier ouvrable, articulation des recours externes, engagements financiers, formalités CDP et modalités de signature à préciser avant mise en production.
+**Statut :** Brouillon de spécification — organisation générale, modèle, justificatifs, colocation, reconfirmation et arbitrage ZEYNA définis par DEC-030 à DEC-046 ; notification des arbitrages définie par DEC-047 et réexamen interne par DEC-048 ; pièces détaillées, calendrier de référence des heures et jours ouvrables, délais de consultation et d'instruction avant arbitrage, effet des échecs techniques, articulation des recours externes, engagements financiers, formalités CDP et modalités de signature à préciser avant mise en production.
 **Date :** 21 décembre 2026  
 **Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046, DEC-047 et DEC-048
 
