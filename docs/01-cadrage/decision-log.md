@@ -891,3 +891,58 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Direction générale des Impôts et des Domaines, fiche « État des droits réels » : https://www.dgid.sn/fiches/etat-droits-reels
   - Commission de protection des données personnelles, formalités et formulaire de déclaration de collecte de données personnelles sur un site internet : https://www.cdp.sn/conformite/formalites
   - Loi n° 2008-12 du 25 janvier 2008 relative à la protection des données à caractère personnel : https://www.wipo.int/wipolex/fr/legislation/details/6229
+
+
+## DEC-034 — Formats, fraîcheur, vérifications externes et conservation des justificatifs
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée comme base fonctionnelle provisoire — règles de transmission, seuils internes indicatifs, voies de vérification et principes de conservation ; durées définitives, formalités CDP et validation juridique obligatoires avant mise en production
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-032 et DEC-033 définissent les catégories documentaires, les contrôles communs, les statuts propres à chaque justificatif et l'examen humain. Il faut préciser les fichiers acceptés, l'actualité des preuves, les voies licites de confirmation et les principes de conservation sans confondre seuils internes et durées légales de validité ou de prescription.
+- **Décision — formats et transmission :**
+  - Les formats acceptés pour le dépôt documentaire sont **PDF, JPG/JPEG et PNG**.
+  - Un justificatif multipage est transmis en un seul fichier PDF, dans l'ordre des pages. Un PDF comportant une signature électronique, un QR code ou des éléments de vérification doit être conservé dans son format original afin de ne pas altérer les éléments de preuve.
+  - La limite initiale est fixée à **10 Mo par fichier**. Il s'agit d'un paramètre opérationnel modifiable, pas d'une exigence légale.
+  - Les fichiers Word, Excel, archives ZIP/RAR, exécutables et formats non prévus ne sont pas acceptés dans le dépôt des justificatifs. Une pièce disponible dans un autre format peut faire l'objet d'une demande de conversion ou d'un canal de transmission sécurisé adapté, après examen.
+  - Le fichier doit être complet, lisible, non tronqué et contenir les pages/faces utiles. Une copie numérique ou photographie peut suffire au premier examen ; ZEYNA peut demander l'original, une version numérique source ou une confirmation externe lorsque la nature et l'importance de la pièce le justifient.
+- **Décision — fraîcheur des justificatifs :**
+  - Une pièce d'identité comportant une date d'expiration doit être valide à la date du contrôle. Pour la carte nationale d'identité biométrique CEDEAO sénégalaise, la loi n° 2016-09 du 14 mars 2016 prévoit une validité de dix ans ; cette durée ne doit pas être généralisée aux passeports ou aux autres pièces.
+  - Un passeport ou une autre pièce officielle est contrôlé selon sa date d'expiration et les règles de l'autorité émettrice.
+  - Une carte étudiante doit correspondre à l'année universitaire en cours. Pour un certificat de scolarité, une émission datant de moins de trois mois est retenue comme seuil interne indicatif.
+  - Les justificatifs de ressources ou de prise en charge, lorsqu'ils sont nécessaires, doivent en principe porter sur une période récente ; une émission de moins de trois mois est retenue comme seuil interne indicatif.
+  - Un titre de propriété ou un autre titre établissant un droit ne devient pas automatiquement périmé en raison de son ancienneté. ZEYNA vérifie que la situation juridique pertinente est toujours cohérente et que le droit autorise l'opération envisagée.
+  - Pour un état des droits réels, une émission de moins de trois mois au moment du contrôle final est retenue comme seuil interne indicatif, afin d'apprécier l'actualité des inscriptions. Ce seuil ne constitue pas une durée légale de validité du titre foncier.
+  - Un mandat doit être en vigueur au moment de la vérification et couvrir précisément les actes envisagés. Les photographies doivent refléter l'état réel du logement au moment de la publication ou de la préparation contractuelle.
+  - Les seuils de trois mois sont des recommandations opérationnelles initiales. Ils peuvent être adaptés à la nature du document, à la finalité et au contexte ; ils ne sont pas présentés comme des délais de validité légaux universels.
+- **Décision — vérifications externes :**
+  - ZEYNA privilégie les registres, services et canaux officiels accessibles légalement, puis les mécanismes de vérification proposés par l'émetteur (référence, QR code, signature numérique), puis une confirmation directe auprès de l'organisme par un canal officiel.
+  - Toute interrogation ou transmission à un organisme, établissement, autorité, registre ou tiers doit être nécessaire à la finalité, reposer sur une base juridique appropriée, respecter l'information de la personne et être réalisée par un canal autorisé.
+  - ZEYNA ne demande ni n'utilise les identifiants personnels d'accès aux comptes de l'étudiant ou du bailleur et ne consulte aucune base privée ou administrative sans habilitation.
+  - L'absence de réponse d'un organisme ne constitue pas une preuve de fraude ni un motif automatique de rejet. Le dossier passe en vérification complémentaire ou en examen humain ; le demandeur peut être invité à fournir une autre preuve adaptée.
+  - Les outils automatiques peuvent assister la lecture et le repérage des anomalies, mais aucun résultat automatisé ne valide ou ne rejette seul une pièce.
+- **Décision — conservation et suppression :**
+  - La conservation est définie séparément selon la catégorie de document et sa finalité. Aucune durée unique ne s'applique à toutes les pièces, aux résultats de contrôle et aux journaux.
+  - Pour un dossier clôturé sans contrat signé, une conservation de référence de **douze mois après la clôture** est proposée pour les seules pièces qui restent nécessaires à la gestion d'une contestation ou à la traçabilité. À l'issue, les pièces sont supprimées ou anonymisées, sauf litige, obligation légale ou autre justification documentée.
+  - Les pièces complémentaires non utilisées dans le contrat sont supprimées dès qu'elles ne sont plus nécessaires ; un objectif maximal de **trois mois après la clôture** est proposé lorsqu'aucun motif documenté ne justifie leur maintien.
+  - La copie d'une pièce d'identité est supprimée dès que le contrôle est achevé et que sa conservation n'est plus nécessaire. Le résultat minimal du contrôle et sa justification peuvent être conservés séparément lorsque cela est nécessaire, sans recopier inutilement les données de la pièce.
+  - Pour le contrat signé et les preuves réellement indispensables à son exécution ou à la défense des droits des parties, un horizon de référence pouvant aller jusqu'à **dix ans après la fin du contrat** est proposé pour examen juridique. Il ne s'applique pas automatiquement à chaque justificatif ni à chaque copie d'identité.
+  - Les livres comptables et pièces justificatives comptables soumis à l'AUDCIF sont conservés dix ans conformément à son article 24. Cette règle ne transforme pas toutes les pièces personnelles d'un dossier locatif en pièces comptables.
+  - Les journaux de contrôle, de consultation et de transmission ont leur propre durée, définie selon leur utilité probatoire et les obligations applicables ; leur contenu est limité aux informations nécessaires.
+  - Les durées proposées sont des paramètres de conception à confirmer par un juriste et le responsable de traitement, au regard de la loi n° 2008-12, des obligations effectivement applicables et des formalités CDP. Elles ne constituent pas une déclaration selon laquelle la prescription civile impose de conserver l'intégralité des dossiers pendant dix ans.
+- **Décision — formalités et conformité avant mise en production :**
+  - Avant l'activation du dépôt de justificatifs, ZEYNA fait qualifier les traitements et accomplit les formalités applicables auprès de la CDP. La formalité de collecte de données personnelles sur un site internet publiée par la CDP ne doit pas être présumée couvrir à elle seule l'ensemble des traitements de documents contractuels, des contrôles externes ou des transferts.
+  - Les transferts de données vers un pays tiers, les traitements biométriques, sensibles ou interconnectés et toute autre catégorie soumise à autorisation doivent être examinés séparément selon les textes et exigences de la CDP.
+  - La validation de ces formalités, des durées de conservation, des accès, de l'hébergement et des éventuels transferts constitue un **prérequis bloquant de mise en production** pour la collecte documentaire.
+- **Conséquences :**
+  - SPEC-CON-001 décrit les formats, limites de transmission, règles d'actualité indicatives, voies de vérification et principes de conservation.
+  - Le système doit permettre des règles de conservation par catégorie, la suppression des copies devenues inutiles, la conservation séparée des résultats de contrôle et la traçabilité des suppressions.
+  - Les limites techniques (notamment 10 Mo) et seuils internes (notamment trois mois) doivent être configurables sans les présenter comme des exigences légales.
+  - OPEN-030 conserve les arbitrages qui exigent une validation juridique, réglementaire ou opérationnelle avant mise en production.
+- **Points restant à préciser :** Inventaire définitif des pièces recevables par type de bail et situation, exceptions aux seuils indicatifs, durée exacte par catégorie, procédure de suspension en cas de litige, politique d'archivage et d'effacement, hébergement et transferts éventuels, formalités CDP propres à chaque traitement et preuve de leur accomplissement.
+- **Références consultées (à revalider avant mise en production) :**
+  - Loi n° 2016-09 du 14 mars 2016, article 3, portant institution de la carte d'identité biométrique CEDEAO : https://www.dri.gouv.sn/sites/default/files/LOI/2016/2016%2009.pdf
+  - Ministère de l'Intérieur et de la Sécurité publique, fiche « Carte nationale d'identité biométrique » : https://interieur.gouv.sn/services/services-aux-usagers/carte-nationale-d-identite-biometrique
+  - Loi n° 2008-12 du 25 janvier 2008, notamment articles 34 à 36 sur la licéité, la finalité, la proportionnalité et la durée nécessaire : https://www.wipo.int/wipolex/fr/legislation/details/6229
+  - AUDCIF OHADA, article 24, conservation pendant dix ans des livres comptables et pièces justificatives comptables : https://justice.sec.gouv.sn/wp-content/uploads/textes-reglements/OHADA/Acte-uniforme-relatif-droit-comptable-information-financiere-JAN-2017-JO.pdf
+  - Nouveau COCC, articles 222 et 224 relatifs respectivement à la prescription de droit commun et aux loyers périodiques ; ces prescriptions ne définissent pas à elles seules une durée de conservation documentaire : https://justice.sec.gouv.sn/wp-content/uploads/2021/01/COCC.pdf
+  - Commission de protection des données personnelles, formalités déclaratives et autorisations : https://www.cdp.sn/conformite/formalites
