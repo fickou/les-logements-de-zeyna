@@ -59,6 +59,6 @@ Aucun export graphique n'est considéré comme validé tant que le rendu des six
 - Le parcours de visite respecte DEC-002 et s'arrête à la confirmation du rendez-vous dans le MVP (DEC-049).
 - La publication respecte DEC-011 à DEC-017 et DEC-036.
 - Le cycle des annonces distingue le refus initial (DEC-015) des décisions portant sur une version candidate d'une annonce publiée (DEC-016).
-- Les états du compte bailleur non encore décidés restent explicitement marqués comme propositions.
+- La suspension du compte bailleur et ses effets sur l'accès et les annonces suivent DEC-050 ; les motifs, habilitations, notifications, réactivation et états de refus/complement restent à arbitrer.
 - Les statuts de visite restent des codes proposés tant qu'ils ne sont pas confirmés ; les points VIS-OPEN-03, VIS-OPEN-04 et VIS-OPEN-06 restent à arbitrer.
 - Les fonctionnalités financières de collecte et de reversement restent exclues conformément à DEC-003 et DEC-049.
