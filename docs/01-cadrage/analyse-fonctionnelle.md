@@ -130,12 +130,14 @@ La maquette ne fournit pas encore tous les états finaux : en particulier, l'éc
 ### 4.5 Espace bailleur
 
 - Consulter les annonces et les filtrer par statut : toutes, publiées, en vérification, à corriger, brouillons.
-- Créer une annonce en quatre étapes :
+- Créer une annonce en quatre étapes, selon le processus détaillé dans [Processus métier — Dépôt, vérification et publication d'une annonce](../02-specifications/processus-publication-annonce.md) :
   1. **Le logement :** titre, type (chambre, studio, appartement), meublé ou non, surface, nombre de pièces, description.
   2. **Localisation et loyer :** quartier, adresse précise, distance à l'UGB, loyer mensuel, caution et date de disponibilité.
   3. **Photos :** ajouter et consulter les photos.
   4. **Récapitulatif :** vérifier les informations, accepter les conditions et soumettre.
 - Afficher la confirmation de dépôt et les prochaines étapes de vérification.
+- Enregistrer un brouillon à chaque étape ; soumettre l'annonce à ZEYNA uniquement après le récapitulatif et la confirmation d'exactitude des informations.
+- Consulter les statuts « Publiée », « En vérification », « À corriger » et « Brouillon » ; les détails du refus, des modifications et des nouvelles soumissions restent à arbitrer.
 - Consulter les demandes transmises par ZEYNA avec filtres par statut.
 - Étudier le détail d'une demande relayée par ZEYNA et communiquer ses disponibilités à ZEYNA.
 - Envoyer sa réponse à ZEYNA, qui la transmet à l'étudiant ; aucun canal direct avec l'étudiant n'est ouvert.
@@ -145,7 +147,7 @@ La maquette ne fournit pas encore tous les états finaux : en particulier, l'éc
 ### 4.6 Back-office ZEYNA
 
 - Tableau de bord : volumes à traiter, priorités du jour, visites planifiées et points d'attention.
-- Gestion des logements : liste, recherche, filtres, détail, vérification, demande de correction, refus et confirmation de publication.
+- Gestion des logements : liste, recherche, filtres, détail, vérification, contrôle des photos et des informations, vérification de l'adresse, contrôle du prix du bailleur, définition de la marge, demande de correction, refus motivé et confirmation de publication. Voir [Processus métier — Dépôt, vérification et publication d'une annonce](../02-specifications/processus-publication-annonce.md).
 - Vérification d'annonce : contrôler photos, complétude, adresse, prix du bailleur et marge ; la maquette mentionne notamment un contrôle d'au moins trois photos.
 - Gestion des comptes bailleurs : liste, étude, validation, refus, fiche active et suspension.
 - Gestion des demandes de visite : réception des demandes étudiantes, liste, filtres, détails, transmission au bailleur, réception de sa réponse, relais vers l'étudiant, proposition de créneaux, confirmation d'envoi et relance du bailleur.
