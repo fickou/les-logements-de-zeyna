@@ -1,10 +1,10 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 0.1  
+**Version :** 0.2  
 **Statut :** Brouillon de spécification — organisation générale du processus validée par DEC-030 ; contenu juridique, pièces exactes, modalités de signature et règles détaillées de conservation à préciser avant mise en production.  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029 et DEC-030
+**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030 et DEC-031
 
 > Cette spécification décrit le parcours contractuel qui suit le transfert d'une demande de location préparée. Elle distingue l'ouverture du dossier, les vérifications finales, la confirmation des conditions, la préparation du projet, sa validation, la signature et l'archivage. Elle ne constitue pas un modèle de contrat ni un avis juridique.
 
@@ -21,9 +21,42 @@ Le processus contractuel est distinct :
 - de la réservation temporaire, encadrée séparément par DEC-029 ;
 - des processus financiers de loyer et de caution, encadrés par DEC-003 et les arbitrages financiers associés.
 
-Cette spécification formalise l'organisation générale décidée par DEC-030. Elle ne fixe pas encore les clauses, le modèle juridique, les pièces précises, les délais de signature ni la méthode de signature.
+Cette spécification formalise l'organisation générale décidée par DEC-030 et la trame fonctionnelle ainsi que la gouvernance du modèle décidées par DEC-031. Elle ne constitue pas un modèle de bail juridiquement validé et ne fixe pas les clauses finales, les pièces précises, les délais de signature ni la méthode de signature.
 
 ## 2. Acteurs et responsabilités
+
+### 2.1 Trame du bail et gouvernance du modèle — DEC-031
+
+Le contrat est organisé autour des huit rubriques fonctionnelles suivantes :
+
+| Rubrique | Contenu à prévoir |
+|---|---|
+| 1. Identification des parties | Identité du bailleur et du locataire ; qualité et pouvoir du représentant éventuel. |
+| 2. Désignation du logement | Adresse, description, chambre ou partie privative concernée, dépendances, équipements et parties communes pertinentes. |
+| 3. Durée et prise d'effet | Forme et durée juridiquement applicables, date de prise d'effet, renouvellement et références aux conditions de congé/résiliation applicables. |
+| 4. Conditions financières | Loyer, charges récupérables et justificatifs, caution, échéances et modalités de paiement, conformément au régime applicable et à DEC-003. |
+| 5. Obligations du bailleur | Délivrance, entretien et réparations relevant de sa responsabilité, garanties et obligations légales. |
+| 6. Obligations du locataire | Paiement, destination et usage des lieux, entretien courant, menues réparations et autres obligations applicables. |
+| 7. État des lieux et annexes | Inventaire et annexes utiles ; l'état des lieux contradictoire d'entrée et de sortie est lié au bail, mais reste un document distinct établi lors des remises/restitutions de clés conformément aux règles applicables. |
+| 8. Formalisation et signatures | Date et lieu de conclusion, signatures des parties, exemplaires remis et références documentaires. |
+
+**Gouvernance du modèle**
+- ZEYNA maintient un modèle principal centralisé de bail d'habitation, identifié et versionné.
+- Chaque version comporte un identifiant, un numéro de version, une date d'effet, un état de validation juridique, l'identité/qualité de l'autorité ou du professionnel validateur et un historique des modifications.
+- Chaque projet généré conserve la référence et la version exacte du modèle source. Une mise à jour n'altère jamais rétroactivement un projet généré ou un contrat signé.
+- Des variantes, par exemple meublé/non meublé, ne sont créées que si une différence réelle est confirmée et validée juridiquement. Le seul statut étudiant ne justifie pas un bail de durée dérogatoire.
+- Aucun modèle ni clause ne peut être activé pour la génération avant une validation juridique explicite, datée et traçable.
+
+**Points de conformité à vérifier**
+- Les articles 568, 569 et 571 du COCC consulté couvrent les locaux d'habitation concernés, qualifient les dispositions de la section d'ordre public et prévoient pour les baux concernés une durée de trois ans renouvelable par tacite reconduction ou une durée indéterminée. Aucun bail étudiant de neuf ou dix mois ou autre durée dérogatoire ne doit être généré automatiquement sans analyse juridique préalable de l'applicabilité du texte au type de logement et d'occupation considéré.
+- Les articles 572 et 573 du COCC encadrent la fixation du loyer par rapport à l'évaluation de la valeur de l'immeuble et l'exigibilité des charges récupérables sur justification.
+- Le décret n° 2023-382 du 24 février 2023 prévoit des règles de réduction du loyer, de plafonnement et d'échelonnement de la caution pour les baux entrant dans son champ, ainsi que le paiement du loyer à la fin du mois de jouissance et non à l'avance. Son champ d'application et l'exception de son article 2 doivent être vérifiés pour chaque situation ; le système ne doit pas appliquer mécaniquement un régime financier sans cette vérification.
+- Les articles 581 et 582 du COCC prévoient notamment des obligations relatives aux états des lieux contradictoires à la sortie et à la remise des clés au locataire, ainsi que la remise d'une quittance après paiement ou d'un reçu en cas de paiement partiel.
+- La qualification juridique d'un bail d'habitation, d'une chambre, d'un logement meublé, d'une colocation, d'une résidence ou d'une autre forme d'hébergement étudiant doit être confirmée avant d'activer les clauses correspondantes.
+
+La trame ci-dessus est fonctionnelle et ne remplace pas la rédaction ni la validation du modèle par un professionnel du droit sénégalais.
+
+
 
 | Acteur | Responsabilités dans le processus |
 |---|---|
@@ -123,7 +156,7 @@ La réservation temporaire reste régie par DEC-029 et est suivie séparément. 
 
 Les sujets suivants restent ouverts dans `OPEN-030` et les arbitrages transversaux concernés :
 
-- modèle de contrat applicable et validation juridique de ses clauses au regard du droit sénégalais ;
+- rédaction complète du modèle central, analyse de son applicabilité aux différentes formes de logement/occupation et validation juridique de chaque clause au regard du droit sénégalais ;
 - pièces exactes requises pour chaque partie et chaque situation, ainsi que leurs critères de validité ;
 - procédure de vérification de l'identité et du pouvoir du signataire bailleur ;
 - modalités détaillées de confirmation des conditions et de gestion des désaccords ;
@@ -147,7 +180,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 7. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029 et DEC-030.
+- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030 et DEC-031.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014 et OPEN-030.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).
