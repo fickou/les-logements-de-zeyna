@@ -88,4 +88,19 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le compte étudiant doit utiliser la même adresse e-mail que celle enregistrée sur la demande pour bénéficier du rattachement automatique selon ce mécanisme.
   - Une demande ne doit jamais être rattachée avant la validation du code.
   - Le résultat de la vérification et l'opération de rattachement doivent être traçables. Le code lui-même ne doit pas être conservé en clair dans les journaux.
-- **Points non tranchés :** La durée de validité du code, le nombre maximal de tentatives, les règles de renvoi et de limitation, la conduite à tenir en cas d'adresse inaccessible ou modifiée et le traitement de plusieurs demandes non rattachées associées à une même adresse restent à spécifier.
+- **Évolution :** la durée de validité du code est fixée à cinq minutes par `DEC-006`. Le nombre maximal de tentatives, les règles de renvoi et de limitation, la conduite à tenir en cas d'adresse inaccessible ou modifiée et le traitement de plusieurs demandes non rattachées associées à une même adresse restent à spécifier.
+
+
+## DEC-006 — Durée de validité du code de vérification par e-mail
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le mécanisme de rattachement défini par `DEC-005` nécessite une durée de validité limitée pour le code envoyé à l'adresse e-mail utilisée lors de la demande de visite.
+- **Décision :** Chaque code de vérification envoyé par e-mail est valable pendant **cinq minutes** à compter de son émission. Passé ce délai, le code est expiré et ne peut plus autoriser le rattachement de la demande au compte étudiant.
+- **Conséquences :**
+  - La plateforme doit enregistrer l'heure d'émission du code et contrôler son expiration côté serveur.
+  - Un code expiré doit être refusé, même si sa valeur est correcte.
+  - Le demandeur doit pouvoir engager une nouvelle demande de code selon des règles de renvoi et de limitation qui restent à définir.
+  - L'expiration ne doit pas supprimer la demande de visite ; elle bloque uniquement le rattachement tant qu'un code valide n'a pas été vérifié.
+- **Points non tranchés :** Le nombre maximal de tentatives, le délai et la fréquence de renvoi, les mécanismes de limitation anti-abus, la durée de conservation des traces de vérification et le traitement des demandes multiples ou des changements d'adresse restent à spécifier.
