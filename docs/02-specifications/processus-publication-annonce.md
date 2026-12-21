@@ -484,6 +484,10 @@ Le processus de publication sera prêt pour validation lorsque :
 - ZEYNA peut publier, demander une correction ou refuser avec un motif ;
 - une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
 - le bailleur est informé des décisions selon les canaux retenus ;
+- toute modification d'une information publique importante ou d'un justificatif de droit crée une version candidate sous le même identifiant et déclenche une nouvelle vérification ;
+- le catalogue public ne diffuse que la dernière version approuvée ; elle reste visible pendant l'examen de la candidate si elle est exacte, disponible et sans risque sérieux ;
+- une candidate n'est publiée qu'après approbation explicite de ZEYNA ; si elle est refusée ou renvoyée en correction, l'ancienne version reste active lorsqu'elle demeure valide ;
+- une annonce devenue inexacte, indisponible ou présentant un risque sérieux peut être retirée immédiatement, et le bailleur peut la suspendre volontairement ;
 - l'historique permet de retrouver les soumissions, contrôles, modifications de prix et décisions ;
 - OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles, OPEN-018 ses précisions techniques, OPEN-019 ses précisions de collecte et de validation juridique, OPEN-020 ses précisions de conservation et d'habilitation et OPEN-021 ses détails de classification et de transitions, conformément à DEC-012 à DEC-016.
 
