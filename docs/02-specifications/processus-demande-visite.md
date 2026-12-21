@@ -139,13 +139,21 @@ Le parcours ci-dessous combine les règles validées et les propositions de fonc
 
 ### Étape 4 — Réponse du bailleur
 
-Le bailleur retourne sa réponse à ZEYNA. Trois cas sont à prendre en charge dans le processus proposé :
+Le bailleur retourne sa réponse à ZEYNA uniquement. Les cas à prendre en charge sont :
 
 - **Disponibilités fournies :** le bailleur propose un ou plusieurs créneaux.
 - **Autres informations nécessaires :** le bailleur demande une précision ; ZEYNA la demande à l'étudiant puis relaie sa réponse.
-- **Refus ou indisponibilité :** le bailleur indique qu'il ne peut pas organiser la visite ou que le logement n'est plus disponible.
+- **Refus de la demande :** le bailleur peut refuser sans proposer de créneau, mais il transmet obligatoirement un motif à ZEYNA.
+- **Indisponibilité du logement :** le bailleur signale que le logement lui-même n'est plus disponible ; ZEYNA vérifie la mise à jour du catalogue.
 
-La réponse et son auteur doivent être enregistrés. Les réponses reçues par téléphone ou par un canal externe devront pouvoir être consignées par un membre autorisé de ZEYNA si le mode de médiation manuel ou mixte est retenu.
+**Règles validées par DEC-053 pour le refus :**
+- Le motif fourni par le bailleur est conservé dans le dossier interne avec l'auteur et la date de la réponse.
+- ZEYNA examine ce motif et décide de l'information utile à transmettre à l'étudiant. Elle peut le reformuler ; le motif interne n'est pas envoyé automatiquement mot pour mot.
+- Les notes internes, données personnelles ou confidentielles et appréciations discriminatoires ne sont pas communiquées à l'étudiant.
+- La demande n'est clôturée comme refusée qu'après décision explicite de ZEYNA. L'auteur de cette décision, le motif communiqué et la notification sont historisés.
+- Le refus d'une demande ne signifie pas que le logement lui-même est indisponible.
+
+Les réponses reçues par téléphone ou par un canal externe peuvent être consignées par un membre autorisé de ZEYNA selon le mode de médiation retenu.
 
 ### Étape 5 — Proposition de créneau à l'étudiant
 
@@ -191,7 +199,7 @@ La réponse et son auteur doivent être enregistrés. Les réponses reçues par 
 | Code e-mail incorrect ou expiré | Le rattachement est refusé. Après cinq saisies incorrectes, le code est invalidé (DEC-007). Le demandeur doit obtenir un nouveau code selon les règles de renvoi qui restent à définir. | Demande non rattachée |
 | Adresse e-mail du compte différente de celle de la demande | Aucun rattachement automatique n'est effectué. Une procédure de correction ou de vérification alternative reste à définir. | Demande non rattachée |
 | Bailleur ne répond pas | ZEYNA relance le bailleur ; le délai et le nombre de relances restent à définir. | En attente du bailleur |
-| Bailleur refuse la visite | ZEYNA informe l'étudiant du refus et du motif communicable. | Refusée (état à confirmer) |
+| Bailleur refuse la visite | Le bailleur transmet un motif à ZEYNA ; ZEYNA le contrôle, décide de la clôture et communique à l'étudiant une information validée (DEC-053). | Refusée après décision de ZEYNA (`DECLINED`, code encore à confirmer) |
 | Bailleur déclare le logement indisponible | ZEYNA informe l'étudiant et vérifie la mise à jour du catalogue. | Logement indisponible |
 | Étudiant demande un autre moment | ZEYNA relaie la demande au bailleur ; le processus revient à la négociation du créneau. | Autre moment demandé |
 | Bailleur ne confirme plus le créneau choisi | ZEYNA en informe l'étudiant et sollicite d'autres disponibilités. | En attente d'un nouveau créneau |
@@ -217,7 +225,7 @@ La maquette mélange des statuts de demande, des actions de traitement, des rép
 | `COMPLETED` | Visite effectuée | Réalisation de la visite enregistrée selon une preuve / règle à définir. |
 | `CANCELLED` | Annulée | La demande ou le rendez-vous a été annulé. |
 | `PROPERTY_UNAVAILABLE` | Logement indisponible | La visite ne peut pas avoir lieu car le logement n'est plus disponible. |
-| `DECLINED` | Refusée | La demande de visite n'est pas acceptée ; motif et auteur du refus à enregistrer. |
+| `DECLINED` | Refusée | La demande est clôturée après décision de ZEYNA ; le motif interne du bailleur et l'information communicable sont historisés conformément à DEC-053. Code encore à confirmer dans l'énumération définitive. |
 
 **À séparer du statut principal :**
 
@@ -256,7 +264,7 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 |---|---|---|
 | VIS-OPEN-11 | Quels critères techniques définissent un comportement suspect persistant, quels rôles ZEYNA peuvent consulter les journaux et quelles obligations légales ou réglementaires de conservation doivent être vérifiées ? Les suspensions et la conservation standard de 90 jours sont décidées par DEC-009 et DEC-010. Les procédures d'adresse inaccessible/modifiée et de demandes multiples restent à définir. | Sécurité du rattachement, gouvernance des journaux, conformité et accès aux demandes | Partiellement décidé (`DEC-005` à `DEC-010`) — précisions restantes avant production |
 | VIS-OPEN-02 | La demande doit-elle inclure une ou plusieurs préférences de créneaux dès le départ, ou les créneaux sont-ils proposés uniquement après la réponse du bailleur ? | Détermine les informations de départ et les étapes de médiation. |
-| VIS-OPEN-03 | Le bailleur peut-il refuser une demande de visite sans proposer de créneau ? Quels motifs peuvent être communiqués à l'étudiant ? | Nécessaire pour les issues du processus et les notifications. |
+| VIS-OPEN-03 | Quels motifs normalisés, formulations types et précisions d'habilitation appliquer au refus d'une demande de visite ? La possibilité de refus sans créneau, le motif obligatoire, le contrôle et la communication par ZEYNA, ainsi que la distinction avec l'indisponibilité du logement sont décidés par DEC-053. | Liste des motifs, communications types et habilitations de clôture à spécifier. |
 | VIS-OPEN-04 | Qui confirme qu'une visite a réellement eu lieu : l'étudiant, le bailleur, ZEYNA, ou une combinaison ? | Conditionne l'état « Visite effectuée » et les réclamations possibles. |
 | VIS-OPEN-05 | Quelle est la règle de délai de réponse et de relance du bailleur par ZEYNA ? | Évite les demandes bloquées sans règle opérationnelle. |
 | VIS-OPEN-06 | Quelles règles s'appliquent à une annulation par l'étudiant ou le bailleur, notamment après confirmation ? | Détermine les transitions et les notifications. |
