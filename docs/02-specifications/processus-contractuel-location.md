@@ -1,10 +1,10 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 1.3  
-**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032, principes de vérification par DEC-033, formats et conservation provisoire par DEC-034, colocation et regroupement des demandes individuelles par DEC-039 et DEC-040, poursuite après modification du groupe par DEC-041 et délai initial de 48 heures, relance puis seconde période de 48 heures et blocage du transfert par DEC-042 et DEC-043 ; responsabilité de l'arbitrage ZEYNA après consultation par DEC-044 et trois issues possibles définies par DEC-045 ; critères de choix et habilitation du responsable des opérations locatives définis par DEC-046, pièces détaillées, non-réponses, engagements financiers, délais opérationnels, formalités CDP et modalités de signature à préciser avant mise en production.  
+**Version :** 1.4  
+**Statut :** Brouillon de spécification — organisation générale, modèle, justificatifs, colocation, reconfirmation et arbitrage ZEYNA définis par DEC-030 à DEC-046 ; modalités de notification de l'arbitrage définies par DEC-047 ; pièces détaillées, calendrier ouvrable, délais d'instruction avant arbitrage, effet des échecs techniques, voies de contestation/réexamen, engagements financiers, formalités CDP et modalités de signature à préciser avant mise en production.
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045 et DEC-046
+**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046 et DEC-047
 
 > Cette spécification décrit le parcours contractuel qui suit le transfert d'une demande de location préparée. Elle distingue l'ouverture du dossier, les vérifications finales, la confirmation des conditions, la préparation du projet, sa validation, la signature et l'archivage. Elle ne constitue pas un modèle de contrat ni un avis juridique.
 
@@ -203,6 +203,8 @@ Pour une colocation dont la composition a changé, ZEYNA vérifie avant l'ouvert
 
 Le regroupement des demandes est déjà effectué par ZEYNA dans le processus SPEC-LOC-001 conformément à DEC-040 ; le dossier contractuel conserve les liens sans fusionner ni écraser les demandes individuelles.
 
+Les notifications des issues d'arbitrage suivent DEC-047 : après validation par le responsable habilité, ZEYNA informe le bailleur et les étudiants concernés dans les 24 heures ouvrables, par notification dans l'espace personnel ZEYNA et par e-mail, avec SMS complémentaire ou de secours si nécessaire. Si une nouvelle composition est proposée, chaque destinataire reçoit individuellement la proposition et bénéficie des périodes de 48 heures, de la relance et de la seconde période de 48 heures prévues par DEC-042 et DEC-043. L'ouverture du dossier contractuel reste conditionnée à toutes les confirmations explicites requises ; la notification ou la lecture d'un message ne les remplace pas.
+
 La référence du dossier contractuel et son lien avec la demande d'origine doivent permettre de retracer le parcours complet sans confondre les deux cycles.
 
 ### Étape 2 — Vérification finale des parties et des pièces
@@ -291,7 +293,7 @@ Les sujets suivants restent ouverts dans `OPEN-030` et les arbitrages transversa
 - délais de production, d'examen, de correction et de signature, ainsi que les règles de second contrôle ;
 - méthode de signature retenue et validation juridique/technique de la preuve ;
 - articulation opérationnelle entre signature, paiements, remise des clés, état des lieux et prise d'effet du bail ;
-- délais et modalités détaillés de consultation/décision après expiration de la seconde période, canaux et contenus de notification, voies de contestation ou de réexamen (OPEN-032) ;
+- délais détaillés de consultation et d'instruction avant validation de l'arbitrage, calendrier de référence des heures et jours ouvrables, traitement d'un échec technique de notification et voies de contestation ou de réexamen (OPEN-032 ; les délais et modalités de notification sont définis par DEC-047) ;
 - conditions d'ajout ou de retrait d'un colocataire avant la signature (OPEN-032) ;
 - conséquences d'un départ ou remplacement pendant le bail et éventuels avenants (OPEN-032) ;
 - répartition du loyer, des charges et de la caution ainsi que les responsabilités de chaque colocataire, après validation juridique (OPEN-032).
@@ -312,7 +314,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 7. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045 et DEC-046.
+- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046 et DEC-047.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014, OPEN-030 et OPEN-032.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).
