@@ -26,7 +26,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-005` : le rattachement est effectué après validation d'un code envoyé à l'adresse e-mail fournie dans la demande ; ce contrôle prouve la possession de cette adresse, pas l'identité civile.
 - `DEC-006` : le code de vérification par e-mail est valable cinq minutes à compter de son émission.
 - `DEC-007` : chaque code autorise au maximum cinq tentatives ; après cinq saisies incorrectes, il est invalidé.
-- `DEC-008` : renvoi limité à un code toutes les 60 secondes, trois codes par 15 minutes (blocage de 30 minutes après seuil) et dix codes par 24 heures glissantes par adresse, avec protections anti-automatisation et confidentialité. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-008` : renvoi limité à un code toutes les 60 secondes, trois codes par 15 minutes (blocage de 30 minutes après seuil) et dix codes par 24 heures glissantes par adresse.
+- `DEC-009` : CAPTCHA à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses ; après échec, suspension de quinze minutes pour la session concernée, avec renforcement progressif en cas de récidive. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
