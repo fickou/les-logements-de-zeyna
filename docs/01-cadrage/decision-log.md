@@ -1099,3 +1099,22 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le dossier contractuel commun ne porte que sur la composition finale confirmée et les locataires ayant accepté et obtenu l'accord du bailleur.
   - Lorsqu'il ne reste qu'un étudiant, la demande est traitée selon le parcours individuel et non comme une colocation.
 - **Points non tranchés :** Le traitement d'un membre qui ne répond pas à la demande de reconfirmation, les délais de réponse, les effets d'un changement après signature, les remplacements en cours de bail et les engagements financiers individuels restent à préciser dans OPEN-032 ; toute clause de solidarité doit être validée juridiquement.
+
+
+## DEC-042 — Délai de reconfirmation après modification d'un groupe de colocation
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-041 exige que le bailleur et chaque étudiant restant confirment explicitement toute nouvelle composition d'un groupe après le refus ou le retrait d'un membre. Le délai de réponse et le traitement immédiat d'une absence de réponse devaient être fixés.
+- **Décision :**
+  - Après chaque modification de la composition, ZEYNA transmet la nouvelle composition au bailleur et à chacun des étudiants restants, individuellement, en leur demandant une confirmation explicite.
+  - Chaque destinataire dispose d'un délai maximal de **48 heures** à compter de l'horodatage d'envoi de sa notification pour répondre.
+  - À l'expiration de ce délai sans réponse, ZEYNA relance le destinataire concerné. Le transfert du dossier vers le processus contractuel reste bloqué tant que toutes les confirmations explicites requises du bailleur et des étudiants restants n'ont pas été recueillies.
+  - Le silence ne vaut ni accord ni refus. Il ne provoque pas le retrait automatique d'un participant, ne modifie pas le statut de sa demande individuelle et n'autorise pas ZEYNA à considérer la nouvelle composition comme acceptée.
+  - Les règles de poursuite avec au moins deux étudiants, de retour au parcours individuel lorsqu'il n'en reste qu'un et de clôture lorsqu'il n'en reste aucun demeurent celles de DEC-041 ; aucune de ces issues ne peut être déduite d'une simple absence de réponse.
+- **Conséquences :**
+  - Pour chaque destinataire et chaque composition proposée, le système doit tracer l'horodatage de notification, l'échéance calculée à +48 heures, l'état et la date de la réponse explicite ainsi que les relances envoyées.
+  - Le groupe et son transfert contractuel restent en attente tant que les confirmations exigées ne sont pas toutes enregistrées.
+  - L'historique des compositions proposées, des destinataires, des réponses et des relances doit être conservé, sans écraser les propositions précédentes.
+- **Points non tranchés :** La conduite à tenir après une première relance restée sans réponse, le nombre et la cadence d'éventuelles relances supplémentaires, une éventuelle échéance finale ou procédure de clôture, ainsi que les canaux de notification et les modalités techniques de calendrier restent à définir dans OPEN-032. Les règles financières, les changements après signature et les remplacements en cours de bail restent également ouverts.
