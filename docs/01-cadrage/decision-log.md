@@ -1137,8 +1137,8 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le suivi de chaque reconfirmation doit conserver l'envoi initial, l'échéance initiale à +48 heures, l'envoi et l'horodatage de la relance, la seconde échéance à +48 heures après la relance, ainsi que la réponse éventuelle.
   - L'état du groupe doit permettre d'identifier une confirmation en attente, une première relance envoyée et une seconde échéance expirée sans réponse.
   - Les décisions ultérieures sur la poursuite ou l'arrêt du groupe doivent être explicites, attribuées à un acteur habilité et historisées ; elles ne sont pas déduites d'un traitement automatique du délai.
-- **Évolution :** La responsabilité de l'arbitrage par ZEYNA après consultation des parties est fixée par DEC-044.
-- **Points non tranchés :** Les critères, les issues possibles, l'habilitation interne précise, les délais et la procédure détaillée de cet arbitrage, les modalités de notification ainsi que les éventuelles voies de résolution restent à définir dans OPEN-032. Les engagements financiers, les changements après signature et les remplacements en cours de bail restent également ouverts.
+- **Évolution :** La responsabilité de l'arbitrage par ZEYNA après consultation des parties est fixée par DEC-044 ; les trois issues opérationnelles possibles sont définies par DEC-045.
+- **Points non tranchés :** Les critères détaillés de choix entre les issues, l'habilitation interne précise, les délais et la procédure détaillée de consultation/décision, les modalités de notification et les voies de contestation ou de réexamen restent à définir dans OPEN-032. Les engagements financiers, les changements après signature et les remplacements en cours de bail restent également ouverts.
 
 
 ## DEC-044 — Arbitrage de ZEYNA après absence de réponse à la seconde échéance
@@ -1159,3 +1159,25 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - La décision opérationnelle de ZEYNA et les confirmations des parties demeurent deux événements distincts.
   - Toute composition finale destinée à être transmise au processus contractuel doit être confirmée explicitement par le bailleur et tous les étudiants qui en font partie ; aucun transfert n'est autorisé sur le seul fondement de l'arbitrage.
 - **Points non tranchés :** Les critères de décision, les suites possibles, le niveau d'habilitation interne chargé de signer l'arbitrage, le délai de consultation et de décision, les modalités de notification ainsi que les voies de contestation ou de réexamen restent à préciser dans OPEN-032.
+
+## DEC-045 — Issues possibles de l'arbitrage ZEYNA après la seconde échéance
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-044 confie à ZEYNA l'arbitrage de la suite opérationnelle d'un groupe de colocation après consultation des parties, lorsque la seconde période de 48 heures expire sans réponse. Les issues possibles de cet arbitrage devaient être définies sans transformer le silence en consentement ou en refus.
+- **Décision :** À l'issue de la consultation prévue par DEC-044, ZEYNA choisit et consigne une des trois issues suivantes :
+  1. **Maintien temporaire en attente (MaintienEnAttente).** Le dossier de colocation reste provisoirement en attente lorsque la situation peut encore être clarifiée ou résolue. ZEYNA consigne le motif du maintien, le responsable du suivi et une date de réexamen. Ce maintien ne vaut ni accord ni refus et ne débloque pas le transfert contractuel.
+  2. **Proposition d'une nouvelle composition (NouvelleCompositionProposée).** ZEYNA peut préparer une nouvelle composition candidate et la soumettre au bailleur ainsi qu'à chacun des étudiants qui y figurent, pour confirmation explicite. La proposition ne devient pas une composition active du seul fait de son émission ou de l'arbitrage. Elle ne retire automatiquement aucun participant du groupe existant ; le silence d'un destinataire ne vaut ni retrait ni refus. L'historique des compositions et des participations est conservé. Toute composition destinée au processus contractuel doit être confirmée explicitement par le bailleur et par chacun des étudiants qui la composent.
+  3. **Clôture du projet de colocation (ClôtureGroupe).** ZEYNA peut clôturer le projet collectif lorsqu'aucune composition commune viable ne peut être retenue après consultation. Cette clôture concerne le projet de colocation : elle ne constitue pas, à elle seule, un refus, un retrait ou une clôture automatique des demandes individuelles. Lorsqu'un seul étudiant demeure dans le parcours, sa demande ne peut continuer comme demande individuelle que conformément à DEC-041, après confirmation explicite de cet étudiant et du bailleur.
+- Dans les trois cas, ZEYNA enregistre une décision explicite, motivée, datée et attribuée à un responsable ; les consultations, réponses, observations et absences de réponse sont conservées et la décision est communiquée aux personnes concernées par l'intermédiaire de ZEYNA.
+- Le silence d'un étudiant ou du bailleur ne vaut jamais accord, refus, retrait ou confirmation. L'arbitrage ne modifie pas automatiquement le statut des demandes individuelles et ne remplace aucune décision individuelle du bailleur.
+- Le transfert vers le processus contractuel reste bloqué tant que la composition finale n'a pas reçu les confirmations explicites du bailleur et de chacun des étudiants qui la composent, et que les autres conditions de transfert applicables ne sont pas satisfaites.
+- **Conséquences :**
+  - Le dossier d'arbitrage doit enregistrer l'issue retenue, sa motivation, la date, le responsable ZEYNA, les consultations et leurs résultats.
+  - En cas de maintien en attente, le motif, le responsable du suivi et la date de réexamen sont enregistrés ; l'arrivée de cette date ne déclenche pas à elle seule une clôture ou un transfert.
+  - En cas de nouvelle composition proposée, la composition candidate, ses destinataires, les notifications et chaque confirmation explicite sont historisées, sans écraser les compositions précédentes ni retirer automatiquement un participant.
+  - En cas de clôture, le motif et la date de clôture du projet collectif sont conservés séparément des statuts et historiques des demandes individuelles.
+  - Le système distingue l'événement d'arbitrage de ZEYNA, les éventuels retraits/refus explicites des participants et les confirmations de la composition finale.
+- **Évolution :** Cette décision définit les trois issues opérationnelles possibles de l'arbitrage confié à ZEYNA par DEC-044.
+- **Points non tranchés :** Les critères détaillés permettant de choisir entre les trois issues, le niveau d'habilitation interne autorisé à rendre l'arbitrage, le délai maximal de consultation et de décision, les modalités de notification ainsi que les voies de contestation ou de réexamen restent à préciser dans OPEN-032. Les règles financières, les changements de colocataires avant signature et les départs/remplacements en cours de bail restent également ouverts.
