@@ -344,3 +344,38 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Une duplication éventuelle doit être explicitement identifiée comme une nouvelle annonce et relancer tous les contrôles.
   - Les événements de correction, de resoumission, de refus, de publication et de notification doivent être horodatés et attribués à leur auteur.
 - **Points restant à préciser :** La durée de conservation des versions, justificatifs, photos, décisions et journaux associés ; les rôles habilités à consulter chaque catégorie d'historique ; les modalités d'archivage, d'effacement et d'exercice des droits des personnes doivent être définis dans la politique transversale de conservation et de protection des données avant production.
+
+
+## DEC-016 — Modification d'une annonce publiée et maintien de sa visibilité
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — principe de continuité sous réserve de fiabilité
+- **Décideur :** Porteur du projet
+- **Contexte :** Une modification apportée par un bailleur à une annonce déjà publiée doit être vérifiée par ZEYNA sans entraîner systématiquement sa disparition du catalogue. Il faut distinguer la version actuellement publiée de la nouvelle version en cours d'examen. Le sujet était suivi dans OPEN-021.
+- **Décision — modifications soumises à vérification :**
+  - Toute modification d'une information publique susceptible d'influencer la décision de l'étudiant déclenche une nouvelle vérification par ZEYNA.
+  - Sont notamment concernés : le loyer, la caution, l'adresse ou la localisation, le type de logement, la superficie, le nombre de pièces, le caractère meublé, les équipements et services inclus, les charges annoncées, la date de disponibilité, la description, les photos et la photo principale.
+  - Toute modification des justificatifs établissant le droit du bailleur à proposer le logement déclenche également une vérification.
+  - Les notes et commentaires purement internes à ZEYNA ne déclenchent pas, à eux seuls, une nouvelle vérification de publication ; ils restent historisés. Si ces informations révèlent un risque sérieux, les règles de retrait immédiat ci-dessous s'appliquent.
+- **Décision — version publiée et version candidate :**
+  - La modification crée une nouvelle version immuable sous le même identifiant d'annonce, conformément à DEC-015.
+  - La plateforme distingue la **dernière version publiée et validée** de la **version candidate en cours de vérification**. Le statut de traitement de la version candidate ne remplace pas le statut de publication de la version actuellement visible.
+  - Tant que la nouvelle version n'est pas approuvée, le catalogue public continue de servir exclusivement la dernière version validée, si celle-ci demeure exacte, disponible et sans risque sérieux connu.
+  - La version candidate n'est jamais visible publiquement avant la décision favorable explicite de ZEYNA.
+  - Après approbation, la nouvelle version remplace la précédente dans le catalogue. Le basculement doit être cohérent : les étudiants ne doivent pas recevoir un assemblage de champs provenant de deux versions différentes.
+  - Si la modification est refusée ou renvoyée pour correction, la version candidate n'est pas publiée. La dernière version publiée reste active si elle demeure exacte, disponible et sans risque. La version candidate, la décision et son motif restent dans l'historique. Cette règle concerne le refus d'une modification candidate et ne remet pas en cause la règle DEC-015 applicable au refus initial d'une annonce.
+- **Décision — retrait immédiat et suspension volontaire :**
+  - La dernière version publiée est retirée immédiatement du catalogue si elle est devenue inexacte, si le logement n'est plus disponible, ou si ZEYNA constate un risque sérieux relatif à la sécurité, à une fraude ou au droit de proposer le logement.
+  - Le bailleur peut également suspendre volontairement son annonce ; celle-ci est alors retirée du catalogue jusqu'à une nouvelle demande de remise en ligne et aux contrôles requis.
+  - Le retrait et sa cause sont horodatés et historisés. Le bailleur est informé du retrait, sauf restriction nécessaire à une investigation ou à la sécurité.
+- **Décision — délais :**
+  - La nouvelle vérification suit les délais cibles de **deux jours ouvrables** après réception d'un dossier complet, conformément à DEC-012.
+  - Une demande de pièces complémentaires ou une vérification externe suspend le délai dans les conditions prévues par DEC-012.
+  - Un dépassement du délai ne déclenche jamais la publication automatique de la version candidate.
+- **Conséquences :**
+  - Le modèle de données et les API doivent distinguer l'identifiant de l'annonce, la version actuellement publiée, la version candidate et l'état de modération de cette dernière.
+  - Le catalogue public ne doit exposer que la version publiée et validée, jamais la version candidate.
+  - Le back-office doit permettre de comparer la version publiée et la version candidate, de connaître les champs modifiés et de décider de l'approbation, de la correction ou du refus de la candidate.
+  - Les opérations de publication, de retrait et de suspension doivent conserver leur auteur, leur date et leur motif.
+  - L'historique de versions prévu par DEC-015 doit permettre de reconstituer les versions publiées, les candidates, les décisions et les périodes de visibilité.
+- **Points restant à préciser :** La classification exhaustive des attributs purement techniques ou internes, les détails d'interface pour distinguer l'état de l'annonce et celui de la version candidate, ainsi que les transitions techniques de retrait, de suspension et de remise en ligne devront être définis dans la conception fonctionnelle et technique.
