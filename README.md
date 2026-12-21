@@ -29,7 +29,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-008` : renvoi limité à un code toutes les 60 secondes, trois codes par 15 minutes (blocage de 30 minutes après seuil) et dix codes par 24 heures glissantes par adresse.
 - `DEC-009` : CAPTCHA à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses ; après échec, suspension de quinze minutes pour la session concernée, avec renforcement progressif en cas de récidive.
 - `DEC-010` : après un deuxième échec CAPTCHA dans les 24 heures, suspension d'une heure ; en cas de comportement suspect persistant, CAPTCHA systématique pendant 24 heures. Journaux de sécurité conservés 90 jours, protégés et purgés automatiquement sous réserve des obligations légales.
-- `DEC-018` : la demande de visite et la demande de location sont distinctes ; après une visite positive, l'étudiant doit créer explicitement une demande de location, qui possède son propre identifiant et son propre cycle de vie. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-018` : la demande de visite et la demande de location sont distinctes ; après une visite positive, l'étudiant doit créer explicitement une demande de location, qui possède son propre identifiant et son propre cycle de vie.
+- `DEC-019` : la structure générale du processus de demande de location et la répartition initiale des responsabilités sont validées ; les règles détaillées restent à arbitrer. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
@@ -37,6 +38,7 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - [`Journal des décisions`](docs/01-cadrage/decision-log.md) — décisions métier et architecturales traçables.
 - [`Points à arbitrer`](docs/02-specifications/points-a-arbitrer.md) — sujets restant à clarifier avant la modélisation et les contrats.
 - [`Processus de demande de visite`](docs/02-specifications/processus-demande-visite.md) — cycle de vie d'une demande de visite et médiation entre étudiant, ZEYNA et bailleur.
+- [`Processus de demande de location`](docs/02-specifications/processus-demande-location.md) — structure initiale du traitement d'une demande de location, avec responsabilités et points à arbitrer.
 - [`Processus de publication d'une annonce`](docs/02-specifications/processus-publication-annonce.md) — dépôt du logement par le bailleur, contrôles ZEYNA, correction, refus et publication.
 - [`Méthode de travail`](docs/CONTRIBUTING.md) — conventions de documentation, commits et validation.
 
