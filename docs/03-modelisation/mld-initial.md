@@ -575,7 +575,8 @@ Contrainte logique obligatoire : une et une seule des deux références d'origin
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_partie_contractante | PK, NN | Identifiant de la partie juridique |
+| id_partie_contractante | PK, NN | Identifiant de l'instantané de la partie juridique |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier auquel cet instantané contractuel est propre |
 | nature_personne | Code, NN | Personne physique ou personne morale |
 | identite_partie | Texte, NN | Identité ou dénomination telle qu'elle doit apparaître au contrat |
 | qualite_partie | Texte, NULL | Qualité juridique ou qualité déclarée dans le contrat |
@@ -590,7 +591,7 @@ Cette entité représente la partie au contrat et non le compte utilisateur ou l
 |---|---|---|
 | id_participant_dossier | PK, NN | Identifiant de la relation entre le dossier et une partie |
 | id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier auquel la partie participe |
-| id_partie_contractante | FK → PARTIE_CONTRACTANTE.id_partie_contractante, NN | Partie juridique concernée |
+| id_partie_contractante | FK composite (id_dossier, id_partie_contractante) → PARTIE_CONTRACTANTE(id_dossier, id_partie_contractante), NN | Instantané de la partie juridique de ce même dossier |
 | role_partie | Code, NN | Rôle dans le dossier : Bailleur, Locataire ou autre rôle justifié et autorisé |
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NULL | Demande individuelle du locataire lorsque le participant est un étudiant candidat |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL | Groupe d'origine lorsque le participant est un locataire d'une colocation |
@@ -600,7 +601,7 @@ Cette entité représente la partie au contrat et non le compte utilisateur ou l
 | est_signataire_requis | Booléen, NN | Indique si cette partie doit signer le contrat |
 | date_ajout | DateHeure, NN | Date/heure d'intégration au dossier |
 
-Clés candidates : unicité de (id_dossier, id_participant_dossier) et (id_dossier, id_partie_contractante) ; unicité conditionnelle de id_demande lorsqu'il est renseigné. Pour un locataire d'une colocation, (id_groupe, id_demande) référence une participation du groupe et, si une proposition a été retenue, (id_groupe, id_proposition_composition, id_demande) référence un membre de cette proposition. Les membres d'une proposition exposent cette clé composée comme clé candidate. Pour une location individuelle, (id_dossier, id_demande) doit correspondre à l'origine du dossier. Le service vérifie également que le groupe et la proposition de chaque participant correspondent aux références du dossier. Les références de profils restent polymorphes ; aucun lien direct étudiant–bailleur n'est créé.
+Clés candidates : unicité de (id_dossier, id_participant_dossier) et de id_partie_contractante ; unicité conditionnelle de id_demande lorsqu'il est renseigné. La clé composite vers PARTIE_CONTRACTANTE garantit que l'instantané juridique appartient au même dossier. Pour un locataire d'une colocation, (id_groupe, id_demande) référence une participation du groupe et, si une proposition a été retenue, (id_groupe, id_proposition_composition, id_demande) référence un membre de cette proposition. Les membres d'une proposition exposent cette clé composée comme clé candidate. Pour une location individuelle, (id_dossier, id_demande) doit correspondre à l'origine du dossier. Le service vérifie également que le groupe et la proposition de chaque participant correspondent aux références du dossier. Les références de profils restent polymorphes ; aucun lien direct étudiant–bailleur n'est créé.
 
 **VERSION_CONDITIONS_CONTRAT**
 
