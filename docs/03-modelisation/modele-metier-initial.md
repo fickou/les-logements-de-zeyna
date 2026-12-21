@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 1.4  
+**Version :** 1.5  
 **Date :** 21 décembre 2026  
-**Statut :** Gouvernance de l'arbitrage, notifications et réexamen des décisions définis par DEC-041 à DEC-048 ; dépôts individuels et regroupement ZEYNA (DEC-040), pluralité de locataires signataires (DEC-039), regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen
+**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; MCD-001 v0.1 produit sur les seules relations établies ; relations restantes et cardinalités non tranchées explicitement reportées
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -192,34 +192,38 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | Notification — destinataire | Une notification vise 1 destinataire ; un compte/contact peut en recevoir 0..N. | Les demandes de visite sans compte exigent une destination de contact. |
 | Journal d'audit — acteur/objet | Un événement peut être déclenché par 0..1 acteur humain ou système et porte sur 1 objet métier/technique. | Le lien polymorphe et les règles d'accès sont à définir techniquement. |
 
-## 6. Points à valider avant le premier MCD
+## 6. Points restant à arbitrer et volontairement reportés
 
-1. **Résolu — DEC-037 et DEC-038 :** le modèle distingue l'ensemble immobilier facultatif, le bâtiment physique et l'unité locative. Un ensemble regroupe au moins deux bâtiments ; un bâtiment appartient à zéro ou un ensemble et regroupe une ou plusieurs unités, chacune rattachée à un seul bâtiment.
-2. **Résolu — DEC-036 :** un logement peut avoir plusieurs annonces successives, mais une seule au maximum peut être publiée à la fois. Les brouillons et annonces non publiées ne sont pas interdits par cette règle.
-3. Le profil bailleur peut-il gérer une annonce avec un autre bailleur ou un autre mandataire en co-gestion ?
-4. Un mandat peut-il couvrir plusieurs logements et plusieurs représentants ; comment gérer les périodes qui se chevauchent ?
-5. Une demande de visite peut-elle concerner plusieurs visiteurs, ou un seul demandeur principal ?
-6. Une demande peut-elle comporter plusieurs rendez-vous confirmés successifs, et quel événement prouve la visite réalisée ?
-7. Le lien entre demande de visite et demande de location est-il un simple rattachement facultatif à une visite de référence ou une relation plus large ?
-8. Une demande de location produit-elle toujours un seul dossier contractuel, y compris après interruption et reprise ?
-9. Les renouvellements et avenants sont-ils des contrats distincts dans une même location ?
-10. **Résolu — DEC-039 à DEC-046 :** chaque étudiant dépose individuellement sa demande ; ZEYNA regroupe les demandes du même logement et peut examiner la poursuite du groupe après retrait/refus d'un participant. Les destinataires disposent de deux périodes successives de 48 heures, séparées par une relance ; après la seconde échéance sans réponse, ZEYNA consulte les parties et choisit entre maintien temporaire en attente, proposition d'une nouvelle composition ou clôture du projet collectif. Les critères de choix et l'habilitation sont fixés : le maintien suppose un logement disponible et une situation encore clarifiable ; une nouvelle composition suppose au moins deux étudiants explicitement volontaires et aucun retrait fondé sur le silence ; la clôture suppose des éléments objectifs de non-viabilité. Le gestionnaire instruit le dossier et le responsable habilité des opérations locatives valide l'arbitrage. Le silence ne vaut ni accord ni refus ; aucune participation ou demande individuelle n'est modifiée automatiquement et le transfert contractuel exige toujours les confirmations explicites de la composition finale. Restent à préciser les délais, les notifications, les voies de réexamen, les règles financières et les changements de colocataires (OPEN-032).
-11. Les paiements partiels et groupés doivent-ils être permis dès la première version ?
-12. Une réclamation doit-elle obligatoirement être liée à une visite ou une location, ou un ticket général doit-il aussi exister ?
+Les relations ci-dessous ne bloquent pas la production du MCD partiel MCD-001 v0.1, car elles sont explicitement exclues de son périmètre. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
+
+1. La co-gestion éventuelle d'une annonce par plusieurs bailleurs ou mandataires.
+2. La portée d'un mandat, le nombre de logements et de représentants concernés et les chevauchements de périodes.
+3. Le nombre de visiteurs pouvant figurer dans une demande de visite.
+4. La possibilité de plusieurs rendez-vous confirmés successifs et l'événement prouvant la visite réalisée.
+5. Le lien exact entre demande de visite et demande de location.
+6. Le nombre de dossiers contractuels susceptibles de découler d'une demande après interruption et reprise.
+7. La représentation des renouvellements, avenants et contrats successifs.
+8. L'autorisation des paiements partiels et groupés et leurs relations avec échéances, reçus et reversements.
+9. Le rattachement des réclamations à une visite/location ou à un ticket général.
+10. La répartition des obligations financières et les effets d'un départ ou remplacement de colocataire.
+
+Les délais et modalités de contestation/réexamen des arbitrages sont désormais définis par DEC-047 et DEC-048. Le calendrier technique, les recours externes et les autres points financiers et contractuels restent ouverts dans OPEN-032.
 
 ## 7. État et prochaine étape
 
-- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039), regroupement des demandes individuelles par ZEYNA (DEC-040) et poursuite possible après refus/retrait d'un membre sous réserve de reconfirmation, avec deux périodes de 48 heures, une relance puis un arbitrage explicite par ZEYNA après consultation, pouvant conduire à un maintien en attente, une proposition de nouvelle composition ou la clôture du projet collectif, selon les critères et l'habilitation interne définis (DEC-041 à DEC-046).
-- **En cours de validation :** relations, cardinalités, optionalités et règles d'unicité (OPEN-031).
-- **Non commencé :** MCD validé, MLD, MPD, tables physiques, clés et types techniques.
+- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; règles Logement–Annonce, Bâtiment–Logement et EnsembleImmobilier–Bâtiment (DEC-036 à DEC-038) ; colocation et locataires signataires (DEC-039) ; regroupement des demandes individuelles (DEC-040) ; traitement des refus/retraits, reconfirmations, arbitrage, critères, habilitation, notifications et réexamen interne (DEC-041 à DEC-048).
+- **MCD de travail produit :** MCD-001 v0.1 représente les seules relations déjà établies. Il n'est pas encore validé comme modèle exhaustif.
+- **Reporté :** les relations, cardinalités et règles d'unicité non tranchées restent dans OPEN-031 et OPEN-032 ; elles ne sont pas transformées en décisions implicites.
+- **Prochaine étape :** revue du MCD-001 v0.1, puis correction et validation de son périmètre avant l'élaboration du MLD.
 
-Le diagramme conceptuel ne sera produit qu'après validation des relations structurantes et résolution ou report explicite des cas d'exception.
+
 
 ## 8. Références internes
 
 - Analyse fonctionnelle
 - Journal des décisions
 - Points à arbitrer
+- [MCD initial de travail](./mcd-initial.md)
 - Processus de demande de visite
 - Processus de publication d'une annonce
 - Processus de demande de location
