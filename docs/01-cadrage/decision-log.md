@@ -271,3 +271,44 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le contrôle qualité des photos devient une vérification obligatoire de la modération.
   - Les règles de traitement doivent préserver la fidélité du contenu et éviter la diffusion de métadonnées personnelles inutiles.
 - **Points restant à préciser :** Les formats et niveaux de compression finaux des variantes de diffusion, les profils précis de redimensionnement et les modalités d'échantillonnage/modération des photos restent à définir lors de la conception technique. Ces précisions ne modifient pas les limites fonctionnelles décidées ci-dessus.
+
+ 
+## DEC-014 — Méthode de contrôle du loyer et de la caution
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — application réglementaire de la caution à sécuriser juridiquement
+- **Décideur :** Porteur du projet
+- **Contexte :** Le contrôle de cohérence du loyer demandé par le bailleur et de la caution devait être défini, sans appliquer un tarif uniforme à des logements différents. Le sujet était suivi dans OPEN-019.
+- **Décision — référentiel de comparaison des loyers :**
+  - ZEYNA constitue un référentiel à partir de logements réellement comparables, en privilégiant les loyers effectivement pratiqués et les annonces vérifiées par ZEYNA.
+  - Les annonces publiques d'autres plateformes et les informations de courtiers ou d'acteurs locaux peuvent compléter le référentiel, mais restent des sources indicatives à vérifier.
+  - Les références doivent être rapprochées selon la catégorie du logement (chambre, studio, appartement), le quartier, la distance à l'UGB, la superficie, le caractère meublé, les équipements, les sanitaires, les charges et prestations incluses ainsi que l'état général du logement.
+  - Les doublons, annonces expirées et logements dont la disponibilité n'est plus confirmée doivent être écartés.
+  - La priorité est donnée aux données datant des **90 derniers jours**.
+  - Un repère statistique ne peut être calculé que si au moins **cinq logements suffisamment comparables** sont disponibles. Un échantillon de **huit à dix références** est recherché lorsque les données le permettent.
+  - La **médiane** est utilisée comme repère central afin de limiter l'influence des valeurs extrêmes. Elle ne constitue ni un prix obligatoire ni un plafond de loyer.
+  - Lorsque moins de cinq références fiables sont disponibles, ZEYNA ne produit pas de médiane présentée comme fiable : le contrôle est réalisé manuellement et l'incertitude est documentée.
+- **Décision — seuils d'alerte sur le loyer :**
+  - Jusqu'à **25 % au-dessus de la médiane**, le dossier suit le contrôle ordinaire.
+  - Au-delà de **25 %** et jusqu'à **40 % au-dessus de la médiane**, une alerte est présentée au modérateur et une justification peut être demandée au bailleur.
+  - Au-delà de **40 % au-dessus de la médiane**, une vérification renforcée et une validation humaine sont requises.
+  - Ces seuils sont des seuils internes d'aide à la modération ; ils ne constituent pas des plafonds légaux.
+  - Un écart ne provoque jamais à lui seul un refus automatique. Le modérateur examine les caractéristiques particulières du logement et les justificatifs ou explications fournis (surface, emplacement, équipements, état, prestations, etc.).
+- **Décision — séparation de la marge ZEYNA :**
+  - Le contrôle du marché porte sur le **loyer demandé par le bailleur avant ajout de la marge ZEYNA**.
+  - La marge et le prix final affiché à l'étudiant sont contrôlés séparément conformément à DEC-003.
+- **Décision — contrôle distinct de la caution :**
+  - La caution n'est pas calculée à partir de la médiane des loyers comparables. Elle fait l'objet d'un contrôle distinct, tenant compte du montant du loyer et du régime juridique applicable au bail concerné.
+  - Le décret sénégalais n° 2023-382 du 24 février 2023 prévoit, pour les baux d'habitation dont le loyer mensuel est inférieur ou égal à **500 000 FCFA**, que la caution ne peut dépasser l'équivalent de **deux mois de loyer** ; seul l'équivalent d'un mois est payable à l'entrée en jouissance et le reliquat est étalé sur les douze mois suivants, à raison d'un douzième par mois.
+  - Pour les autres situations, notamment les loyers supérieurs à 500 000 FCFA, ZEYNA ne doit pas supposer que le régime est identique ou que la caution est libre. Le décret n° 77-527 du 23 juin 1977, notamment son article 7 relatif au cautionnement et aux loyers versés d'avance à titre de garantie, et ses modifications doivent être examinés conjointement avec le décret n° 2023-382.
+  - Les règles applicables à chaque catégorie de bail et leur articulation doivent faire l'objet d'une validation juridique avant toute automatisation ou activation des flux de caution.
+- **Décision — traçabilité du contrôle :**
+  - Pour chaque contrôle de loyer, ZEYNA conserve le loyer demandé avant marge, la médiane de référence si elle est calculable, le nombre et la date des références, les critères de comparabilité, l'écart calculé, les justifications éventuelles ainsi que l'auteur, la date et le résultat de la décision humaine.
+  - Pour la caution, ZEYNA conserve le montant demandé, le loyer de référence, le régime de contrôle appliqué, les éventuelles alertes et la décision du modérateur.
+- **Conséquences :**
+  - Le back-office doit distinguer le contrôle du loyer bailleur, le calcul de la marge ZEYNA et le prix final affiché à l'étudiant.
+  - Le référentiel de comparaison doit être daté, traçable et actualisable ; les contrôles réalisés doivent pouvoir être expliqués.
+  - L'absence de données suffisantes déclenche un examen manuel et non une estimation présentée comme certaine.
+  - Aucune annonce ne peut être refusée sur le seul fondement d'un écart statistique de loyer.
+  - Le contrôle de la caution doit être isolé du contrôle statistique du loyer et respecter le régime juridique applicable au bail concerné.
+- **Points restant à préciser :** La méthode opérationnelle de collecte et de dédoublonnage des données, la gouvernance et la fréquence de mise à jour du référentiel, les critères de comparabilité pondérés, les règles de traitement d'un loyer anormalement bas et la validation juridique détaillée des régimes de caution, notamment au-delà de 500 000 FCFA.
