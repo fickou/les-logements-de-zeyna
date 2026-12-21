@@ -698,4 +698,196 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le passage au statut « Clôturée — location préparée » doit être conditionné par les vérifications de ZEYNA, la disponibilité du logement et l'accord des deux parties sur les conditions finales.
   - Le futur processus contractuel doit identifier les parties signataires et tracer la préparation, la signature et les événements associés.
   - Une acceptation ne doit jamais créer une réservation ou un contrat par automatisme.
-- **Points restant à préciser :** Les délais de confirmation de l'étudiant, les conséquences d'une absence de réponse ou d'un refus de poursuivre, le détail des pièces et contrôles finaux, les modalités de rédaction et de conservation du contrat, les étapes de signature, la réservation (durée, conditions, expiration et effet sur les candidatures concurrentes), ainsi que l'articulation temporelle avec les paiements restent à définir dans le processus contractuel et les arbitrages financiers associés.
+- **Points restant à préciser :** Les délais de confirmation de l'étudiant, les conséquences d'une absence de réponse ou d'un refus de poursuivre, le détail des pièces et contrôles finaux ainsi que l'articulation temporelle avec les paiements restent à préciser dans les processus concernés. Les règles de réservation temporaire sont précisées par DEC-029 ; l'organisation générale de la préparation, de la validation et de la signature du contrat est définie par DEC-030 et SPEC-CON-001.
+
+
+## DEC-029 — Encadrement de la réservation temporaire d'un logement
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-028 autorise une réservation temporaire uniquement après confirmation explicite de l'étudiant et du bailleur, sans réservation automatique à la suite de l'acceptation d'une candidature. La durée, les effets sur les candidatures concurrentes, les conditions d'expiration et l'articulation avec les paiements devaient être précisés.
+- **Décision — déclenchement et durée :**
+  - Une réservation temporaire ne peut commencer qu'après confirmation explicite de l'étudiant et du bailleur, recueillie et enregistrée par ZEYNA.
+  - La durée initiale est de **trois jours ouvrables**, calculée à partir de la dernière des deux confirmations enregistrées par ZEYNA.
+  - Une seule prolongation de **deux jours ouvrables** est possible. Elle doit être explicitement acceptée par l'étudiant et le bailleur avant l'expiration de la période initiale.
+  - La date et l'heure de début, l'échéance initiale, les confirmations et, le cas échéant, la prolongation sont enregistrées dans le dossier.
+- **Décision — effet sur le logement et les candidatures concurrentes :**
+  - Pendant la réservation, le logement est signalé comme « Réservé temporairement » et les nouvelles candidatures sont suspendues.
+  - Les candidatures déjà déposées pour ce logement sont conservées et leur traitement est mis en attente pendant la réservation ; elles ne sont ni supprimées ni automatiquement refusées.
+  - Si la réservation expire ou est annulée, ces candidatures peuvent reprendre leur cours uniquement après confirmation par le bailleur que le logement est toujours disponible.
+  - Cette réservation ne crée pas un nouveau statut de demande de location et ne modifie pas les dix statuts définis par DEC-026.
+- **Décision — expiration et annulation :**
+  - À l'échéance, en l'absence de contrat signé ou de prolongation valablement convenue, la réservation prend automatiquement fin.
+  - La fin de la réservation ne remet pas automatiquement le logement en disponibilité publique : le bailleur doit confirmer qu'il est toujours disponible avant sa remise à disposition et la reprise du traitement des candidatures en attente.
+  - L'étudiant ou le bailleur peut demander l'annulation avant l'échéance par l'intermédiaire de ZEYNA. La demande, son traitement, la date de fin et les notifications sont tracés.
+  - Les parties concernées sont informées de l'expiration ou de l'annulation.
+- **Décision — absence de paiement de réservation :**
+  - Aucun frais ni acompte de réservation n'est exigé dans le mécanisme initial.
+  - La réservation ne déclenche pas automatiquement le paiement du loyer ou de la caution.
+  - Les paiements éventuels restent soumis à DEC-003 et aux processus financiers dédiés ; les modalités et échéances financières ne sont pas modifiées par la réservation.
+- **Décision — traçabilité :**
+  - ZEYNA conserve les confirmations des deux parties, les dates de début et d'échéance, toute prolongation, les demandes d'annulation, l'expiration, la confirmation de disponibilité du bailleur et les notifications émises.
+  - La réservation est gérée séparément du cycle de vie de la demande de location ; elle ne doit pas créer, à elle seule, une transition de statut de cette demande.
+- **Conséquences :**
+  - La plateforme doit empêcher la création de nouvelles candidatures pendant une réservation temporaire active.
+  - Les candidatures antérieures doivent rester consultables et pouvoir être reprises après la fin de la réservation, sous réserve de la confirmation de disponibilité du bailleur.
+  - La réservation initiale et son unique prolongation doivent être bornées dans le temps et contrôlées côté serveur.
+  - Aucun encaissement spécifique de réservation ne doit être déclenché dans le périmètre de cette décision.
+- **Points restant à préciser :** La matérialisation juridique de l'accord de réservation, les preuves et mentions à recueillir, les règles de calcul technique des échéances (heures de coupure, jours fériés et calendrier de référence), ainsi que l'articulation opérationnelle entre réservation et processus contractuel/paiements restent à préciser avant implémentation ou activation opérationnelle. L'organisation générale du processus contractuel est définie par DEC-030.
+
+
+## DEC-030 — Organisation générale de la préparation et de la signature du contrat de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — organisation générale du processus
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-028 distingue la demande acceptée de la préparation et de la signature du contrat. Le passage au processus contractuel devait être décrit dans une spécification autonome, sans confondre transfert du dossier, projet de contrat, validation et signature.
+- **Décision :** Le processus contractuel est organisé en sept étapes distinctes :
+  1. **Ouverture du dossier contractuel :** à réception du dossier transféré depuis SPEC-LOC-001 après son statut « Clôturée — location préparée », ZEYNA ouvre un dossier contractuel distinct et lié à la demande, au logement, à l'étudiant et au bailleur.
+  2. **Vérification finale :** ZEYNA vérifie les informations utiles sur les parties, les justificatifs nécessaires et les éléments relatifs au logement, selon le principe de collecte progressive de DEC-023.
+  3. **Confirmation des conditions :** les deux parties confirment les conditions finales qui doivent figurer au contrat, notamment loyer, caution, charges éventuelles, durée, date de prise d'effet et obligations respectives.
+  4. **Préparation du projet :** ZEYNA prépare un projet à partir d'un modèle contractuel préalablement validé.
+  5. **Examen et validation :** le projet est transmis aux deux parties par l'intermédiaire de ZEYNA. Les demandes de correction sont traitées par ZEYNA ; chaque modification crée une nouvelle version identifiable et l'historique est conservé.
+  6. **Signature :** le contrat est signé par l'étudiant et le bailleur. ZEYNA coordonne les signatures et conserve les preuves nécessaires sans devenir automatiquement partie signataire.
+  7. **Finalisation et archivage :** après réception des signatures des deux parties, le dossier contractuel est marqué « Signé », chaque partie reçoit un exemplaire et ZEYNA conserve la version signée et les preuves nécessaires dans un espace à accès restreint.
+- **Décisions transversales :**
+  - Tous les échanges opérationnels entre l'étudiant et le bailleur restent médiatisés par ZEYNA conformément à DEC-002.
+  - Les pièces sont collectées de manière progressive et proportionnée conformément à DEC-023 ; leur liste précise et leurs critères de validité restent à définir.
+  - Le projet, les corrections, les validations et les signatures doivent être traçables ; les versions précédentes ne doivent pas être écrasées.
+  - Le contrat signé est distinct de la réservation temporaire de DEC-029 et du cycle de vie de la demande de location SPEC-LOC-001.
+  - Les paiements sont gérés séparément et suivent DEC-003 ; la présente décision ne déclenche aucun paiement.
+  - Le modèle contractuel, les clauses, les justificatifs précis, les délais, la méthode de signature et sa validité juridique, les conditions de conservation et l'articulation avec la remise des clés/prise d'effet doivent être validés avant activation opérationnelle, notamment au regard du droit applicable au Sénégal.
+- **Conséquences :**
+  - Un processus contractuel autonome est documenté dans SPEC-CON-001.
+  - SPEC-LOC-001 se termine au transfert du dossier sous le statut « Clôturée — location préparée » ; elle ne porte pas le détail du cycle de préparation et de signature du contrat.
+  - Le modèle de données devra distinguer la demande de location, le dossier contractuel, les versions du projet, le contrat signé et les preuves/documentations associées, sans figer prématurément le MCD.
+- **Points restant à préciser :** Le contenu détaillé des clauses et du modèle central, la validation juridique finale, la liste des pièces et contrôles, les délais, la méthode de signature et sa preuve, la matrice d'accès, les durées de conservation, la prise d'effet, la remise des clés et l'articulation avec les paiements restent ouverts dans OPEN-030 et les points financiers associés. La trame documentaire et la gouvernance du modèle sont décidées par DEC-031.
+
+
+## DEC-031 — Trame contractuelle et gouvernance du modèle de bail
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — trame fonctionnelle et principe de gouvernance ; validation juridique du modèle non réalisée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-030 a validé l'organisation générale du processus de préparation et de signature du contrat. Il fallait choisir les grandes rubriques du contrat et la manière de maintenir le modèle utilisé par ZEYNA, sans rédiger ni déclarer juridiquement valide un bail non encore examiné par un professionnel habilité.
+- **Décision — trame du contrat :** Le contrat de bail d'habitation est organisé autour des huit rubriques fonctionnelles suivantes :
+  1. **Identification des parties :** identité du bailleur et du locataire, ainsi que la qualité et le pouvoir du représentant éventuel.
+  2. **Désignation du logement :** adresse, description du logement loué, pièce/chambre ou partie privative concernée, dépendances, équipements et parties communes pertinentes.
+  3. **Durée et prise d'effet :** forme et durée juridiquement applicables, date de prise d'effet, règles de renouvellement et références aux conditions de congé/résiliation applicables.
+  4. **Conditions financières :** loyer, charges récupérables et justificatifs, caution, échéances et modalités de paiement, avec articulation aux circuits de DEC-003.
+  5. **Obligations du bailleur :** délivrance et entretien relevant de sa responsabilité, garanties et obligations prévues par les textes applicables.
+  6. **Obligations du locataire :** paiement, destination et usage des lieux, entretien courant, menues réparations et autres obligations applicables.
+  7. **État des lieux et annexes :** inventaire et annexes utiles ; l'état des lieux contradictoire d'entrée et de sortie est suivi comme un document distinct lié au bail et établi lors de la remise/restitution des clés selon les obligations applicables.
+  8. **Formalisation et signatures :** date et lieu de conclusion, signatures du bailleur et du locataire, exemplaires remis et références des documents associés.
+- **Décision — modèle centralisé et versionné :**
+  - ZEYNA maintient un modèle principal de bail d'habitation, centralisé, identifié et versionné.
+  - Chaque version doit comporter au minimum un identifiant, un numéro de version, une date d'effet, un état de validation juridique, la référence de l'autorité/personne ayant validé le modèle et un historique des modifications.
+  - Un projet de contrat généré doit conserver la référence et la version exacte du modèle utilisé ; une mise à jour du modèle ne modifie jamais rétroactivement un projet déjà généré ou un contrat signé.
+  - Des variantes, notamment meublé/non meublé, ne sont créées que lorsqu'une différence juridique ou fonctionnelle réelle est confirmée et validée. La simple destination étudiante ne justifie pas à elle seule un modèle de durée dérogatoire.
+  - Aucun modèle ni clause ne peut être publié pour génération de contrats avant validation juridique explicite et datée.
+- **Garde-fous juridiques à intégrer au contrôle du modèle :**
+  - Le COCC consulté, notamment ses articles 568, 569 et 571, couvre les locaux d'habitation relevant de son champ d'application, qualifie ces dispositions d'ordre public et prévoit pour les baux concernés une durée de trois ans renouvelable par tacite reconduction ou une durée indéterminée. En conséquence, aucun bail étudiant de neuf ou dix mois ou autre durée dérogatoire ne doit être généré automatiquement sans analyse juridique préalable de son applicabilité au logement et à l'occupation concernés.
+  - Les articles 572 et 573 du COCC encadrent la fixation du loyer par rapport à l'évaluation de la valeur de l'immeuble et l'exigibilité des charges récupérables sur justification.
+  - Le décret n° 2023-382 du 24 février 2023 prévoit, pour les baux entrant dans son champ, des baisses de loyer de 15 % pour les loyers mensuels jusqu'à 300 000 FCFA, de 10 % entre 300 001 et 500 000 FCFA, et de 5 % au-delà de 500 000 FCFA. Pour les baux dont le loyer mensuel est inférieur ou égal à 500 000 FCFA, la caution ne peut excéder deux mois de loyer ; un mois au plus est payable à l'entrée en jouissance et le reliquat est étalé sur douze mois à raison d'un douzième par mois. Le loyer ne peut être payé à l'avance et est payable à la fin du mois de jouissance. L'article 2 prévoit une exception pour les bailleurs qui continuent d'appliquer les baisses antérieures prévues par la loi n° 2014-03 et peuvent en apporter la preuve. Le traitement doit donc tenir compte du champ d'application et de cette exception ; aucune règle financière ne doit être appliquée sans vérifier le régime juridique effectivement applicable.
+  - Les articles 581 et 582 du COCC traitent notamment de l'état des lieux contradictoire à la sortie et à la remise des clés au locataire, ainsi que de la remise d'une quittance après paiement du loyer ou d'un reçu en cas de paiement partiel.
+  - La distinction entre bail d'habitation ordinaire, chambre, logement meublé, colocation, résidence ou autre forme d'hébergement étudiant doit être examinée juridiquement avant d'appliquer automatiquement une clause ou un régime.
+- **Conséquences :**
+  - SPEC-CON-001 décrit la trame fonctionnelle et les règles de gouvernance du modèle, mais ne constitue pas le modèle contractuel final.
+  - Le moteur ou service documentaire doit sélectionner uniquement une version approuvée et juridiquement valide à la date de génération, selon le type de location et les paramètres confirmés.
+  - Les clauses non validées ne peuvent être proposées comme texte contractuel obligatoire ; elles restent des éléments de travail tant qu'elles n'ont pas été approuvées.
+  - Les états des lieux, quittances et reçus sont liés au dossier de location/contrat mais peuvent être des documents distincts du bail lui-même.
+- **Points restant à préciser :** La rédaction complète et la validation juridique du modèle, l'analyse des différents types d'occupation et de location, les variantes pertinentes, les clauses précises, les données et pièces obligatoires, la méthode de calcul du loyer applicable, le traitement conditionnel de la caution, ainsi que les exigences de preuve, d'enregistrement et de remise des documents restent ouverts dans OPEN-030.
+- **Références juridiques consultées (à revalider avant mise en production) :**
+  - Nouveau Code des obligations civiles et commerciales du Sénégal, notamment articles 568 à 573 et 581 à 582 : https://justice.sec.gouv.sn/wp-content/uploads/2021/01/COCC.pdf
+  - Décret n° 2023-382 du 24 février 2023, Journal officiel n° 7605 du 28 février 2023 : https://commerce.gouv.sn/wp-content/uploads/2023/03/SITE-LOPYER-20.-JO-N%C2%B0-7605-DU-JEUDI-02-MARS-2023.pdf
+  - Communication du Conseil des ministres du 10 décembre 2026 demandant la soumission de textes relatifs à la politique du logement : https://www.primature.sn/publications/conseil-des-ministres-du-10-decembre-2026
+
+## DEC-032 — Pièces justificatives et éléments de vérification du dossier contractuel
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — catégories et règles de collecte ; liste exhaustive des pièces acceptées, critères de validité et validation juridique finale restant à établir
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-023 impose une collecte progressive et proportionnée. DEC-030 et DEC-031 nécessitent de préciser les pièces et informations à réunir avant la génération du projet de bail, sans demander systématiquement des documents sans lien démontré avec la location.
+- **Décision — étudiant / futur locataire :**
+  - **Nécessaires avant la préparation finale du contrat :** une pièce permettant de vérifier l'identité du futur locataire (carte nationale d'identité, passeport ou autre document reconnu et accepté au regard du droit applicable), ainsi que les coordonnées et informations d'identification utiles à la rédaction du contrat. Une adresse de correspondance est recueillie lorsqu'elle est nécessaire à l'identification ou aux formalités contractuelles ; un justificatif de domicile distinct n'est pas exigé par défaut.
+  - **Conditionnels :** certificat de scolarité ou carte étudiante uniquement si le statut étudiant doit être vérifié ou constitue un critère d'accès au logement ; justificatif ciblé de ressources ou de prise en charge uniquement lorsqu'une vérification de capacité financière est nécessaire ; documents d'un garant uniquement lorsqu'un garant est effectivement prévu ou demandé, après information de la personne concernée et vérification de la nécessité ; documents relatifs au représentant légal uniquement lorsque la situation juridique du locataire l'exige.
+  - Aucun relevé bancaire intégral ni dossier familial général ne doit être demandé par défaut. Tout justificatif financier doit être limité à ce qui permet de vérifier le point précis poursuivi.
+- **Décision — bailleur :**
+  - **Nécessaires :** vérification de l'identité du bailleur personne physique et preuve documentée de son droit à donner le logement en location. Le justificatif doit établir un titre ou une qualité dont l'étendue autorise effectivement la location du bien concerné.
+  - Si le bailleur est une personne morale, les éléments établissant son existence et le pouvoir de la personne qui la représente et signe pour elle sont nécessaires à la vérification.
+  - Si le bailleur agit par représentant, le dossier comprend l'identité du représentant, la preuve du droit du mandant sur le logement et un mandat écrit, signé et vérifiable précisant les parties, le logement, sa durée et les pouvoirs confiés, notamment proposer le logement, organiser les visites et conclure la location.
+  - **Conditionnels :** pièces propres à une indivision, une copropriété, une succession, une représentation ou toute situation particulière, uniquement pour vérifier le droit de louer et le pouvoir de la personne qui s'engage.
+  - En cas de sous-location, l'autorisation expresse et écrite du bailleur principal doit être vérifiée. L'article 577 du COCC prévoit également la notification du nom du sous-locataire et du montant du sous-loyer dans les conditions qu'il énonce. Un simple bail ou droit d'occupation ne suffit donc pas, à lui seul, à établir un droit de sous-louer.
+- **Décision — logement :**
+  - **Éléments nécessaires au dossier :** adresse et désignation suffisamment précises du logement effectivement loué, en identifiant, selon le cas, l'immeuble, la chambre, la pièce ou partie privative, les dépendances, les équipements inclus et les parties communes pertinentes. Ces informations doivent correspondre au bien sur lequel le bailleur justifie son droit.
+  - **Conditionnels :** inventaire des meubles et équipements lorsqu'il s'agit d'un logement meublé ; photographies actualisées uniquement lorsque celles déjà présentes dans l'annonce ne permettent plus de décrire fidèlement le logement ou sont devenues insuffisantes.
+  - L'état des lieux d'entrée et celui de sortie restent des documents distincts liés au bail, établis au moment pertinent de la remise ou de la restitution des clés ; ils ne constituent pas des pièces à exiger systématiquement au début de la préparation contractuelle.
+  - Une facture d'eau ou d'électricité, un avis d'imposition, un certificat technique ou un autre justificatif du logement ne doit pas être demandé automatiquement. Une demande de ce type doit répondre à une obligation vérifiée ou à un besoin précis, documenté et proportionné.
+- **Règles communes de collecte et de protection :**
+  - Conformément à DEC-023, aucun justificatif n'est exigé au dépôt initial de la demande de location. Les pièces sont sollicitées au stade où leur nécessité apparaît, et avant la génération du contrat pour les éléments indispensables à celle-ci.
+  - Pour chaque collecte, ZEYNA précise la finalité, le caractère obligatoire ou facultatif, les conséquences d'une absence de réponse, les destinataires ou catégories de destinataires et la durée de conservation applicable.
+  - Les pièces sont déposées par un canal sécurisé et accessibles uniquement aux personnes ZEYNA habilitées qui en ont besoin. Le bailleur ne reçoit que les informations ou justificatifs strictement nécessaires à sa décision ou à la formalisation du bail ; le dossier complet de l'étudiant ne lui est pas ouvert par défaut.
+  - Les accès, consultations et transmissions sont tracés. Les documents et données non nécessaires sont exclus ; les durées de conservation et règles d'effacement doivent être définies avant mise en production.
+- **Garde-fous juridiques et portée de la décision :**
+  - Les articles 545 et 546 du COCC prévoient que le bail peut, sauf disposition contraire, être écrit ou verbal et qu'il se prouve selon les règles du droit commun. Ils ne donnent pas une liste générale et exhaustive de pièces d'identité, de justificatifs de ressources ou de certificats étudiants obligatoires pour tout bail. Les pièces qualifiées de nécessaires par la présente décision constituent donc des exigences de vérification opérationnelle de ZEYNA pour préparer un dossier fiable, sous réserve de la validation juridique du processus ; elles ne doivent pas être présentées comme des obligations légales universelles.
+  - L'article 577 du COCC encadre spécifiquement la sous-location, notamment par l'accord exprès et écrit du bailleur principal et les informations qu'il prévoit.
+  - La loi sénégalaise n° 2008-12 relative à la protection des données à caractère personnel impose notamment une collecte licite, pour des finalités déterminées, adéquate, pertinente et non excessive, une conservation limitée, une information de la personne concernée, la confidentialité et des mesures de sécurité et de contrôle des accès (articles 34 à 36, 58, 70 et 71).
+  - Ces catégories ne constituent pas encore une liste exhaustive des documents acceptés. Les types précis de preuves, leur authenticité, leur actualité, les contrôles de validité, les situations de représentation et les durées de conservation doivent être détaillés et soumis à validation juridique avant mise en production.
+- **Conséquences :**
+  - SPEC-CON-001 distingue les pièces nécessaires avant la préparation contractuelle des pièces qui ne sont demandées que dans une situation particulière.
+  - Le formulaire initial de demande de location reste sans justificatif, conformément à DEC-022 et DEC-023.
+  - Le système devra associer à chaque type de pièce une finalité, un statut obligatoire/conditionnel, un stade de collecte, des règles d'accès et une règle de conservation, sans préjuger du futur modèle de données.
+- **Points restant à préciser :** La liste exhaustive des pièces et formats recevables, les critères de validité et de fraîcheur, les moyens de vérification, les cas précis de représentation et de location particulière, les délais de traitement, la matrice détaillée d'accès et les durées de conservation restent ouverts dans OPEN-030.
+- **Références juridiques consultées (à revalider avant mise en production) :**
+  - Nouveau Code des obligations civiles et commerciales du Sénégal, articles 545–546 (forme et preuve du bail), article 577 (sous-location) et articles 581–582 (états des lieux et remise des clés) : https://justice.sec.gouv.sn/wp-content/uploads/2021/01/COCC.pdf
+  - Loi n° 2008-12 du 25 janvier 2008 relative à la protection des données à caractère personnel, notamment articles 34–36, 58, 70 et 71 : https://www.wipo.int/wipolex/fr/legislation/details/6229
+
+## DEC-033 — Critères de validité et procédure de vérification des justificatifs
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — principes de contrôle, circuit de vérification et statuts documentaires ; listes exhaustives, critères spécifiques par type de document, canaux de vérification et durées de fraîcheur/conservation restent à préciser
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-032 distingue les pièces nécessaires des pièces conditionnelles du dossier contractuel. Il faut définir une procédure homogène permettant aux membres habilités de ZEYNA de vérifier les documents sans fixer arbitrairement une durée de validité universelle ni confier une décision de rejet à un outil automatisé.
+- **Décision — contrôles communs à chaque justificatif :**
+  - **Lisibilité et complétude :** les informations nécessaires doivent être lisibles ; le document doit être complet et comporter les pages ou faces utiles.
+  - **Intégrité apparente :** les informations, signatures, cachets, références et éléments visibles ne doivent pas présenter d'anomalie manifeste. Une anomalie constitue un signal nécessitant un examen humain et non, à elle seule, une preuve de fraude.
+  - **Cohérence :** les noms, qualités, références, dates, adresse et désignation du logement doivent correspondre aux informations du dossier et aux autres éléments disponibles.
+  - **Validité et actualité :** lorsqu'un document comporte une date d'expiration ou dépend d'une situation susceptible d'évoluer, ZEYNA vérifie qu'il couvre la date du contrôle et le besoin visé. Aucune durée de fraîcheur unique n'est appliquée à tous les documents ; les durées propres à chaque catégorie restent à définir.
+  - **Origine et authenticité :** l'émetteur et la nature du document doivent pouvoir être identifiés. Lorsque cela est pertinent, possible et légalement autorisé, ZEYNA utilise une source officielle ou un canal de confirmation fiable. En cas de doute, un original, une copie certifiée lorsque cela est pertinent, une pièce plus récente ou une confirmation externe peut être demandé.
+  - **Contrôle humain :** l'extraction automatique, l'OCR, la détection d'anomalies ou tout autre outil logiciel peuvent assister l'examen, mais ne décident jamais seuls de la validité ou du rejet d'un justificatif. Une anomalie ou un résultat automatisé incertain est soumis à un membre ZEYNA habilité.
+- **Décision — contrôles selon la catégorie :**
+  - **Identité de l'étudiant, du bailleur, du garant ou du représentant :** vérifier que le type de document est admis, que les informations utiles sont complètes et lisibles, que le document couvre la date de vérification lorsqu'une expiration s'applique et que l'identité correspond au rôle déclaré dans le dossier. Toute différence de nom ou de situation doit être expliquée et, si nécessaire, documentée avant validation.
+  - **Statut étudiant :** lorsque la vérification du statut est nécessaire au regard de DEC-032, contrôler l'établissement, la période ou l'année universitaire couverte et la cohérence avec le dossier. Une confirmation auprès de l'établissement ne peut être recherchée que par un canal approprié et avec une base juridique et une information adéquates.
+  - **Ressources, prise en charge et garant :** vérifier uniquement les éléments nécessaires à la finalité annoncée, leur période de référence et leur cohérence avec les informations fournies. Les documents du garant ne sont contrôlés que si celui-ci intervient effectivement ; ne pas demander ni conserver un relevé bancaire intégral par défaut.
+  - **Droit du bailleur sur le logement :** vérifier l'identité du titulaire ou du mandant, la désignation exacte du bien, la nature et l'étendue du droit présenté ainsi que les restrictions apparentes pertinentes. Pour un bien relevant d'un titre foncier, l'état des droits réels délivré par le Conservateur de la propriété et des droits fonciers compétent peut servir à vérifier les informations enregistrées sur le titulaire, l'immeuble et les charges ; son obtention n'est pas imposée automatiquement pour tous les dossiers. Les autres titres ou autorisations doivent être examinés selon leur nature et leur portée réelle.
+  - **Personne morale et mandat :** vérifier l'existence et l'identification de la personne morale, le pouvoir du signataire, les identités des parties au mandat, la désignation du logement, la durée et les pouvoirs effectivement conférés. Un mandat expiré, imprécis ou ne couvrant pas l'acte envisagé doit être complété ou soumis à examen juridique.
+  - **Sous-location d'un logement d'habitation :** contrôler l'accord exprès et écrit du bailleur principal ainsi que les informations prévues par l'article 577 du COCC, notamment le nom du sous-locataire et le montant du sous-loyer. L'article 557 contient la règle générale relative à la cession et à la sous-location ; l'article 577 est la disposition spécifique aux baux à usage d'habitation. Toute situation dont le régime est incertain doit être soumise à examen juridique.
+  - **Logement :** contrôler la cohérence de l'adresse, de la chambre ou partie privative louée, des dépendances, des équipements et des parties communes avec l'annonce et les pièces établissant le droit du bailleur. Pour un logement meublé, vérifier la cohérence de l'inventaire. Les photographies documentent l'état présenté mais ne prouvent ni la propriété ni le droit de louer.
+  - **Copropriété, indivision, succession ou représentation complexe :** ne pas conclure à partir d'une seule pièce isolée. Le dossier est soumis à un examen humain renforcé, avec demande de pièces complémentaires ciblées et avis juridique lorsque la portée des droits ou pouvoirs est incertaine.
+- **Décision — statuts de vérification d'un justificatif :**
+  1. **Reçu :** le document a été transmis et enregistré dans le dossier sécurisé ; aucun contrôle de fond n'est encore conclu.
+  2. **En vérification :** un membre habilité examine le document.
+  3. **Complément demandé :** une information ou une pièce complémentaire ciblée est nécessaire ; le motif et l'élément attendu sont communiqués par ZEYNA.
+  4. **Vérification externe :** une confirmation auprès d'une source ou d'un organisme compétent est en cours, lorsque cette démarche est possible et autorisée.
+  5. **Validé :** les contrôles requis pour la finalité annoncée sont satisfaits.
+  6. **Non validé :** le document ne permet pas d'établir le fait attendu ou présente une anomalie non résolue ; un motif est obligatoire et une régularisation est proposée lorsqu'elle est possible.
+  7. **Remplacé :** une nouvelle version ou un autre justificatif a pris la place du document antérieur ; l'historique est conservé et l'ancienne version ne vaut plus justificatif courant.
+  - Ces statuts portent sur chaque document et ne remplacent pas les statuts du dossier de location ou du dossier contractuel. Une pièce conditionnelle non applicable n'est pas créée comme exigence manquante.
+  - Une pièce nécessaire non validée bloque la préparation finale du contrat jusqu'à régularisation ou décision humaine motivée. Une pièce conditionnelle ne bloque pas le dossier lorsqu'elle n'est pas applicable. Aucun refus global automatique du dossier ne découle d'un signal automatisé.
+- **Décision — traçabilité, sécurité et protection des données :**
+  - Pour chaque contrôle, conserver uniquement les éléments nécessaires à l'audit : type de pièce, version examinée, date, membre habilité, critères vérifiés, résultat, motif, demande de complément, source de confirmation éventuelle et date de décision.
+  - Les consultations, transmissions, remplacements et changements de statut sont journalisés. L'accès aux pièces reste réservé aux personnes habilitées selon le besoin d'en connaître.
+  - Les vérifications externes, demandes auprès d'un établissement, d'une autorité, d'un registre ou d'un tiers doivent disposer d'une base juridique et respecter les obligations d'information, de confidentialité et de minimisation.
+  - Les durées de conservation des pièces, des résultats de contrôle et des journaux doivent être définies séparément selon leur finalité et les obligations applicables. Les informations inutiles ne sont pas recopiées dans les traces.
+- **Conséquences :**
+  - SPEC-CON-001 documente les critères communs, les contrôles par catégorie et les statuts propres aux justificatifs.
+  - La plateforme devra séparer le statut de chaque pièce du statut du dossier contractuel et conserver l'historique des contrôles et remplacements.
+  - Les outils automatiques restent des aides à l'examen ; la validation ou la non-validation relève d'un membre ZEYNA habilité.
+  - Les durées de fraîcheur, les listes détaillées des documents et les canaux précis de contrôle externe ne sont pas fixés par la présente décision.
+- **Points restant à préciser :** Formats et types de documents acceptés par catégorie, règles spécifiques de validité et de fraîcheur, méthodes de détection et de confirmation de l'authenticité, canaux d'interrogation des organismes, matrice de délégation et de second contrôle, délais de traitement, durée de conservation de chaque catégorie et formalités CDP applicables restent à définir dans OPEN-030 avant mise en production.
+- **Références consultées (à revalider avant mise en production) :**
+  - Nouveau Code des obligations civiles et commerciales du Sénégal, notamment articles 557 et 577 relatifs à la cession/sous-location et aux baux à usage d'habitation : https://www.snr.gouv.sn/sites/default/files/Senegal%20Civil%20%26%20Commercial%20Obligations%20Code.pdf
+  - Direction générale des Impôts et des Domaines, fiche « État des droits réels » : https://www.dgid.sn/fiches/etat-droits-reels
+  - Commission de protection des données personnelles, formalités et formulaire de déclaration de collecte de données personnelles sur un site internet : https://www.cdp.sn/conformite/formalites
+  - Loi n° 2008-12 du 25 janvier 2008 relative à la protection des données à caractère personnel : https://www.wipo.int/wipolex/fr/legislation/details/6229
