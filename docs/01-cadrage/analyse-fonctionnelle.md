@@ -1,6 +1,6 @@
 # Les Logements de ZEYNA — Analyse fonctionnelle initiale
 
-**Version :** 3.6 — analyse initiale mise à jour après DEC-048
+**Version :** 3.7 — périmètre MVP V1.0 approuvé après DEC-049
 **Date :** 21 décembre 2026
 **Source principale :** fichier Figma « Les Logements de Zeyna », pages Documentation & Références, Desktop, Tablette, Mobile et Design System.
 **Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions, la demande de visite sans compte préalable, la séparation entre demande de visite et demande de location, l'obligation d'un compte étudiant authentifié, l'absence d'obligation de visite préalable, la structure du formulaire de demande de location et les principes de collecte progressive des justificatifs, la répartition entre contrôle de recevabilité par ZEYNA et décision finale du bailleur, les règles de demandes simultanées et de prévention des doublons, ainsi que le cycle de vie général des demandes de location, les délais cibles, les relances, les règles métier de notification, les principes de passage de la demande acceptée vers le processus contractuel, l'encadrement de la réservation temporaire et l'organisation générale du processus de préparation et de signature du contrat ainsi que la trame fonctionnelle et la gouvernance du modèle contractuel, les catégories de justificatifs nécessaires et conditionnels pour l'étudiant, le bailleur et le logement, les règles de collecte proportionnée et les principes de contrôle des justificatifs avec examen humain et statuts documentaires, les formats et limites de transmission, les seuils indicatifs de fraîcheur, les voies de vérification externe, les principes de conservation différenciée et les prérequis de conformité CDP sont décidés sous réserve de validation avant mise en production. Une structure initiale de modèle métier répartie en six domaines est validée comme base de travail par DEC-035. DEC-036 précise qu'un logement peut avoir plusieurs annonces successives, avec une seule annonce publiée au maximum à un instant donné. DEC-037 distingue le bâtiment physique de l'unité locative : un bâtiment peut regrouper plusieurs logements, chacun rattaché à un seul bâtiment ; DEC-038 valide le regroupement facultatif des bâtiments dans un ensemble immobilier. DEC-047 fixe les délais, canaux, contenus et traces des notifications d'arbitrage de colocation ; DEC-048 définit le droit de contestation, les délais et l'autorité du réexamen, ses effets sur le transfert et les issues possibles.
@@ -385,38 +385,44 @@ Certaines de ces fonctions sont indispensables au fonctionnement sécurisé et �
 10. Quels canaux et quel niveau d'automatisation ZEYNA utilise-t-elle pour relayer les échanges entre étudiant et bailleur ?
 11. Quels justificatifs, moyens, délais et règles de suivi s'appliquent aux loyers payés directement au bailleur lorsque ZEYNA n'applique aucune marge ?
 
-## 10. Proposition de découpage de livraison
+## 10. Périmètre du MVP V1.0 — arbitrage validé
 
-Ce découpage est une recommandation de réalisation ; il ne modifie pas le périmètre métier de la maquette.
+Le périmètre de la première version n'est plus une simple proposition de découpage : il est approuvé par le porteur du projet et enregistré dans `DEC-049`. Le document normatif est [PER-MVP-001 — Périmètre du MVP V1.0](perimetre-mvp-v1.md). En cas de doute sur l'inclusion d'une fonctionnalité, ce document prévaut.
 
-### Lot A — Découverte et demandes
+### 10.1 Fonctionnalités incluses
 
-- site public ;
-- recherche, filtres et détail logement ;
-- formulaire de demande de visite ;
-- inscription/connexion étudiant et rattachement de demande ;
-- espace étudiant et suivi de visite ;
-- traitement des visites par ZEYNA.
+- **Site public :** accueil, catalogue, recherche et filtres essentiels, fiche logement, contact et informations de présentation.
+- **Visites et étudiant :** demande publique sans compte obligatoire, suivi, rattachement ultérieur sécurisé à un compte étudiant, consultation des statuts et réponse aux propositions de créneaux.
+- **Bailleurs :** demande d'accès, validation et activation par ZEYNA, espace bailleur, dépôt d'annonce en quatre étapes, brouillon, correction, nouvelle soumission et suivi du statut.
+- **Modération ZEYNA :** contrôle des bailleurs et des annonces, publication, demande de correction, refus motivé, retrait ou suspension selon les règles décidées.
+- **Demandes de visite :** traitement et médiation par ZEYNA, recueil des disponibilités du bailleur, proposition et confirmation des créneaux, annulation et suivi des états.
+- **Administration minimale :** listes de travail, fiches et actions essentielles, notifications transactionnelles et traçabilité minimale.
+- **Socle transversal :** authentification, permissions, protection des formulaires et des photos, contrôles d'accès, sauvegardes, tests et adaptation Desktop/Tablette/Mobile.
 
-### Lot B — Acquisition et gestion des annonces
+### 10.2 Fonctionnalités reportées
 
-- demande de devenir bailleur ;
-- validation et activation du bailleur ;
-- espace bailleur ;
-- dépôt d'annonce en quatre étapes ;
-- contrôle, correction, refus et publication par ZEYNA.
+Les domaines suivants restent dans la vision globale, mais ne font pas partie de la V1.0 :
 
-### Lot C — Gestion locative et exploitation
+- demande de location et instruction de candidature ;
+- réservation temporaire et collecte des justificatifs de futurs locataires ;
+- colocation et arbitrage des groupes ;
+- préparation, génération et signature des contrats ;
+- gestion opérationnelle des locations, échéances et départs ;
+- paiements, reversements, marges opérationnelles, cautions et restitutions ;
+- réclamations, incidents, avis et évaluations ;
+- tableaux de bord financiers et administration avancée.
 
-- location et contrat ;
-- échéances et suivi des reçus ;
-- cautions, reversements et restitutions ;
-- réclamations/incidents ;
-- notifications et journal d'envoi.
+Les règles déjà décidées pour ces domaines ne sont pas annulées par leur report. En particulier, les échanges étudiant–bailleur restent médiatisés par ZEYNA ; les loyers suivent la règle conditionnelle de `DEC-003` et les cautions passent toujours par ZEYNA lorsque le domaine financier sera activé.
 
-Les fonctions financières du lot C devront rester en environnement de test tant que le cadre juridique et les procédures opérationnelles ne sont pas formellement validés.
+### 10.3 Règle de conception
+
+Les opérations qui peuvent être assurées manuellement au lancement restent sous la responsabilité de l'équipe ZEYNA et doivent être tracées de façon proportionnée. Aucun écran présent dans Figma, aucune entité du modèle global et aucune décision métier future ne suffisent, à eux seuls, à rendre une fonction prioritaire pour la V1.0.
+
+Le MCD et le MLD spécifiques à la première version doivent être dérivés de PER-MVP-001. Les documents métier et de données généraux sont conservés comme vision à long terme ; ils ne doivent pas être implémentés intégralement dans le premier lot.
 
 ## 11. Pré-modèle du domaine — hypothèses à étudier
+
+Les concepts suivants appartiennent à la vision métier globale et semblent nécessaires à terme. Cette liste n'est pas le modèle de données à implémenter intégralement pour le MVP : le sous-ensemble V1.0 sera sélectionné à partir de PER-MVP-001 et limité à l'identité/aux accès, aux annonces/logements/photos, aux demandes de bailleurs, aux visites/créneaux, à la médiation ZEYNA et aux notifications essentielles.
 
 Les concepts suivants semblent nécessaires au regard des écrans, mais la liste n'est pas encore le MCD/MLD définitif :
 
@@ -492,6 +498,6 @@ L'analyse fonctionnelle pourra être considérée comme validée lorsque :
 
 ## 14. Prochaine étape
 
-Après validation de cette analyse, produire le cahier des charges fonctionnel détaillé et le registre des décisions métier. Ensuite seulement, établir les diagrammes de cas d'utilisation, les diagrammes d'état et les séquences métier, puis engager le MCD/MLD/MPD.
+Le périmètre fonctionnel V1.0 est approuvé par DEC-049 et détaillé dans PER-MVP-001. La suite consiste à établir les cas d'utilisation V1.0 par acteur, finaliser les états et transitions des annonces, demandes de bailleurs et demandes de visite, puis produire les diagrammes UML nécessaires. Le MCD et le MLD V1.0 seront ensuite dérivés de ce périmètre ; ils resteront distincts du modèle global qui conserve les domaines reportés. Les contrats OpenAPI 3.1 et l'architecture technique seront établis après validation de ce modèle ciblé.
 
 
