@@ -1,0 +1,319 @@
+# Processus métier — Dépôt, vérification et publication d'une annonce
+
+**Référence :** SPEC-ANN-001  
+**Version :** 0.1  
+**Statut :** Brouillon de spécification — parcours extrait de Figma ; règles détaillées à arbitrer  
+**Date :** 21 décembre 2026  
+**Décisions applicables :** DEC-001, DEC-002 et DEC-003
+
+> Ce document décrit le dépôt d'une annonce par un bailleur, son contrôle par ZEYNA, les issues de correction ou de refus et sa publication dans le catalogue public. Il distingue les comportements explicitement représentés dans Figma des règles proposées qui nécessitent encore un arbitrage.
+
+---
+
+## 1. Objectif et périmètre
+
+Décrire le cycle de vie d'une annonce de logement depuis sa création dans l'espace bailleur jusqu'à sa publication, sa correction, son refus ou son changement ultérieur de disponibilité.
+
+Le processus couvre :
+
+- la création et l'enregistrement d'un brouillon ;
+- la saisie des informations du logement et de sa localisation ;
+- l'ajout des photos et le récapitulatif avant soumission ;
+- la transmission de l'annonce à ZEYNA pour vérification ;
+- le contrôle des informations, des photos, de l'adresse et des prix ;
+- la définition de la marge ZEYNA ;
+- la publication, la demande de correction ou le refus ;
+- l'information du bailleur et la conservation de l'historique ;
+- le retour en vérification lorsque les prix changent après publication.
+
+Ce processus ne définit pas la validation initiale du compte bailleur, le contrat de location, les visites, les paiements réels ni la gestion de la caution. Les règles financières de principe sont celles de DEC-003 ; leurs modalités détaillées restent liées à OPEN-005 et OPEN-014.
+
+## 2. Acteurs et responsabilités
+
+| Acteur | Responsabilités |
+|---|---|
+| Bailleur | Créer une annonce, enregistrer un brouillon, renseigner les informations, ajouter les photos, confirmer l'exactitude du dossier et soumettre l'annonce à ZEYNA. Il corrige le dossier lorsqu'une correction est demandée. |
+| Équipe ZEYNA | Prendre en charge l'annonce, vérifier les informations et les photos, contrôler l'adresse et le prix demandé, définir la marge, puis publier, demander une correction ou refuser l'annonce. |
+| Système | Enregistrer le brouillon et la soumission, contrôler les champs et les contraintes connues, gérer les états, afficher les annonces publiées dans le catalogue et notifier les parties selon les canaux prévus. |
+| Étudiant / visiteur du catalogue | Consulter uniquement les annonces publiées. Une annonce en brouillon, en vérification, à corriger ou refusée ne doit pas être présentée comme une offre disponible dans le catalogue public. |
+
+**Règle transversale — DEC-002 :** la publication d'une annonce ne crée pas de canal de communication directe entre l'étudiant et le bailleur. Les échanges opérationnels entre les deux parties restent médiatisés par ZEYNA.
+
+## 3. Préconditions
+
+Avant de créer une annonce :
+
+1. Le bailleur doit disposer d'un compte bailleur activé dans l'espace ZEYNA. La demande initiale et la validation du compte bailleur constituent un processus distinct.
+2. L'annonce doit être créée dans l'espace associé au compte bailleur concerné.
+3. Le bailleur doit pouvoir enregistrer son travail sans être obligé de soumettre immédiatement l'annonce.
+4. La publication publique reste impossible tant que les contrôles ZEYNA ne sont pas terminés et validés.
+
+Les justificatifs nécessaires pour prouver la propriété du logement ou le mandat du bailleur ne sont pas déterminés par les écrans examinés ; ce point est suivi dans OPEN-016.
+
+## 4. Données à renseigner dans l'annonce
+
+### 4.1 Étape 1 — Le logement
+
+Le formulaire de création présente les informations suivantes :
+
+| Information | Contenu représenté dans Figma |
+|---|---|
+| Titre de l'annonce | Intitulé descriptif du logement |
+| Type de logement | Chambre, studio ou appartement |
+| Meublé | Oui ou non |
+| Surface | Surface en m² |
+| Nombre de pièces | Nombre de pièces |
+| Description | Description textuelle du logement |
+
+Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante.
+
+### 4.2 Étape 2 — Localisation et loyer
+
+| Information | Contenu représenté dans Figma |
+|---|---|
+| Quartier | Quartier du logement |
+| Adresse précise | Adresse ou indication permettant de localiser le logement |
+| Distance à l'UGB | Distance annoncée, par exemple en minutes à pied |
+| Loyer mensuel | Montant en FCFA |
+| Caution | Montant en FCFA |
+| Disponible à partir du | Date de disponibilité du logement |
+
+Le bailleur peut revenir à l'étape précédente, enregistrer un brouillon ou continuer.
+
+### 4.3 Étape 3 — Photos
+
+- Le formulaire demande **au moins trois photos** du logement.
+- Les formats affichés sont **JPG et PNG**.
+- La première photo est utilisée comme photo principale de l'annonce.
+- Le bailleur peut modifier l'ordre des photos.
+- Le bailleur peut enregistrer un brouillon ou continuer.
+
+Les limites de taille, de résolution, de nombre maximal et les autres règles de qualité ou de modération des images ne sont pas précisées dans Figma ; elles restent à arbitrer dans OPEN-018.
+
+### 4.4 Étape 4 — Récapitulatif et soumission
+
+Avant l'envoi, le bailleur voit un récapitulatif des données saisies, notamment le titre, le type, le quartier, le loyer, la disponibilité et le nombre de photos.
+
+Le parcours prévoit :
+
+1. La possibilité de revenir modifier les informations affichées.
+2. Une case de confirmation par laquelle le bailleur confirme que les informations sont exactes.
+3. Un rappel indiquant que ZEYNA vérifie chaque annonce avant sa publication.
+4. La possibilité d'enregistrer un brouillon.
+5. L'action « Envoyer pour vérification ».
+
+La soumission fait passer l'annonce dans le circuit de vérification ZEYNA. Elle ne provoque pas sa publication immédiate.
+
+## 5. Parcours nominal — de la soumission à la publication
+
+### Étape 1 — Création et enregistrement du brouillon
+
+1. Le bailleur ouvre « Mes logements ».
+2. Il choisit « Ajouter un logement ».
+3. Il renseigne successivement les quatre étapes du formulaire.
+4. Il peut enregistrer un brouillon pendant le parcours.
+5. Le brouillon reste accessible depuis « Mes logements » et peut être repris ultérieurement.
+
+**Résultat attendu :** les informations saisies sont conservées sans rendre l'annonce publique.
+
+### Étape 2 — Soumission à ZEYNA
+
+1. Le bailleur consulte le récapitulatif.
+2. Il confirme l'exactitude des informations.
+3. Il choisit « Envoyer pour vérification ».
+4. Le système enregistre la date de soumission et rend le dossier disponible dans le back-office ZEYNA.
+5. Le bailleur reçoit une confirmation de dépôt et voit les prochaines étapes.
+
+**Résultat attendu :** l'annonce passe à l'état « En vérification » dans l'espace bailleur et « À vérifier » dans la vue de traitement ZEYNA. Elle reste hors du catalogue public.
+
+### Étape 3 — Prise en charge et contrôles ZEYNA
+
+Un membre autorisé de l'équipe ZEYNA ouvre le dossier. La maquette montre un historique comportant au minimum la soumission par le bailleur, la prise en charge par ZEYNA et la définition de la marge.
+
+Les contrôles visibles dans l'interface sont :
+
+| Contrôle | Résultat attendu |
+|---|---|
+| Au moins 3 photos | Le dossier comporte le minimum de photos demandé. |
+| Informations complètes | Les champs requis pour présenter le logement sont renseignés. |
+| Adresse vérifiée | ZEYNA a pu vérifier ou confirmer l'emplacement déclaré. |
+| Prix du bailleur contrôlé | Le montant demandé par le bailleur a été contrôlé par ZEYNA. |
+| Marge définie | La marge applicable a été définie et enregistrée par ZEYNA. |
+
+Le bouton de publication reste désactivé tant que les contrôles nécessaires ne sont pas tous validés. La maquette montre explicitement un cas où la publication est impossible parce que le contrôle du prix du bailleur et la définition de la marge restent à effectuer.
+
+### Étape 4 — Définition de la marge et vérification des prix
+
+La maquette prévoit un panneau de composition du prix présentant séparément :
+
+- le montant demandé par le bailleur ;
+- la marge ZEYNA ;
+- le prix affiché à l'étudiant.
+
+La marge est définie par ZEYNA. L'interface précise que seule ZEYNA peut la voir et la modifier dans cet écran. Un pourcentage peut être présenté à titre indicatif, mais la valeur saisie est un montant.
+
+**Règle financière — DEC-003 :**
+
+- Lorsque ZEYNA applique une marge sur le loyer, le paiement du loyer passe par ZEYNA, qui reverse au bailleur la somme qui lui revient.
+- Lorsque ZEYNA n'applique aucune marge sur le loyer, l'étudiant paie directement le bailleur.
+- La caution passe toujours par ZEYNA, indépendamment de la marge appliquée au loyer.
+
+Les modalités détaillées de calcul, de ventilation et de justification restent à traiter dans OPEN-005 et OPEN-014.
+
+### Étape 5 — Décision de ZEYNA
+
+Lorsque tous les contrôles sont validés, ZEYNA dispose des issues représentées dans la maquette :
+
+1. Publier l'annonce.
+2. Demander une correction au bailleur.
+3. Refuser l'annonce avec un motif.
+
+La décision, son auteur, sa date et les informations communiquées au bailleur doivent être conservés dans l'historique du dossier.
+
+### Étape 6 — Confirmation et publication
+
+Avant la publication, un écran de confirmation présente les prix destinés aux étudiants ainsi que le principe d'encaissement du loyer et de la caution. L'agent ZEYNA confirme que les prix sont corrects avant de déclencher la publication.
+
+La maquette précise que :
+
+- les prix sont figés au moment de la publication ;
+- toute modification ultérieure du prix par le bailleur ou par ZEYNA fait repasser l'annonce en vérification ;
+- le bailleur est prévenu par WhatsApp et par e-mail.
+
+Après confirmation :
+
+1. L'annonce passe à l'état « Publiée ».
+2. Elle apparaît dans le catalogue public.
+3. Le bailleur est informé de sa publication.
+4. L'historique conserve la décision et la date de publication.
+
+**Résultat attendu :** une annonce n'est visible dans le catalogue public qu'après confirmation de publication par ZEYNA.
+
+## 6. Issues alternatives
+
+### 6.1 Demande de correction
+
+Lorsque l'annonce peut être corrigée plutôt que refusée :
+
+1. ZEYNA choisit « Demander une correction ».
+2. ZEYNA indique les éléments que le bailleur doit corriger dans un champ de commentaire.
+3. Le bailleur est prévenu par WhatsApp et par e-mail.
+4. L'annonce passe à l'état « À corriger ».
+5. Elle reste hors ligne jusqu'à sa nouvelle soumission.
+6. Le bailleur retrouve l'annonce dans « Mes logements » et choisit « Corriger mon annonce ».
+
+La maquette montre notamment un commentaire demandant d'ajouter une photo du séjour ou de préciser l'adresse.
+
+**Transition proposée à confirmer :** après correction et nouvelle soumission, l'annonce retourne dans la file « En vérification » sans perdre son historique. Le traitement exact d'une nouvelle version du dossier est suivi dans OPEN-020.
+
+### 6.2 Refus de l'annonce
+
+Le refus est distinct d'une demande de correction. La maquette indique que l'annonce ne sera pas publiée, que le bailleur sera informé du motif et qu'il pourra déposer une nouvelle annonce.
+
+Les motifs présentés sont :
+
+| Motif | Description affichée dans Figma |
+|---|---|
+| Informations insuffisantes | Description, surface ou disponibilité manquantes |
+| Photos non conformes | Moins de 3 photos, photos floues ou hors sujet |
+| Prix incohérent | Loyer ou caution très éloignés du marché du quartier |
+| Adresse non vérifiable | ZEYNA n'a pas pu confirmer l'emplacement |
+| Logement indisponible | Logement déjà loué ou retiré par le bailleur |
+| Annonce en double | Le logement est déjà publié |
+| Hors zone de service | Logement situé en dehors de Saint-Louis et de ses environs |
+| Autre motif | Motif à préciser dans un message obligatoire |
+
+Le formulaire prévoit également un message complémentaire facultatif pour expliciter le refus, sauf pour le motif « Autre », qui doit être précisé.
+
+**Résultat attendu :** l'annonce refusée n'est pas publiée. Le bailleur reçoit le motif et peut déposer une nouvelle annonce. Le statut définitif à stocker et le traitement d'une éventuelle nouvelle soumission sont à confirmer dans OPEN-020.
+
+## 7. États observés et états à normaliser
+
+Les filtres de l'espace bailleur montrent les états suivants :
+
+| Libellé espace bailleur | Signification |
+|---|---|
+| Brouillon | Annonce enregistrée mais non soumise. |
+| En vérification | Annonce soumise à ZEYNA et en cours de contrôle. |
+| À corriger | ZEYNA attend une correction du bailleur ; annonce hors ligne. |
+| Publiée | Annonce validée et visible dans le catalogue public. |
+
+L'analyse fonctionnelle initiale reprend également les états « Indisponible » et « Louée » observés dans Figma. Leur cycle de vie doit être spécifié avec le processus de location.
+
+Le refus est une issue explicitement prévue par le back-office, mais aucun filtre « Refusée » n'est visible dans la liste bailleur examinée. Il est proposé de conserver un état final de refus dans l'historique et de confirmer son libellé et sa visibilité avant la modélisation.
+
+Dans le back-office, le statut « À vérifier » correspond à l'annonce soumise qui doit être contrôlée par ZEYNA. Il s'agit du libellé opérationnel correspondant à « En vérification » dans l'espace bailleur.
+
+## 8. Notifications, historique et traçabilité
+
+### 8.1 Notifications représentées
+
+| Événement | Destinataire | Canal montré dans Figma |
+|---|---|---|
+| Demande de correction | Bailleur | WhatsApp et e-mail |
+| Publication de l'annonce | Bailleur | WhatsApp et e-mail |
+| Refus de l'annonce | Bailleur | Notification avec le motif ; canal exact à confirmer |
+
+La confirmation de dépôt informe également le bailleur que ZEYNA vérifie les informations et les photos, puis le prévient lorsque l'annonce est publiée ou lorsqu'une précision est nécessaire.
+
+### 8.2 Historique minimal proposé
+
+Pour chaque annonce, l'historique doit pouvoir retracer :
+
+1. La création et les sauvegardes du brouillon.
+2. La soumission par le bailleur.
+3. La prise en charge par ZEYNA.
+4. Les contrôles validés ou restant à effectuer.
+5. La définition ou la modification de la marge.
+6. Chaque demande de correction et chaque nouvelle soumission.
+7. Le refus éventuel et son motif.
+8. La confirmation et la date de publication.
+9. Les modifications de prix et les retours éventuels en vérification.
+
+Chaque événement doit conserver au minimum son type, sa date et son auteur. Les modalités de conservation, de consultation et la granularité du journal d'audit seront précisées dans la conception transversale.
+
+## 9. Points de vigilance et règles de sécurité
+
+- Une annonce non publiée ne doit pas être exposée dans le catalogue public.
+- Un agent ne doit pas pouvoir publier une annonce tant qu'un contrôle obligatoire est incomplet.
+- La marge ZEYNA doit rester modifiable uniquement par les personnes ZEYNA autorisées.
+- La confirmation de publication doit présenter clairement les montants et le circuit financier appliqué, conformément à DEC-003.
+- Toute modification de prix après publication fait repasser l'annonce en vérification ; l'effet de ce retour sur la visibilité de l'annonce reste à arbitrer (OPEN-021).
+- Le refus doit être accompagné d'un motif communicable au bailleur.
+- Les changements d'état, les décisions de modération et les modifications de prix doivent être traçables.
+
+## 10. Questions à arbitrer avant validation du processus
+
+Les points suivants sont enregistrés dans le registre global :
+
+- **OPEN-016 — Justificatifs du bailleur :** quels documents prouvent que le bailleur est propriétaire ou mandaté pour proposer le logement ?
+- **OPEN-017 — Délais de modération :** quel délai ZEYNA s'engage-t-elle à respecter pour prendre en charge et traiter une annonce ? Existe-t-il une règle de relance ?
+- **OPEN-018 — Règles techniques des photos :** quelles tailles maximales, résolutions minimales, limites de nombre et règles de contenu appliquer aux images ?
+- **OPEN-019 — Contrôle des prix :** selon quelles références et quelle tolérance ZEYNA juge-t-elle qu'un loyer ou une caution est incohérent avec le marché du quartier ? Comment documenter ce contrôle ?
+- **OPEN-020 — Correction et refus :** après correction, la même annonce est-elle réexaminée sous le même identifiant ? Après un refus, le bailleur doit-il toujours créer une nouvelle annonce ? Quel historique doit rester consultable ?
+- **OPEN-021 — Modification d'une annonce publiée :** une modification de prix fait repasser l'annonce en vérification, mais l'annonce reste-t-elle visible pendant ce contrôle ? Quelles modifications autres que le prix déclenchent une nouvelle vérification ?
+
+## 11. Critères d'acceptation du processus
+
+Le processus de publication sera prêt pour validation lorsque :
+
+- le bailleur peut créer, enregistrer et reprendre un brouillon ;
+- le formulaire permet de renseigner les informations des quatre étapes ;
+- la règle des trois photos minimum et les formats acceptés sont contrôlés ;
+- la soumission envoie l'annonce dans la file de vérification ZEYNA sans la publier ;
+- les cinq contrôles de publication sont vérifiables et bloquent effectivement la publication tant qu'ils ne sont pas validés ;
+- la marge est définie par ZEYNA et les prix présentés respectent DEC-003 ;
+- ZEYNA peut publier, demander une correction ou refuser avec un motif ;
+- une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
+- le bailleur est informé des décisions selon les canaux retenus ;
+- l'historique permet de retrouver les soumissions, contrôles, modifications de prix et décisions ;
+- les six questions OPEN-016 à OPEN-021 sont arbitrées ou explicitement reportées.
+
+## 12. Références et suite
+
+- Maquette Figma : [Les Logements de ZEYNA](https://www.figma.com/design/p8gbKpfVoZxjDKXdGIAG3H/Les-Logements-de-Zeyna) — pages Desktop, Tablette et Mobile ; sections Espace bailleur et Back-office ZEYNA.
+- Décisions applicables : [Journal des décisions](../01-cadrage/decision-log.md).
+- Sujets ouverts : [Points à arbitrer](./points-a-arbitrer.md).
+- Contexte global : [Analyse fonctionnelle](../01-cadrage/analyse-fonctionnelle.md).
+
+Après arbitrage de ce processus, spécifier le processus de demande de location et les processus liés aux paiements et à la caution. Le MCD sera engagé lorsque les processus métier structurants auront été suffisamment stabilisés.
