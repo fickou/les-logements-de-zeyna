@@ -7,7 +7,7 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 
 | ID | Sujet | Question / décision attendue | Impact principal | État |
 |---|---|---|---|---|
-| `OPEN-001` | Périmètre d'une demande | La plateforme gère-t-elle seulement des demandes de visite, ou aussi une demande de location distincte ? | Parcours, statuts, données, API | À arbitrer |
+| `OPEN-001` | Périmètre d'une demande | La plateforme gère-t-elle seulement des demandes de visite, ou aussi une demande de location distincte ? | Parcours, statuts, données, API | Décidé — demande de location distincte, créée explicitement (`DEC-018`) |
 | `OPEN-002` | Connexion par profil | Quel est le parcours de connexion des étudiants, bailleurs et membres de l'équipe ZEYNA ? La maquette ne montre pas d'écran de connexion administrateur. | Authentification, RBAC, UX | À spécifier |
 | `OPEN-003` | Précisions sur les motifs et transitions de refus/correction | Compléter les libellés, les règles d'usage des motifs et les transitions d'interface selon `DEC-015` et la spécification validée ; le cycle métier de correction, de refus initial et de nouvelle annonce est décidé. | Workflow des annonces, notifications, UX | Règles métier décidées — détails UX et opérationnels restants |
 | `OPEN-004` | Refus / suspension bailleur | Quels états, notifications, possibilités de recours et effets sur les annonces suivent un refus ou une suspension ? | Comptes, annonces, sécurité | À spécifier |
@@ -52,7 +52,7 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 
 ## Questions spécifiques au processus de visite
 
-Le détail du processus figure dans [Processus métier — Demande et organisation d'une visite](./processus-demande-visite.md). Les lignes indiquées comme décidées renvoient au journal des décisions ; les autres restent ouvertes.
+Le principe de séparation entre demande de visite et demande de location est décidé par `DEC-018`. Le détail du processus figure dans [Processus métier — Demande et organisation d'une visite](./processus-demande-visite.md). Les lignes indiquées comme décidées renvoient au journal des décisions ; les autres restent ouvertes.
 
 | Référence | Question | Impact principal | État |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Le détail du processus figure dans [Processus métier — Demande et organisati
 | `VIS-OPEN-05` | Quels délais de réponse et de relance ZEYNA applique-t-elle au bailleur ? | Exploitation, notifications, SLA | À arbitrer |
 | `VIS-OPEN-06` | Quelles règles s'appliquent aux annulations par l'étudiant ou le bailleur, notamment après confirmation ? | Transitions et notifications | À arbitrer |
 | `VIS-OPEN-07` | Le retour post-visite est-il facultatif ou obligatoire, visible par le bailleur et modifiable ? | Confidentialité, clôture, expérience étudiant | À arbitrer |
-| `VIS-OPEN-08` | Après une visite positive, l'étudiant soumet-il une demande de location distincte ? | Parcours location, entités et contrats | À arbitrer — lié à OPEN-001 |
+| `VIS-OPEN-08` | Après une visite positive, l'étudiant soumet-il une demande de location distincte ? | Parcours location, entités et contrats | Décidé — demande distincte et explicite (`DEC-018`) |
 | `VIS-OPEN-09` | Combien de demandes actives un étudiant peut-il avoir pour un même logement, et une demande peut-elle couvrir plusieurs visiteurs ? | Doublons, cardinalités et capacité | À arbitrer |
 | `VIS-OPEN-10` | Quels membres ZEYNA peuvent consulter, traiter, réaffecter ou clôturer une demande ? | RBAC, confidentialité, audit | À arbitrer — lié à OPEN-010 |
 | `VIS-OPEN-11` | Quels critères techniques définissent un comportement suspect persistant, quels rôles ZEYNA peuvent consulter les journaux et quelles obligations légales ou réglementaires de conservation doivent être vérifiées ? Les suspensions et la conservation standard de 90 jours sont décidées par DEC-009 et DEC-010. Les procédures d'adresse inaccessible/modifiée et de demandes multiples restent à définir. | Sécurité du rattachement, gouvernance des journaux, conformité et accès aux demandes | Partiellement décidé (`DEC-005` à `DEC-010`) — précisions restantes avant production (`OPEN-015`) |
