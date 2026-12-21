@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 0.6  
-**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs et répartition du pouvoir de décision validés ; règles détaillées à arbitrer  
+**Version :** 0.7  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision et règles de demandes simultanées validés ; statuts et règles détaillées à arbitrer  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023 et DEC-024
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024 et DEC-025
 
-> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs et la répartition du contrôle initial et du pouvoir de décision. Elle ne constitue pas encore une validation complète des règles métier : les critères détaillés de validité des pièces, les délais, les statuts et les modalités contractuelles restent à préciser.
+> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, ainsi que les règles générales de demandes simultanées et de doublons. Elle ne constitue pas encore une validation complète des règles métier : les critères détaillés de validité des pièces, les délais, les statuts et les modalités contractuelles restent à préciser.
 
 ---
 
@@ -22,7 +22,7 @@ La demande de location est distincte de la demande de visite :
 - une demande de location possède sa propre référence, son propre cycle de vie et ses propres décisions ;
 - la demande est liée au logement concerné et peut référencer la demande de visite à l'origine de la démarche.
 
-Une visite préalable n'est pas obligatoire pour déposer une demande de location (DEC-021). L'étudiant peut soumettre sa demande depuis un logement publié et disponible, même s'il ne l'a pas encore visité et même si aucune demande de visite n'existe. Lorsqu'une visite a eu lieu, elle peut être associée à la demande comme contexte facultatif.
+Une visite préalable n'est pas obligatoire pour déposer une demande de location (DEC-021). L'étudiant peut soumettre sa demande depuis un logement publié et disponible, même s'il ne l'a pas encore visité et même si aucune demande de visite n'existe. Lorsqu'une visite a eu lieu, elle peut être associée à la demande comme contexte facultatif. Un étudiant peut candidater simultanément à plusieurs logements différents, mais ne peut avoir qu'une seule demande active pour un même logement (DEC-025). Plusieurs étudiants peuvent candidater au même logement tant qu'il reste disponible ; aucune demande ne le réserve ni ne confère de priorité liée à l'ordre de dépôt.
 
 Ce document ne définit pas encore le contrat de location, l'encaissement du loyer, la gestion de la caution ou les mouvements financiers. Ces éléments feront l'objet de règles et de processus dédiés, en cohérence avec les décisions déjà prises.
 
@@ -100,6 +100,30 @@ Avant chaque collecte, l'étudiant est informé de la finalité, du caractère o
 
 Les durées précises de conservation, les pièces acceptables et leurs critères de validité, les habilitations détaillées, les modalités de suppression et les exigences de sécurité doivent être documentés avant la mise en production. Aucune conservation indéfinie n'est prévue.
 
+### 2.8 Demandes simultanées, doublons et concurrence — DEC-025
+
+**Plusieurs logements pour un même étudiant**
+- Un étudiant peut déposer plusieurs demandes actives simultanément si chacune concerne un logement différent.
+- Aucun plafond arbitraire du nombre de demandes actives sur des logements différents n'est fixé à ce stade.
+- Chaque demande possède sa propre référence, son dossier, son suivi et sa décision.
+
+**Plusieurs étudiants pour un même logement**
+- Plusieurs étudiants peuvent déposer une demande pour le même logement tant que celui-ci est publié et disponible.
+- Chaque candidature est examinée individuellement par ZEYNA puis transmise au bailleur selon DEC-024.
+- Le dépôt d'une candidature ne réserve pas le logement et ne bloque pas les autres candidatures.
+
+**Prévention des doublons**
+- Un étudiant ne peut avoir qu'une seule demande active pour un même logement.
+- Si une demande pour ce couple étudiant–logement est déjà en cours, la plateforme empêche la création d'un doublon et renvoie l'étudiant vers son dossier existant.
+- Une nouvelle demande pour ce même logement devient possible lorsque la précédente est clôturée, retirée ou refusée.
+- Une candidature acceptée qui est encore en cours de préparation de la location reste une demande en cours ; elle ne permet pas de déposer une seconde demande pour le même logement.
+
+**Absence de priorité automatique et contrôle de disponibilité**
+- L'ordre de dépôt ne crée aucune priorité automatique entre les candidats.
+- La disponibilité du logement est contrôlée lors du dépôt, lors de la vérification initiale par ZEYNA et avant le passage à la préparation de la location.
+- Si le logement devient indisponible, le traitement des demandes déjà déposées relève des règles de cycle de vie à préciser dans OPEN-027.
+- La demande, à elle seule, ne réserve pas le logement et ne confère aucun droit à sa location.
+
 ## 3. Acteurs, responsabilités et pouvoir de décision — DEC-024
 
 | Acteur | Responsabilités |
@@ -115,13 +139,13 @@ Les durées précises de conservation, les pièces acceptables et leurs critère
 
 ### Étape 1 — Manifestation de l'intérêt
 
-L'étudiant se connecte à son compte étudiant puis choisit explicitement l'action permettant d'initier une demande de location depuis un logement publié et disponible. Il peut le faire même s'il n'a pas encore visité le logement. Lorsqu'une visite ou une demande de visite existe, il peut l'associer à sa démarche comme contexte facultatif.
+L'étudiant se connecte à son compte étudiant puis choisit explicitement l'action permettant d'initier une demande de location depuis un logement publié et disponible. Il peut le faire même s'il n'a pas encore visité le logement. Il peut déposer simultanément des demandes pour des logements différents, sans plafond arbitraire fixé à ce stade. Pour un logement donné, il ne peut toutefois avoir qu'une seule demande active. Lorsqu'une visite ou une demande de visite existe, il peut l'associer à sa démarche comme contexte facultatif.
 
 La demande doit être soumise depuis une session authentifiée conformément à DEC-020. Aucune visite préalable n'est exigée conformément à DEC-021.
 
 ### Étape 2 — Soumission de la demande
 
-L'étudiant connecté renseigne le formulaire et transmet les informations demandées. Au moment de la soumission, la plateforme vérifie l'authentification ainsi que le statut publié et disponible du logement. Elle rattache ensuite la demande au compte étudiant connecté, crée une référence unique et confirme la réception. Une demande de visite antérieure n'est pas requise.
+L'étudiant connecté renseigne le formulaire et transmet les informations demandées. Au moment de la soumission, la plateforme vérifie l'authentification, le statut publié et disponible du logement, ainsi que l'absence d'une autre demande active du même étudiant pour ce logement. En cas de doublon, elle n'en crée pas une nouvelle et oriente l'étudiant vers le dossier existant. Si les contrôles sont satisfaits, elle rattache la demande au compte étudiant connecté, crée une référence unique et confirme la réception. Une demande de visite antérieure n'est pas requise. Plusieurs étudiants peuvent déposer leur propre demande pour ce logement tant qu'il reste disponible ; le dépôt ne réserve pas le logement et n'accorde aucune priorité automatique selon l'ordre d'arrivée (DEC-025).
 
 L'obligation d'un compte étudiant connecté est décidée par DEC-020. L'absence d'obligation de visite préalable et la condition de disponibilité du logement sont décidées par DEC-021. La structure du formulaire est définie par DEC-022. Les principes de collecte des justificatifs sont définis par DEC-023 : aucun document n'est exigé au dépôt initial et toute pièce complémentaire est demandée progressivement, selon les besoins du dossier.
 
@@ -151,7 +175,7 @@ Les statuts, transitions, motifs normalisés, retraits et règles de clôture re
 
 ### Étape 7 — Préparation de la location
 
-En cas d'issue favorable, le dossier peut passer vers une étape distincte de préparation de la location : vérification des conditions finales, préparation du contrat et formalisation de l'accord entre les parties.
+En cas d'issue favorable, le dossier peut passer vers une étape distincte de préparation de la location : vérification des conditions finales, préparation du contrat et formalisation de l'accord entre les parties. Avant ce passage, ZEYNA confirme une nouvelle fois que le logement est toujours disponible. Une demande déposée ou une décision favorable ne vaut pas réservation automatique ; les conditions d'une éventuelle réservation après acceptation restent à préciser dans OPEN-029.
 
 L'accord de principe ne doit pas être confondu avec la signature du contrat, l'entrée dans les lieux ou l'exécution des paiements. Les conditions de passage entre ces étapes devront être définies dans la spécification contractuelle et les processus financiers (OPEN-029, OPEN-005, OPEN-006 et OPEN-014).
 
@@ -193,7 +217,7 @@ Les points suivants restent ouverts dans le registre transversal :
 | OPEN-028 | Quels délais de traitement, relances et notifications faut-il appliquer à chaque étape ? |
 | OPEN-029 | Quelles vérifications et validations marquent la fin de la demande et le début de la préparation, de la validation et de la signature du contrat ? |
 
-Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données.
+Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts précis permettant de déterminer qu'une demande est active ou terminale et le traitement des demandes en cours lorsque le logement devient indisponible restent à préciser dans OPEN-027 ; les conditions d'une éventuelle réservation après décision favorable restent liées à OPEN-029.
 
 ## 8. Critères de validation complète
 
@@ -210,7 +234,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023 et DEC-024.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024 et DEC-025.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
