@@ -1,10 +1,10 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 0.8  
-**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032, principes de vérification par DEC-033, formats et conservation provisoire par DEC-034, colocation et regroupement des demandes individuelles par DEC-039 et DEC-040, poursuite après modification du groupe par DEC-041 ; validation juridique complète, pièces détaillées, non-réponses, engagements financiers, délais opérationnels, formalités CDP et modalités de signature à préciser avant mise en production.  
+**Version :** 0.9  
+**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032, principes de vérification par DEC-033, formats et conservation provisoire par DEC-034, colocation et regroupement des demandes individuelles par DEC-039 et DEC-040, poursuite après modification du groupe par DEC-041 et délai de reconfirmation de 48 heures, relance et blocage du transfert par DEC-042 ; validation juridique complète, pièces détaillées, non-réponses, engagements financiers, délais opérationnels, formalités CDP et modalités de signature à préciser avant mise en production.  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040 et DEC-041
+**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041 et DEC-042
 
 > Cette spécification décrit le parcours contractuel qui suit le transfert d'une demande de location préparée. Elle distingue l'ouverture du dossier, les vérifications finales, la confirmation des conditions, la préparation du projet, sa validation, la signature et l'archivage. Elle ne constitue pas un modèle de contrat ni un avis juridique.
 
@@ -14,7 +14,7 @@
 
 Décrire le processus par lequel ZEYNA coordonne la préparation, la validation et la signature du contrat de location entre un ou plusieurs étudiants locataires et le bailleur.
 
-Le processus commence lorsque le dossier issu de `SPEC-LOC-001` atteint le statut **Clôturée — location préparée** conformément à DEC-028. Pour une colocation, ce dossier commun est constitué à partir du GroupeCandidatureColocation et conserve les références des demandes individuelles qui le composent conformément à DEC-040. Il se termine lorsque le contrat a été signé par le bailleur et par chacun des étudiants locataires désignés comme signataires, qu'un exemplaire a été remis aux parties concernées et que la version signée et les preuves nécessaires sont conservées selon les règles qui resteront à définir.
+Le processus commence lorsque le dossier issu de `SPEC-LOC-001` atteint le statut **Clôturée — location préparée** conformément à DEC-028. Pour une colocation, ce dossier commun est constitué à partir du GroupeCandidatureColocation et conserve les références des demandes individuelles qui le composent conformément à DEC-040. Si la composition du groupe a été modifiée, le transfert ne peut intervenir qu'après réception des confirmations explicites du bailleur et de chacun des étudiants restants, selon le délai et la relance de DEC-042. Il se termine lorsque le contrat a été signé par le bailleur et par chacun des étudiants locataires désignés comme signataires, qu'un exemplaire a été remis aux parties concernées et que la version signée et les preuves nécessaires sont conservées selon les règles qui resteront à définir.
 
 Le processus contractuel est distinct :
 - du processus de demande de location et de ses dix statuts (DEC-026) ;
@@ -199,6 +199,8 @@ Ces durées sont des propositions de conception, et non une règle générale d�
 - **Location individuelle :** le dossier est relié à la demande individuelle d'origine, à l'étudiant, au logement, au bailleur et aux conditions finales confirmées.
 - **Colocation :** le dossier est relié au GroupeCandidatureColocation, à la composition finale active et confirmée, aux demandes individuelles des étudiants retenus comme locataires signataires, au logement, au bailleur et aux conditions finales confirmées. Les demandes des membres refusés ou retirés ne sont pas effacées : elles restent liées à l'historique du groupe mais ne sont pas incluses parmi les locataires signataires.
 
+Pour une colocation dont la composition a changé, ZEYNA vérifie avant l'ouverture du dossier que chaque étudiant restant et le bailleur ont explicitement confirmé la composition. Le délai individuel de réponse est de 48 heures à compter de la notification ; après cette échéance, une relance est envoyée au destinataire sans réponse et le transfert reste bloqué jusqu'à réception de toutes les confirmations (DEC-042).
+
 Le regroupement des demandes est déjà effectué par ZEYNA dans le processus SPEC-LOC-001 conformément à DEC-040 ; le dossier contractuel conserve les liens sans fusionner ni écraser les demandes individuelles.
 
 La référence du dossier contractuel et son lien avec la demande d'origine doivent permettre de retracer le parcours complet sans confondre les deux cycles.
@@ -289,7 +291,8 @@ Les sujets suivants restent ouverts dans `OPEN-030` et les arbitrages transversa
 - délais de production, d'examen, de correction et de signature, ainsi que les règles de second contrôle ;
 - méthode de signature retenue et validation juridique/technique de la preuve ;
 - articulation opérationnelle entre signature, paiements, remise des clés, état des lieux et prise d'effet du bail ;
-- traitement d'un refus, d'un retrait ou d'une absence de confirmation d'un membre du groupe, ainsi que les conditions d'ajout ou de retrait d'un colocataire avant la signature (OPEN-032) ;
+- procédure à appliquer après la relance si un étudiant ou le bailleur ne confirme toujours pas la composition modifiée, nombre/cadence de relances supplémentaires et éventuelle échéance finale (OPEN-032) ;
+- conditions d'ajout ou de retrait d'un colocataire avant la signature (OPEN-032) ;
 - conséquences d'un départ ou remplacement pendant le bail et éventuels avenants (OPEN-032) ;
 - répartition du loyer, des charges et de la caution ainsi que les responsabilités de chaque colocataire, après validation juridique (OPEN-032).
 
@@ -309,7 +312,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 7. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040 et DEC-041.
+- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041 et DEC-042.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014, OPEN-030 et OPEN-032.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).
