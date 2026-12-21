@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.9  
-**Statut :** Spécification métier validée — unicité de publication par logement ajoutée par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
+**Version :** 1.0  
+**Statut :** Spécification métier validée — distinction Bâtiment–Logement ajoutée par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017 et DEC-036
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036 et DEC-037
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
@@ -53,7 +53,7 @@ Le principe de vérification est fixé par **DEC-011** : avant toute publication
 
 ### 3.1 Vérification du droit à proposer le logement
 
-Le dossier doit permettre de classer le bailleur dans l'une des situations suivantes :
+Le dossier doit permettre de classer le bailleur dans l'une des situations suivantes. Conformément à DEC-037, le contrôle porte sur le droit de proposer l'unité locative précisément décrite dans l'annonce ; une pièce portant sur le bâtiment peut être utilisée lorsque sa portée établit également le droit de louer cette unité :
 
 | Situation déclarée | Éléments à demander et à vérifier |
 |---|---|
@@ -78,14 +78,18 @@ Le formulaire de création présente les informations suivantes :
 
 | Information | Contenu représenté dans Figma |
 |---|---|
-| Titre de l'annonce | Intitulé descriptif du logement |
-| Type de logement | Chambre, studio ou appartement |
+| Titre de l'annonce | Intitulé descriptif de l'unité locative |
+| Bâtiment | Identification du bâtiment physique et de son adresse de référence |
+| Unité locative | Identification précise de la partie proposée (numéro, étage, chambre, porte ou autre repère utile) |
+| Type de logement | Type de l'unité locative : chambre, studio, appartement, maison entière ou autre forme retenue |
 | Meublé | Oui ou non |
 | Surface | Surface en m² |
 | Nombre de pièces | Nombre de pièces |
-| Description | Description textuelle du logement |
+| Description | Description textuelle de l'unité locative proposée |
 
 Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante.
+
+**Règle Bâtiment–Logement — DEC-037 :** un bâtiment peut contenir plusieurs unités locatives indépendantes. Chaque annonce porte sur une seule unité locative, et non indistinctement sur tout le bâtiment lorsque plusieurs unités peuvent être louées séparément. Les caractéristiques propres à l'offre (surface, nombre de pièces, caractère meublé et équipements privatifs) décrivent l'unité locative ; l'adresse et les informations communes décrivent le bâtiment. Si le bâtiment entier est proposé comme une seule offre indivisible, il est représenté par un seul logement correspondant à l'ensemble proposé.
 
 ### 4.2 Étape 2 — Localisation et loyer
 
