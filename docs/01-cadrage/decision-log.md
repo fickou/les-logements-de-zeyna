@@ -451,3 +451,19 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le parcours doit prévoir une redirection ou une invitation à se connecter avant de permettre le dépôt lorsqu'un visiteur non connecté tente d'engager cette démarche.
   - Cette exigence ne modifie pas le parcours de demande de visite : un visiteur non connecté peut toujours soumettre une demande de visite selon DEC-004.
 - **Point restant à arbitrer :** Cette décision ne détermine pas si une visite préalable du logement est obligatoire avant le dépôt d'une demande de location. Cette question reste suivie dans `OPEN-022`.
+
+
+## DEC-021 — Absence d'obligation de visite préalable pour une demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Après avoir décidé qu'une demande de location exige un compte étudiant authentifié (`DEC-020`), il restait à préciser si l'étudiant devait obligatoirement avoir visité le logement avant de pouvoir déposer sa demande (`OPEN-022`).
+- **Décision :** Une visite préalable du logement n'est pas obligatoire pour déposer une demande de location. Un étudiant connecté peut soumettre une demande même s'il n'a pas encore visité le logement et même si aucune demande de visite n'existe.
+- **Condition de disponibilité :** Au moment du dépôt, le logement doit être publié dans le catalogue ZEYNA et déclaré disponible. Si le logement n'est plus publié ou n'est plus disponible, la demande ne peut pas être soumise pour ce logement.
+- **Conséquences :**
+  - Le parcours doit permettre à un étudiant authentifié d'initier une demande de location depuis un logement publié et disponible, sans exiger une visite antérieure.
+  - Lorsqu'une demande de visite existe, elle peut être associée à la demande de location comme contexte facultatif ; cette association n'est pas une condition de dépôt.
+  - La vérification de l'état publié et disponible du logement est effectuée au moment de la soumission et doit être confirmée lors du traitement initial par ZEYNA.
+  - Cette décision ne modifie pas l'obligation d'un compte étudiant authentifié prévue par `DEC-020`, ni la distinction entre les demandes de visite et de location prévue par `DEC-018`.
+- **Points restant à préciser :** La règle de réservation temporaire ou de blocage du logement pendant l'examen d'une demande, ainsi que le traitement des demandes concurrentes lorsque plusieurs étudiants sont intéressés par le même logement, restent à définir dans `OPEN-026` et dans le processus de location.
