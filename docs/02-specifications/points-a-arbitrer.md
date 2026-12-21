@@ -22,6 +22,12 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 | `OPEN-013` | Modalités de médiation ZEYNA | La médiation obligatoire entre étudiant et bailleur sera-t-elle réalisée manuellement, automatiquement par la plateforme, ou de manière mixte ? Quels canaux seront utilisés et quelles coordonnées seront visibles par chaque partie ? | Processus opérationnel, messagerie, notifications, confidentialité, modèle de données | À spécifier |
 | `OPEN-014` | Circuit financier du loyer et de la caution | Préciser les modalités opérationnelles et justificatifs du circuit décidé : loyer via ZEYNA si une marge est appliquée, loyer directement au bailleur sans marge, caution toujours via ZEYNA. | Paiements, reversements, cautions, contrats, conformité juridique et comptable | Principe décidé — détails à spécifier (`DEC-003`) |
 | `OPEN-015` | Sécurité du rattachement par code e-mail | Définir les critères techniques du comportement suspect persistant, les rôles ZEYNA autorisés à consulter les journaux et vérifier les obligations légales/réglementaires de conservation. Les seuils de CAPTCHA, suspensions après récidive et conservation standard de 90 jours sont décidés par `DEC-009` et `DEC-010`. Les procédures d'adresse inaccessible/modifiée et les demandes multiples restent à définir. | Authentification, sécurité, rattachement des demandes, journaux et conformité | Partiellement décidé (`DEC-005` à `DEC-010`) — précisions restantes avant production |
+| `OPEN-016` | Justificatifs du bailleur | Quels documents permettent de vérifier que le bailleur est propriétaire du logement ou mandaté pour le proposer ? | Conformité, gestion des bailleurs, lutte contre les annonces frauduleuses | À arbitrer |
+| `OPEN-017` | Délais de modération des annonces | Quel délai de prise en charge et de traitement ZEYNA garantit-elle ? Quels mécanismes de relance appliquer lorsque l'annonce reste en vérification ? | Exploitation, expérience bailleur, notifications | À arbitrer |
+| `OPEN-018` | Règles techniques des photos | Quelles limites de taille, de résolution, de nombre et quelles règles de contenu appliquer aux photos d'une annonce ? | Stockage, performance, modération des médias, qualité catalogue | À arbitrer |
+| `OPEN-019` | Méthode de contrôle des prix | Quelles références et quelle tolérance permettent de qualifier un loyer ou une caution d'incohérent avec le marché du quartier ? Comment tracer le contrôle réalisé ? | Modération, prix, marge, transparence, conformité | À arbitrer — lié à OPEN-005 et OPEN-014 |
+| `OPEN-020` | Correction et refus d'une annonce | Après correction, l'annonce est-elle réexaminée sous le même identifiant ? Après un refus, faut-il obligatoirement créer une nouvelle annonce ? Quel historique doit rester consultable ? | Cycle de vie des annonces, versionnement, expérience bailleur | À arbitrer |
+| `OPEN-021` | Modification d'une annonce publiée | Lorsqu'un prix change et que l'annonce repasse en vérification, reste-t-elle visible ? Quelles autres modifications déclenchent une nouvelle vérification ? | Publication, catalogue public, modération, historique des prix | À arbitrer |
 
 ## Décisions liées
 
@@ -53,6 +59,19 @@ Le détail du processus figure dans [Processus métier — Demande et organisati
 | `VIS-OPEN-09` | Combien de demandes actives un étudiant peut-il avoir pour un même logement, et une demande peut-elle couvrir plusieurs visiteurs ? | Doublons, cardinalités et capacité | À arbitrer |
 | `VIS-OPEN-10` | Quels membres ZEYNA peuvent consulter, traiter, réaffecter ou clôturer une demande ? | RBAC, confidentialité, audit | À arbitrer — lié à OPEN-010 |
 | `VIS-OPEN-11` | Quels critères techniques définissent un comportement suspect persistant, quels rôles ZEYNA peuvent consulter les journaux et quelles obligations légales ou réglementaires de conservation doivent être vérifiées ? Les suspensions et la conservation standard de 90 jours sont décidées par DEC-009 et DEC-010. Les procédures d'adresse inaccessible/modifiée et de demandes multiples restent à définir. | Sécurité du rattachement, gouvernance des journaux, conformité et accès aux demandes | Partiellement décidé (`DEC-005` à `DEC-010`) — précisions restantes avant production (`OPEN-015`) |
+
+## Questions spécifiques au processus de publication d'une annonce
+
+Le détail du processus figure dans [Processus métier — Dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md). Les sujets déjà représentés dans Figma sont documentés ; les questions ci-dessous restent à arbitrer.
+
+| Référence | Question | Impact principal | État |
+|---|---|---|---|
+| `OPEN-016` | Quels justificatifs prouvent la propriété du logement ou le mandat du bailleur ? | Éligibilité du bailleur, confiance, conformité | À arbitrer |
+| `OPEN-017` | Quels délais de prise en charge et de traitement ZEYNA garantit-elle pour une annonce ? | Exploitation, relances, notifications | À arbitrer |
+| `OPEN-018` | Quelles contraintes techniques et règles de contenu s'appliquent aux photos ? | Upload, stockage, modération, performance | À arbitrer |
+| `OPEN-019` | Selon quelles références ZEYNA contrôle-t-elle la cohérence du loyer et de la caution avec le marché local ? | Contrôle des prix, marge, transparence | À arbitrer — lié à OPEN-005/014 |
+| `OPEN-020` | Quelle est la règle de versionnement et de resoumission après correction ou refus ? | États et cycle de vie de l'annonce | À arbitrer |
+| `OPEN-021` | Quelle est la visibilité d'une annonce publiée lorsqu'un changement de prix la renvoie en vérification ? Quelles autres modifications déclenchent ce retour ? | Catalogue public, modération, historique | À arbitrer |
 
 ## Règle de gestion du registre
 
