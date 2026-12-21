@@ -1,14 +1,14 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.6 — complétion des groupes de colocation, participants et reconfirmations  
+**Version :** 0.7 — complétion de l'arbitrage et du réexamen des décisions de colocation  
 **Date :** 21 décembre 2026  
 **Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
-**Référence conceptuelle :** [MCD-001 v0.8](./mcd-initial.md)
+**Référence conceptuelle :** [MCD-001 v0.9](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
 
-Ce document traduit le MCD-001 v0.8 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
+Ce document traduit le MCD-001 v0.9 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
@@ -449,68 +449,105 @@ Une ligne représente une tentative d'envoi sur un canal donné. L'unicité de (
 | id_arbitrage | PK, NN | Identifiant de l'arbitrage |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NN | Groupe arbitré |
 | id_proposition | FK composite (id_groupe, id_proposition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NN | Proposition exacte sur laquelle porte l'arbitrage |
-| issue | Code, NN | MaintienEnAttente, NouvelleCompositionProposée ou ClôtureGroupe |
-| motif_decision | Texte, NN | Motivation |
-| date_decision | DateHeure, NN | Date de validation |
-| type_gestionnaire | Code, NN | Type de l'acteur ayant instruit |
-| ref_gestionnaire | ID logique, NN | Référence de l'instructeur |
-| type_responsable_validation | Code, NN | Type du responsable habilité |
-| ref_responsable_validation | ID logique, NN | Référence du décideur habilité |
-| date_reexamen_prevue | DateHeure, NULL | Date prévue si l'issue est MaintienEnAttente |
+| date_situation_declenchante | DateHeure, NN | Date/heure du fait déclencheur, notamment l'expiration de la seconde période sans réponse |
+| motif_declenchement | Texte, NN | Description des faits qui rendent l'arbitrage nécessaire |
+| issue | Code, NN | MaintienEnAttente, NouvelleCompositionProposée ou ClôtureGroupe (DEC-045) |
+| motif_decision | Texte, NN | Motivation de la décision prise au regard des critères de DEC-045 et DEC-046 |
+| date_decision | DateHeure, NN | Date/heure de validation de la décision par le responsable habilité |
+| date_limite_notification | DateHeure, NN | Échéance de notification, au plus tard 24 heures ouvrables après la validation |
+| type_gestionnaire | Code, NN | Type de l'acteur ayant instruit le dossier et préparé la recommandation |
+| ref_gestionnaire | ID logique, NN | Référence de l'instructeur ; FK à définir avec le modèle d'identité |
+| type_responsable_validation | Code, NN | Type du responsable habilité des opérations locatives ayant décidé |
+| ref_responsable_validation | ID logique, NN | Référence du décideur habilité ; FK à définir avec le modèle d'identité |
+| date_reexamen_prevue | DateHeure, NULL | Date de réexamen prévue si l'issue est MaintienEnAttente, au plus tard cinq jours ouvrables après la décision |
 
-Les références des acteurs seront raccordées à l'annuaire et à la matrice RBAC ; elles ne constituent pas encore des FK vers une table d'utilisateur finalisée.
+Les références des acteurs sont raccordées à l'annuaire et à la matrice RBAC lorsqu'ils seront définis. Le gestionnaire instruit et recommande ; le responsable habilité rend et valide la décision. La décision initiale est conservée même si elle est ensuite réexaminée. Le calendrier technique des jours ouvrables reste à préciser dans OPEN-032.
 
 **CONSULTATION_ARBITRAGE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_consultation | PK, NN | Identifiant de la consultation |
+| id_consultation | PK, NN | Identifiant de la tentative/trace de consultation |
 | id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage concerné |
-| type_destinataire | Code, NN | Type de la personne consultée |
-| ref_destinataire | ID logique, NN | Référence du destinataire |
-| date_contact | DateHeure, NN | Date de la tentative/consultation |
-| canal | Code, NN | Canal utilisé |
-| observation | Texte, NULL | Observation recueillie |
-| reponse | Texte, NULL | Réponse recueillie |
-| date_reponse | DateHeure, NULL | Date de réponse |
+| type_destinataire | Code, NN | Type de la personne consultée : étudiant ou bailleur |
+| ref_destinataire | ID logique, NN | Référence du destinataire ; FK à finaliser avec le modèle d'identité |
+| type_initiateur | Code, NN | Type de l'acteur ZEYNA ayant effectué le contact |
+| ref_initiateur | ID logique, NN | Référence de l'initiateur de la consultation |
+| date_contact | DateHeure, NN | Date/heure de la tentative ou du contact |
+| canal | Code, NN | Canal utilisé par ZEYNA |
+| objet_consultation | Texte, NN | Sujet ou question soumis à la personne consultée |
+| contenu_transmis | Texte, NULL | Contenu exact communiqué, lorsqu'il est conservé |
+| resultat_contact | Code, NN | Résultat de la tentative : réponse recueillie, contact établi sans réponse ou échec de contact, selon nomenclature à finaliser |
+| observation | Texte, NULL | Observation ou élément de contexte recueilli |
+| reponse | Texte, NULL | Réponse fournie par la personne consultée, le cas échéant |
+| date_reponse | DateHeure, NULL | Date/heure de réception de la réponse |
 
-Cette table de détail permet de conserver plusieurs tentatives, consultations et réponses distinctes pour un même arbitrage (DEC-044).
+Chaque tentative ou échange est conservé séparément, ce qui permet plusieurs consultations du même destinataire dans un même arbitrage (DEC-044). Les dates et canaux de contact sont tracés ; aucun délai obligatoire de consultation avant décision n'est ajouté à ce stade car il reste ouvert dans OPEN-032.
 
 **DEMANDE_REEXAMEN_ARBITRAGE_GROUPE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_demande_reexamen | PK, NN | Identifiant de la contestation |
+| id_demande_reexamen | PK, NN | Identifiant de la contestation interne |
 | id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage contesté |
-| type_contestataire | Code, NN | Étudiant, bailleur ou participant concerné |
-| ref_contestataire | ID logique, NN | Référence du contestataire |
-| date_reception | DateHeure, NN | Réception de la demande |
-| motifs | Texte, NN | Motifs exposés |
-| date_accuse_reception | DateHeure, NULL | Date d'accusé de réception |
-| type_responsable_reexamen | Code, NN | Type du responsable habilité |
-| ref_responsable_reexamen | ID logique, NN | Responsable du nouvel examen |
-| date_decision | DateHeure, NULL | Date de la décision de réexamen |
-| resultat | Code, NULL | DecisionConfirmée, DecisionModifiée ou DecisionAnnulée |
-| motivation_decision | Texte, NULL | Motivation de l'issue |
+| type_contestataire | Code, NN | Type du contestataire : étudiant, bailleur ou participant directement affecté |
+| ref_contestataire | ID logique, NN | Référence du contestataire ; FK à finaliser avec le modèle d'identité |
+| date_notification_reference | DateHeure, NN | Horodatage individuel retenu comme point de départ du délai de contestation |
+| date_limite_depot | DateHeure, NN | Date limite de dépôt, dans les trois jours ouvrables suivant la notification individuelle |
+| date_reception | DateHeure, NN | Date/heure de réception de la contestation par ZEYNA |
+| motifs | Texte, NN | Motifs exposés par le contestataire |
+| statut_instruction | Code, NN | État de la demande : Reçue, EnInstruction, DecisionRendue ou Cloturee |
+| date_prise_en_charge | DateHeure, NULL | Date de prise en charge de l'instruction |
+| date_limite_accuse_reception | DateHeure, NN | Échéance de l'accusé de réception, au plus tard un jour ouvrable après la réception |
+| date_accuse_reception | DateHeure, NULL | Date/heure effective de l'accusé de réception |
+| date_limite_decision | DateHeure, NN | Échéance de la décision motivée, au plus tard trois jours ouvrables après la réception |
+| type_responsable_reexamen | Code, NULL | Type du responsable habilité chargé du nouvel examen, renseigné lors de son attribution |
+| ref_responsable_reexamen | ID logique, NULL | Référence du responsable de réexamen ; FK à finaliser avec le modèle d'identité |
+| date_attribution_reexamen | DateHeure, NULL | Date d'attribution au responsable habilité |
+| date_decision | DateHeure, NULL | Date/heure de la décision de réexamen |
+| resultat | Code, NULL | DecisionConfirmée, DecisionModifiée ou DecisionAnnulée (DEC-048) |
+| issue_apres_reexamen | Code, NULL | NouvelleCompositionProposée, MaintienEnAttente ou ClôtureGroupe lorsque le résultat est DecisionModifiée |
+| motivation_decision | Texte, NULL | Motivation de l'issue rendue |
+| perimetre_suspension | Texte, NULL | Décrit l'exécution de l'issue initiale suspendue et/ou les opérations gelées pendant le réexamen, dans la mesure nécessaire |
+| date_debut_suspension | DateHeure, NULL | Début effectif de la suspension ciblée, si applicable |
+| date_fin_suspension | DateHeure, NULL | Fin de la suspension ciblée, si applicable |
+| transfert_contractuel_bloque | Booléen, NN | Indique si le transfert reste bloqué parce que le réexamen peut affecter sa légitimité ou ses conditions |
 
-Le délai de dépôt, l'accusé de réception et le délai de décision suivent DEC-048. La décision initiale reste conservée.
+Clé candidate : unicité de (id_arbitrage, id_demande_reexamen), utilisée par les notifications pour garantir qu'un réexamen notifié appartient au même arbitrage. La demande est propre à un contestataire et à un arbitrage ; plusieurs contestations peuvent être conservées. La date de notification individuelle de référence permet de calculer le délai de dépôt de trois jours ouvrables (DEC-048). L'horodatage précis qui fait foi en cas de plusieurs canaux et le calendrier ouvrable restent à préciser dans OPEN-032. Le responsable du réexamen est distinct du décideur initial lorsque cela est possible ; toute exception doit être motivée dans le dossier d'instruction.
+
+**ELEMENT_REEXAMEN_ARBITRAGE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_element_reexamen | PK, NN | Identifiant de l'élément complémentaire |
+| id_demande_reexamen | FK → DEMANDE_REEXAMEN_ARBITRAGE_GROUPE.id_demande_reexamen, NN | Demande de réexamen concernée |
+| nature_element | Code, NN | Nature : observation, pièce justificative ou information complémentaire |
+| description | Texte, NN | Description et contexte de l'élément présenté |
+| reference_document | Texte, NULL | Référence du fichier conservé par le service documentaire, si l'élément est une pièce |
+| type_contributeur | Code, NN | Type de l'acteur ayant soumis l'élément |
+| ref_contributeur | ID logique, NN | Référence du contributeur ; FK à finaliser avec le modèle d'identité |
+| date_depot | DateHeure, NN | Date/heure de dépôt ou d'ajout au dossier |
+
+Cette table permet de rattacher plusieurs observations, informations et pièces au même réexamen. Elle conserve la référence documentaire sans préjuger des formats, conditions d'accès et durées de conservation, qui restent à définir.
 
 **NOTIFICATION_ARBITRAGE_GROUPE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_notification | PK, NN | Identifiant de la notification |
+| id_notification | PK, NN | Identifiant de la notification ou tentative d'envoi |
 | id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage concerné |
-| id_demande_reexamen | FK → DEMANDE_REEXAMEN_ARBITRAGE_GROUPE.id_demande_reexamen, NULL | Réexamen dont le résultat est notifié, le cas échéant |
-| type_destinataire | Code, NN | Type du destinataire |
-| ref_destinataire | ID logique, NN | Référence du destinataire |
-| canal | Code, NN | Canal utilisé |
-| contenu | Texte, NN | Contenu transmis |
+| id_demande_reexamen | FK composite (id_arbitrage, id_demande_reexamen) → DEMANDE_REEXAMEN_ARBITRAGE_GROUPE(id_arbitrage, id_demande_reexamen), NULL | Demande de réexamen du même arbitrage, si la notification en découle |
+| type_notification | Code, NN | Décision d'arbitrage, accusé de réception du réexamen ou résultat du réexamen |
+| type_destinataire | Code, NN | Type du destinataire : étudiant ou bailleur concerné |
+| ref_destinataire | ID logique, NN | Référence du destinataire ; FK à finaliser avec le modèle d'identité |
+| canal | Code, NN | Canal utilisé : application ZEYNA, e-mail ou SMS |
+| numero_tentative | Entier logique, NN | Numéro de tentative pour ce type de notification et ce canal |
+| contenu | Texte, NN | Contenu transmis au destinataire |
 | date_envoi | DateHeure, NN | Horodatage d'envoi |
 | resultat_transmission | Code, NN | Résultat de transmission |
 | date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
 
-Une ligne représente un destinataire et un canal d'envoi. Les relances ou nouveaux envois doivent conserver leurs propres traces. Les notifications d'un réexamen conservent à la fois la référence de l'arbitrage d'origine et celle du réexamen concerné.
+Une ligne représente une tentative d'envoi pour un destinataire, un type de notification et un canal donné. Unicité : (id_arbitrage, id_demande_reexamen, type_destinataire, ref_destinataire, type_notification, canal, numero_tentative), avec prise en charge de NULL pour les notifications de l'arbitrage initial. Plusieurs canaux et essais techniques restent distincts. Une notification liée à un réexamen doit référencer le même arbitrage que celui auquel appartient la demande de réexamen.
 
 ### 3.5 Dossier contractuel, modèle, projet et signatures
 
@@ -648,9 +685,15 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 44. **Arbitrage ancré sur une composition — DEC-043 à DEC-046 :** chaque arbitrage de groupe référence la proposition exacte concernée et cette proposition doit appartenir au même groupe que l'arbitrage. L'issue arbitrale ne vaut pas confirmation explicite d'un étudiant ou du bailleur et ne lève pas le blocage contractuel lorsque des confirmations restent requises.
 45. **Dissolution ou passage individuel — DEC-041 :** si un seul étudiant reste dans le projet, le groupe est dissous et la demande peut poursuivre le parcours individuel uniquement après confirmation explicite de cet étudiant et du bailleur ; si aucun participant ne reste, le groupe est clôturé sans dossier contractuel commun.
 
+46. **Consultations avant arbitrage — DEC-044 :** chaque tentative de consultation du bailleur ou des étudiants concernés est conservée avec son initiateur ZEYNA, son destinataire, sa date, son canal, son objet et son résultat ; les observations et réponses sont historisées. Plusieurs tentatives peuvent concerner un même destinataire. Aucun délai préalable de consultation n'est fixé tant qu'il reste ouvert dans OPEN-032.
+47. **Autorité et notification de l'arbitrage — DEC-044 à DEC-047 :** le gestionnaire instructeur est distingué du responsable habilité qui valide l'issue et sa motivation. La date de validation et l'échéance de notification sous 24 heures ouvrables sont conservées ; en cas de MaintienEnAttente, la date de réexamen indiquée ne dépasse pas cinq jours ouvrables après la décision. Le calendrier technique reste à définir.
+48. **Délai de contestation et instruction — DEC-048 :** chaque contestation est individuelle, identifie le contestataire et l'arbitrage, conserve le point de départ et la limite de dépôt à trois jours ouvrables, la réception, l'échéance d'accusé de réception à un jour ouvrable et la limite de décision à trois jours ouvrables après réception. Les échéances calculées sont conservées même si le calendrier ouvrable reste paramétrable.
+49. **Indépendance, effets et résultat du réexamen — DEC-048 :** le responsable habilité est distinct du décideur initial lorsque cela est possible. La décision initiale n'est jamais écrasée ; le résultat est DecisionConfirmée, DecisionModifiée ou DecisionAnnulée. Une modification conserve l'issue opérationnelle nouvelle. La portée et la période de suspension ciblée ainsi que le blocage du transfert contractuel sont historisés selon l'effet nécessaire au réexamen. Le réexamen ne modifie pas automatiquement les demandes individuelles.
+50. **Pièces, observations et notifications du réexamen — DEC-047 et DEC-048 :** plusieurs éléments complémentaires peuvent être liés à une contestation. Les notifications sont tracées par arbitrage, réexamen éventuel, destinataire, type, canal et tentative ; le lien composite empêche d'associer une notification au réexamen d'un autre arbitrage.
+
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
-## 5. Éléments non inclus dans MLD-001 v0.6
+## 5. Éléments non inclus dans MLD-001 v0.7
 
 Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
 - gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
@@ -666,7 +709,7 @@ Les omissions sont des reports de périmètre ; elles ne valent pas décision m�
 
 ## 6. Étape suivante
 
-Après revue du MLD-001 v0.6 et validation des attributs du domaine colocation, la prochaine étape sera de compléter les attributs fonctionnels des domaines contractuel et opérationnel qui restent dans le périmètre, puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+Après revue du MLD-001 v0.7 et validation des attributs du domaine arbitrage/réexamen, la prochaine étape sera de compléter les attributs fonctionnels des domaines contractuel et opérationnel qui restent dans le périmètre, puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
 
 ## 7. Références
 
