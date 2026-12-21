@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 1.0  
-**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications et principes de passage vers le processus contractuel validés ; motifs normalisés, réexamen détaillé et modalités contractuelles opérationnelles à préciser  
+**Version :** 1.1  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel et réservation temporaire validés ; motifs normalisés, réexamen détaillé et modalités contractuelles opérationnelles à préciser  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027 et DEC-028
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028 et DEC-029
 
-> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général et les règles métier de délais, relances et notifications. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités opérationnelles du processus contractuel restent à préciser.
+> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général, les règles métier de délais, relances et notifications, le passage vers le processus contractuel et les règles de réservation temporaire. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités opérationnelles du processus contractuel restent à préciser.
 
 ---
 
@@ -185,10 +185,17 @@ Le passage vers la préparation contractuelle suit les règles suivantes :
 4. **Clôture de la demande et transfert.** Lorsque l'étudiant a confirmé son intention, que les vérifications nécessaires sont réalisées, que le logement est toujours disponible et que les deux parties ont confirmé les conditions finales, la demande passe au statut **Clôturée — location préparée**. Ce statut met fin au processus SPEC-LOC-001 et transfère le dossier vers un processus distinct de préparation et de signature du contrat. Il ne signifie pas que le contrat est déjà établi ou signé.
 5. **Établissement et signature du contrat.** Le contrat est établi puis signé par l'étudiant et le bailleur. ZEYNA coordonne les échanges et assure la traçabilité ; son rôle d'intermédiaire ne fait pas automatiquement d'elle une partie signataire.
 
-**Réservation éventuelle**
-- L'acceptation du bailleur ne bloque pas automatiquement le logement.
-- Une réservation temporaire ne peut exister que si l'étudiant et le bailleur la confirment explicitement.
-- Sa durée et ses conditions doivent être définies et enregistrées. Les modalités détaillées, l'expiration et les conséquences sur les candidatures concurrentes restent à arbitrer.
+**Réservation temporaire — DEC-029**
+- L'acceptation du bailleur ne bloque jamais automatiquement le logement. Une réservation temporaire ne commence qu'après confirmation explicite de l'étudiant et du bailleur, enregistrée par ZEYNA.
+- La réservation initiale dure **trois jours ouvrables** à compter de la dernière des deux confirmations enregistrées par ZEYNA.
+- Une seule prolongation de **deux jours ouvrables** est autorisée, à condition que les deux parties l'acceptent explicitement avant l'échéance initiale.
+- Pendant la réservation, le logement est signalé comme « Réservé temporairement » et les nouvelles candidatures sont suspendues. Les candidatures déjà déposées sont conservées et mises en attente, sans suppression ni refus automatique.
+- À l'expiration, sans contrat signé ni prolongation convenue, la réservation prend automatiquement fin. Le logement ne redevient disponible pour de nouvelles candidatures et les dossiers en attente ne reprennent leur traitement qu'après confirmation du bailleur que le logement est toujours disponible.
+- L'étudiant ou le bailleur peut demander l'annulation avant l'échéance par l'intermédiaire de ZEYNA. L'événement est tracé et les personnes concernées sont informées.
+- Aucun frais ni acompte de réservation n'est exigé dans le mécanisme initial. La réservation ne déclenche pas automatiquement le paiement du loyer ou de la caution ; le circuit financier demeure celui de DEC-003.
+- La réservation est gérée séparément du cycle de vie de la demande et ne crée pas un nouveau statut parmi les dix statuts de DEC-026.
+- Les confirmations, dates et heures, échéances, prolongations, annulations, expiration, confirmation de disponibilité et notifications sont historisées.
+- La matérialisation juridique de l'accord et le calcul technique exact des échéances restent à préciser avant implémentation.
 
 **Articulation financière**
 Les paiements sont traités dans les processus financiers distincts et respectent DEC-003 : la caution passe toujours par ZEYNA ; le loyer passe par ZEYNA si une marge est appliquée et directement au bailleur en l'absence de marge. La présente spécification ne fixe pas les échéances ou modalités détaillées de paiement.
@@ -369,9 +376,9 @@ Les points suivants restent ouverts dans le registre transversal :
 | OPEN-026 | Les règles sont définies par DEC-025 : plusieurs demandes d'un étudiant pour des logements différents, une seule demande active par étudiant et logement, candidatures concurrentes possibles pour un logement disponible, sans réservation ni priorité automatique. |
 | OPEN-027 | Les statuts, transitions générales, règles de complément, de retrait, de clôture, d'historisation et le principe de réexamen sont définis par DEC-026. Les motifs normalisés, les critères détaillés de non-recevabilité et les modalités précises du réexamen restent à préciser. |
 | OPEN-028 | Les délais cibles, relances, règles de suspension des décomptes, événements, destinataires et canaux de notification sont définis par DEC-027 ; les paramètres techniques du calendrier et des prestataires restent à préciser. |
-| OPEN-029 | Les principes sont définis par DEC-028 : confirmation explicite de l'étudiant, vérifications finales et disponibilité contrôlées par ZEYNA, accord des deux parties sur les conditions, transfert au processus contractuel et signature par l'étudiant et le bailleur. Restent à préciser les délais, pièces et contrôles finaux, le processus de rédaction/signature, le traitement d'une absence de réponse et les modalités d'une réservation éventuelle. |
+| OPEN-029 | Les principes de passage au contrat sont définis par DEC-028 ; DEC-029 encadre la réservation temporaire : accord explicite des deux parties, durée initiale de trois jours ouvrables, unique prolongation de deux jours ouvrables, suspension des nouvelles candidatures, mise en attente des dossiers déjà déposés, expiration ou annulation tracée, confirmation du bailleur avant remise en disponibilité et absence de frais de réservation. Restent à préciser la matérialisation juridique de l'accord, les délais de confirmation de l'étudiant, les pièces et contrôles finaux, ainsi que les modalités de rédaction et de signature du contrat. |
 
-Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les modalités du processus contractuel et de réservation éventuelle restent à préciser après les principes validés par DEC-028. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts actifs et terminaux sont définis par DEC-026. Les critères précis de réexamen et le traitement opérationnel des demandes concurrentes lorsque le logement devient indisponible restent à détailler dans OPEN-027 et OPEN-028 ; une éventuelle réservation après acceptation reste liée à OPEN-029.
+Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les modalités de rédaction et de signature du contrat restent à préciser après les principes validés par DEC-028 ; les règles métier de réservation temporaire sont définies par DEC-029, sous réserve de la validation de leur matérialisation juridique. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts actifs et terminaux sont définis par DEC-026. Les critères précis de réexamen et le traitement opérationnel des demandes concurrentes lorsque le logement devient indisponible restent à détailler dans OPEN-027 et OPEN-028 ; une éventuelle réservation après acceptation reste liée à OPEN-029.
 
 ## 8. Critères de validation complète
 
@@ -382,13 +389,13 @@ La spécification pourra être proposée à validation complète lorsque :
 - les responsabilités de ZEYNA dans le contrôle de recevabilité et du bailleur dans la décision finale seront appliquées conformément à `DEC-024` ;
 - les statuts, transitions et principes d'historisation définis par DEC-026 seront implémentés ;
 - les délais, relances et notifications seront appliqués conformément à DEC-027 ; les modalités techniques de calendrier et d'envoi seront précisées avant implémentation ;
-- le passage de la demande acceptée au processus contractuel sera appliqué conformément à DEC-028 ; les modalités détaillées de rédaction, de signature et de réservation éventuelle seront spécifiées ;
+- le passage de la demande acceptée au processus contractuel sera appliqué conformément à DEC-028 ; les modalités détaillées de rédaction et de signature seront spécifiées ; la réservation temporaire sera appliquée conformément à DEC-029 ;
 - les liens avec le processus de visite et les processus financiers seront cohérents ;
 - les points ouverts seront arbitrés ou explicitement reportés.
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027 et DEC-028.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028 et DEC-029.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
