@@ -1290,3 +1290,23 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Un sous-ensemble de données V1.0 doit être identifié et validé avant la conception physique et l'exposition des API.
   - Tout élargissement du MVP exige une décision explicite et la mise à jour de PER-MVP-001.
 - **Points restant à préciser :** Les champs exacts des formulaires, les délais opérationnels de traitement des visites, les règles détaillées d'annulation et d'indisponibilité, les notifications et leur conservation, ainsi que les prérequis juridiques et de protection des données applicables à la mise en production restent à formaliser avant le développement ou l'activation des fonctions concernées.
+
+
+## DEC-050 — Effets de la suspension d'un compte bailleur sur l'accès et les annonces
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le parcours Figma prévoit la suspension d'un compte bailleur, mais ne définit pas les effets de cette suspension sur l'accès à l'espace bailleur et sur les annonces déjà publiées. Le point est suivi dans OPEN-004.
+- **Décision :**
+  - Lorsqu'un compte bailleur est suspendu, le bailleur perd l'accès à son espace et ne peut plus effectuer de nouvelles opérations depuis ce compte tant que la suspension est active.
+  - La suspension du compte n'entraîne **pas le retrait automatique de toutes les annonces** associées à ce bailleur.
+  - ZEYNA examine les annonces concernées individuellement, selon les critères de DEC-016.
+  - Toute annonce devenue inexacte, indisponible ou présentant un risque sérieux relatif à la sécurité, à une fraude ou au droit de proposer le logement est retirée immédiatement du catalogue.
+  - Une annonce ne présentant pas ces motifs de retrait n'est pas retirée du seul fait de la suspension du compte ; son maintien dans le catalogue reste soumis aux contrôles et à la décision de ZEYNA conformément à DEC-016.
+- **Conséquences :**
+  - Le système doit empêcher l'authentification opérationnelle ou l'accès à l'espace bailleur tant que le compte est suspendu et bloquer les nouvelles opérations du bailleur.
+  - La suspension du compte et l'évaluation de chaque annonce sont deux opérations distinctes et historisées.
+  - Le back-office doit permettre à ZEYNA d'identifier les annonces associées au bailleur suspendu et de consigner, pour chacune, le résultat de son examen ainsi que toute décision de maintien ou de retrait.
+  - Aucun retrait collectif ou automatique de toutes les annonces ne doit être déclenché uniquement par le changement d'état du compte.
+- **Points restant à préciser dans OPEN-004 :** Les motifs normalisés de suspension, les rôles ZEYNA habilités à décider et à lever une suspension, les notifications et informations communiquées au bailleur, les modalités et conditions de réactivation, ainsi que le parcours d'une demande bailleur refusée restent à définir.
