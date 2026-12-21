@@ -1,18 +1,18 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.5 — complétion du domaine étudiants, demandes et suivi des délais  
+**Version :** 0.6 — complétion des groupes de colocation, participants et reconfirmations  
 **Date :** 21 décembre 2026  
 **Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
-**Référence conceptuelle :** [MCD-001 v0.7](./mcd-initial.md)
+**Référence conceptuelle :** [MCD-001 v0.8](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
 
-Ce document traduit le MCD-001 v0.7 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
+Ce document traduit le MCD-001 v0.8 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
-Les attributs fonctionnels du domaine immobilier/annonces et du dépôt des demandes étudiantes ont été complétés à partir des spécifications applicables. Les attributs et structures des autres domaines, notamment les justificatifs étudiants, les visites, les réservations et la location après signature, seront ajoutés progressivement. Les associations et règles encore en attente de décision restent inscrites dans OPEN-024, OPEN-031 et OPEN-032 ; elles ne sont pas ajoutées comme contraintes au présent MLD.
+Les attributs fonctionnels du domaine immobilier/annonces, des demandes étudiantes et du suivi des groupes de colocation ont été complétés à partir des décisions et spécifications applicables. Les attributs et structures des autres domaines, notamment les justificatifs étudiants, les visites, les réservations et la location après signature, seront ajoutés progressivement. Les associations et règles encore en attente de décision restent inscrites dans OPEN-024, OPEN-031 et OPEN-032 ; elles ne sont pas ajoutées comme contraintes au présent MLD.
 
 ## 2. Conventions
 
@@ -355,9 +355,12 @@ Une ligne représente une tentative pour un destinataire et un canal. Au moins l
 |---|---|---|
 | id_groupe | PK, NN | Identifiant du groupe |
 | id_logement | FK → LOGEMENT.id_logement, NN | Logement unique concerné par le groupe |
+| statut_groupe | Code, NN | État du projet collectif : EnConstitution, Actif, ReconfirmationEnCours, ArbitrageRequis, MaintenuEnAttente, Cloture ou DissousVersParcoursIndividuel |
 | date_creation | DateHeure, NN | Date de constitution du groupe |
+| date_fin | DateHeure, NULL | Date de clôture ou de dissolution du projet collectif |
+| motif_fin | Texte, NULL | Motif de clôture ou de dissolution, sans modifier le statut des demandes individuelles |
 
-Aucune unicité n'est placée sur id_logement : le nombre de groupes pouvant coexister pour un même logement n'est pas plafonné par DEC-040. Le traitement de plusieurs groupes concurrents sur le même logement reste à préciser.
+Aucune unicité n'est placée sur id_logement : le nombre de groupes pouvant coexister pour un même logement n'est pas plafonné par DEC-040. Le traitement de plusieurs groupes concurrents sur le même logement reste à préciser dans OPEN-031. Un groupe n'est créé qu'à partir de demandes individuelles concernant le même logement et après confirmation explicite de la volonté de participer de chaque étudiant concerné.
 
 **PARTICIPANT_GROUPE_CANDIDATURE**
 
@@ -365,13 +368,15 @@ Aucune unicité n'est placée sur id_logement : le nombre de groupes pouvant coe
 |---|---|---|
 | id_participation | PK, NN | Identifiant de la participation historique |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NN | Groupe concerné |
-| id_demande | FK → DEMANDE_LOCATION.id_demande, NN, UQ | Demande individuelle du participant |
-| statut_participation | Code, NN | État de la participation (valeurs à normaliser) |
-| date_entree | DateHeure, NN | Début de participation |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NN, UQ | Demande individuelle du participant ; une demande ne peut appartenir qu'à un seul groupe |
+| statut_participation | Code, NN | État de la participation : Active, Refusee, Retiree ou Terminee, selon l'événement effectivement intervenu |
+| date_confirmation_volonte | DateHeure, NN | Horodatage de la confirmation explicite par l'étudiant de son souhait de participer au groupe (DEC-040) |
+| canal_confirmation | Code, NN | Canal par lequel cette volonté explicite a été recueillie |
+| date_entree | DateHeure, NN | Date d'effet de l'entrée dans le groupe |
 | date_sortie | DateHeure, NULL | Fin de participation, le cas échéant |
-| motif_sortie | Texte, NULL | Motif du retrait/refus ou de la fin de participation |
+| motif_sortie | Texte, NULL | Motif du refus, du retrait ou de la fin de participation |
 
-L'unicité de id_demande traduit la règle DEC-040 : une demande individuelle appartient à zéro ou un groupe. Le groupe actif doit compter au moins deux étudiants participants ; ce contrôle porte sur les participants actifs et doit être fait au niveau métier/transactionnel.
+Clés candidates : unicité de id_demande et de (id_groupe, id_demande). La seconde permet de garantir l'appartenance d'un membre à la fois au groupe indiqué et à sa demande. Une participation terminée n'est pas supprimée ; un refus ou un retrait met fin à la participation active sans effacer la demande ni son historique (DEC-041). Une participation ne devient active qu'après confirmation explicite de l'étudiant. Les demandes membres doivent concerner le même logement que le groupe et appartenir à des étudiants distincts.
 
 **PROPOSITION_COMPOSITION_GROUPE**
 
@@ -379,39 +384,45 @@ L'unicité de id_demande traduit la règle DEC-040 : une demande individuelle ap
 |---|---|---|
 | id_proposition | PK, NN | Identifiant de la proposition de composition |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NN | Groupe concerné |
-| date_proposition | DateHeure, NN | Date de création de la proposition |
+| numero_proposition | Entier logique, NN | Numéro séquentiel de la proposition au sein du groupe |
+| date_proposition | DateHeure, NN | Date de création de la photographie de composition |
+| motif_modification | Texte, NN | Événement ou motif ayant conduit à proposer cette composition |
+| statut_proposition | Code, NN | État : EnAttenteConfirmations, Confirmee, NonConfirmee, AArbitrer, Remplacee ou Cloturee |
+| date_confirmation_globale | DateHeure, NULL | Date à laquelle toutes les confirmations explicites requises ont été recueillies |
 | type_auteur | Code, NN | Type de l'auteur de la proposition |
 | ref_auteur | ID logique, NN | Référence de l'auteur ; FK à définir avec le modèle d'identité |
 
-Contrainte : unicité de (id_groupe, id_proposition), clé candidate utilisée pour vérifier qu'une proposition retenue appartient bien au groupe du dossier.
-
-Cette table conserve une photographie stable de chaque composition soumise à confirmation ; une proposition antérieure ne doit pas être réécrite lorsque le groupe évolue.
+Contraintes : unicité de (id_groupe, id_proposition), clé candidate utilisée pour vérifier l'appartenance de la proposition au groupe ; unicité de (id_groupe, numero_proposition). Chaque modification crée une nouvelle proposition. Une proposition antérieure est immuable et reste consultable même lorsqu'elle est remplacée, refusée, arbitrée ou clôturée.
 
 **PROPOSITION_COMPOSITION_MEMBRE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_proposition | PK, FK → PROPOSITION_COMPOSITION_GROUPE.id_proposition, NN | Proposition concernée |
-| id_demande | PK, FK → DEMANDE_LOCATION.id_demande, NN | Demande individuelle incluse dans la composition proposée |
+| id_groupe | FK composite (id_groupe, id_proposition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NN ; FK composite (id_groupe, id_demande) → PARTICIPANT_GROUPE_CANDIDATURE(id_groupe, id_demande), NN | Garantit que le membre et la proposition appartiennent au même groupe |
+| id_proposition | PK composite avec id_demande, NN | Proposition concernée |
+| id_demande | PK composite avec id_proposition, FK composite via id_groupe vers PARTICIPANT_GROUPE_CANDIDATURE, NN | Demande individuelle incluse dans cette photographie de composition |
 
-La clé primaire composée (id_proposition, id_demande) empêche de dupliquer un même étudiant/dossier dans une même photographie de composition. Une même demande peut apparaître dans plusieurs propositions historiques successives.
+La clé primaire composée (id_proposition, id_demande) empêche de dupliquer une demande dans une même proposition. Une demande peut apparaître dans plusieurs propositions historiques successives. Chaque membre proposé doit déjà être un participant du groupe ; une nouvelle composition ne réécrit ni les anciennes propositions ni les demandes individuelles.
 
 **RECONFIRMATION_COMPOSITION_GROUPE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
 | id_reconfirmation | PK, NN | Identifiant de l'événement individuel |
-| id_proposition | FK → PROPOSITION_COMPOSITION_GROUPE.id_proposition, NN | Composition précise soumise à confirmation |
-| type_destinataire | Code, NN | Étudiant ou bailleur |
+| id_groupe | FK composite (id_groupe, id_proposition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NN | Groupe auquel appartient la proposition soumise à confirmation |
+| id_proposition | FK composite avec id_groupe, NN | Composition précise soumise à confirmation |
+| type_destinataire | Code, NN | Type du destinataire : étudiant ou bailleur |
 | ref_destinataire | ID logique, NN | Référence du destinataire ; FK à définir avec le modèle d'identité |
-| date_notification | DateHeure, NN | Envoi initial |
-| date_limite_initiale | DateHeure, NN | Échéance de la première période de 48 heures |
-| date_relance | DateHeure, NULL | Horodatage de la relance éventuelle |
-| date_limite_seconde | DateHeure, NULL | Échéance de la seconde période de 48 heures |
-| reponse | Code, NULL | Réponse explicite reçue |
-| date_reponse | DateHeure, NULL | Date/heure de la réponse |
+| etat_suivi | Code, NN | État de suivi : EnAttentePremierePeriode, RelanceAEffectuer, EnAttenteSecondePeriode, SansReponseApresSecondeEcheance, Confirmee, Refusee, ArbitrageEnCours ou Cloturee |
+| date_notification | DateHeure, NN | Horodatage de référence de l'envoi initial qui déclenche le premier délai |
+| date_limite_initiale | DateHeure, NN | Échéance de la première période de 48 heures à compter de date_notification |
+| date_relance | DateHeure, NULL | Horodatage de l'unique relance après expiration du premier délai |
+| date_limite_seconde | DateHeure, NULL | Échéance de la seconde période de 48 heures à compter de date_relance |
+| reponse | Code, NULL | Réponse explicite : AccordExplicite ou RefusExplicite ; NULL en l'absence de réponse |
+| commentaire_reponse | Texte, NULL | Commentaire facultatif associé à la réponse explicite |
+| date_reponse | DateHeure, NULL | Date/heure de réception de la réponse explicite |
 
-Chaque destinataire dispose de son propre événement et de ses échéances (DEC-042 et DEC-043). Unicité : (id_proposition, type_destinataire, ref_destinataire), soit un événement par destinataire et par proposition. La trace des différents canaux et essais figure dans la table de notifications ci-dessous. Le destinataire polymorphe sera raccordé au modèle de parties/comptes lorsque celui-ci sera arrêté. Les envois initiaux et relances par canal, leurs contenus et leurs résultats de transmission sont détaillés dans NOTIFICATION_RECONFIRMATION_COMPOSITION.
+Unicité : (id_proposition, type_destinataire, ref_destinataire), soit un événement par destinataire et par proposition. Une proposition modifiée doit être confirmée individuellement par le bailleur et par chacun des étudiants qu'elle inclut. Les références de destinataires restent polymorphes tant que le modèle commun d'identité n'est pas arrêté. Le silence ne vaut ni accord ni refus et n'entraîne aucune modification automatique d'une demande ou d'une participation individuelle. Une absence de réponse après la seconde échéance passe à l'état SansReponseApresSecondeEcheance et rend l'arbitrage explicite nécessaire (DEC-043).
 
 **NOTIFICATION_RECONFIRMATION_COMPOSITION**
 
@@ -419,14 +430,15 @@ Chaque destinataire dispose de son propre événement et de ses échéances (DEC
 |---|---|---|
 | id_notification_reconfirmation | PK, NN | Identifiant de la tentative de notification |
 | id_reconfirmation | FK → RECONFIRMATION_COMPOSITION_GROUPE.id_reconfirmation, NN | Événement individuel concerné |
-| type_envoi | Code, NN | Notification initiale ou relance |
+| type_envoi | Code, NN | Notification initiale ou relance unique |
 | canal | Code, NN | Canal utilisé : application, e-mail ou SMS, selon les règles applicables |
+| numero_tentative | Entier logique, NN | Numéro de tentative sur ce canal pour ce type d'envoi |
 | contenu | Texte, NN | Contenu communiqué au destinataire |
 | date_envoi | DateHeure, NN | Horodatage de cet envoi ou de cette nouvelle tentative |
 | resultat_transmission | Code, NN | Résultat de transmission |
 | date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
 
-Une ligne représente un envoi sur un canal donné. Les tentatives et canaux différents sont conservés séparément ; la date de notification initiale et la date de relance de l'événement de reconfirmation correspondent aux jalons qui déclenchent les échéances DEC-042/043. Le traitement d'un échec de transmission et son effet éventuel sur le décompte des délais restent soumis à OPEN-032.
+Une ligne représente une tentative d'envoi sur un canal donné. L'unicité de (id_reconfirmation, type_envoi, canal, numero_tentative) permet de conserver les nouveaux essais techniques sans créer une seconde relance métier. Les horodatages de référence de l'événement de reconfirmation déclenchent les délais ; les canaux, contenus, tentatives et résultats restent détaillés ici. Le traitement d'un échec de transmission et son effet éventuel sur le décompte des délais restent soumis à OPEN-032.
 
 ### 3.4 Arbitrage, consultations, notifications et réexamen
 
@@ -436,6 +448,7 @@ Une ligne représente un envoi sur un canal donné. Les tentatives et canaux dif
 |---|---|---|
 | id_arbitrage | PK, NN | Identifiant de l'arbitrage |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NN | Groupe arbitré |
+| id_proposition | FK composite (id_groupe, id_proposition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NN | Proposition exacte sur laquelle porte l'arbitrage |
 | issue | Code, NN | MaintienEnAttente, NouvelleCompositionProposée ou ClôtureGroupe |
 | motif_decision | Texte, NN | Motivation |
 | date_decision | DateHeure, NN | Date de validation |
@@ -626,9 +639,18 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 36. **Notifications — DEC-002 et DEC-027 :** les notifications sont tracées par destinataire, canal, contenu, date, résultat et lecture disponible ; les tentatives multiples restent distinctes et aucun canal direct étudiant–bailleur n'est créé.
 37. **Cohérence des notifications de demande — DEC-027 :** lorsqu'une notification référence une transition ou une échéance, cette référence doit appartenir à la même demande ; les clés étrangères composites imposent cette cohérence. Toute notification est rattachée à une transition ou à une échéance au moins.
 
+38. **État et terminaison du groupe — DEC-040 et DEC-041 :** le groupe conserve son état courant, sa date de fin et son motif de clôture ou de dissolution. Une clôture ou dissolution du collectif n'efface ni ne modifie automatiquement les demandes individuelles.
+39. **Participation confirmée — DEC-040 et DEC-041 :** chaque participation active repose sur une confirmation explicite de l'étudiant et conserve sa date, son canal, son entrée et, le cas échéant, sa sortie et son motif. Une demande appartient à zéro ou un groupe ; les demandes membres concernent le même logement et des étudiants distincts. Les participations terminées restent historisées.
+40. **Composition proposée — DEC-041 à DEC-043 :** chaque proposition est numérotée dans son groupe, immuable et composée de demandes appartenant déjà aux participations de ce même groupe. Une proposition de colocation comporte au moins deux étudiants distincts ; les membres doivent concerner le logement du groupe. La proposition n'est retenue qu'après confirmation explicite du bailleur et de chacun des étudiants concernés.
+41. **Reconfirmation individuelle — DEC-041 à DEC-043 :** une seule reconfirmation existe par destinataire et par proposition. Les réponses sont explicitement positives ou négatives ; une absence de réponse reste distincte d'un refus et ne modifie pas automatiquement le statut d'une demande ou d'une participation.
+42. **Délais de reconfirmation — DEC-042 et DEC-043 :** la première échéance est calculée à 48 heures de l'envoi initial ; une seule relance métier intervient après expiration du premier délai ; la seconde échéance est calculée à 48 heures de l'envoi de cette relance. Après expiration de la seconde période sans réponse, le transfert reste bloqué et un arbitrage explicite est requis. La cohérence des dates et des états doit être assurée par le service métier et les transactions.
+43. **Tentatives de notification de reconfirmation — DEC-042 et DEC-043 :** chaque notification et chaque relance sont conservées par destinataire, type d'envoi, canal et numéro de tentative, avec contenu, horodatage, résultat de transmission et lecture disponible. Plusieurs essais techniques ne constituent pas plusieurs relances métier.
+44. **Arbitrage ancré sur une composition — DEC-043 à DEC-046 :** chaque arbitrage de groupe référence la proposition exacte concernée et cette proposition doit appartenir au même groupe que l'arbitrage. L'issue arbitrale ne vaut pas confirmation explicite d'un étudiant ou du bailleur et ne lève pas le blocage contractuel lorsque des confirmations restent requises.
+45. **Dissolution ou passage individuel — DEC-041 :** si un seul étudiant reste dans le projet, le groupe est dissous et la demande peut poursuivre le parcours individuel uniquement après confirmation explicite de cet étudiant et du bailleur ; si aucun participant ne reste, le groupe est clôturé sans dossier contractuel commun.
+
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
-## 5. Éléments non inclus dans MLD-001 v0.5
+## 5. Éléments non inclus dans MLD-001 v0.6
 
 Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
 - gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
@@ -644,11 +666,11 @@ Les omissions sont des reports de périmètre ; elles ne valent pas décision m�
 
 ## 6. Étape suivante
 
-Après revue du MLD-001 v0.5 et validation des attributs du domaine étudiants/demandes, la prochaine étape sera de compléter les attributs fonctionnels manquants puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+Après revue du MLD-001 v0.6 et validation des attributs du domaine colocation, la prochaine étape sera de compléter les attributs fonctionnels des domaines contractuel et opérationnel qui restent dans le périmètre, puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
 
 ## 7. Références
 
-- [MCD-001 v0.7](./mcd-initial.md)
+- [MCD-001 v0.8](./mcd-initial.md)
 - [Modèle métier initial](./modele-metier-initial.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
 - [Journal des décisions](../01-cadrage/decision-log.md)
