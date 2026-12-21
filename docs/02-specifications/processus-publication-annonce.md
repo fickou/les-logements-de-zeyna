@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.8  
-**Statut :** Spécification métier validée — les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
+**Version :** 0.9  
+**Statut :** Spécification métier validée — unicité de publication par logement ajoutée par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016 et DEC-017
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017 et DEC-036
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
@@ -47,6 +47,7 @@ Avant de créer une annonce :
 2. L'annonce doit être créée dans l'espace associé au compte bailleur concerné.
 3. Le bailleur doit pouvoir enregistrer son travail sans être obligé de soumettre immédiatement l'annonce.
 4. La publication publique reste impossible tant que les contrôles ZEYNA ne sont pas terminés et validés.
+5. Pour un même logement, une seule annonce au maximum peut être publiée à un instant donné conformément à DEC-036.
 
 Le principe de vérification est fixé par **DEC-011** : avant toute publication, ZEYNA doit établir que le bailleur est propriétaire, titulaire d'un droit dont la portée permet la mise en location ou représentant disposant d'un mandat écrit et vérifiable. Les pièces exactes et les modalités de contrôle restent à confirmer juridiquement dans OPEN-016.
 
@@ -262,6 +263,14 @@ Lorsque tous les contrôles sont validés, ZEYNA dispose des issues représenté
 
 La décision, son auteur, sa date et les informations communiquées au bailleur doivent être conservés dans l'historique du dossier.
 
+### Règle d'unicité de publication par logement — DEC-036
+
+Un même logement peut faire l'objet de plusieurs annonces successives, chacune avec son propre identifiant et son propre historique. Toutefois, une seule annonce au maximum pour ce logement peut être à l'état « Publiée » et visible dans le catalogue public à un instant donné.
+
+Avant la publication d'une nouvelle annonce pour ce logement, toute annonce précédemment publiée doit avoir cessé d'être publiée et être retirée du catalogue public. Le système doit garantir cette règle même si plusieurs validations sont déclenchées en parallèle.
+
+Cette règle n'interdit pas l'existence de brouillons, d'annonces en vérification ou d'annonces à corriger pour le même logement. Elle ne transforme pas non plus une modification en nouvelle annonce : conformément à DEC-016, une modification d'une annonce publiée crée une version candidate sous le même identifiant. Une nouvelle offre distincte après clôture suit DEC-015 et utilise un nouvel identifiant avec une validation complète.
+
 ### Étape 6 — Confirmation et publication
 
 Avant la publication, un écran de confirmation présente les prix destinés aux étudiants ainsi que le principe d'encaissement du loyer et de la caution. L'agent ZEYNA confirme que les prix sont corrects avant de déclencher la publication.
@@ -279,7 +288,7 @@ Après confirmation :
 3. Le bailleur est informé de sa publication.
 4. L'historique conserve la décision et la date de publication.
 
-**Résultat attendu :** une annonce n'est visible dans le catalogue public qu'après confirmation de publication par ZEYNA.
+**Résultat attendu :** une annonce n'est visible dans le catalogue public qu'après confirmation de publication par ZEYNA, et l'invariant d'une seule annonce publiée au maximum par logement est respecté (DEC-036).
 
 ### Engagements de délai et escalade — DEC-012
 
