@@ -3,7 +3,7 @@
 **Référence :** PROP-ARB-MVP-001  
 **Version :** 1.0  
 **Date :** 21 décembre 2026  
-**Statut :** Document de travail — OPEN-004 partiellement arbitré par DEC-050 ; les autres propositions restent non approuvées  
+**Statut :** Document de travail — OPEN-004 partiellement arbitré par DEC-050 et DEC-051 ; les autres propositions restent non approuvées  
 **Périmètre :** PER-MVP-001 / DEC-049
 
 > Ce document prépare les arbitrages nécessaires à la stabilisation des cycles de vie des comptes bailleurs et des demandes de visite. Il formule des recommandations à partir de la maquette Figma, de l'analyse fonctionnelle et des spécifications existantes. Une recommandation ne devient une règle applicable qu'après validation explicite et inscription dans `decision-log.md`.
@@ -40,8 +40,8 @@ Cette distinction évite de confondre le refus d'une candidature avec la suspens
 
 **À arbitrer :**
 - Le statut « En attente d'information » doit-il être un véritable état ou un indicateur de dossier incomplet pendant l'examen ?
-- Une nouvelle demande est-elle autorisée après refus ? Recommandation : oui, sous réserve de nouvelles informations ou d'une situation corrigée ; elle doit créer une nouvelle demande historisée, sans réactiver l'ancienne.
-- Une procédure de réexamen du refus est-elle nécessaire ? Aucun délai ni droit de recours n'est actuellement défini ; ne pas en inventer dans l'interface.
+- **Décidé — DEC-051 :** le candidat peut déposer une nouvelle demande après un refus lorsqu'il apporte des informations complémentaires ou que sa situation a évolué. La nouvelle demande reçoit un nouvel identifiant ; la demande initiale et son refus restent conservés. La nouvelle instruction ne constitue ni un réexamen de l'ancienne décision ni une acceptation automatique.
+- Une procédure de réexamen distincte de la nouvelle demande est-elle nécessaire ? Elle n'est pas décidée ; aucun délai ni droit de recours ne doit être inventé dans l'interface.
 
 **Règles recommandées pour un refus :**
 - décision prise par un membre ZEYNA habilité ;
@@ -69,16 +69,16 @@ Cette distinction évite de confondre le refus d'une candidature avec la suspens
 - motifs normalisés, rôle habilité et procédure de décision ;
 - notification du bailleur et informations communicables ;
 - conditions et habilitations de réactivation ;
-- parcours après refus d'une demande, éventuel réexamen et possibilité de nouvelle demande.
+- éventuel réexamen de la décision initiale et modalités pratiques des demandes successives.
 
 ### 2.4 Validations nécessaires pour OPEN-004
 
 1. Confirmer la séparation entre demande de validation et compte bailleur.
-2. Confirmer si une nouvelle demande est permise après un refus.
-3. Confirmer si un réexamen du refus existe et, le cas échéant, ses conditions.
+2. **Décidé — DEC-051 :** une nouvelle demande est permise après refus si la situation a évolué ou si des informations complémentaires sont apportées ; elle reçoit un nouvel identifiant et l'ancien dossier est conservé.
+3. Déterminer si un réexamen distinct de la décision initiale est nécessaire et, le cas échéant, ses conditions.
 4. **Décidé — DEC-050 :** la suspension bloque l'accès et les nouvelles opérations du compte.
 5. **Décidé — DEC-050 :** les annonces sont examinées individuellement ; aucun retrait automatique global n'est appliqué, et les critères de retrait immédiat de DEC-016 restent obligatoires.
-6. Déterminer les rôles habilités, les motifs normalisés, les notifications, les conditions de réactivation et le parcours après refus.
+6. Déterminer les rôles habilités, les motifs normalisés, les notifications, les conditions de réactivation et les éventuelles modalités de réexamen de la décision initiale.
 
 ## 3. Refus d'une demande de visite — VIS-OPEN-03
 
@@ -160,7 +160,7 @@ Après validation des propositions :
 - les délais deviendront des règles de gestion et d'échéance, sans créer artificiellement un état métier pour chaque relance ;
 - les décisions validées seront ajoutées au journal des décisions avec leurs références `DEC-NNN`.
 
-Aucune transition ne sera rendue normative dans les diagrammes tant que l'arbitrage correspondant n'aura pas été approuvé.
+Les règles acceptées sont reflétées dans les diagrammes et reliées à leur DEC. Les autres propositions ne deviennent pas normatives tant que leur arbitrage correspondant n'a pas été approuvé.
 
 ## 7. Références
 
