@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 0.4  
+**Version :** 0.5  
 **Date :** 21 décembre 2026  
-**Statut :** Regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen  
+**Statut :** Colocation et pluralité de locataires signataires (DEC-039), regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen  
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -103,7 +103,8 @@ La démarche est la suivante :
 
 | Concept candidat | Responsabilité métier | Distinction importante |
 |---|---|---|
-| Location | Suivi opérationnel de l'occupation après conclusion du bail. | À distinguer du dossier de candidature et du contrat signé. |
+| Location | Suivi opérationnel de l'occupation après conclusion du bail. | Une location concerne un seul logement et peut réunir un ou plusieurs étudiants locataires, notamment en colocation (DEC-039). À distinguer du dossier de candidature et du contrat signé. |
+| ParticipantLocation (association candidate) | Rattache un profil étudiant à une Location en qualité de locataire. | Chaque colocataire conserve son identité et son compte propres ; l'association permet de tracer individuellement sa participation à la location. |
 | EcheanceLoyer | Montant attendu pour une période de location. | Une échéance peut être réglée en plusieurs paiements. |
 | Paiement | Opération financière déclarée, reçue ou constatée. | Le circuit dépend notamment de la présence d'une marge ZEYNA (DEC-003). |
 | RecuPaiement | Preuve ou reçu lié à un paiement. | Le reçu ne doit pas être confondu avec le paiement. |
@@ -156,14 +157,17 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | Demande de location — demande de visite | Une demande de location peut référencer 0..1 demande de visite d'origine ; une visite peut être liée à 0..N demandes de location. | Lien facultatif uniquement ; aucune visite préalable n'est requise. La cardinalité exacte reste à arbitrer. |
 | Demande de location — historique de statut | Une demande possède 1..N événements de statut ; chaque événement appartient à 1 demande. | Historique append-only et réexamen tracé. |
 | Demande de location — réservation temporaire | Une demande peut donner lieu à 0..N réservations successives ; chaque réservation est déclenchée dans le contexte d'une demande/location. | À préciser si la réservation est rattachée plutôt au logement, à la candidature ou aux deux. |
-| Demande de location — dossier contractuel | Une demande produit 0..1 dossier contractuel ; chaque dossier découle de 1 demande. | Proposition de départ ; les redémarrages ou dossiers multiples restent à traiter. |
+| Demande de location — dossier contractuel | Une demande produit 0..1 dossier contractuel dans l'hypothèse de base ; chaque dossier découle d'une demande initiale. | Le regroupement éventuel de plusieurs demandes individuelles de colocataires dans un seul dossier/contrat n'est pas décidé (OPEN-032). |
 | Dossier contractuel — versions du projet | Un dossier possède 0..N versions de projet ; chaque version appartient à 1 dossier. | Les corrections créent une nouvelle version. |
 | Version projet — version du modèle | Une version de projet utilise exactement 1 version du modèle ; une version de modèle peut générer 0..N projets. | Référence précise obligatoire pour l'audit. |
 | Dossier contractuel — contrat signé | Un dossier produit 0..1 contrat signé ; un contrat appartient à 1 dossier. | Les avenants, renouvellements et contrats successifs restent à définir. |
-| Contrat signé — signatures | Un contrat possède au moins les signatures des deux parties ; chaque signature se rapporte à 1 contrat et à 1 signataire. | Les représentants et co-bailleurs peuvent modifier le nombre de signataires. |
+| Contrat signé — signatures | Un contrat comporte la signature du bailleur et celle d'au moins un locataire ; il peut comporter les signatures de plusieurs locataires co-signataires. Chaque signature se rapporte à 1 contrat et à 1 signataire identifié. | DEC-039 autorise plusieurs étudiants locataires à signer le même contrat. Les pouvoirs de représentation et le nombre éventuel de co-bailleurs restent à traiter séparément. |
 | DossierDocumentaire — justificatifs | Un dossier documentaire reçoit 0..N justificatifs ; chaque justificatif appartient à 1 contexte de collecte. | Le contexte peut être activation bailleur, annonce ou contrat ; ne pas réutiliser librement un fichier entre finalités. |
 | Justificatif — vérifications | Un justificatif possède 0..N vérifications ; chaque vérification concerne 1 version de justificatif. | Les contrôles successifs et remplacements sont traçables. |
-| Demande de location — location | Une demande aboutit à 0..1 location ; une location provient de 1 demande initiale. | À confirmer pour les renouvellements et changements de titulaire. |
+| Demande de location — location | Une demande aboutit à 0..1 location ; une location provient de 1 demande initiale dans l'hypothèse de base. | Le lien entre plusieurs demandes de colocataires et un même dossier contractuel/location reste à définir (OPEN-032). |
+| Logement — location | Un logement peut être concerné par 0..N locations successives ; chaque Location concerne exactement 1 logement. | Une même Location peut réunir plusieurs étudiants locataires en colocation (DEC-039) ; la gestion de deux locations actives simultanées sur une même unité reste à examiner si nécessaire. |
+| Location — participants locataires | Une Location possède 1..N ParticipantLocation ; chaque ParticipantLocation est rattaché à exactement 1 Location. | Un participant représente un locataire individuel ; une location individuelle comporte un participant et une colocation plusieurs. |
+| Profil étudiant — participation à une location | Un profil étudiant peut participer à 0..N locations au fil du temps ; chaque ParticipantLocation est lié à exactement 1 profil étudiant. | Relation portée par l'association ParticipantLocation pour conserver l'identité individuelle de chaque colocataire. |
 | Location — contrats | Une location peut référencer 1..N contrats ou avenants ; chaque contrat se rapporte à 1 location. | Proposition à préciser selon la gestion des renouvellements et avenants. |
 | Location — échéances de loyer | Une location produit 0..N échéances ; chaque échéance appartient à 1 location. | Le calendrier dépend du contrat et de la prise d'effet. |
 | Échéance — paiement | Relation N..N via AffectationPaiement. | Permet paiement partiel d'une échéance ou paiement groupé de plusieurs échéances. |
@@ -186,13 +190,13 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 7. Le lien entre demande de visite et demande de location est-il un simple rattachement facultatif à une visite de référence ou une relation plus large ?
 8. Une demande de location produit-elle toujours un seul dossier contractuel, y compris après interruption et reprise ?
 9. Les renouvellements et avenants sont-ils des contrats distincts dans une même location ?
-10. Combien de cautions et de locataires peuvent être associés à un même contrat/location ?
+10. **Résolu sur le principe — DEC-039 :** une Location peut réunir un ou plusieurs étudiants locataires et le même ContratBail peut être signé par plusieurs colocataires. Restent à préciser le regroupement des demandes, la répartition financière, les obligations de chacun et les changements de colocataires (OPEN-032).
 11. Les paiements partiels et groupés doivent-ils être permis dès la première version ?
 12. Une réclamation doit-elle obligatoirement être liée à une visite ou une location, ou un ticket général doit-il aussi exister ?
 
 ## 7. État et prochaine étape
 
-- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037) et regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038).
+- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038) et colocation avec plusieurs locataires signataires d'un même contrat (DEC-039).
 - **En cours de validation :** relations, cardinalités, optionalités et règles d'unicité (OPEN-031).
 - **Non commencé :** MCD validé, MLD, MPD, tables physiques, clés et types techniques.
 
