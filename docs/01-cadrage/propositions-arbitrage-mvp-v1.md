@@ -3,7 +3,7 @@
 **Référence :** PROP-ARB-MVP-001  
 **Version :** 1.0  
 **Date :** 21 décembre 2026  
-**Statut :** Document de travail — aucune proposition ci-dessous n'est une décision métier approuvée  
+**Statut :** Document de travail — OPEN-004 partiellement arbitré par DEC-050 ; les autres propositions restent non approuvées  
 **Périmètre :** PER-MVP-001 / DEC-049
 
 > Ce document prépare les arbitrages nécessaires à la stabilisation des cycles de vie des comptes bailleurs et des demandes de visite. Il formule des recommandations à partir de la maquette Figma, de l'analyse fonctionnelle et des spécifications existantes. Une recommandation ne devient une règle applicable qu'après validation explicite et inscription dans `decision-log.md`.
@@ -58,29 +58,27 @@ Cette distinction évite de confondre le refus d'une candidature avec la suspens
 | `ACTIVE` — Actif | Le bailleur peut accéder à son espace selon ses habilitations. |
 | `SUSPENDED` — Suspendu | L'accès et les opérations du compte sont temporairement bloqués par une décision ZEYNA. |
 
-**Règles recommandées pour une suspension :**
-- suspension réversible, décidée par un membre ZEYNA habilité ;
-- motif, auteur, date d'effet et portée de la suspension obligatoirement historisés ;
-- accès au compte et nouvelles opérations bailleur bloqués tant que la suspension est active ;
-- information du bailleur sur la suspension et son motif communicable, sauf restriction justifiée par la sécurité ou une investigation ;
-- réactivation uniquement après une décision explicite de ZEYNA, elle aussi historisée.
+**Règles validées par DEC-050 :**
+- l'accès à l'espace bailleur et les nouvelles opérations depuis le compte sont bloqués tant que la suspension est active ;
+- la suspension ne provoque pas le retrait automatique de toutes les annonces ;
+- ZEYNA examine individuellement les annonces selon DEC-016 ;
+- toute annonce inexacte, indisponible ou présentant un risque sérieux est retirée immédiatement ;
+- une annonce n'est pas retirée du seul fait de la suspension du compte ; son maintien reste soumis aux contrôles et à la décision de ZEYNA selon DEC-016.
 
-**Effet sur les annonces déjà publiées — recommandation prudente :**
-- ne pas supprimer ni effacer les annonces et leur historique ;
-- examiner leur fiabilité et leur disponibilité séparément ;
-- appliquer DEC-016 : retirer immédiatement du catalogue toute annonce devenue inexacte, indisponible ou présentant un risque sérieux ;
-- ne maintenir visible une annonce que si ZEYNA confirme qu'elle reste exacte, disponible et sans risque sérieux.
-  
-Il reste à décider si toute suspension de compte entraîne automatiquement le retrait temporaire de toutes les annonces publiées. La recommandation ci-dessus évite de déduire automatiquement l'invalidité de chaque annonce d'une suspension du compte, tout en conservant le pouvoir de retrait immédiat prévu par DEC-016.
+**Précisions toujours à arbitrer :**
+- motifs normalisés, rôle habilité et procédure de décision ;
+- notification du bailleur et informations communicables ;
+- conditions et habilitations de réactivation ;
+- parcours après refus d'une demande, éventuel réexamen et possibilité de nouvelle demande.
 
 ### 2.4 Validations nécessaires pour OPEN-004
 
 1. Confirmer la séparation entre demande de validation et compte bailleur.
 2. Confirmer si une nouvelle demande est permise après un refus.
 3. Confirmer si un réexamen du refus existe et, le cas échéant, ses conditions.
-4. Confirmer que la suspension bloque l'accès et les nouvelles opérations du compte.
-5. Déterminer si les annonces publiées sont retirées automatiquement ou examinées individuellement selon DEC-016.
-6. Déterminer les rôles habilités, les motifs normalisés, les notifications et les conditions de réactivation.
+4. **Décidé — DEC-050 :** la suspension bloque l'accès et les nouvelles opérations du compte.
+5. **Décidé — DEC-050 :** les annonces sont examinées individuellement ; aucun retrait automatique global n'est appliqué, et les critères de retrait immédiat de DEC-016 restent obligatoires.
+6. Déterminer les rôles habilités, les motifs normalisés, les notifications, les conditions de réactivation et le parcours après refus.
 
 ## 3. Refus d'une demande de visite — VIS-OPEN-03
 
