@@ -498,6 +498,6 @@ L'analyse fonctionnelle pourra être considérée comme validée lorsque :
 
 ## 14. Prochaine étape
 
-Le périmètre fonctionnel V1.0 est approuvé par DEC-049 et détaillé dans PER-MVP-001. La matrice des cas d'utilisation par acteur est établie dans CU-MVP-001. La prochaine étape consiste à produire le diagramme global des cas d'utilisation V1.0, puis les diagrammes ciblés de publication d'annonce et d'organisation des visites. Les scénarios détaillés et les diagrammes d'état des annonces, comptes bailleurs et demandes de visite seront ensuite stabilisés. Le MCD et le MLD V1.0 seront dérivés de ces éléments et resteront distincts du modèle global qui conserve les domaines reportés. Les contrats OpenAPI 3.1 et l'architecture technique seront établis après validation de ce modèle ciblé.
+Le périmètre fonctionnel V1.0 est approuvé par DEC-049 et détaillé dans PER-MVP-001. La matrice des cas d'utilisation par acteur est établie dans CU-MVP-001. Les diagrammes de cas d'utilisation globaux et ciblés (publication d'annonce et organisation de visite) sont disponibles dans [le dossier UML V1.0](../03-modelisation/uml/README.md). La prochaine étape consiste à détailler les scénarios prioritaires et à établir les diagrammes d'état des annonces, comptes bailleurs et demandes de visite. Le MCD et le MLD V1.0 seront dérivés de ces éléments et resteront distincts du modèle global qui conserve les domaines reportés. Les contrats OpenAPI 3.1 et l'architecture technique seront établis après validation de ce modèle ciblé.
 
 
