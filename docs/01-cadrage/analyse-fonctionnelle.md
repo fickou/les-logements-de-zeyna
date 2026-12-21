@@ -99,7 +99,7 @@ La documentation Figma identifie explicitement les profils suivants :
 - Recueillir l'acceptation des conditions d'utilisation et de la politique de confidentialité.
 - Permettre à un visiteur non connecté de soumettre une demande de visite sans créer préalablement un compte étudiant, avec une adresse e-mail obligatoire.
 - Fournir une référence de suivi après l'enregistrement de la demande.
-- Lors de la création ultérieure du compte étudiant avec la même adresse e-mail, envoyer un code de vérification à cette adresse et rattacher automatiquement la demande après validation correcte du code (DEC-004 et DEC-005).
+- Lors de la création ultérieure du compte étudiant avec la même adresse e-mail, envoyer un code de vérification valable cinq minutes et rattacher automatiquement la demande après validation correcte du code (DEC-004, DEC-005 et DEC-006).
 - Afficher les erreurs de saisie/connexion.
 
 La documentation indique que l'inscription publique crée un compte étudiant. Une demande de visite peut toutefois être créée avant l'inscription par un visiteur non connecté ; si le visiteur crée ensuite un compte avec la même adresse e-mail et valide le code envoyé à cette adresse, la demande est automatiquement rattachée conformément à DEC-004 et DEC-005. Ce mécanisme vérifie le contrôle de l'adresse e-mail, et non l'identité civile. L'activation d'un espace bailleur suit un circuit distinct après validation de sa demande.
@@ -418,6 +418,7 @@ Ces noms sont des concepts de travail. Il faudra notamment déterminer si un re�
 | `DEC-003` | Le paiement du loyer passe par ZEYNA si une marge est appliquée ; sans marge, il est payé directement au bailleur ; la caution passe toujours par ZEYNA. | Le modèle financier doit séparer le circuit conditionnel du loyer du circuit systématique de la caution, sans remettre en cause la médiation relationnelle prévue par `DEC-002`. | Validée |
 | `DEC-004` | Un visiteur non connecté peut soumettre une demande de visite ; sa demande peut ensuite être rattachée à son compte étudiant après vérification. | Le parcours public accepte les demandes sans compte et prévoit un rattachement ultérieur sécurisé. | Validée |
 | `DEC-005` | Le rattachement est effectué après validation d'un code envoyé à l'adresse e-mail fournie dans la demande. | L'adresse e-mail est obligatoire dans le formulaire public ; le compte étudiant doit utiliser cette même adresse et le contrôle prouve sa possession, pas l'identité civile. | Validée |
+| `DEC-006` | Le code de vérification par e-mail est valable cinq minutes à compter de son émission. | L'expiration doit être contrôlée côté serveur ; un code expiré est refusé et n'autorise pas le rattachement. | Validée |
 
 La distinction entre profil métier, rôle d'autorisation et statut du compte sera approfondie dans le modèle d'identité et la matrice RBAC. Le processus et les canaux de médiation seront détaillés dans les spécifications métier.
 
