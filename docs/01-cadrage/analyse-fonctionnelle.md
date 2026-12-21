@@ -1,9 +1,9 @@
 # Les Logements de ZEYNA — Analyse fonctionnelle initiale
 
-**Version :** 0.8 — analyse initiale mise à jour après DEC-020
+**Version :** 0.9 — analyse initiale mise à jour après DEC-021
 **Date :** 21 décembre 2026
 **Source principale :** fichier Figma « Les Logements de Zeyna », pages Documentation & Références, Desktop, Tablette, Mobile et Design System.
-**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions, la demande de visite sans compte préalable la séparation entre demande de visite et demande de location, ainsi que l'obligation d'un compte étudiant authentifié pour soumettre une demande de location, sont prises.
+**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions, la demande de visite sans compte préalable la séparation entre demande de visite et demande de location, l'obligation d'un compte étudiant authentifié et l'absence d'obligation de visite préalable pour soumettre une demande de location sont prises.
 
 ---
 
@@ -410,7 +410,7 @@ Les concepts suivants semblent nécessaires au regard des écrans, mais la liste
 - support : `Claim`, `Notification`, `NotificationTemplate`, `NotificationLog` ;
 - gouvernance : `AuditLog`.
 
-Ces noms sont des concepts de travail et ne constituent pas le MCD définitif. Conformément à DEC-018, `RentalRequest` devra être distinct de `VisitRequest`, avec son propre identifiant et son propre cycle de vie ; le lien avec le logement et la demande de visite d'origine devra être défini. Conformément à DEC-020, une demande de location est rattachée à un compte étudiant authentifié au moment de son dépôt. Il faudra également déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
+Ces noms sont des concepts de travail et ne constituent pas le MCD définitif. Conformément à DEC-018, `RentalRequest` devra être distinct de `VisitRequest`, avec son propre identifiant et son propre cycle de vie ; le lien avec le logement et la demande de visite d'origine devra être défini. Conformément à DEC-020, une demande de location est rattachée à un compte étudiant authentifié au moment de son dépôt. Conformément à DEC-021, aucune visite préalable n'est requise, mais le logement doit être publié et disponible. Il faudra également déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
 
 ## 12. Décisions validées depuis l’analyse
 | Référence | Décision | Conséquence | Statut |
@@ -426,7 +426,8 @@ Ces noms sont des concepts de travail et ne constituent pas le MCD définitif. C
 | `DEC-009` | Un CAPTCHA est déclenché à partir de la sixième demande de code en dix minutes depuis une même IP vers plusieurs adresses e-mail ; après échec, les demandes sont suspendues quinze minutes pour la session concernée. | Le seuil est évalué sur une fenêtre glissante ; une IP partagée n'entraîne pas de blocage permanent et systématique. Les contrôles sont renforcés progressivement en cas de récidive. | Validée |
 | `DEC-010` | Deuxième échec CAPTCHA dans les 24 heures : suspension de la session pendant une heure. Comportement suspect persistant : CAPTCHA systématique sur les demandes suivantes de la session pendant 24 heures. | Journaux de sécurité conservés 90 jours, avec date/heure, type de tentative, résultat CAPTCHA et identifiants pseudonymisés ; accès réservé aux membres autorisés, sans codes en clair, purge automatique sous réserve des obligations légales. | Validée |
 | `DEC-018` | La demande de visite et la demande de location sont deux processus distincts ; la demande de location est créée explicitement par l'étudiant et n'est jamais générée automatiquement par une visite positive. | Le futur modèle distinguera les deux demandes, leurs identifiants et leurs cycles de vie, tout en permettant un lien explicite avec le logement et la visite d'origine. | Validée |
-| `DEC-020` | La soumission d'une demande de location exige un compte étudiant et une authentification au moment du dépôt ; une visite préalable reste à arbitrer. | Le dépôt est accessible uniquement depuis un espace étudiant authentifié et la demande est rattachée au compte connecté. La demande de visite reste accessible sans compte. | Validée |
+| `DEC-020` | La soumission d'une demande de location exige un compte étudiant et une authentification au moment du dépôt. | Le dépôt est accessible uniquement depuis un espace étudiant authentifié et la demande est rattachée au compte connecté. La demande de visite reste accessible sans compte. | Validée |
+| `DEC-021` | Aucune visite préalable n'est exigée pour déposer une demande de location ; le logement doit être publié et disponible au moment du dépôt. | Un étudiant authentifié peut déposer une demande sans visite antérieure. Une demande de visite existante peut être associée facultativement. | Validée |
 
 La distinction entre profil métier, rôle d'autorisation et statut du compte sera approfondie dans le modèle d'identité et la matrice RBAC. Le processus et les canaux de médiation seront détaillés dans les spécifications métier.
 
