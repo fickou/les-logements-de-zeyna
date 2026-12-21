@@ -57,6 +57,7 @@ rectangle "Plateforme Les Logements de ZEYNA — V1.0" {
 
 Visiteur --> VIS01
 Visiteur --> VIS02
+Visiteur --> AUT03
 
 Etudiant --> AUT03
 Etudiant --> ETU01
@@ -80,12 +81,16 @@ Email --> NOT01
 
 AUT03 ..> SYS03 : <<include>>
 VIS01 ..> VIS02 : <<include>>
-VIS03 ..> VIS04 : <<extend>>
+VIS04 ..> VIS03 : <<include>>
 VIS04 ..> SYS05 : <<include>>
+BAI13 ..> VIS05 : <<include>>
+BAI14 ..> VIS05 : <<include>>
 VIS05 ..> SYS05 : <<include>>
 VIS06 ..> NOT01 : <<include>>
+ETU03 ..> SYS05 : <<include>>
 VIS07 ..> SYS05 : <<include>>
 VIS08 ..> SYS05 : <<include>>
+VIS09 ..> BAI14 : <<include>>
 VIS09 ..> NOT01 : <<include>>
 VIS09 ..> SYS05 : <<include>>
 VIS10 ..> NOT01 : <<include>>
