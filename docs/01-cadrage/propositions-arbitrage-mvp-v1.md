@@ -82,27 +82,23 @@ Cette distinction évite de confondre le refus d'une candidature avec la suspens
 
 ## 3. Refus d'une demande de visite — VIS-OPEN-03
 
-**Situation :** le bailleur peut signaler à ZEYNA qu'il ne souhaite pas ou ne peut pas organiser une visite. Le refus ne doit jamais être communiqué directement à l'étudiant.
+**Règle validée — DEC-053 :** le bailleur peut refuser une demande sans proposer de créneau, mais transmet obligatoirement sa réponse à ZEYNA avec un motif. Le bailleur ne communique jamais directement ce refus à l'étudiant.
 
-**Recommandation :**
-- autoriser le bailleur à refuser une demande, en transmettant sa réponse à ZEYNA ;
-- rendre le motif obligatoire dans le dossier interne ;
-- demander à ZEYNA de vérifier et de reformuler, si nécessaire, le motif destiné au demandeur ;
-- ne transmettre à l'étudiant que l'information utile, sans notes internes ni données sensibles ;
-- enregistrer l'auteur, la date, le motif interne, le motif communiqué et la notification ;
-- utiliser `DECLINED` uniquement lorsque ZEYNA a enregistré la décision et décidé de clôturer la demande.
+ZEYNA examine le motif, décide de l'information utile à communiquer à l'étudiant et peut le reformuler. Le motif interne n'est pas transmis automatiquement mot pour mot. Aucune note interne, donnée personnelle ou confidentielle, ni appréciation discriminatoire ne doit être communiquée. L'auteur, la date, le motif interne, le motif communiqué, la décision de clôture et la notification sont conservés dans l'historique.
+
+Le code de statut proposé `DECLINED` ne s'applique qu'après décision de ZEYNA de clôturer la demande. Il reste à confirmer comme valeur définitive de l'énumération des statuts.
 
 **Séparer le refus de l'indisponibilité :**
-- `DECLINED` : le logement peut rester disponible, mais cette demande de visite n'est pas acceptée ;
+- `DECLINED` : le refus porte sur la demande de visite considérée ; le logement peut rester disponible.
 - `PROPERTY_UNAVAILABLE` : le logement lui-même n'est plus disponible pour une visite ou une mise en location.
 
-**Motifs à envisager, à confirmer :**
+**Motifs à envisager — liste non validée :**
 - impossibilité d'organiser une visite sur la période demandée ;
 - indisponibilité temporaire du bailleur ;
 - demande incomplète ou ne pouvant pas être traitée ;
 - autre motif, avec commentaire obligatoire.
 
-Un motif ne doit pas exposer à l'étudiant des informations personnelles, une appréciation discriminatoire ou une note interne du bailleur ou de ZEYNA. La liste définitive des motifs reste à valider.
+Un motif ne doit pas exposer à l'étudiant des informations personnelles, une appréciation discriminatoire ou une note interne du bailleur ou de ZEYNA. La liste définitive des motifs, les formulations types et les précisions d'habilitation de clôture restent à spécifier dans VIS-OPEN-03.
 
 ## 4. Annulation et replanification — VIS-OPEN-06
 
