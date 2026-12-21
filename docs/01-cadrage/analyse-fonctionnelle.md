@@ -125,7 +125,7 @@ Le libellé « Poursuivre ma démarche » est signalé comme inactif / non défi
 - Afficher un accusé de réception et les prochaines étapes.
 - Après validation de ZEYNA, activer l'accès à l'espace bailleur avec identifiant et mot de passe.
 
-La maquette ne fournit pas encore tous les états finaux : en particulier, l'écran après refus d'un compte bailleur et l'écran après suspension d'un compte actif ne sont pas présents.
+La maquette ne fournit pas encore tous les états finaux : l'écran après refus d'une demande bailleur et l'écran après suspension d'un compte actif ne sont pas présents. Les effets métier de la suspension sont toutefois fixés par DEC-050 : accès et nouvelles opérations bloqués, sans retrait automatique global des annonces ; ZEYNA les examine individuellement selon DEC-016.
 
 ### 4.5 Espace bailleur
 
