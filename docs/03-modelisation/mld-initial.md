@@ -402,7 +402,7 @@ Contraintes : unicité de (id_groupe, id_proposition), clé candidate utilisée 
 | id_proposition | PK composite avec id_demande, NN | Proposition concernée |
 | id_demande | PK composite avec id_proposition, FK composite via id_groupe vers PARTICIPANT_GROUPE_CANDIDATURE, NN | Demande individuelle incluse dans cette photographie de composition |
 
-La clé primaire composée (id_proposition, id_demande) empêche de dupliquer une demande dans une même proposition. Une demande peut apparaître dans plusieurs propositions historiques successives. Chaque membre proposé doit déjà être un participant du groupe ; une nouvelle composition ne réécrit ni les anciennes propositions ni les demandes individuelles.
+La clé primaire composée (id_proposition, id_demande) empêche de dupliquer une demande dans une même proposition. Une demande peut apparaître dans plusieurs propositions historiques successives. Chaque membre proposé doit déjà être un participant du groupe ; une nouvelle composition ne réécrit ni les anciennes propositions ni les demandes individuelles. Clé candidate supplémentaire : (id_groupe, id_proposition, id_demande), utilisée pour garantir les rattachements composites des participants au dossier contractuel.
 
 **RECONFIRMATION_COMPOSITION_GROUPE**
 
@@ -580,8 +580,9 @@ Contrainte logique obligatoire : une et une seule des deux références d'origin
 | identite_partie | Texte, NN | Identité ou dénomination telle qu'elle doit apparaître au contrat |
 | qualite_partie | Texte, NULL | Qualité juridique ou qualité déclarée dans le contrat |
 | adresse_correspondance | Texte, NULL | Adresse de correspondance si elle est nécessaire au contrat |
+| date_creation_instantane | DateHeure, NN | Date de création de l'instantané de l'identité contractuelle |
 
-Cette entité représente la partie au contrat et non le compte utilisateur ou le profil opérationnel. Les informations de partie qui seront reprises dans le projet puis dans le contrat sont des instantanés contractuels. La personne morale et la personne physique qui la représente doivent être distinguées ; le lien détaillé entre leur identité et les profils de la plateforme reste polymorphe jusqu'à la finalisation du modèle d'identité et des règles de représentation.
+Cette entité représente la partie au contrat et non le compte utilisateur ou le profil opérationnel. L'instantané d'identité est propre au dossier concerné et ne doit pas être réécrit lorsqu'un profil source est modifié ; un nouveau dossier crée son propre instantané. Les informations de partie qui seront reprises dans le projet puis dans le contrat sont des instantanés contractuels. La personne morale et la personne physique qui la représente doivent être distinguées ; le lien détaillé entre leur identité et les profils de la plateforme reste polymorphe jusqu'à la finalisation du modèle d'identité et des règles de représentation.
 
 **PARTICIPANT_DOSSIER_CONTRACTUEL**
 
@@ -594,12 +595,13 @@ Cette entité représente la partie au contrat et non le compte utilisateur ou l
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NULL | Demande individuelle du locataire lorsque le participant est un étudiant candidat |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL | Groupe d'origine lorsque le participant est un locataire d'une colocation |
 | id_proposition_composition | FK composite (id_groupe, id_proposition_composition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL | Composition de référence, si une proposition a été retenue |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NULL | Demande individuelle à laquelle correspond le locataire étudiant |
 | type_profil_source | Code, NN | Type du profil ou de l'identité opérationnelle à l'origine de la partie |
 | ref_profil_source | ID logique, NN | Référence du profil source ; FK à finaliser avec le modèle d'identité |
 | est_signataire_requis | Booléen, NN | Indique si cette partie doit signer le contrat |
 | date_ajout | DateHeure, NN | Date/heure d'intégration au dossier |
 
-Clés candidates : unicité de (id_dossier, id_participant_dossier) et (id_dossier, id_partie_contractante) ; unicité conditionnelle de id_demande lorsqu'il est renseigné. Pour un locataire d'une colocation, id_groupe et, si elle est applicable, id_proposition_composition doivent correspondre au groupe et à la composition retenue dans le dossier. Chaque demande locataire d'un dossier collectif doit appartenir à la composition finale confirmée, ou à la composition initiale active en l'absence de proposition modifiée. Pour une location individuelle, la demande du locataire doit être celle qui constitue l'origine du dossier. La cohérence exacte entre origine, demande, groupe et proposition est protégée par clés composites lorsqu'elle est matérialisable et contrôlée par le service métier. Les références de profils restent polymorphes ; aucun lien direct étudiant–bailleur n'est créé.
+Clés candidates : unicité de (id_dossier, id_participant_dossier) et (id_dossier, id_partie_contractante) ; unicité conditionnelle de id_demande lorsqu'il est renseigné. Pour un locataire d'une colocation, (id_groupe, id_demande) référence une participation du groupe et, si une proposition a été retenue, (id_groupe, id_proposition_composition, id_demande) référence un membre de cette proposition. Les membres d'une proposition exposent cette clé composée comme clé candidate. Pour une location individuelle, (id_dossier, id_demande) doit correspondre à l'origine du dossier. Le service vérifie également que le groupe et la proposition de chaque participant correspondent aux références du dossier. Les références de profils restent polymorphes ; aucun lien direct étudiant–bailleur n'est créé.
 
 **VERSION_CONDITIONS_CONTRAT**
 
@@ -623,14 +625,15 @@ Contraintes : unicité de (id_dossier, numero_version_conditions) et de (id_doss
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
 | id_confirmation_conditions | PK, NN | Identifiant de la confirmation individuelle |
-| id_version_conditions | FK → VERSION_CONDITIONS_CONTRAT.id_version_conditions, NN | Version exacte des conditions présentée |
-| id_participant_dossier | FK → PARTICIPANT_DOSSIER_CONTRACTUEL.id_participant_dossier, NN | Partie appelée à confirmer |
+| id_dossier | NN ; FK composite (id_dossier, id_version_conditions) → VERSION_CONDITIONS_CONTRAT(id_dossier, id_version_conditions), NN ; FK composite (id_dossier, id_participant_dossier) → PARTICIPANT_DOSSIER_CONTRACTUEL(id_dossier, id_participant_dossier), NN | Garantit que la version confirmée et la partie appartiennent au même dossier |
+| id_version_conditions | FK composite avec id_dossier, NN | Version exacte des conditions présentée |
+| id_participant_dossier | FK composite avec id_dossier, NN | Partie appelée à confirmer |
 | date_notification | DateHeure, NN | Horodatage de la transmission individuelle de cette version |
 | statut_confirmation | Code, NN | État : EnAttente, AccordExplicite ou DesaccordExplicite |
 | date_reponse | DateHeure, NULL | Date/heure de la réponse explicite |
 | commentaire | Texte, NULL | Observation ou désaccord communiqué par la partie |
 
-Contrainte : unicité de (id_version_conditions, id_participant_dossier). La confirmation porte sur une version et une partie précises. Le silence reste un état EnAttente ; il ne vaut ni accord ni refus. La version de conditions ne peut être considérée comme confirmée tant que chaque participant appelé à confirmer n'a pas donné son accord explicite. Aucun délai de confirmation n'est ajouté : il reste à arbitrer dans OPEN-030.
+Clés candidates : unicité de (id_dossier, id_confirmation_conditions) et de (id_version_conditions, id_participant_dossier). La confirmation porte sur une version et une partie précises du même dossier. Le silence reste un état EnAttente ; il ne vaut ni accord ni refus. La version de conditions ne peut être considérée comme confirmée tant que chaque participant appelé à confirmer n'a pas donné son accord explicite. Aucun délai de confirmation n'est ajouté : il reste à arbitrer dans OPEN-030.
 
 **MODELE_CONTRAT**
 
@@ -688,13 +691,14 @@ Clés candidates : unicité de (id_dossier, numero_version_projet) et de (id_dos
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
 | id_retour_projet | PK, NN | Identifiant du retour d'examen |
-| id_version_projet | FK → VERSION_PROJET_CONTRAT.id_version_projet, NN | Version exacte examinée |
-| id_participant_dossier | FK → PARTICIPANT_DOSSIER_CONTRACTUEL.id_participant_dossier, NN | Partie ayant transmis le retour |
+| id_dossier | NN ; FK composite (id_dossier, id_version_projet) → VERSION_PROJET_CONTRAT(id_dossier, id_version_projet), NN ; FK composite (id_dossier, id_participant_dossier) → PARTICIPANT_DOSSIER_CONTRACTUEL(id_dossier, id_participant_dossier), NN | Garantit que le projet et la partie ayant répondu appartiennent au même dossier |
+| id_version_projet | FK composite avec id_dossier, NN | Version exacte examinée |
+| id_participant_dossier | FK composite avec id_dossier, NN | Partie ayant transmis le retour |
 | type_retour | Code, NN | Type : CorrectionDemandee, DemandePrecision ou Observation |
 | contenu_retour | Texte, NN | Description du retour et des éléments à examiner |
 | date_retour | DateHeure, NN | Date/heure de transmission du retour |
 
-Les retours sont rattachés à la version précise et à la partie qui les a formulés. Ils ne modifient jamais la version transmise ; une correction retenue produit une nouvelle VERSION_PROJET_CONTRAT. Les modalités d'approbation formelle et les délais d'examen restent à préciser dans OPEN-030.
+Clé candidate : unicité de (id_dossier, id_retour_projet). Les retours sont rattachés à la version précise et à la partie qui les a formulés dans le même dossier. Ils ne modifient jamais la version transmise ; une correction retenue produit une nouvelle VERSION_PROJET_CONTRAT. Les modalités d'approbation formelle et les délais d'examen restent à préciser dans OPEN-030.
 
 **CONTRAT_BAIL**
 
