@@ -1,10 +1,10 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 0.4  
-**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032 et principes de vérification par DEC-033 ; validation juridique complète et critères spécifiques par catégorie, modalités de signature et durées de conservation à préciser avant mise en production.  
+**Version :** 0.9  
+**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032, principes de vérification par DEC-033, formats et conservation provisoire par DEC-034, colocation et regroupement des demandes individuelles par DEC-039 et DEC-040, poursuite après modification du groupe par DEC-041 et délai de reconfirmation de 48 heures, relance et blocage du transfert par DEC-042 ; validation juridique complète, pièces détaillées, non-réponses, engagements financiers, délais opérationnels, formalités CDP et modalités de signature à préciser avant mise en production.  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032 et DEC-033
+**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041 et DEC-042
 
 > Cette spécification décrit le parcours contractuel qui suit le transfert d'une demande de location préparée. Elle distingue l'ouverture du dossier, les vérifications finales, la confirmation des conditions, la préparation du projet, sa validation, la signature et l'archivage. Elle ne constitue pas un modèle de contrat ni un avis juridique.
 
@@ -12,9 +12,9 @@
 
 ## 1. Objectif et périmètre
 
-Décrire le processus par lequel ZEYNA coordonne la préparation, la validation et la signature du contrat de location entre l'étudiant et le bailleur.
+Décrire le processus par lequel ZEYNA coordonne la préparation, la validation et la signature du contrat de location entre un ou plusieurs étudiants locataires et le bailleur.
 
-Le processus commence lorsque le dossier issu de `SPEC-LOC-001` atteint le statut **Clôturée — location préparée** conformément à DEC-028. Il se termine lorsque le contrat a été signé par les deux parties, qu'un exemplaire a été remis à chacune et que la version signée et les preuves nécessaires sont conservées selon les règles qui resteront à définir.
+Le processus commence lorsque le dossier issu de `SPEC-LOC-001` atteint le statut **Clôturée — location préparée** conformément à DEC-028. Pour une colocation, ce dossier commun est constitué à partir du GroupeCandidatureColocation et conserve les références des demandes individuelles qui le composent conformément à DEC-040. Si la composition du groupe a été modifiée, le transfert ne peut intervenir qu'après réception des confirmations explicites du bailleur et de chacun des étudiants restants, selon le délai et la relance de DEC-042. Il se termine lorsque le contrat a été signé par le bailleur et par chacun des étudiants locataires désignés comme signataires, qu'un exemplaire a été remis aux parties concernées et que la version signée et les preuves nécessaires sont conservées selon les règles qui resteront à définir.
 
 Le processus contractuel est distinct :
 - du processus de demande de location et de ses dix statuts (DEC-026) ;
@@ -31,14 +31,14 @@ Le contrat est organisé autour des huit rubriques fonctionnelles suivantes :
 
 | Rubrique | Contenu à prévoir |
 |---|---|
-| 1. Identification des parties | Identité du bailleur et du locataire ; qualité et pouvoir du représentant éventuel. |
+| 1. Identification des parties | Identité du bailleur et de chaque locataire ; qualité et pouvoir de tout représentant éventuel. En cas de colocation, tous les colocataires signataires sont identifiés dans le même contrat. |
 | 2. Désignation du logement | Adresse, description, chambre ou partie privative concernée, dépendances, équipements et parties communes pertinentes. |
 | 3. Durée et prise d'effet | Forme et durée juridiquement applicables, date de prise d'effet, renouvellement et références aux conditions de congé/résiliation applicables. |
 | 4. Conditions financières | Loyer, charges récupérables et justificatifs, caution, échéances et modalités de paiement, conformément au régime applicable et à DEC-003. |
 | 5. Obligations du bailleur | Délivrance, entretien et réparations relevant de sa responsabilité, garanties et obligations légales. |
-| 6. Obligations du locataire | Paiement, destination et usage des lieux, entretien courant, menues réparations et autres obligations applicables. |
+| 6. Obligations du ou des locataires | Paiement, destination et usage des lieux, entretien courant, menues réparations et autres obligations applicables, dans les limites des engagements qui auront été juridiquement définis pour chaque colocataire. |
 | 7. État des lieux et annexes | Inventaire et annexes utiles ; l'état des lieux contradictoire d'entrée et de sortie est lié au bail, mais reste un document distinct établi lors des remises/restitutions de clés conformément aux règles applicables. |
-| 8. Formalisation et signatures | Date et lieu de conclusion, signatures des parties, exemplaires remis et références documentaires. |
+| 8. Formalisation et signatures | Date et lieu de conclusion, identité de toutes les parties, signature du bailleur et signature individuelle de chaque locataire co-signataire, exemplaires remis et références documentaires. |
 
 **Gouvernance du modèle**
 - ZEYNA maintient un modèle principal centralisé de bail d'habitation, identifié et versionné.
@@ -60,7 +60,7 @@ La trame ci-dessus est fonctionnelle et ne remplace pas la rédaction ni la vali
 
 | Acteur | Responsabilités dans le processus |
 |---|---|
-| Étudiant / futur locataire | Fournit les informations et pièces nécessaires, confirme les conditions, examine le projet et signe le contrat. |
+| Étudiant(s) / futur(s) locataire(s) | Chaque futur locataire fournit ses propres informations et pièces nécessaires, confirme les conditions qui le concernent, examine le même projet et le signe individuellement en cas de colocation (DEC-039). |
 | Bailleur | Fournit les éléments nécessaires sur le logement et sa qualité à louer, confirme les conditions, examine le projet et signe le contrat. |
 | Équipe ZEYNA | Ouvre et coordonne le dossier, effectue les contrôles prévus, prépare le projet à partir d'un modèle validé, relaie les échanges, suit les signatures et assure la traçabilité. |
 | Plateforme | Gère les versions documentaires, les accès, les notifications et les preuves d'événements selon les règles à spécifier. |
@@ -71,8 +71,8 @@ Tous les échanges relationnels et opérationnels entre l'étudiant et le baille
 
 La collecte est progressive et ne commence pas par une exigence documentaire générale au dépôt de la demande. Les catégories ci-dessous précisent ce qui est nécessaire au dossier contractuel et ce qui dépend de la situation réelle. Elles constituent des règles opérationnelles de vérification par ZEYNA, et non une affirmation selon laquelle chaque pièce serait imposée par la loi pour tout bail.
 
-**Étudiant / futur locataire**
-- **Nécessaire avant la préparation finale du contrat :** pièce permettant de vérifier l'identité (carte nationale d'identité, passeport ou autre document légalement reconnu et accepté), ainsi que les coordonnées et informations utiles à l'identification contractuelle. L'adresse de correspondance est recueillie lorsqu'elle est nécessaire ; un justificatif de domicile n'est pas exigé par défaut.
+**Étudiant(s) / futur(s) locataire(s)**
+- **Nécessaire avant la préparation finale du contrat :** pour chaque personne appelée à signer comme locataire, pièce permettant de vérifier son identité (carte nationale d'identité, passeport ou autre document légalement reconnu et accepté), ainsi que ses coordonnées et informations utiles à son identification contractuelle. L'adresse de correspondance est recueillie lorsqu'elle est nécessaire ; un justificatif de domicile n'est pas exigé par défaut.
 - **Conditionnel :** carte étudiante ou certificat de scolarité si le statut doit être vérifié ou constitue un critère d'accès ; preuve ciblée de ressources ou de prise en charge si la capacité financière doit être examinée ; pièces du garant s'il intervient effectivement, après information de la personne concernée ; documents du représentant légal lorsque la situation juridique le nécessite.
 - Aucun relevé bancaire intégral ou dossier familial général n'est demandé par défaut.
 
@@ -141,29 +141,80 @@ Ces statuts s'appliquent à chaque justificatif et ne remplacent pas les statuts
 
 **Portée et limites.** Les principes ci-dessus sont décidés, mais les formats exacts, les critères spécifiques de validité/fraîcheur par catégorie, les canaux externes autorisés, les délais de contrôle, les règles de second regard et les durées de conservation restent à préciser et à valider avant mise en production.
 
+### 2.4 Formats, fraîcheur, vérifications externes et conservation — DEC-034
+
+**Formats et limites de transmission**
+- Formats acceptés : PDF, JPG/JPEG et PNG. Un document multipage est transmis en un seul PDF, dans l'ordre des pages.
+- Limite initiale : 10 Mo par fichier. Il s'agit d'un paramètre opérationnel configurable et non d'une exigence légale.
+- Les formats Word, Excel, ZIP/RAR, exécutables et autres formats non prévus ne sont pas acceptés dans le dépôt documentaire.
+- Un document signé électroniquement ou comportant un QR code de vérification doit être transmis et conservé dans son format original lorsque cela permet de préserver les éléments de preuve.
+- Le fichier doit être lisible, complet et non tronqué. Une copie ou photographie suffit au premier examen lorsque la nature du justificatif le permet ; ZEYNA peut demander l'original, le fichier source ou une confirmation externe lorsque cela est nécessaire.
+
+**Règles d'actualité par catégorie**
+| Catégorie | Règle de contrôle |
+|---|---|
+| Carte nationale d'identité biométrique CEDEAO sénégalaise | Valide à la date du contrôle ; la loi n° 2016-09 du 14 mars 2016 prévoit dix ans pour cette carte. Cette durée ne s'étend pas automatiquement aux autres pièces. |
+| Passeport et autre pièce officielle | Contrôle selon la date d'expiration et les règles de l'autorité émettrice. |
+| Carte étudiante | Doit correspondre à l'année universitaire en cours. |
+| Certificat de scolarité | Moins de trois mois à titre de seuil interne indicatif. |
+| Ressources ou prise en charge | Moins de trois mois à titre de seuil interne indicatif, uniquement si la pièce est nécessaire. |
+| Titre de propriété ou autre titre de droit | Pas de péremption automatique liée à son ancienneté ; vérifier la situation actuelle et la portée du droit. |
+| État des droits réels | Moins de trois mois au contrôle final à titre de seuil interne indicatif, sans en faire une durée légale de validité du titre. |
+| Mandat | En vigueur au moment de la vérification et couvrant les actes concernés. |
+| Photographies du logement | Reflètent l'état réel au moment de la publication ou de la préparation contractuelle. |
+
+Les seuils de trois mois sont des recommandations internes initiales. Ils peuvent être adaptés selon la finalité, le document et les circonstances. Ils ne constituent pas des durées légales universelles de validité.
+
+**Vérifications externes**
+- Privilégier les sources et registres officiels accessibles légalement, les mécanismes de vérification de l'émetteur (référence, QR code, signature numérique), puis une confirmation directe auprès de l'organisme par un canal officiel.
+- Toute confirmation externe doit être nécessaire, juridiquement fondée, proportionnée, annoncée à la personne lorsque requis et réalisée par un canal autorisé.
+- Ne jamais demander ou utiliser les identifiants personnels de connexion d'un étudiant ou d'un bailleur ; ne pas consulter une base privée ou administrative sans habilitation.
+- L'absence de réponse d'un organisme n'établit pas une fraude et ne déclenche pas de rejet automatique. Le dossier reste en vérification complémentaire ou fait l'objet d'un examen humain ; une autre preuve adaptée peut être demandée.
+- Les outils automatiques restent des aides et ne prennent aucune décision autonome de validation ou de rejet.
+
+**Conservation et suppression — règles de référence provisoires**
+| Catégorie | Règle de référence proposée |
+|---|---|
+| Dossier clôturé sans contrat signé | Jusqu'à douze mois après clôture uniquement pour les pièces encore nécessaires à la traçabilité ou à la gestion d'une contestation, puis suppression ou anonymisation sauf justification documentée. |
+| Pièces complémentaires non utilisées dans le contrat | Suppression dès qu'elles ne sont plus nécessaires ; objectif maximal de trois mois après clôture en l'absence de motif documenté. |
+| Copie d'une pièce d'identité | Suppression dès la fin du contrôle lorsqu'elle n'est plus nécessaire ; conserver séparément, si nécessaire, le résultat minimal et la preuve du contrôle. |
+| Contrat signé et preuves indispensables | Horizon pouvant aller jusqu'à dix ans après la fin du contrat proposé pour examen juridique ; ne s'applique pas automatiquement à chaque justificatif ou copie d'identité. |
+| Pièces justificatives comptables couvertes par l'AUDCIF | Dix ans pour les livres et pièces justificatives comptables visés par l'article 24 ; cela ne qualifie pas toutes les pièces personnelles de pièces comptables. |
+| Journaux de contrôle et d'accès | Durée distincte à définir selon la finalité probatoire et les obligations applicables ; contenu limité aux données nécessaires. |
+
+Ces durées sont des propositions de conception, et non une règle générale découlant de la prescription civile. La loi n° 2008-12 exige que les données soient conservées pendant une durée n'excédant pas celle nécessaire aux finalités. Les obligations comptables et les délais de prescription ne doivent pas être étendus indistinctement à toutes les pièces personnelles.
+
+**Prérequis de conformité**
+- Avant l'activation du dépôt de justificatifs, qualifier les traitements et accomplir les formalités réellement applicables auprès de la CDP.
+- Ne pas présumer que le formulaire CDP de collecte sur un site internet couvre à lui seul l'ensemble des traitements documentaires, contrôles externes ou transferts.
+- Examiner séparément les transferts vers un pays tiers et les traitements biométriques, sensibles, interconnectés ou autrement soumis à autorisation.
+- La validation des formalités CDP, des durées de conservation, de l'hébergement et des éventuels transferts est bloquante avant la mise en production du dépôt documentaire.
+
 ## 3. Déroulement du processus
 
 ### Étape 1 — Ouverture du dossier contractuel
 
-À la réception du dossier transféré depuis `SPEC-LOC-001`, ZEYNA ouvre un dossier contractuel distinct et le relie au minimum :
-- à la demande de location d'origine ;
-- au logement concerné ;
-- à l'étudiant ;
-- au bailleur ;
-- aux conditions finales confirmées lors de la préparation de la location.
+À la réception du dossier transféré depuis `SPEC-LOC-001`, ZEYNA ouvre un dossier contractuel distinct.
+
+- **Location individuelle :** le dossier est relié à la demande individuelle d'origine, à l'étudiant, au logement, au bailleur et aux conditions finales confirmées.
+- **Colocation :** le dossier est relié au GroupeCandidatureColocation, à la composition finale active et confirmée, aux demandes individuelles des étudiants retenus comme locataires signataires, au logement, au bailleur et aux conditions finales confirmées. Les demandes des membres refusés ou retirés ne sont pas effacées : elles restent liées à l'historique du groupe mais ne sont pas incluses parmi les locataires signataires.
+
+Pour une colocation dont la composition a changé, ZEYNA vérifie avant l'ouverture du dossier que chaque étudiant restant et le bailleur ont explicitement confirmé la composition. Le délai individuel de réponse est de 48 heures à compter de la notification ; après cette échéance, une relance est envoyée au destinataire sans réponse et le transfert reste bloqué jusqu'à réception de toutes les confirmations (DEC-042).
+
+Le regroupement des demandes est déjà effectué par ZEYNA dans le processus SPEC-LOC-001 conformément à DEC-040 ; le dossier contractuel conserve les liens sans fusionner ni écraser les demandes individuelles.
 
 La référence du dossier contractuel et son lien avec la demande d'origine doivent permettre de retracer le parcours complet sans confondre les deux cycles.
 
 ### Étape 2 — Vérification finale des parties et des pièces
 
-ZEYNA vérifie les informations utiles sur les parties, les justificatifs nécessaires et leur cohérence apparente, ainsi que les éléments relatifs au logement.
+ZEYNA vérifie les informations utiles sur le bailleur et sur chacun des étudiants appelés à signer comme locataires, les justificatifs nécessaires et leur cohérence apparente, ainsi que les éléments relatifs au logement.
 
 La collecte demeure progressive et proportionnée conformément à DEC-023 et DEC-032. Les catégories nécessaires et conditionnelles sont décrites à la section 2.2 ; les critères communs, contrôles ciblés et statuts documentaires sont définis à la section 2.3 conformément à DEC-033. Les formats acceptés, critères spécifiques d'actualité par catégorie, canaux externes autorisés, modalités de second contrôle et durées de conservation restent à définir et à valider avant implémentation.
 
 ### Étape 3 — Confirmation des conditions de location
 
-ZEYNA rassemble et fait confirmer par les deux parties les éléments qui doivent figurer dans le contrat, notamment :
-- l'identité des parties ;
+ZEYNA rassemble et fait confirmer par le bailleur et par chacun des étudiants appelés à signer comme locataires les éléments qui doivent figurer dans le contrat, notamment :
+- l'identité du bailleur et de chacun des locataires signataires ;
 - la désignation et l'adresse du logement ;
 - le loyer et les charges éventuelles ;
 - le montant de la caution ;
@@ -180,15 +231,15 @@ Le projet doit reprendre les conditions confirmées par les parties. La platefor
 
 ### Étape 5 — Examen et validation du projet
 
-Le projet est transmis à l'étudiant et au bailleur par l'intermédiaire de ZEYNA.
+Le projet est transmis à chacun des étudiants locataires appelés à signer et au bailleur par l'intermédiaire de ZEYNA.
 
-Chaque partie examine le contenu et peut signaler une correction ou une demande de précision à ZEYNA. Toute modification substantielle entraîne la création d'une nouvelle version identifiable ; une ancienne version ne doit pas être écrasée ni présentée comme la version finale.
+Chaque partie signataire examine le même projet et peut signaler une correction ou une demande de précision à ZEYNA. Toute modification substantielle entraîne la création d'une nouvelle version identifiable ; une ancienne version ne doit pas être écrasée ni présentée comme la version finale.
 
-La version destinée à la signature doit correspondre aux conditions approuvées par les deux parties. Les modalités précises de validation, de gestion des désaccords et des délais restent à définir.
+La version destinée à la signature doit correspondre aux conditions approuvées par le bailleur et chacun des locataires signataires. Les modalités précises de validation, de gestion des désaccords et des délais restent à définir.
 
 ### Étape 6 — Signature du contrat
 
-Le contrat est signé par l'étudiant et le bailleur, qui sont les parties signataires conformément à DEC-028.
+Le contrat est signé par le bailleur et par chacun des étudiants désignés comme locataires signataires. En cas de colocation, chaque colocataire signe individuellement le même contrat conformément à DEC-039 ; la collecte d'une seule signature étudiante ne vaut pas signature pour les autres.
 
 ZEYNA coordonne la collecte et le suivi des signatures et conserve les preuves nécessaires. Elle n'est pas automatiquement signataire du contrat du seul fait de son rôle d'intermédiaire.
 
@@ -196,9 +247,9 @@ Le choix entre signature manuscrite, signature électronique ou combinaison des 
 
 ### Étape 7 — Finalisation, remise et archivage
 
-Lorsque les signatures requises des deux parties sont recueillies :
+Lorsque la signature du bailleur et celles de tous les locataires désignés comme signataires sont recueillies :
 - le dossier contractuel est marqué comme **Signé** dans son propre cycle de suivi ;
-- un exemplaire du contrat signé est remis à chacune des parties par l'intermédiaire de ZEYNA ;
+- un exemplaire du même contrat signé est remis au bailleur et à chacun des locataires par l'intermédiaire de ZEYNA ;
 - ZEYNA conserve la version signée et les preuves nécessaires dans un espace à accès restreint ;
 - le dossier contractuel est relié au suivi ultérieur de la location.
 
@@ -220,7 +271,7 @@ Les pièces et le contrat ne sont accessibles qu'aux personnes ZEYNA habilitées
 
 ### 4.4 Articulation avec les paiements
 
-La signature et le traitement des paiements sont suivis séparément. Les paiements respectent DEC-003 : la caution passe toujours par ZEYNA ; le loyer passe par ZEYNA lorsqu'une marge est appliquée et directement au bailleur en l'absence de marge. Les échéances, justificatifs, conditions d'encaissement et de reversement restent dans les processus financiers dédiés. Cette spécification ne déclenche aucun paiement par elle-même.
+La signature et le traitement des paiements sont suivis séparément. Les paiements respectent DEC-003 : la caution passe toujours par ZEYNA ; le loyer passe par ZEYNA lorsqu'une marge est appliquée et directement au bailleur en l'absence de marge. Pour une colocation, la répartition entre colocataires, le partage des échéances et la portée des obligations financières de chacun ne sont pas présumés par DEC-039 et restent à définir dans OPEN-032, avec validation juridique. Les échéances, justificatifs, conditions d'encaissement et de reversement restent dans les processus financiers dédiés. Cette spécification ne déclenche aucun paiement par elle-même.
 
 ### 4.5 Articulation avec la réservation temporaire
 
@@ -231,15 +282,21 @@ La réservation temporaire reste régie par DEC-029 et est suivie séparément. 
 Les sujets suivants restent ouverts dans `OPEN-030` et les arbitrages transversaux concernés :
 
 - rédaction complète du modèle central, analyse de son applicabilité aux différentes formes de logement/occupation et validation juridique de chaque clause au regard du droit sénégalais ;
-- liste exhaustive des documents et formats recevables, critères de validité/actualité, contrôles d'authenticité et règles applicables aux situations particulières ;
+- inventaire définitif des pièces recevables selon le type de bail et les situations particulières, exceptions aux seuils internes de fraîcheur et critères de preuve propres à chaque document ;
+- autorisation, disponibilité et modalités concrètes des canaux de vérification externe auprès des registres, autorités, établissements et émetteurs ;
+- durées définitives de conservation par catégorie, gestion des litiges/suspensions, archivage, effacement et traçabilité des suppressions ;
+- qualification des traitements et formalités CDP applicables, notamment pour le portail de dépôt, l'hébergement, les transferts éventuels et les traitements soumis à autorisation ;
 - procédure de vérification de l'identité et du pouvoir du signataire bailleur ;
 - modalités détaillées de confirmation des conditions et de gestion des désaccords ;
-- délais de production, d'examen, de correction et de signature ;
+- délais de production, d'examen, de correction et de signature, ainsi que les règles de second contrôle ;
 - méthode de signature retenue et validation juridique/technique de la preuve ;
-- règles de versionnement définitif, d'accès, de remise des exemplaires, de conservation et d'effacement ;
-- articulation opérationnelle entre signature, paiements, remise des clés, état des lieux et prise d'effet du bail.
+- articulation opérationnelle entre signature, paiements, remise des clés, état des lieux et prise d'effet du bail ;
+- procédure à appliquer après la relance si un étudiant ou le bailleur ne confirme toujours pas la composition modifiée, nombre/cadence de relances supplémentaires et éventuelle échéance finale (OPEN-032) ;
+- conditions d'ajout ou de retrait d'un colocataire avant la signature (OPEN-032) ;
+- conséquences d'un départ ou remplacement pendant le bail et éventuels avenants (OPEN-032) ;
+- répartition du loyer, des charges et de la caution ainsi que les responsabilités de chaque colocataire, après validation juridique (OPEN-032).
 
-Ces points ne doivent pas être présumés résolus par la seule validation de l'organisation générale du processus.
+Les formats PDF/JPG/JPEG/PNG, la limite initiale de 10 Mo, les seuils indicatifs de fraîcheur et les horizons de conservation provisoires sont décrits à la section 2.4 selon DEC-034. Ils ne doivent pas être considérés comme définitivement validés juridiquement. Aucun dépôt documentaire ne doit être activé en production avant résolution des prérequis de conformité.
 
 ## 6. Critères de validation complète
 
@@ -250,11 +307,12 @@ La spécification pourra être proposée à validation complète lorsque :
 - le fonctionnement des versions et validations sera défini ;
 - la méthode de signature et ses preuves seront validées ;
 - les règles de remise, d'accès et de conservation du contrat seront définies ;
+- en cas de colocation, l'identité et la signature de chaque locataire seront intégrées au même contrat et un exemplaire sera remis à chacun ;
 - l'articulation avec les processus de paiement et de suivi de location sera cohérente.
 
 ## 7. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032 et DEC-033.
-- [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014 et OPEN-030.
+- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041 et DEC-042.
+- [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014, OPEN-030 et OPEN-032.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).

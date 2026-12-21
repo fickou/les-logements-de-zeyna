@@ -1,0 +1,221 @@
+# Modèle métier initial — Les Logements de ZEYNA
+
+**Référence :** MOD-MET-001  
+**Version :** 0.8  
+**Date :** 21 décembre 2026  
+**Statut :** Gestion du retrait/refus d'un membre d'une colocation et délai de reconfirmation de 48 heures (DEC-041 et DEC-042), dépôts individuels et regroupement ZEYNA (DEC-040), pluralité de locataires signataires (DEC-039), regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen  
+**Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
+
+> Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
+
+## 1. Objectif et méthode
+
+L'objectif est de construire un vocabulaire métier commun avant de décider comment les données seront stockées. Chaque concept est décrit par sa responsabilité métier, sans définir à ce stade les colonnes SQL, les types techniques ou les clés.
+
+La démarche est la suivante :
+
+1. regrouper les concepts par domaine ;
+2. décrire la responsabilité de chaque concept et éviter les doublons sémantiques ;
+3. définir les relations et leurs cardinalités ;
+4. valider les règles d'unicité, les cycles de vie et les cas d'exception ;
+5. établir ensuite le MCD, puis le MLD et le MPD.
+
+## 2. Principes structurants déjà validés
+
+- Un compte ne peut pas cumuler les profils opérationnels étudiant et bailleur (DEC-001). Les permissions internes de l'équipe ZEYNA restent à préciser.
+- ZEYNA est l'intermédiaire obligatoire dans les échanges opérationnels entre étudiant et bailleur (DEC-002).
+- Une demande de visite est distincte d'une demande de location ; la seconde n'est jamais créée automatiquement par une visite positive (DEC-018).
+- Une demande de visite peut être déposée sans compte et rattachée ultérieurement après vérification du contrôle de l'adresse e-mail (DEC-004 et DEC-005).
+- Une demande de location exige un compte étudiant authentifié (DEC-020) ; aucune visite préalable n'est nécessaire (DEC-021).
+- Plusieurs demandes de location peuvent être actives pour un étudiant sur des logements différents, mais une seule demande active est permise par couple étudiant–logement (DEC-025).
+- La demande de location, la réservation temporaire et le dossier contractuel possèdent des suivis séparés (DEC-026, DEC-029 et DEC-030).
+- Le contrat est signé par l'étudiant et le bailleur ; ZEYNA coordonne le processus sans être automatiquement partie signataire (DEC-028 et DEC-030).
+- Les justificatifs, vérifications, contrats, paiements, reversements et mouvements de caution doivent être distingués et tracés (DEC-032 à DEC-034).
+
+## 3. Domaines et entités candidates
+
+### 3.1 Comptes, profils et parties
+
+| Concept candidat | Responsabilité métier | Distinction importante |
+|---|---|---|
+| CompteUtilisateur | Authentification, coordonnées de compte et accès aux espaces. | N'est pas, à lui seul, la qualité juridique d'une partie au bail. |
+| ProfilEtudiant | Informations et préférences propres à l'étudiant. | Un compte étudiant ne peut pas aussi être un compte bailleur. |
+| ProfilBailleur | Espace opérationnel du bailleur qui dépose et gère des annonces. | L'annonceur peut être mandataire et ne pas être propriétaire. |
+| DemandeActivationBailleur | Candidature à l'ouverture d'un espace bailleur, contrôlée par ZEYNA. | Conserve la décision et l'historique d'activation. |
+| PartieContractante | Personne physique ou morale qui intervient juridiquement dans le bail. | À distinguer du compte utilisé pour accéder à la plateforme. |
+| TitulaireDroit | Personne ou organisation détenant un droit sur le logement. | Peut être différent du bailleur opérationnel ou du signataire représentant. |
+| Mandat | Pouvoir confié à un représentant pour agir sur un logement. | La portée, la durée, les biens concernés et les actes autorisés sont déterminants. |
+| Role / Permission | Référentiel de permissions et habilitations. | La granularité du RBAC interne reste à définir. |
+
+### 3.2 Logements et annonces
+
+| Concept candidat | Responsabilité métier | Distinction importante |
+|---|---|---|
+| EnsembleImmobilier | Regroupement cohérent de deux bâtiments ou plus, par exemple une résidence ou un complexe immobilier. | Regroupe plusieurs bâtiments sans remplacer leurs identités propres ; un bâtiment peut rester autonome hors ensemble. |
+| Bâtiment | Construction physique qui accueille une ou plusieurs unités locatives. | Porte les informations physiques et d'adresse propres au bâtiment ; il appartient à zéro ou un ensemble immobilier. |
+| Logement | Unité ou partie de bien effectivement proposée à la location comme offre autonome : chambre, studio, appartement, maison entière ou autre unité reconnue. | Chaque logement appartient à un bâtiment ; les caractéristiques et conditions propres à l'offre sont portées par le logement. |
+| Annonce | Offre commerciale publiée ou en cours de publication pour un logement. | Une annonce n'est pas le logement lui-même. |
+| VersionAnnonce | Version soumise, corrigée, validée ou publiée d'une annonce. | L'historique des versions doit être conservé. |
+| PhotoAnnonce | Image liée à une version d'annonce. | Le rattachement à une version permet de préserver l'historique éditorial. |
+| CaracteristiqueLogement | Type d'équipement ou attribut descriptif normalisé. | Plusieurs caractéristiques peuvent être associées à un logement. |
+| Quartier | Référentiel géographique permettant le classement et la recherche. | Les zones géographiques exactes et leur hiérarchie restent à préciser. |
+| DroitSurLogement (association candidate) | Porte le lien entre un logement et le titulaire du droit, avec la nature et la portée du droit. | Permet de ne pas confondre compte bailleur, représentant et propriétaire. |
+
+### 3.3 Visites et communications
+
+| Concept candidat | Responsabilité métier | Distinction importante |
+|---|---|---|
+| DemandeVisite | Demande d'organisation d'une visite d'un logement/annonce. | Peut exister sans compte authentifié. |
+| PropositionCreneau | Proposition de date et heure relayée par ZEYNA. | Plusieurs propositions peuvent se succéder. |
+| RendezVousVisite | Créneau convenu et confirmé. | Les reports et annulations doivent conserver l'historique. |
+| HistoriqueStatutVisite | Historique append-only des changements d'état. | Ne pas confondre le statut courant et ses événements. |
+| RetourVisite | Retour de l'étudiant après la visite. | Son caractère facultatif, sa visibilité et sa modification restent à arbitrer. |
+| Message | Contenu d'un échange adressé à ZEYNA ou relayé par elle. | Ne crée pas de canal de communication directe entre étudiant et bailleur. |
+| EvenementRelais | Trace de réception, transmission, échec, relance ou remise d'un message. | Permet de démontrer la médiation et son état. |
+
+### 3.4 Demandes de location et réservations
+
+| Concept candidat | Responsabilité métier | Distinction importante |
+|---|---|---|
+| DemandeLocation | Candidature explicite d'un étudiant à un logement/une annonce. | Une demande appartient à un seul étudiant et concerne un seul logement ; elle conserve son identifiant, son statut, ses contrôles, ses décisions et son historique propres. Elle peut être rattachée à un groupe de colocation (DEC-040). |
+| GroupeCandidatureColocation | Regroupement ZEYNA de plusieurs demandes individuelles d'étudiants souhaitant louer ensemble le même logement. | Ne remplace pas les demandes individuelles ; sa composition active peut évoluer après retrait ou refus d'un membre, avec reconfirmation par le bailleur et tous les étudiants restants (DEC-041). |
+| ParticipantGroupeCandidature (association candidate) | Trace l'appartenance d'une demande individuelle à un groupe de colocation, son statut de participation et ses dates d'entrée/sortie. | Préserve l'historique des membres sortis ou refusés sans les inclure dans la composition active (DEC-041). |
+| ReconfirmationCompositionGroupe (événement candidat) | Trace la demande de reconfirmation d'une composition modifiée adressée à un étudiant restant ou au bailleur, ainsi que sa réponse et les relances. | Un événement est propre à un destinataire et à une composition proposée ; il conserve l'envoi, l'échéance à +48 heures, la réponse explicite et l'éventuelle relance (DEC-042). |
+| HistoriqueStatutDemande | Trace les transitions des dix statuts définis par DEC-026. | Historique immuable ou append-only à préserver. |
+| DecisionBailleur | Décision motivée d'acceptation ou de refus de la candidature. | À distinguer du contrôle de recevabilité réalisé par ZEYNA. |
+| DemandeComplement | Demande ciblée d'informations ou de pièces supplémentaires. | Peut exister à plusieurs étapes et être historisée. |
+| ReservationTemporaire | Engagement temporaire distinct de la candidature et du contrat. | Accord explicite des deux parties, durée et éventuelle prolongation selon DEC-029. |
+| ConfirmationReservation | Accord, prolongation ou annulation de la réservation. | Peut devenir un événement historisé plutôt qu'une entité autonome. |
+
+### 3.5 Contrats et justificatifs
+
+| Concept candidat | Responsabilité métier | Distinction importante |
+|---|---|---|
+| DossierContractuel | Dossier ouvert après les conditions prévues par DEC-028. | Distinct de la demande de location. |
+| ModeleContrat | Modèle centralisé du bail. | N'est pas le contrat conclu avec les parties. |
+| VersionModeleContrat | Version identifiée et juridiquement validée du modèle. | Chaque projet conserve la version exacte qui l'a généré. |
+| VersionProjetContrat | Version de travail préparée et corrigée avant signature. | Les versions antérieures ne doivent pas être écrasées. |
+| ContratBail | Document contractuel conclu et signé. | À distinguer du projet et du modèle. |
+| Signature | Signature d'une partie et preuve associée. | La méthode et la valeur probante restent à valider juridiquement. |
+| DossierDocumentaire | Regroupe les justificatifs demandés ou reçus dans le cadre d'une démarche précise. | Le contexte peut être l'activation bailleur, une annonce ou le dossier contractuel ; la réutilisation entre finalités n'est pas automatique. |
+| Justificatif | Document fourni pour établir une identité, un statut, une ressource ou un droit. | Collecte progressive et limitée à une finalité. |
+| VerificationJustificatif | Contrôle d'un justificatif, son résultat, sa date et son auteur. | Un document peut faire l'objet de plusieurs contrôles. |
+| HistoriqueDocument | Remplacement, changement de version et historique d'une pièce. | Peut être implémenté comme versionnement du justificatif. |
+
+### 3.6 Locations, finances et exploitation
+
+| Concept candidat | Responsabilité métier | Distinction importante |
+|---|---|---|
+| Location | Suivi opérationnel de l'occupation après conclusion du bail. | Une location concerne un seul logement et peut réunir un ou plusieurs étudiants locataires, notamment en colocation (DEC-039). À distinguer du dossier de candidature et du contrat signé. |
+| ParticipantLocation (association candidate) | Rattache un profil étudiant à une Location en qualité de locataire. | Chaque colocataire conserve son identité et son compte propres ; l'association permet de tracer individuellement sa participation à la location. |
+| EcheanceLoyer | Montant attendu pour une période de location. | Une échéance peut être réglée en plusieurs paiements. |
+| Paiement | Opération financière déclarée, reçue ou constatée. | Le circuit dépend notamment de la présence d'une marge ZEYNA (DEC-003). |
+| RecuPaiement | Preuve ou reçu lié à un paiement. | Le reçu ne doit pas être confondu avec le paiement. |
+| AffectationPaiement (association candidate) | Ventilation d'un paiement vers une ou plusieurs échéances. | À étudier pour les paiements partiels ou groupés. |
+| ReversementBailleur | Somme reversée au bailleur après encaissement par ZEYNA. | À distinguer du paiement initial de l'étudiant. |
+| Caution | Dépôt de garantie géré par ZEYNA selon le circuit décidé. | Objet financier distinct du loyer. |
+| MouvementCaution | Encaissement, détention, transfert, retenue ou restitution de la caution. | L'historique financier doit être traçable. |
+| Reclamation | Ticket rattaché à une visite ou à une location. | L'objet d'origine doit être identifiable. |
+| Notification | Notification adressée à une personne ou à un compte. | Distincte du message métier et du journal de transmission. |
+| JournalAudit | Trace des opérations sensibles et des acteurs qui les déclenchent. | Peut relever d'un modèle technique transversal. |
+
+## 4. Règles de séparation du modèle
+
+1. **Compte ≠ partie contractante.** L'authentification appartient au compte ; les obligations du bail appartiennent aux parties désignées dans le contrat.
+2. **Bailleur ≠ propriétaire par défaut.** Le profil bailleur peut être un mandataire ; le titulaire du droit et le pouvoir de représentation doivent être identifiables.
+3. **Bâtiment ≠ logement ≠ annonce.** Le bâtiment est la construction physique ; le logement est l'unité locative autonome ; l'annonce est l'offre datée, modérable et versionnée qui porte sur un seul logement. Un bâtiment peut contenir plusieurs logements (DEC-037). Un logement peut avoir plusieurs annonces successives, mais une seule au maximum peut être publiée à la fois (DEC-036).
+4. **Demande de visite ≠ demande de location.** L'une peut être anonyme/non connectée ; l'autre exige un compte étudiant authentifié.
+5. **Demande de location ≠ réservation.** La candidature ne réserve pas le logement ; la réservation temporaire exige un accord explicite.
+6. **Demande de location ≠ dossier contractuel.** L'acceptation et les confirmations requises déclenchent un autre processus.
+7. **Projet de contrat ≠ contrat signé.** Le modèle, sa version, le projet, ses versions et le contrat conclu doivent rester identifiables.
+8. **Contrat signé ≠ location opérationnelle automatiquement commencée.** La prise d'effet, la remise des clés et l'entrée dans les lieux doivent être suivies selon leurs événements propres.
+9. **Échéance ≠ paiement ≠ reçu ≠ reversement.** Chaque concept porte un fait financier différent.
+10. **Caution ≠ loyer.** La caution et ses mouvements sont suivis séparément du cycle des loyers.
+
+## 5. Relations et cardinalités — propositions à valider
+
+Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions. Elles expriment le minimum et le maximum de liens envisagés ; toute exception métier peut conduire à les revoir.
+
+| Relation proposée | Cardinalité de travail | Justification / point d'attention |
+|---|---|---|
+| Compte utilisateur — profil étudiant | Un compte possède 0..1 profil étudiant ; un profil étudiant appartient à 1 compte. | L'exclusivité avec le profil bailleur est imposée par DEC-001. |
+| Compte utilisateur — profil bailleur | Un compte possède 0..1 profil bailleur ; un profil bailleur appartient à 1 compte. | L'exclusivité avec le profil étudiant est imposée par DEC-001. |
+| Compte — demande d'activation bailleur | Un compte peut déposer 0..N demandes historiques ; une demande appartient à 1 compte. | Les règles de nouvelle demande après refus restent à préciser. |
+| Profil bailleur — annonce | Un profil bailleur gère 0..N annonces ; chaque annonce a 1 profil bailleur responsable. | Un éventuel partage de gestion entre plusieurs comptes reste à examiner. |
+| Ensemble immobilier — bâtiment | Un ensemble immobilier regroupe 2..N bâtiments ; un bâtiment appartient à 0..1 ensemble immobilier. | Relation décidée par DEC-038. Un bâtiment autonome peut ne relever d'aucun ensemble. |
+| Bâtiment — logement | Un bâtiment regroupe 1..N logements enregistrés ; chaque logement appartient à exactement 1 bâtiment. | Relation décidée par DEC-037. Un bâtiment indépendant loué en entier peut être représenté par un seul logement. |
+| Logement — annonce | Un logement peut avoir 0..N annonces successives ; chaque annonce concerne 1 logement. | DEC-036 impose au plus une annonce à l'état « Publiée » par logement à un instant donné. Les brouillons, annonces en vérification ou à corriger ne sont pas interdits par cette règle. Une correction reste une nouvelle version sous le même identifiant (DEC-016) ; une nouvelle offre distincte utilise un nouvel identifiant (DEC-015). |
+| Annonce — version annonce | Une annonce possède 1..N versions ; chaque version appartient à 1 annonce. | Les versions sont historisées, sans écrasement. |
+| Version annonce — photo annonce | Une version possède 0..N photos ; chaque photo est rattachée à 1 version. | Le minimum de trois photos conformes à la publication est déjà défini par DEC-013. |
+| Quartier — bâtiment | Un quartier regroupe 0..N bâtiments ; un bâtiment est associé à 0..1 quartier référencé. | L'adresse ou la zone peut être plus précise que le quartier ; géographie à normaliser. |
+| Logement — titulaire de droit | Relation 0..N de chaque côté via DroitSurLogement. | Permet plusieurs titulaires (indivision/copropriété) et plusieurs biens par titulaire ; la preuve requise avant publication doit être respectée. |
+| Mandat — logement | Un mandat peut couvrir 1..N logements et un logement peut être couvert par 0..N mandats successifs via une association dédiée. | Les chevauchements, périodes de validité et pouvoirs concurrents doivent être contrôlés. |
+| Annonce — demande de visite | Une annonce reçoit 0..N demandes ; une demande concerne 1 annonce ou offre identifiée. | Conserver une référence à l'offre consultée au moment du dépôt. |
+| Compte étudiant — demande de visite | Un compte peut être lié à 0..N demandes ; une demande est liée à 0..1 compte étudiant. | La demande est initialement possible sans compte ; conserver l'adresse et les coordonnées déclarées au dépôt. |
+| Demande de visite — proposition de créneau | Une demande possède 0..N propositions ; chaque proposition concerne 1 demande. | Les propositions et contre-propositions sont relayées par ZEYNA. |
+| Demande de visite — rendez-vous | Une demande peut produire 0..N rendez-vous historisés ; un rendez-vous appartient à 1 demande. | Au plus un rendez-vous actif à la fois est proposé ; les reports ne doivent pas effacer l'historique. |
+| Demande de visite — retour de visite | Une demande possède 0..1 retour courant ; un retour appartient à 1 demande. | Caractère facultatif, modification et historique du retour restent à arbitrer. |
+| Demande de location — profil étudiant | Un étudiant dépose 0..N demandes ; chaque demande appartient à 1 étudiant. | Plusieurs candidatures simultanées autorisées selon DEC-025. |
+| Annonce/logement — demande de location | Une offre reçoit 0..N demandes ; chaque demande cible 1 offre/logement identifié. | Plusieurs candidatures possibles tant que le logement est disponible ; conserver loyer et caution affichés à la soumission. |
+| Demande de location — demande de visite | Une demande de location peut référencer 0..1 demande de visite d'origine ; une visite peut être liée à 0..N demandes de location. | Lien facultatif uniquement ; aucune visite préalable n'est requise. La cardinalité exacte reste à arbitrer. |
+| Demande de location — historique de statut | Une demande possède 1..N événements de statut ; chaque événement appartient à 1 demande. | Historique append-only et réexamen tracé. |
+| Demande de location — réservation temporaire | Une demande peut donner lieu à 0..N réservations successives ; chaque réservation est déclenchée dans le contexte d'une demande/location. | À préciser si la réservation est rattachée plutôt au logement, à la candidature ou aux deux. |
+| Demande individuelle — dossier contractuel | Une demande individuelle peut produire 0..1 dossier contractuel lorsqu'il s'agit d'une location sans colocation ; chaque dossier individuel découle d'une demande. | Pour une colocation, le dossier contractuel commun est créé à partir du GroupeCandidatureColocation et non en fusionnant les demandes individuelles (DEC-040). |
+| GroupeCandidatureColocation — participants | Un groupe actif comprend 2..N ParticipantGroupeCandidature ; chaque participant est rattaché à exactement 1 groupe. | Seuls les membres actifs confirmés composent le groupe courant ; un retrait ou refus met fin à la participation active sans effacer l'historique (DEC-041). Si un seul membre reste, le groupe est dissous et sa demande peut suivre le parcours individuel après confirmation. |
+| GroupeCandidatureColocation — reconfirmations de composition | Un groupe possède 0..N événements ReconfirmationCompositionGroupe ; chaque événement appartient à exactement 1 groupe. | Chaque événement référence une composition proposée et un destinataire unique (étudiant restant ou bailleur) ; l'envoi, l'échéance à +48 heures, la réponse et la relance éventuelle sont historisés (DEC-042). |
+| ReconfirmationCompositionGroupe — destinataire | Chaque événement concerne exactement 1 destinataire ; un destinataire peut recevoir 0..N événements au fil des changements de composition. | La réponse est individuelle. À l'échéance sans réponse, ZEYNA relance le destinataire et le transfert contractuel reste bloqué jusqu'à l'ensemble des confirmations explicites ; le silence ne vaut ni accord ni refus (DEC-042). |
+| ParticipantGroupeCandidature — demande individuelle | Chaque participant référence exactement 1 DemandeLocation ; une demande appartient à 0..1 participation de groupe. | La demande garde son identité et son historique propres. Les membres sortis restent conservés dans l'historique du groupe avec leur motif et leur date de sortie (DEC-041). |
+| GroupeCandidatureColocation — dossier contractuel | Un groupe actif et reconfirmé produit 0..1 DossierContractuel commun ; chaque dossier contractuel issu d'une colocation est rattaché à exactement 1 groupe. | Le dossier porte sur la composition finale confirmée et les demandes des membres retenus ; les refus/retraits antérieurs restent dans l'historique du groupe et ne créent pas de droit à signer (DEC-041). |
+| Dossier contractuel — versions du projet | Un dossier possède 0..N versions de projet ; chaque version appartient à 1 dossier. | Les corrections créent une nouvelle version. |
+| Version projet — version du modèle | Une version de projet utilise exactement 1 version du modèle ; une version de modèle peut générer 0..N projets. | Référence précise obligatoire pour l'audit. |
+| Dossier contractuel — contrat signé | Un dossier produit 0..1 contrat signé ; un contrat appartient à 1 dossier. | Les avenants, renouvellements et contrats successifs restent à définir. |
+| Contrat signé — signatures | Un contrat comporte la signature du bailleur et celle d'au moins un locataire ; il peut comporter les signatures de plusieurs locataires co-signataires. Chaque signature se rapporte à 1 contrat et à 1 signataire identifié. | DEC-039 autorise plusieurs étudiants locataires à signer le même contrat. Les pouvoirs de représentation et le nombre éventuel de co-bailleurs restent à traiter séparément. |
+| DossierDocumentaire — justificatifs | Un dossier documentaire reçoit 0..N justificatifs ; chaque justificatif appartient à 1 contexte de collecte. | Le contexte peut être activation bailleur, annonce ou contrat ; ne pas réutiliser librement un fichier entre finalités. |
+| Justificatif — vérifications | Un justificatif possède 0..N vérifications ; chaque vérification concerne 1 version de justificatif. | Les contrôles successifs et remplacements sont traçables. |
+| Demande individuelle ou groupe de colocation — location | Une location sans colocation peut provenir d'une demande individuelle ; une location en colocation provient d'un GroupeCandidatureColocation. | Dans les deux cas, la Location concerne un seul Logement. Le groupe conserve les demandes individuelles sans les fusionner (DEC-040). |
+| Logement — location | Un logement peut être concerné par 0..N locations successives ; chaque Location concerne exactement 1 logement. | Une même Location peut réunir plusieurs étudiants locataires en colocation (DEC-039) ; la gestion de deux locations actives simultanées sur une même unité reste à examiner si nécessaire. |
+| Location — participants locataires | Une Location possède 1..N ParticipantLocation ; chaque ParticipantLocation est rattaché à exactement 1 Location. | Un participant représente un locataire individuel ; une location individuelle comporte un participant et une colocation plusieurs. |
+| Profil étudiant — participation à une location | Un profil étudiant peut participer à 0..N locations au fil du temps ; chaque ParticipantLocation est lié à exactement 1 profil étudiant. | Relation portée par l'association ParticipantLocation pour conserver l'identité individuelle de chaque colocataire. |
+| Location — contrats | Une location peut référencer 1..N contrats ou avenants ; chaque contrat se rapporte à 1 location. | Proposition à préciser selon la gestion des renouvellements et avenants. |
+| Location — échéances de loyer | Une location produit 0..N échéances ; chaque échéance appartient à 1 location. | Le calendrier dépend du contrat et de la prise d'effet. |
+| Échéance — paiement | Relation N..N via AffectationPaiement. | Permet paiement partiel d'une échéance ou paiement groupé de plusieurs échéances. |
+| Paiement — reçu | Un paiement possède 0..N reçus/preuves ; chaque reçu concerne 1 paiement. | Distinguer reçu plateforme et preuve du prestataire. |
+| Paiement — reversement | Un paiement encaissé par ZEYNA peut générer 0..N reversements ; chaque reversement identifie son bénéficiaire. | Aucun reversement par ZEYNA quand le loyer est payé directement au bailleur sans marge. |
+| Location — caution | Une location possède 0..N cautions selon le régime et les parties ; chaque caution appartient à 1 location. | Nombre de locataires, co-bailleurs et versements fractionnés à préciser. |
+| Caution — mouvements | Une caution possède 0..N mouvements ; chaque mouvement concerne 1 caution. | Encaissement, transfert, retenue et restitution sont des mouvements distincts. |
+| Réclamation — visite ou location | Une réclamation est rattachée à 1 visite ou à 1 location ; chaque visite/location peut recevoir 0..N réclamations. | Le caractère exclusif de l'objet d'origine est à confirmer. |
+| Notification — destinataire | Une notification vise 1 destinataire ; un compte/contact peut en recevoir 0..N. | Les demandes de visite sans compte exigent une destination de contact. |
+| Journal d'audit — acteur/objet | Un événement peut être déclenché par 0..1 acteur humain ou système et porte sur 1 objet métier/technique. | Le lien polymorphe et les règles d'accès sont à définir techniquement. |
+
+## 6. Points à valider avant le premier MCD
+
+1. **Résolu — DEC-037 et DEC-038 :** le modèle distingue l'ensemble immobilier facultatif, le bâtiment physique et l'unité locative. Un ensemble regroupe au moins deux bâtiments ; un bâtiment appartient à zéro ou un ensemble et regroupe une ou plusieurs unités, chacune rattachée à un seul bâtiment.
+2. **Résolu — DEC-036 :** un logement peut avoir plusieurs annonces successives, mais une seule au maximum peut être publiée à la fois. Les brouillons et annonces non publiées ne sont pas interdits par cette règle.
+3. Le profil bailleur peut-il gérer une annonce avec un autre bailleur ou un autre mandataire en co-gestion ?
+4. Un mandat peut-il couvrir plusieurs logements et plusieurs représentants ; comment gérer les périodes qui se chevauchent ?
+5. Une demande de visite peut-elle concerner plusieurs visiteurs, ou un seul demandeur principal ?
+6. Une demande peut-elle comporter plusieurs rendez-vous confirmés successifs, et quel événement prouve la visite réalisée ?
+7. Le lien entre demande de visite et demande de location est-il un simple rattachement facultatif à une visite de référence ou une relation plus large ?
+8. Une demande de location produit-elle toujours un seul dossier contractuel, y compris après interruption et reprise ?
+9. Les renouvellements et avenants sont-ils des contrats distincts dans une même location ?
+10. **Résolu — DEC-039 à DEC-042 :** chaque étudiant dépose individuellement sa demande ; ZEYNA regroupe les demandes du même logement et peut poursuivre avec les membres restants après retrait/refus d'un participant, sous réserve de la confirmation explicite du bailleur et de tous les étudiants restants. Chaque destinataire dispose de 48 heures à compter de sa notification pour répondre ; ZEYNA relance en cas de silence et le transfert contractuel reste bloqué jusqu'à toutes les confirmations explicites. Si un seul étudiant reste, son dossier suit le parcours individuel. Restent à préciser le traitement après relance, la répartition financière, les obligations de chacun et les changements en cours de bail (OPEN-032).
+11. Les paiements partiels et groupés doivent-ils être permis dès la première version ?
+12. Une réclamation doit-elle obligatoirement être liée à une visite ou une location, ou un ticket général doit-il aussi exister ?
+
+## 7. État et prochaine étape
+
+- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039), regroupement des demandes individuelles par ZEYNA (DEC-040) et poursuite possible après refus/retrait d'un membre sous réserve de reconfirmation, avec délai de réponse de 48 heures et relance (DEC-041 et DEC-042).
+- **En cours de validation :** relations, cardinalités, optionalités et règles d'unicité (OPEN-031).
+- **Non commencé :** MCD validé, MLD, MPD, tables physiques, clés et types techniques.
+
+Le diagramme conceptuel ne sera produit qu'après validation des relations structurantes et résolution ou report explicite des cas d'exception.
+
+## 8. Références internes
+
+- Analyse fonctionnelle
+- Journal des décisions
+- Points à arbitrer
+- Processus de demande de visite
+- Processus de publication d'une annonce
+- Processus de demande de location
+- Processus de préparation et de signature du contrat

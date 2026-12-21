@@ -891,3 +891,230 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Direction générale des Impôts et des Domaines, fiche « État des droits réels » : https://www.dgid.sn/fiches/etat-droits-reels
   - Commission de protection des données personnelles, formalités et formulaire de déclaration de collecte de données personnelles sur un site internet : https://www.cdp.sn/conformite/formalites
   - Loi n° 2008-12 du 25 janvier 2008 relative à la protection des données à caractère personnel : https://www.wipo.int/wipolex/fr/legislation/details/6229
+
+
+## DEC-034 — Formats, fraîcheur, vérifications externes et conservation des justificatifs
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée comme base fonctionnelle provisoire — règles de transmission, seuils internes indicatifs, voies de vérification et principes de conservation ; durées définitives, formalités CDP et validation juridique obligatoires avant mise en production
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-032 et DEC-033 définissent les catégories documentaires, les contrôles communs, les statuts propres à chaque justificatif et l'examen humain. Il faut préciser les fichiers acceptés, l'actualité des preuves, les voies licites de confirmation et les principes de conservation sans confondre seuils internes et durées légales de validité ou de prescription.
+- **Décision — formats et transmission :**
+  - Les formats acceptés pour le dépôt documentaire sont **PDF, JPG/JPEG et PNG**.
+  - Un justificatif multipage est transmis en un seul fichier PDF, dans l'ordre des pages. Un PDF comportant une signature électronique, un QR code ou des éléments de vérification doit être conservé dans son format original afin de ne pas altérer les éléments de preuve.
+  - La limite initiale est fixée à **10 Mo par fichier**. Il s'agit d'un paramètre opérationnel modifiable, pas d'une exigence légale.
+  - Les fichiers Word, Excel, archives ZIP/RAR, exécutables et formats non prévus ne sont pas acceptés dans le dépôt des justificatifs. Une pièce disponible dans un autre format peut faire l'objet d'une demande de conversion ou d'un canal de transmission sécurisé adapté, après examen.
+  - Le fichier doit être complet, lisible, non tronqué et contenir les pages/faces utiles. Une copie numérique ou photographie peut suffire au premier examen ; ZEYNA peut demander l'original, une version numérique source ou une confirmation externe lorsque la nature et l'importance de la pièce le justifient.
+- **Décision — fraîcheur des justificatifs :**
+  - Une pièce d'identité comportant une date d'expiration doit être valide à la date du contrôle. Pour la carte nationale d'identité biométrique CEDEAO sénégalaise, la loi n° 2016-09 du 14 mars 2016 prévoit une validité de dix ans ; cette durée ne doit pas être généralisée aux passeports ou aux autres pièces.
+  - Un passeport ou une autre pièce officielle est contrôlé selon sa date d'expiration et les règles de l'autorité émettrice.
+  - Une carte étudiante doit correspondre à l'année universitaire en cours. Pour un certificat de scolarité, une émission datant de moins de trois mois est retenue comme seuil interne indicatif.
+  - Les justificatifs de ressources ou de prise en charge, lorsqu'ils sont nécessaires, doivent en principe porter sur une période récente ; une émission de moins de trois mois est retenue comme seuil interne indicatif.
+  - Un titre de propriété ou un autre titre établissant un droit ne devient pas automatiquement périmé en raison de son ancienneté. ZEYNA vérifie que la situation juridique pertinente est toujours cohérente et que le droit autorise l'opération envisagée.
+  - Pour un état des droits réels, une émission de moins de trois mois au moment du contrôle final est retenue comme seuil interne indicatif, afin d'apprécier l'actualité des inscriptions. Ce seuil ne constitue pas une durée légale de validité du titre foncier.
+  - Un mandat doit être en vigueur au moment de la vérification et couvrir précisément les actes envisagés. Les photographies doivent refléter l'état réel du logement au moment de la publication ou de la préparation contractuelle.
+  - Les seuils de trois mois sont des recommandations opérationnelles initiales. Ils peuvent être adaptés à la nature du document, à la finalité et au contexte ; ils ne sont pas présentés comme des délais de validité légaux universels.
+- **Décision — vérifications externes :**
+  - ZEYNA privilégie les registres, services et canaux officiels accessibles légalement, puis les mécanismes de vérification proposés par l'émetteur (référence, QR code, signature numérique), puis une confirmation directe auprès de l'organisme par un canal officiel.
+  - Toute interrogation ou transmission à un organisme, établissement, autorité, registre ou tiers doit être nécessaire à la finalité, reposer sur une base juridique appropriée, respecter l'information de la personne et être réalisée par un canal autorisé.
+  - ZEYNA ne demande ni n'utilise les identifiants personnels d'accès aux comptes de l'étudiant ou du bailleur et ne consulte aucune base privée ou administrative sans habilitation.
+  - L'absence de réponse d'un organisme ne constitue pas une preuve de fraude ni un motif automatique de rejet. Le dossier passe en vérification complémentaire ou en examen humain ; le demandeur peut être invité à fournir une autre preuve adaptée.
+  - Les outils automatiques peuvent assister la lecture et le repérage des anomalies, mais aucun résultat automatisé ne valide ou ne rejette seul une pièce.
+- **Décision — conservation et suppression :**
+  - La conservation est définie séparément selon la catégorie de document et sa finalité. Aucune durée unique ne s'applique à toutes les pièces, aux résultats de contrôle et aux journaux.
+  - Pour un dossier clôturé sans contrat signé, une conservation de référence de **douze mois après la clôture** est proposée pour les seules pièces qui restent nécessaires à la gestion d'une contestation ou à la traçabilité. À l'issue, les pièces sont supprimées ou anonymisées, sauf litige, obligation légale ou autre justification documentée.
+  - Les pièces complémentaires non utilisées dans le contrat sont supprimées dès qu'elles ne sont plus nécessaires ; un objectif maximal de **trois mois après la clôture** est proposé lorsqu'aucun motif documenté ne justifie leur maintien.
+  - La copie d'une pièce d'identité est supprimée dès que le contrôle est achevé et que sa conservation n'est plus nécessaire. Le résultat minimal du contrôle et sa justification peuvent être conservés séparément lorsque cela est nécessaire, sans recopier inutilement les données de la pièce.
+  - Pour le contrat signé et les preuves réellement indispensables à son exécution ou à la défense des droits des parties, un horizon de référence pouvant aller jusqu'à **dix ans après la fin du contrat** est proposé pour examen juridique. Il ne s'applique pas automatiquement à chaque justificatif ni à chaque copie d'identité.
+  - Les livres comptables et pièces justificatives comptables soumis à l'AUDCIF sont conservés dix ans conformément à son article 24. Cette règle ne transforme pas toutes les pièces personnelles d'un dossier locatif en pièces comptables.
+  - Les journaux de contrôle, de consultation et de transmission ont leur propre durée, définie selon leur utilité probatoire et les obligations applicables ; leur contenu est limité aux informations nécessaires.
+  - Les durées proposées sont des paramètres de conception à confirmer par un juriste et le responsable de traitement, au regard de la loi n° 2008-12, des obligations effectivement applicables et des formalités CDP. Elles ne constituent pas une déclaration selon laquelle la prescription civile impose de conserver l'intégralité des dossiers pendant dix ans.
+- **Décision — formalités et conformité avant mise en production :**
+  - Avant l'activation du dépôt de justificatifs, ZEYNA fait qualifier les traitements et accomplit les formalités applicables auprès de la CDP. La formalité de collecte de données personnelles sur un site internet publiée par la CDP ne doit pas être présumée couvrir à elle seule l'ensemble des traitements de documents contractuels, des contrôles externes ou des transferts.
+  - Les transferts de données vers un pays tiers, les traitements biométriques, sensibles ou interconnectés et toute autre catégorie soumise à autorisation doivent être examinés séparément selon les textes et exigences de la CDP.
+  - La validation de ces formalités, des durées de conservation, des accès, de l'hébergement et des éventuels transferts constitue un **prérequis bloquant de mise en production** pour la collecte documentaire.
+- **Conséquences :**
+  - SPEC-CON-001 décrit les formats, limites de transmission, règles d'actualité indicatives, voies de vérification et principes de conservation.
+  - Le système doit permettre des règles de conservation par catégorie, la suppression des copies devenues inutiles, la conservation séparée des résultats de contrôle et la traçabilité des suppressions.
+  - Les limites techniques (notamment 10 Mo) et seuils internes (notamment trois mois) doivent être configurables sans les présenter comme des exigences légales.
+  - OPEN-030 conserve les arbitrages qui exigent une validation juridique, réglementaire ou opérationnelle avant mise en production.
+- **Points restant à préciser :** Inventaire définitif des pièces recevables par type de bail et situation, exceptions aux seuils indicatifs, durée exacte par catégorie, procédure de suspension en cas de litige, politique d'archivage et d'effacement, hébergement et transferts éventuels, formalités CDP propres à chaque traitement et preuve de leur accomplissement.
+- **Références consultées (à revalider avant mise en production) :**
+  - Loi n° 2016-09 du 14 mars 2016, article 3, portant institution de la carte d'identité biométrique CEDEAO : https://www.dri.gouv.sn/sites/default/files/LOI/2016/2016%2009.pdf
+  - Ministère de l'Intérieur et de la Sécurité publique, fiche « Carte nationale d'identité biométrique » : https://interieur.gouv.sn/services/services-aux-usagers/carte-nationale-d-identite-biometrique
+  - Loi n° 2008-12 du 25 janvier 2008, notamment articles 34 à 36 sur la licéité, la finalité, la proportionnalité et la durée nécessaire : https://www.wipo.int/wipolex/fr/legislation/details/6229
+  - AUDCIF OHADA, article 24, conservation pendant dix ans des livres comptables et pièces justificatives comptables : https://justice.sec.gouv.sn/wp-content/uploads/textes-reglements/OHADA/Acte-uniforme-relatif-droit-comptable-information-financiere-JAN-2017-JO.pdf
+  - Nouveau COCC, articles 222 et 224 relatifs respectivement à la prescription de droit commun et aux loyers périodiques ; ces prescriptions ne définissent pas à elles seules une durée de conservation documentaire : https://justice.sec.gouv.sn/wp-content/uploads/2021/01/COCC.pdf
+  - Commission de protection des données personnelles, formalités déclaratives et autorisations : https://www.cdp.sn/conformite/formalites
+
+
+## DEC-035 — Structure initiale du modèle métier
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée comme base de travail — périmètre conceptuel et regroupement des domaines ; relations, cardinalités, attributs, identifiants et structure logique restent à valider
+- **Décideur :** Porteur du projet
+- **Contexte :** Les processus de visite, d'annonce, de demande de location, de réservation et de contrat ont fait apparaître un ensemble de concepts métier qu'il faut organiser avant la conception du MCD.
+- **Décision :**
+  - Le modèle métier initial est structuré en six domaines : **comptes, profils et parties** ; **logements et annonces** ; **visites et communications** ; **demandes de location et réservations** ; **contrats et justificatifs** ; **locations, finances et exploitation**.
+  - Les concepts de compte, profil étudiant, profil bailleur, demande d'activation bailleur, partie contractante, titulaire de droit, mandat, logement, annonce, version d'annonce, photo, caractéristique, quartier, demande de visite, proposition de créneau, rendez-vous, retour de visite, message, événement de relais, demande de location, historique de statut, décision du bailleur, demande de complément, réservation temporaire, dossier contractuel, modèle et version de modèle, version de projet, contrat, signature, dossier documentaire, justificatif, vérification de justificatif, historique de document, location, échéance de loyer, paiement, reçu, reversement, caution, mouvement de caution, réclamation, notification et journal d'audit constituent l'inventaire conceptuel initial.
+  - Des associations métier peuvent être matérialisées ultérieurement si elles portent des informations ou une traçabilité propres, notamment DroitSurLogement et AffectationPaiement.
+  - Le logement désigne, dans le premier modèle, l'unité ou partie de bien effectivement proposée à la location ; la distinction éventuelle entre immeuble, ensemble immobilier et unité locative reste à confirmer.
+  - Les processus et cycles de vie restent distincts : demande de visite, demande de location, dossier contractuel, contrat signé et suivi de location ne sont pas un seul objet.
+  - Les concepts de bailleur/annonceur, titulaire du droit de louer, représentant et partie signataire ne doivent pas être confondus.
+- **Limites explicites :**
+  - La validation de cette structure ne valide pas le nombre de tables, les clés primaires/étrangères, les cardinalités, les attributs détaillés, les types SQL, les énumérations ou le choix de stockage.
+  - Les concepts cités sont des entités candidates ; certains pourront devenir des attributs, des associations, des événements, des historiques ou des référentiels.
+  - Les relations et cardinalités seront proposées dans le document de modélisation puis soumises à validation avant tout MCD.
+- **Conséquences :**
+  - Le document docs/03-modelisation/modele-metier-initial.md devient la base de travail de la modélisation conceptuelle.
+  - OPEN-031 suit la définition et la validation des relations, cardinalités, règles d'unicité et cas d'exception.
+  - Le MCD ne sera pas considéré comme prêt tant que les relations structurantes et les règles d'unicité n'auront pas été relues et validées.
+
+
+## DEC-036 — Annonces successives et unicité de publication par logement
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le modèle métier distingue le logement physique de l'annonce qui présente une offre de location. Il doit préserver l'historique des offres successives tout en évitant que le même logement apparaisse plusieurs fois dans le catalogue public au même moment.
+- **Décision :**
+  - Un même logement peut être associé à plusieurs annonces successives au cours du temps ; chaque nouvelle offre distincte conserve son propre identifiant d'annonce et son historique.
+  - Pour un même logement, **une seule annonce au maximum peut être à l'état « Publiée » à un instant donné** et être visible dans le catalogue public.
+  - Avant de publier une nouvelle annonce pour ce logement, toute annonce précédemment publiée doit avoir cessé d'être publiée et être retirée du catalogue public. Le changement d'état et la nouvelle publication doivent préserver l'invariant d'unicité, y compris en cas de validations concurrentes.
+  - Cette règle n'interdit pas, à elle seule, l'existence de brouillons, d'annonces en vérification ou d'annonces à corriger pour le même logement ; ces annonces ne sont pas visibles dans le catalogue public.
+  - Une correction ou une modification d'une annonce déjà publiée continue de créer une version candidate sous le même identifiant d'annonce, conformément à DEC-016 ; elle ne constitue pas une nouvelle annonce successive.
+  - Une nouvelle offre distincte après clôture d'une annonce précédente utilise un nouvel identifiant et repasse par le processus complet de vérification, conformément à DEC-015.
+- **Conséquences :**
+  - Le lien Logement–Annonce est de type un-à-plusieurs dans l'historique, avec une contrainte métier temporelle : au plus une annonce publiée par logement à tout instant.
+  - SPEC-ANN-001 décrit le contrôle d'unicité au moment de la publication ; MOD-MET-001 met à jour la cardinalité proposée.
+  - Le futur MCD/MLD devra préserver l'historique des annonces successives et représenter ou garantir la contrainte d'unicité de publication par logement.
+- **Limites :**
+  - La décision ne définit pas encore la totalité des états finaux d'une annonce ni la règle de réactivation d'une ancienne annonce ; ces comportements restent soumis aux états et transitions de SPEC-ANN-001 et aux arbitrages restants.
+  - La notion de logement s'applique à l'unité locative identifiée par la plateforme ; la granularité immeuble/bâtiment/chambre/unité doit être cohérente avec la définition retenue dans DEC-035.
+
+
+## DEC-037 — Distinction entre bâtiment et unité locative
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — distinction métier et relation Bâtiment–Logement ; regroupement éventuel en ensemble immobilier restant à examiner
+- **Décideur :** Porteur du projet
+- **Contexte :** Un même bâtiment physique peut contenir plusieurs unités indépendantes proposées séparément à la location, notamment des chambres, studios ou appartements. Le modèle doit distinguer l'adresse et le support physique de l'unité précise qui constitue l'offre locative.
+- **Décision :**
+  - Le modèle distingue le **Bâtiment**, construction physique, du **Logement**, unité ou partie de bien proposée comme une offre locative autonome.
+  - Un Bâtiment peut regrouper une ou plusieurs unités locatives ; un Logement appartient à un seul Bâtiment dans le périmètre du modèle initial.
+  - Une unité locative peut être une chambre, un studio, un appartement, une maison entière ou une autre partie autonome clairement identifiée et légalement proposée à la location.
+  - Les caractéristiques propres à l'offre — type, surface, nombre de pièces, état meublé, disponibilité, équipements privatifs et conditions de location — sont rattachées au Logement. Les informations physiques communes, telles que l'adresse de référence ou la désignation du bâtiment, sont rattachées au Bâtiment.
+  - Une Annonce porte sur un seul Logement, et non indistinctement sur tout le Bâtiment lorsque celui-ci contient plusieurs unités indépendantes. Si le bâtiment entier constitue une seule offre locative indivisible, cette offre est représentée par un seul Logement correspondant à l'ensemble proposé.
+  - Les contrôles du droit à louer doivent permettre d'établir que le droit ou le mandat couvre l'unité locative précisément proposée ; un document portant sur le bâtiment entier peut servir de preuve si sa portée couvre effectivement cette unité et l'acte de location envisagé.
+- **Conséquences :**
+  - MOD-MET-001 introduit le concept Bâtiment et une relation Bâtiment–Logement de travail : un Bâtiment contient 1..N Logements enregistrés ; chaque Logement est rattaché à exactement 1 Bâtiment.
+  - SPEC-ANN-001 distingue les informations communes au bâtiment de celles propres à l'unité locative et exige une identification précise de cette unité dans l'annonce.
+  - Le lien Logement–Annonce et la règle d'unicité de publication de DEC-036 continuent de s'appliquer à l'unité locative : au plus une annonce publiée par Logement à un instant donné.
+- **Limites :**
+  - La décision ne crée pas encore d'entité « Ensemble immobilier » regroupant plusieurs bâtiments ; cette éventuelle hiérarchie reste à examiner.
+  - Les cas de sous-location de chambre, de colocation, de résidence avec parties communes et de location d'une portion non autonome doivent être examinés selon la portée du droit et du contrat, sans présumer que toute pièce physique est automatiquement une unité locative distincte.
+  - La cardinalité et la possibilité de rattacher un logement à plusieurs bâtiments ne sont pas prévues dans le modèle initial ; toute exception devra être examinée explicitement.
+
+## DEC-038 — Regroupement de plusieurs bâtiments en ensemble immobilier
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Après avoir distingué le bâtiment physique du logement effectivement proposé à la location (DEC-037), il fallait déterminer si plusieurs bâtiments pouvaient être regroupés sous une même résidence ou un même ensemble immobilier.
+- **Décision :**
+  - Un **EnsembleImmobilier** peut regrouper **deux bâtiments ou plus** lorsqu'ils appartiennent à une même résidence, un même complexe ou un regroupement immobilier cohérent.
+  - Un **Bâtiment** appartient à **zéro ou un** ensemble immobilier. Un bâtiment isolé peut donc être enregistré sans être rattaché à un ensemble.
+  - La hiérarchie métier devient, lorsqu'un regroupement existe : **Ensemble immobilier → Bâtiment → Logement**.
+  - Chaque Logement reste rattaché à un seul Bâtiment, conformément à DEC-037, et chaque Annonce continue de porter sur un seul Logement.
+- **Conséquences :**
+  - MOD-MET-001 introduit le concept candidat EnsembleImmobilier et la relation EnsembleImmobilier 2..N Bâtiments ; Bâtiment 0..1 EnsembleImmobilier.
+  - L'identification de l'ensemble est facultative dans le parcours de publication ; elle n'est renseignée que lorsque le bâtiment appartient effectivement à un regroupement de plusieurs bâtiments.
+  - Les informations physiques et de localisation propres à chaque bâtiment restent portées par le Bâtiment ; les caractéristiques et conditions de location restent portées par le Logement.
+  - La règle d'unicité de publication de DEC-036 reste appliquée par Logement. L'ajout d'un ensemble immobilier ne change ni l'identifiant de l'annonce ni l'unité faisant l'objet de l'offre.
+- **Points non tranchés :** Les attributs détaillés d'un ensemble immobilier (adresse commune éventuelle, nom, accès et informations partagées), son affichage et ses fonctions de recherche seront précisés ultérieurement. Cette décision ne fixe pas encore leur représentation technique dans le MCD.
+
+## DEC-039 — Colocation de plusieurs étudiants dans un même logement et contrat commun
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le modèle devait déterminer si un même logement pouvait être loué en colocation à plusieurs étudiants et si ces derniers pouvaient être plusieurs locataires signataires d'un même contrat.
+- **Décision :**
+  - Un même Logement peut faire l'objet d'une location partagée par plusieurs étudiants dans le cadre d'une colocation.
+  - Une Location peut donc réunir **un ou plusieurs étudiants locataires** : un locataire dans une location individuelle, plusieurs dans une colocation.
+  - Les colocataires sont des personnes distinctes, identifiées individuellement ; ils ne partagent pas un même compte étudiant.
+  - Un même ContratBail peut désigner plusieurs étudiants comme locataires et recueillir séparément la signature de chacun d'eux, en plus de la signature du bailleur.
+  - La colocation ne crée pas artificiellement un Logement par étudiant : les colocataires partagent la même unité locative et le même contrat de location.
+- **Conséquences :**
+  - MOD-MET-001 introduit l'association candidate ParticipantLocation pour relier chaque profil étudiant à une Location en qualité de locataire.
+  - Une Location est liée à un seul Logement et comporte 1..N participants locataires ; chaque participant correspond à un profil étudiant et à une Location.
+  - Le ContratBail et son historique de signatures doivent pouvoir identifier chaque locataire signataire et conserver la preuve de sa signature sur la même version contractuelle.
+  - Le processus contractuel doit vérifier et identifier chacun des locataires appelés à signer, leur transmettre la version destinée à signature et leur remettre un exemplaire signé.
+- **Limites et points non tranchés :**
+  - DEC-039 ne définit pas si les colocataires déposent des demandes séparées, une demande commune ou rejoignent le dossier à une étape ultérieure. Le processus de regroupement des candidatures et d'ajout des colocataires reste à définir.
+  - La répartition du loyer, des charges, de la caution et des paiements entre colocataires n'est pas décidée.
+  - Aucune solidarité financière ou responsabilité conjointe ne doit être présumée sans clause et validation juridique adaptées.
+  - Les règles de départ, de remplacement ou d'ajout d'un colocataire pendant le bail, ainsi que leurs éventuels avenants, restent à définir.
+
+## DEC-040 — Demandes individuelles regroupées par ZEYNA pour une colocation
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-039 valide la possibilité pour plusieurs étudiants de louer ensemble un même logement et de signer un contrat commun. Il fallait définir comment ils déposent leur candidature et comment ZEYNA constitue le dossier commun.
+- **Décision :**
+  - Chaque étudiant dépose sa propre demande de location depuis son compte étudiant personnel. Une demande concerne un seul étudiant et un seul logement, et conserve son identifiant, son statut, ses pièces, ses contrôles, ses décisions et son historique propres.
+  - Les étudiants souhaitant louer ensemble le même logement ne déposent donc pas une demande collective unique. Ils déposent des demandes individuelles distinctes.
+  - Après réception des demandes, ZEYNA peut les regrouper dans un même GroupeCandidatureColocation lorsqu'elles concernent le même logement et que chaque étudiant concerné a explicitement confirmé son souhait de participer à ce projet commun.
+  - ZEYNA examine chaque demande individuellement et transmet chaque candidature au bailleur selon DEC-024. Le regroupement ne fusionne pas les dossiers individuels, ne remplace pas les décisions individuelles et ne vaut pas acceptation automatique.
+  - Une fois les candidatures nécessaires acceptées et les confirmations requises recueillies, ZEYNA rattache le groupe à un seul dossier contractuel, puis à une seule Location et à un même ContratBail mentionnant tous les colocataires signataires conformément à DEC-039.
+  - La même colocation ne crée pas une nouvelle unité locative : toutes les demandes du groupe portent sur le même Logement.
+- **Conséquences :**
+  - MOD-MET-001 introduit le concept candidat GroupeCandidatureColocation pour regrouper 2..N DemandeLocation individuelles ; une demande individuelle appartient à zéro ou un groupe de colocation.
+  - Le groupe est lié à un seul Logement. Chaque demande qui le compose concerne ce même Logement et un étudiant distinct.
+  - Un groupe peut conduire à zéro ou un DossierContractuel commun. Le dossier contractuel conserve les références de toutes les demandes individuelles qui ont contribué au projet de colocation.
+  - Les données, contrôles, décisions, consentements et historiques individuels restent accessibles et traçables séparément ; le groupe conserve l'état et les confirmations utiles au projet commun.
+  - La création d'un groupe ne réserve pas le logement. Les règles de disponibilité et de réservation de DEC-021, DEC-025 et DEC-029 continuent de s'appliquer.
+- **Points non tranchés :**
+  - Le traitement du groupe lorsqu'un étudiant est refusé, se retire ou ne confirme pas les conditions finales reste à définir.
+  - La répartition du loyer, des charges, de la caution et des paiements, la portée des engagements individuels ou solidaires, ainsi que le départ ou le remplacement d'un colocataire restent à arbitrer et à valider juridiquement (OPEN-032).
+
+## DEC-041 — Poursuite d'une colocation après le retrait ou le refus d'un membre
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-039 et DEC-040 permettent à plusieurs étudiants de candidater individuellement, puis d'être regroupés par ZEYNA dans un projet de colocation. Il fallait déterminer si le refus ou le retrait d'un membre bloque les autres.
+- **Décision :**
+  - Le refus d'une candidature par le bailleur ou le retrait volontaire d'un étudiant ne met pas automatiquement fin au projet de colocation des autres membres.
+  - L'étudiant concerné est retiré de la composition active du groupe ; sa demande individuelle conserve son statut propre (notamment Refusée ou Retirée), ses motifs éventuels et l'intégralité de son historique.
+  - Avant toute poursuite, ZEYNA présente la nouvelle composition au bailleur et à chacun des étudiants restants. La nouvelle composition n'est retenue que si le bailleur et tous les étudiants restants la confirment explicitement.
+  - Si au moins deux étudiants restent et confirment la nouvelle composition, le groupe de colocation peut poursuivre son traitement. Les décisions individuelles favorables requises pour chacun des membres restants demeurent nécessaires.
+  - Si un seul étudiant reste, le groupe de colocation est dissous comme projet collectif ; sa demande individuelle peut poursuivre le parcours de location individuelle uniquement après confirmation explicite de cet étudiant et du bailleur.
+  - Si aucun étudiant ne reste, le groupe est clôturé sans dossier contractuel commun.
+  - Aucun étudiant restant n'est engagé à poursuivre du seul fait du retrait ou du refus d'un autre membre. Le changement de composition ne crée pas de réservation automatique.
+- **Conséquences :**
+  - Le modèle conserve l'historique des participations au groupe, y compris les étudiants retirés ou refusés, sans les inclure dans la composition active.
+  - Chaque changement de composition est daté et tracé ; les confirmations du bailleur et des membres restants sont conservées.
+  - Le dossier contractuel commun ne porte que sur la composition finale confirmée et les locataires ayant accepté et obtenu l'accord du bailleur.
+  - Lorsqu'il ne reste qu'un étudiant, la demande est traitée selon le parcours individuel et non comme une colocation.
+- **Points non tranchés :** Le traitement d'un membre qui ne répond pas à la demande de reconfirmation, les délais de réponse, les effets d'un changement après signature, les remplacements en cours de bail et les engagements financiers individuels restent à préciser dans OPEN-032 ; toute clause de solidarité doit être validée juridiquement.
+
+
+## DEC-042 — Délai de reconfirmation après modification d'un groupe de colocation
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-041 exige que le bailleur et chaque étudiant restant confirment explicitement toute nouvelle composition d'un groupe après le refus ou le retrait d'un membre. Le délai de réponse et le traitement immédiat d'une absence de réponse devaient être fixés.
+- **Décision :**
+  - Après chaque modification de la composition, ZEYNA transmet la nouvelle composition au bailleur et à chacun des étudiants restants, individuellement, en leur demandant une confirmation explicite.
+  - Chaque destinataire dispose d'un délai maximal de **48 heures** à compter de l'horodatage d'envoi de sa notification pour répondre.
+  - À l'expiration de ce délai sans réponse, ZEYNA relance le destinataire concerné. Le transfert du dossier vers le processus contractuel reste bloqué tant que toutes les confirmations explicites requises du bailleur et des étudiants restants n'ont pas été recueillies.
+  - Le silence ne vaut ni accord ni refus. Il ne provoque pas le retrait automatique d'un participant, ne modifie pas le statut de sa demande individuelle et n'autorise pas ZEYNA à considérer la nouvelle composition comme acceptée.
+  - Les règles de poursuite avec au moins deux étudiants, de retour au parcours individuel lorsqu'il n'en reste qu'un et de clôture lorsqu'il n'en reste aucun demeurent celles de DEC-041 ; aucune de ces issues ne peut être déduite d'une simple absence de réponse.
+- **Conséquences :**
+  - Pour chaque destinataire et chaque composition proposée, le système doit tracer l'horodatage de notification, l'échéance calculée à +48 heures, l'état et la date de la réponse explicite ainsi que les relances envoyées.
+  - Le groupe et son transfert contractuel restent en attente tant que les confirmations exigées ne sont pas toutes enregistrées.
+  - L'historique des compositions proposées, des destinataires, des réponses et des relances doit être conservé, sans écraser les propositions précédentes.
+- **Points non tranchés :** La conduite à tenir après une première relance restée sans réponse, le nombre et la cadence d'éventuelles relances supplémentaires, une éventuelle échéance finale ou procédure de clôture, ainsi que les canaux de notification et les modalités techniques de calendrier restent à définir dans OPEN-032. Les règles financières, les changements après signature et les remplacements en cours de bail restent également ouverts.

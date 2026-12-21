@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.8  
-**Statut :** Spécification métier validée — les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
+**Version :** 1.1  
+**Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016 et DEC-017
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037 et DEC-038
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
@@ -47,12 +47,13 @@ Avant de créer une annonce :
 2. L'annonce doit être créée dans l'espace associé au compte bailleur concerné.
 3. Le bailleur doit pouvoir enregistrer son travail sans être obligé de soumettre immédiatement l'annonce.
 4. La publication publique reste impossible tant que les contrôles ZEYNA ne sont pas terminés et validés.
+5. Pour un même logement, une seule annonce au maximum peut être publiée à un instant donné conformément à DEC-036.
 
 Le principe de vérification est fixé par **DEC-011** : avant toute publication, ZEYNA doit établir que le bailleur est propriétaire, titulaire d'un droit dont la portée permet la mise en location ou représentant disposant d'un mandat écrit et vérifiable. Les pièces exactes et les modalités de contrôle restent à confirmer juridiquement dans OPEN-016.
 
 ### 3.1 Vérification du droit à proposer le logement
 
-Le dossier doit permettre de classer le bailleur dans l'une des situations suivantes :
+Le dossier doit permettre de classer le bailleur dans l'une des situations suivantes. Conformément à DEC-037, le contrôle porte sur le droit de proposer l'unité locative précisément décrite dans l'annonce ; une pièce portant sur le bâtiment peut être utilisée lorsque sa portée établit également le droit de louer cette unité :
 
 | Situation déclarée | Éléments à demander et à vérifier |
 |---|---|
@@ -77,14 +78,21 @@ Le formulaire de création présente les informations suivantes :
 
 | Information | Contenu représenté dans Figma |
 |---|---|
-| Titre de l'annonce | Intitulé descriptif du logement |
-| Type de logement | Chambre, studio ou appartement |
+| Titre de l'annonce | Intitulé descriptif de l'unité locative |
+| Ensemble immobilier (facultatif) | Nom ou référence de la résidence/du complexe lorsque le bâtiment appartient à un regroupement de plusieurs bâtiments | 
+| Bâtiment | Identification du bâtiment physique et de son adresse de référence |
+| Unité locative | Identification précise de la partie proposée (numéro, étage, chambre, porte ou autre repère utile) |
+| Type de logement | Type de l'unité locative : chambre, studio, appartement, maison entière ou autre forme retenue |
 | Meublé | Oui ou non |
 | Surface | Surface en m² |
 | Nombre de pièces | Nombre de pièces |
-| Description | Description textuelle du logement |
+| Description | Description textuelle de l'unité locative proposée |
 
 Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante.
+
+**Règle EnsembleImmobilier–Bâtiment — DEC-038 :** lorsqu'une résidence ou un complexe comprend plusieurs bâtiments, ceux-ci peuvent être regroupés dans un EnsembleImmobilier. Cet identifiant de regroupement est facultatif : un bâtiment autonome n'a pas besoin d'être rattaché à un ensemble. Un EnsembleImmobilier regroupe au moins deux bâtiments, et chaque bâtiment appartient à zéro ou un ensemble. Le regroupement ne remplace pas l'identification propre de chaque bâtiment.
+
+**Règle Bâtiment–Logement — DEC-037 :** un bâtiment peut contenir plusieurs unités locatives indépendantes. Chaque annonce porte sur une seule unité locative, et non indistinctement sur tout le bâtiment lorsque plusieurs unités peuvent être louées séparément. Les caractéristiques propres à l'offre (surface, nombre de pièces, caractère meublé et équipements privatifs) décrivent l'unité locative ; l'adresse et les informations communes décrivent le bâtiment. Si le bâtiment entier est proposé comme une seule offre indivisible, il est représenté par un seul logement correspondant à l'ensemble proposé.
 
 ### 4.2 Étape 2 — Localisation et loyer
 
@@ -262,6 +270,14 @@ Lorsque tous les contrôles sont validés, ZEYNA dispose des issues représenté
 
 La décision, son auteur, sa date et les informations communiquées au bailleur doivent être conservés dans l'historique du dossier.
 
+### Règle d'unicité de publication par logement — DEC-036
+
+Un même logement peut faire l'objet de plusieurs annonces successives, chacune avec son propre identifiant et son propre historique. Toutefois, une seule annonce au maximum pour ce logement peut être à l'état « Publiée » et visible dans le catalogue public à un instant donné.
+
+Avant la publication d'une nouvelle annonce pour ce logement, toute annonce précédemment publiée doit avoir cessé d'être publiée et être retirée du catalogue public. Le système doit garantir cette règle même si plusieurs validations sont déclenchées en parallèle.
+
+Cette règle n'interdit pas l'existence de brouillons, d'annonces en vérification ou d'annonces à corriger pour le même logement. Elle ne transforme pas non plus une modification en nouvelle annonce : conformément à DEC-016, une modification d'une annonce publiée crée une version candidate sous le même identifiant. Une nouvelle offre distincte après clôture suit DEC-015 et utilise un nouvel identifiant avec une validation complète.
+
 ### Étape 6 — Confirmation et publication
 
 Avant la publication, un écran de confirmation présente les prix destinés aux étudiants ainsi que le principe d'encaissement du loyer et de la caution. L'agent ZEYNA confirme que les prix sont corrects avant de déclencher la publication.
@@ -279,7 +295,7 @@ Après confirmation :
 3. Le bailleur est informé de sa publication.
 4. L'historique conserve la décision et la date de publication.
 
-**Résultat attendu :** une annonce n'est visible dans le catalogue public qu'après confirmation de publication par ZEYNA.
+**Résultat attendu :** une annonce n'est visible dans le catalogue public qu'après confirmation de publication par ZEYNA, et l'invariant d'une seule annonce publiée au maximum par logement est respecté (DEC-036).
 
 ### Engagements de délai et escalade — DEC-012
 
