@@ -12,7 +12,7 @@ Ce document traduit le MCD-001 v0.7 en relations logiques. Il identifie les tabl
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
-Les attributs descriptifs non nécessaires à la compréhension des relations (adresse détaillée, équipements, descriptions, médias, etc.) ne sont pas exhaustivement inventoriés dans cette version. Ils seront complétés à partir des spécifications fonctionnelles. Les associations et règles encore en attente de décision restent inscrites dans OPEN-031 et OPEN-032 ; elles ne sont pas ajoutées comme contraintes au présent MLD.
+Les attributs fonctionnels du domaine immobilier/annonces et du dépôt des demandes étudiantes ont été complétés à partir des spécifications applicables. Les attributs et structures des autres domaines, notamment les justificatifs étudiants, les visites, les réservations et la location après signature, seront ajoutés progressivement. Les associations et règles encore en attente de décision restent inscrites dans OPEN-024, OPEN-031 et OPEN-032 ; elles ne sont pas ajoutées comme contraintes au présent MLD.
 
 ## 2. Conventions
 
@@ -280,7 +280,7 @@ Aucun justificatif n'est exigé au dépôt initial. Les pièces conditionnelles,
 
 Les dix statuts sont : **Soumise**, **En vérification ZEYNA**, **En attente de complément**, **En examen par le bailleur**, **Acceptée — préparation**, **Non recevable**, **Refusée**, **Retirée**, **Clôturée — logement indisponible** et **Clôturée — location préparée**. Les cinq premiers sont actifs ; les cinq derniers sont terminaux. Une demande rouverte après réexamen conserve son identifiant et sa référence, démarre un nouveau cycle de traitement et conserve la décision initiale dans l'historique (DEC-026).
 
-L'historique est append-only : une transition enregistrée ne peut pas être effacée ni réécrite lors d'une mise à jour du statut courant. Les motifs détaillés et les critères de non-recevabilité restent à normaliser dans OPEN-027.
+L'historique est append-only : une transition enregistrée ne peut pas être effacée ni réécrite lors d'une mise à jour du statut courant. Contrainte : unicité de (id_demande, id_historique_statut), clé candidate permettant à une notification de référencer une transition appartenant à la même demande. Les motifs détaillés et les critères de non-recevabilité restent à normaliser dans OPEN-027.
 
 **ECHEANCE_DEMANDE_LOCATION**
 
@@ -296,7 +296,7 @@ L'historique est append-only : une transition enregistrée ne peut pas être eff
 | date_traitement_effectif | DateHeure, NULL | Date et heure de réalisation de l'étape |
 | statut_echeance | Code, NN | État de suivi de l'échéance : à suivre, réalisée, dépassée, suspendue ou annulée, à normaliser au MPD |
 
-Une ligne représente une échéance d'une étape précise du parcours. Les délais cibles de DEC-027 sont exprimés en jours ouvrables ; les règles exactes du calendrier, des jours fériés et des heures de coupure restent à paramétrer dans OPEN-028. Un dépassement ne provoque jamais une acceptation, un refus ou une clôture automatique.
+Une ligne représente une échéance d'une étape précise du parcours. Contrainte : unicité de (id_demande, id_echeance_demande), clé candidate permettant de rattacher les notifications à une échéance de la même demande. Les délais cibles de DEC-027 sont exprimés en jours ouvrables ; les règles exactes du calendrier, des jours fériés et des heures de coupure restent à paramétrer dans OPEN-028. Un dépassement ne provoque jamais une acceptation, un refus ou une clôture automatique.
 
 **AJUSTEMENT_ECHEANCE_DEMANDE**
 
@@ -334,8 +334,8 @@ Seuls les délais relevant de ZEYNA sont suspendus pendant l'attente d'un compl�
 |---|---|---|
 | id_notification_demande | PK, NN | Identifiant de la tentative de notification |
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NN | Demande concernée |
-| id_historique_statut | FK → HISTORIQUE_STATUT_DEMANDE.id_historique_statut, NULL | Transition à l'origine de la notification, si applicable |
-| id_echeance_demande | FK → ECHEANCE_DEMANDE_LOCATION.id_echeance_demande, NULL | Échéance ou relance à laquelle la notification se rapporte, si applicable |
+| id_historique_statut | FK composite (id_demande, id_historique_statut) → HISTORIQUE_STATUT_DEMANDE(id_demande, id_historique_statut), NULL | Transition à l'origine de la notification, si applicable |
+| id_echeance_demande | FK composite (id_demande, id_echeance_demande) → ECHEANCE_DEMANDE_LOCATION(id_demande, id_echeance_demande), NULL | Échéance ou relance à laquelle la notification se rapporte, si applicable |
 | type_destinataire | Code, NN | Type du destinataire : étudiant, bailleur ou équipe ZEYNA |
 | ref_destinataire | ID logique, NN | Référence du destinataire ; FK à définir avec le modèle d'identité |
 | type_notification | Code, NN | Confirmation, transmission, demande de complément, rappel, décision, retrait, clôture, retard ou autre événement normalisé |
@@ -345,7 +345,7 @@ Seuls les délais relevant de ZEYNA sont suspendus pendant l'attente d'un compl�
 | resultat_transmission | Code, NN | Résultat de transmission |
 | date_lecture | DateHeure, NULL | Date de lecture lorsqu'elle est disponible |
 
-Une ligne représente une tentative pour un destinataire et un canal. Les nouvelles tentatives sont conservées séparément. Les notifications, relances et alertes sont médiatisées par ZEYNA ; elles ne créent aucun canal direct entre l'étudiant et le bailleur (DEC-002 et DEC-027).
+Une ligne représente une tentative pour un destinataire et un canal. Au moins l'une des références id_historique_statut ou id_echeance_demande doit être renseignée ; lorsqu'une référence est présente, sa clé étrangère composite garantit qu'elle appartient à la même demande. Les nouvelles tentatives sont conservées séparément. Les notifications, relances et alertes sont médiatisées par ZEYNA ; elles ne créent aucun canal direct entre l'étudiant et le bailleur (DEC-002 et DEC-027).
 
 ### 3.3 Groupes de colocation, participants et compositions proposées
 
@@ -624,6 +624,7 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 34. **Échéances — DEC-027 :** les échéances conservent leur déclencheur, leur responsable, leur échéance calculée et leur réalisation ; les ajustements et périodes de suspension sont historisés séparément.
 35. **Suspension des délais — DEC-027 :** seules les échéances relevant de ZEYNA peuvent être suspendues pendant l'attente d'un complément étudiant ou d'une vérification externe indispensable. Les délais de réponse de l'étudiant et du bailleur ne sont pas suspendus.
 36. **Notifications — DEC-002 et DEC-027 :** les notifications sont tracées par destinataire, canal, contenu, date, résultat et lecture disponible ; les tentatives multiples restent distinctes et aucun canal direct étudiant–bailleur n'est créé.
+37. **Cohérence des notifications de demande — DEC-027 :** lorsqu'une notification référence une transition ou une échéance, cette référence doit appartenir à la même demande ; les clés étrangères composites imposent cette cohérence. Toute notification est rattachée à une transition ou à une échéance au moins.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
