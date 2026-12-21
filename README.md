@@ -28,7 +28,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-007` : chaque code autorise au maximum cinq tentatives ; après cinq saisies incorrectes, il est invalidé.
 - `DEC-008` : renvoi limité à un code toutes les 60 secondes, trois codes par 15 minutes (blocage de 30 minutes après seuil) et dix codes par 24 heures glissantes par adresse.
 - `DEC-009` : CAPTCHA à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses ; après échec, suspension de quinze minutes pour la session concernée, avec renforcement progressif en cas de récidive.
-- `DEC-010` : après un deuxième échec CAPTCHA dans les 24 heures, suspension d'une heure ; en cas de comportement suspect persistant, CAPTCHA systématique pendant 24 heures. Journaux de sécurité conservés 90 jours, protégés et purgés automatiquement sous réserve des obligations légales. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-010` : après un deuxième échec CAPTCHA dans les 24 heures, suspension d'une heure ; en cas de comportement suspect persistant, CAPTCHA systématique pendant 24 heures. Journaux de sécurité conservés 90 jours, protégés et purgés automatiquement sous réserve des obligations légales.
+- `DEC-018` : la demande de visite et la demande de location sont distinctes ; après une visite positive, l'étudiant doit créer explicitement une demande de location, qui possède son propre identifiant et son propre cycle de vie. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
