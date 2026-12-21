@@ -417,3 +417,22 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le parcours étudiant devra proposer une action explicite pour initier une demande de location après une visite, sans conversion automatique du dossier de visite.
   - Le processus de demande de location devra être spécifié avant la validation définitive du MCD et des contrats OpenAPI.
 - **Points restant à préciser :** Les critères d'éligibilité au dépôt d'une demande de location, les informations et justificatifs demandés, les étapes de traitement par ZEYNA et le bailleur, les motifs de décision, les délais, les règles de priorité ou de doublon et le passage éventuel au contrat de location restent à définir dans une spécification dédiée.
+
+
+## DEC-019 — Validation de la structure générale du processus de demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — structure initiale uniquement
+- **Décideur :** Porteur du projet
+- **Contexte :** Après la décision DEC-018 de distinguer la demande de location de la demande de visite, une structure générale du processus de location a été proposée pour clarifier les responsabilités et les grandes étapes avant d'en détailler les règles.
+- **Décision :** La structure générale du processus `SPEC-LOC-001` est validée selon les sept étapes suivantes :
+  1. Manifestation explicite de l'intérêt par l'étudiant.
+  2. Soumission de la demande et création d'une référence unique.
+  3. Vérification initiale du dossier par ZEYNA.
+  4. Transmission du dossier au bailleur par ZEYNA.
+  5. Examen de la demande par le bailleur et réponse transmise à ZEYNA.
+  6. Communication de la décision à l'étudiant par ZEYNA, avec demande de complément si nécessaire.
+  7. En cas d'issue favorable, passage vers une étape distincte de préparation de la location.
+- **Responsabilités retenues :** l'étudiant initie la demande, suit son dossier et fournit les compléments ; ZEYNA reçoit, vérifie, transmet et assure la médiation ; le bailleur examine la demande qui lui est transmise et communique sa réponse à ZEYNA ; la plateforme enregistre la demande, son historique et les notifications prévues.
+- **Réserves :** cette validation porte uniquement sur l'enchaînement général et la répartition de responsabilités. Elle ne valide pas les conditions d'éligibilité, l'obligation d'un compte ou d'une visite préalable, les informations et justificatifs, le pouvoir de décision final, les demandes simultanées, les statuts et transitions, les délais ni les modalités contractuelles.
+- **Conséquences :** le processus est documenté dans `SPEC-LOC-001` version 0.1. Les points restant à préciser sont suivis dans `OPEN-022` à `OPEN-029`. Le MCD et les contrats OpenAPI ne doivent pas être considérés comme validés sur la seule base de cette structure initiale.
