@@ -62,9 +62,16 @@ note bottom of Refusee
   La nouvelle demande est instruite séparément
   et ne vaut ni réexamen ni acceptation automatique.
 
-  La procédure éventuelle de réexamen de la
-  décision initiale et ses modalités restent
-  à arbitrer.
+  DEC-052 : le candidat peut demander une seule
+  fois le réexamen motivé de cette décision de
+  refus. Il s'agit d'une démarche distincte d'une
+  nouvelle demande (DEC-051).
+
+  Le réexamen est confié à un autre membre ZEYNA
+  habilité lorsque cela est possible. Le délai,
+  le canal, les issues, les notifications et la
+  conduite à tenir lorsqu'aucun autre membre
+  habilité n'est disponible restent à préciser.
 end note
 
 note bottom of Suspendu
