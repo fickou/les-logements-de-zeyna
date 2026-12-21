@@ -4,7 +4,7 @@
 **Version :** 1.1  
 **Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037 et DEC-038
+**Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037 et DEC-038
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
@@ -26,7 +26,7 @@ Le processus couvre :
 - l'information du bailleur et la conservation de l'historique ;
 - le retour en vérification lorsque les prix changent après publication.
 
-Ce processus ne définit pas la validation initiale du compte bailleur, le contrat de location, les visites, les paiements réels ni la gestion de la caution. Les règles financières de principe sont celles de DEC-003 ; leurs modalités détaillées restent liées à OPEN-005 et OPEN-014.
+Ce processus ne définit pas la validation initiale du compte bailleur, le contrat de location, les visites, les paiements réels ni la gestion de la caution. Les règles financières de principe sont celles de DEC-014 ; leurs modalités détaillées restent liées à OPEN-005 et OPEN-014.
 
 ## 2. Acteurs et responsabilités
 
@@ -202,7 +202,7 @@ Le contrôle de cohérence du loyer porte sur le montant demandé par le bailleu
 
 La marge est définie par ZEYNA. L'interface précise que seule ZEYNA peut la voir et la modifier dans cet écran. Un pourcentage peut être présenté à titre indicatif, mais la valeur saisie est un montant.
 
-**Règle financière — DEC-003 :**
+**Règle financière — DEC-014 :**
 
 - Lorsque ZEYNA applique une marge sur le loyer, le paiement du loyer passe par ZEYNA, qui reverse au bailleur la somme qui lui revient.
 - Lorsque ZEYNA n'applique aucune marge sur le loyer, l'étudiant paie directement le bailleur.
@@ -466,7 +466,7 @@ L'accès aux versions, aux justificatifs et aux notes doit être limité aux rô
 - Une annonce non publiée ne doit pas être exposée dans le catalogue public.
 - Un agent ne doit pas pouvoir publier une annonce tant qu'un contrôle obligatoire est incomplet, y compris la vérification du droit du bailleur à proposer le logement (DEC-011).
 - La marge ZEYNA doit rester modifiable uniquement par les personnes ZEYNA autorisées.
-- La confirmation de publication doit présenter clairement les montants et le circuit financier appliqué, conformément à DEC-003.
+- La confirmation de publication doit présenter clairement les montants et le circuit financier appliqué, conformément à DEC-014.
 - Toute modification d'une information publique importante ou d'un justificatif de droit crée une version candidate à vérifier (DEC-016). La dernière version approuvée reste visible si elle demeure exacte, disponible et sans risque sérieux ; la candidate n'est jamais publique avant validation explicite de ZEYNA.
 - Le refus doit être accompagné d'un motif communicable au bailleur et clôturer l'annonce concernée ; toute nouvelle proposition crée une annonce distincte (DEC-015).
 - Les versions soumises, photos, justificatifs, corrections, décisions et notifications doivent être historisés sans écrasement (DEC-015).
@@ -498,7 +498,7 @@ La mise en œuvre du processus métier validé devra respecter les critères d'a
 - au moins trois photos jugées conformes sont obligatoires avant publication ;
 - la soumission envoie l'annonce dans la file de vérification ZEYNA sans la publier ;
 - les contrôles obligatoires de publication, y compris le droit du bailleur à proposer le logement, le nombre minimal et la qualité des photos, sont vérifiables et bloquent effectivement la publication tant qu'ils ne sont pas validés ;
-- la marge est définie par ZEYNA et les prix présentés respectent DEC-003 ;
+- la marge est définie par ZEYNA et les prix présentés respectent DEC-014 ;
 - ZEYNA peut publier, demander une correction ou refuser avec un motif ;
 - une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
 - le bailleur est informé des décisions selon les canaux retenus ;
