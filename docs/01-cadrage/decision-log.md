@@ -1117,4 +1117,45 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Pour chaque destinataire et chaque composition proposée, le système doit tracer l'horodatage de notification, l'échéance calculée à +48 heures, l'état et la date de la réponse explicite ainsi que les relances envoyées.
   - Le groupe et son transfert contractuel restent en attente tant que les confirmations exigées ne sont pas toutes enregistrées.
   - L'historique des compositions proposées, des destinataires, des réponses et des relances doit être conservé, sans écraser les propositions précédentes.
-- **Points non tranchés :** La conduite à tenir après une première relance restée sans réponse, le nombre et la cadence d'éventuelles relances supplémentaires, une éventuelle échéance finale ou procédure de clôture, ainsi que les canaux de notification et les modalités techniques de calendrier restent à définir dans OPEN-032. Les règles financières, les changements après signature et les remplacements en cours de bail restent également ouverts.
+- **Évolution :** La seconde période de réponse de 48 heures après relance est fixée par DEC-043.
+- **Points non tranchés :** Les conséquences d'une absence de réponse à l'issue de la seconde période, les règles de décision explicite sur la poursuite du groupe, les canaux de notification et les modalités techniques de calendrier restent à définir dans OPEN-032. Les règles financières, les changements après signature et les remplacements en cours de bail restent également ouverts.
+
+
+## DEC-043 — Seconde période de réponse après relance d'une reconfirmation de colocation
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-042 fixe un premier délai de 48 heures pour confirmer une nouvelle composition de colocation, puis prévoit une relance et le blocage du transfert contractuel en l'absence de réponse. Une seconde échéance devait être définie avant toute décision sur la poursuite du groupe.
+- **Décision :**
+  - Lorsqu'un étudiant restant ou le bailleur n'a pas répondu dans le premier délai de 48 heures, ZEYNA lui adresse une relance conformément à DEC-042.
+  - À compter de l'horodatage d'envoi de cette relance, le destinataire dispose d'une **seconde période de 48 heures** pour transmettre sa confirmation explicite.
+  - Pendant cette seconde période, le transfert contractuel demeure bloqué jusqu'à réception de toutes les confirmations explicites requises.
+  - Si la personne ne répond toujours pas à l'expiration de la seconde période, son silence ne vaut toujours ni accord ni refus. Il ne provoque aucun retrait automatique du groupe, aucune modification du statut de sa demande individuelle et aucune clôture automatique du groupe.
+  - À cette échéance, aucune poursuite ni clôture automatique n'est autorisée sur le seul fondement du silence. Le transfert reste bloqué et la situation doit faire l'objet d'un arbitrage explicite sur la poursuite du groupe, selon une règle qui reste à définir dans OPEN-032.
+- **Conséquences :**
+  - Le suivi de chaque reconfirmation doit conserver l'envoi initial, l'échéance initiale à +48 heures, l'envoi et l'horodatage de la relance, la seconde échéance à +48 heures après la relance, ainsi que la réponse éventuelle.
+  - L'état du groupe doit permettre d'identifier une confirmation en attente, une première relance envoyée et une seconde échéance expirée sans réponse.
+  - Les décisions ultérieures sur la poursuite ou l'arrêt du groupe doivent être explicites, attribuées à un acteur habilité et historisées ; elles ne sont pas déduites d'un traitement automatique du délai.
+- **Évolution :** La responsabilité de l'arbitrage par ZEYNA après consultation des parties est fixée par DEC-044.
+- **Points non tranchés :** Les critères, les issues possibles, l'habilitation interne précise, les délais et la procédure détaillée de cet arbitrage, les modalités de notification ainsi que les éventuelles voies de résolution restent à définir dans OPEN-032. Les engagements financiers, les changements après signature et les remplacements en cours de bail restent également ouverts.
+
+
+## DEC-044 — Arbitrage de ZEYNA après absence de réponse à la seconde échéance
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-042 et DEC-043 prévoient deux périodes successives de 48 heures, séparées par une relance, puis le maintien du blocage du transfert si un destinataire ne répond toujours pas. Il fallait désigner l'acteur chargé de décider de la suite du projet de colocation après cette seconde échéance.
+- **Décision :**
+  - Lorsque la seconde période de 48 heures expire sans réponse explicite d'un étudiant concerné ou du bailleur, **ZEYNA est l'acteur responsable de l'arbitrage sur la suite opérationnelle du groupe de colocation**.
+  - Avant de rendre sa décision, ZEYNA consulte le bailleur et les étudiants concernés, en utilisant les canaux de médiation prévus par DEC-002. Les tentatives de contact, les réponses reçues, les observations des parties et les éventuelles absences de réponse sont tracées.
+  - À l'issue de cette consultation, ZEYNA rend une décision explicite, motivée, datée et enregistrée sur la suite à donner au dossier de colocation.
+  - L'absence de réponse d'une partie reste un silence : elle ne vaut ni accord ni refus et ne peut pas être présentée comme une confirmation de sa volonté de participer.
+  - L'arbitrage de ZEYNA ne vaut pas signature d'un contrat et ne dispense pas des confirmations explicites du bailleur et de chacun des étudiants qui composent la composition finale proposée. Le transfert contractuel reste bloqué tant que ces confirmations requises ne sont pas réunies.
+  - La décision de ZEYNA ne modifie pas automatiquement le statut des demandes individuelles. Celles-ci conservent leur identité et leur historique propres, conformément aux décisions antérieures.
+- **Conséquences :**
+  - Le dossier doit permettre de tracer l'échéance de la seconde période, les consultations menées, les avis ou réponses recueillis, les éléments examinés, le responsable ZEYNA, la motivation, la date et la décision d'arbitrage.
+  - La décision opérationnelle de ZEYNA et les confirmations des parties demeurent deux événements distincts.
+  - Toute composition finale destinée à être transmise au processus contractuel doit être confirmée explicitement par le bailleur et tous les étudiants qui en font partie ; aucun transfert n'est autorisé sur le seul fondement de l'arbitrage.
+- **Points non tranchés :** Les critères de décision, les suites possibles, le niveau d'habilitation interne chargé de signer l'arbitrage, le délai de consultation et de décision, les modalités de notification ainsi que les voies de contestation ou de réexamen restent à préciser dans OPEN-032.
