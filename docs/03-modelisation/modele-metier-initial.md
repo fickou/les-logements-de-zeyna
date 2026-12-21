@@ -57,8 +57,10 @@ La démarche est la suivante :
 | Annonce | Offre commerciale publiée ou en cours de publication pour un logement. | Une annonce n'est pas le logement lui-même. |
 | VersionAnnonce | Version immuable de l'offre soumise, contrôlée et éventuellement publiée. | Conserve un instantané cohérent des informations publiques et commerciales susceptibles de changer ; une correction ne réécrit pas une version antérieure (DEC-015 et DEC-016). |
 | PhotoAnnonce | Image source liée à une version d'annonce. | Le rattachement à une version permet de préserver l'historique éditorial ; nombre, format, poids, dimensions, ordre et photo principale sont suivis selon DEC-013. |
-| VariantePhotoAnnonce | Fichier optimisé généré à partir d'une photo source pour un usage ordinateur, tablette, mobile ou miniature. | Chaque variante reste rattachée à sa photo d'origine ; le format et les dimensions sont conservés (DEC-013). |\n| PieceJustificativeVersionAnnonce | Justificatif déposé pour une annonce. | Le document est rattaché à la version exacte sur laquelle il a été soumis. |
-| ControleVersionAnnonce | Contrôle réalisé sur une version, une photo ou un justificatif. | Le résultat, la date, le contrôleur et le motif éventuel doivent rester traçables. |\n| DetailControlePrixAnnonce | Détail spécialisé d'un contrôle du loyer et/ou de la caution. | Conserve médiane lorsqu'elle est calculable, nombre et dates des références, critères de comparabilité, écart, niveau d'alerte, justification et décision humaine (DEC-014). |
+| VariantePhotoAnnonce | Fichier optimisé généré à partir d'une photo source pour un usage ordinateur, tablette, mobile ou miniature. | Chaque variante reste rattachée à sa photo d'origine ; le format et les dimensions sont conservés (DEC-013). |
+| PieceJustificativeVersionAnnonce | Justificatif déposé pour une annonce. | Le document est rattaché à la version exacte sur laquelle il a été soumis. |
+| ControleVersionAnnonce | Contrôle réalisé sur une version, une photo ou un justificatif. | Le résultat, la date, le contrôleur et le motif éventuel doivent rester traçables. |
+| DetailControlePrixAnnonce | Détail spécialisé d'un contrôle du loyer et/ou de la caution. | Conserve médiane lorsqu'elle est calculable, nombre et dates des références, critères de comparabilité, écart, niveau d'alerte, justification et décision humaine (DEC-014). |
 | EvenementAnnonce | Trace les soumissions, corrections, resoumissions, décisions, publications, retraits, suspensions et autres événements pertinents. | L'événement appartient à une annonce et peut être rattaché à une version précise ; son auteur, sa date et son motif sont conservés lorsqu'ils sont applicables. |
 | NotificationAnnonce | Message émis à la suite d'un événement de gestion d'annonce. | Chaque destinataire et chaque canal disposent de leur propre trace d'envoi, de résultat et de lecture lorsqu'elle est disponible. |
 | CaracteristiqueLogement | Type d'équipement ou attribut descriptif normalisé. | Plusieurs caractéristiques peuvent être associées à un logement. |
@@ -212,7 +214,7 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 
 ## 6. Points restant à arbitrer et volontairement reportés
 
-Les relations ci-dessous restent explicitement hors du périmètre de base du MCD-001 v0.6 ; leur absence ne bloque pas la modélisation des relations déjà établies. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
+Les relations ci-dessous restent explicitement hors du périmètre de base du MCD-001 v0.7 ; leur absence ne bloque pas la modélisation des relations déjà établies. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
 
 1. La co-gestion éventuelle d'une annonce par plusieurs bailleurs ou mandataires.
 2. La portée d'un mandat, le nombre de logements et de représentants concernés et les chevauchements de périodes.
