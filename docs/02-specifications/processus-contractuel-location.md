@@ -1,10 +1,10 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 0.4  
-**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032 et principes de vérification par DEC-033 ; validation juridique complète et critères spécifiques par catégorie, modalités de signature et durées de conservation à préciser avant mise en production.  
+**Version :** 0.5  
+**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032, principes de vérification par DEC-033 et formats, fraîcheur indicative, voies de vérification et conservation provisoire par DEC-034 ; validation juridique complète, pièces détaillées, délais opérationnels, formalités CDP et modalités de signature à préciser avant mise en production.  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032 et DEC-033
+**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033 et DEC-034
 
 > Cette spécification décrit le parcours contractuel qui suit le transfert d'une demande de location préparée. Elle distingue l'ouverture du dossier, les vérifications finales, la confirmation des conditions, la préparation du projet, sa validation, la signature et l'archivage. Elle ne constitue pas un modèle de contrat ni un avis juridique.
 
@@ -141,6 +141,55 @@ Ces statuts s'appliquent à chaque justificatif et ne remplacent pas les statuts
 
 **Portée et limites.** Les principes ci-dessus sont décidés, mais les formats exacts, les critères spécifiques de validité/fraîcheur par catégorie, les canaux externes autorisés, les délais de contrôle, les règles de second regard et les durées de conservation restent à préciser et à valider avant mise en production.
 
+### 2.4 Formats, fraîcheur, vérifications externes et conservation — DEC-034
+
+**Formats et limites de transmission**
+- Formats acceptés : PDF, JPG/JPEG et PNG. Un document multipage est transmis en un seul PDF, dans l'ordre des pages.
+- Limite initiale : 10 Mo par fichier. Il s'agit d'un paramètre opérationnel configurable et non d'une exigence légale.
+- Les formats Word, Excel, ZIP/RAR, exécutables et autres formats non prévus ne sont pas acceptés dans le dépôt documentaire.
+- Un document signé électroniquement ou comportant un QR code de vérification doit être transmis et conservé dans son format original lorsque cela permet de préserver les éléments de preuve.
+- Le fichier doit être lisible, complet et non tronqué. Une copie ou photographie suffit au premier examen lorsque la nature du justificatif le permet ; ZEYNA peut demander l'original, le fichier source ou une confirmation externe lorsque cela est nécessaire.
+
+**Règles d'actualité par catégorie**
+| Catégorie | Règle de contrôle |
+|---|---|
+| Carte nationale d'identité biométrique CEDEAO sénégalaise | Valide à la date du contrôle ; la loi n° 2016-09 du 14 mars 2016 prévoit dix ans pour cette carte. Cette durée ne s'étend pas automatiquement aux autres pièces. |
+| Passeport et autre pièce officielle | Contrôle selon la date d'expiration et les règles de l'autorité émettrice. |
+| Carte étudiante | Doit correspondre à l'année universitaire en cours. |
+| Certificat de scolarité | Moins de trois mois à titre de seuil interne indicatif. |
+| Ressources ou prise en charge | Moins de trois mois à titre de seuil interne indicatif, uniquement si la pièce est nécessaire. |
+| Titre de propriété ou autre titre de droit | Pas de péremption automatique liée à son ancienneté ; vérifier la situation actuelle et la portée du droit. |
+| État des droits réels | Moins de trois mois au contrôle final à titre de seuil interne indicatif, sans en faire une durée légale de validité du titre. |
+| Mandat | En vigueur au moment de la vérification et couvrant les actes concernés. |
+| Photographies du logement | Reflètent l'état réel au moment de la publication ou de la préparation contractuelle. |
+
+Les seuils de trois mois sont des recommandations internes initiales. Ils peuvent être adaptés selon la finalité, le document et les circonstances. Ils ne constituent pas des durées légales universelles de validité.
+
+**Vérifications externes**
+- Privilégier les sources et registres officiels accessibles légalement, les mécanismes de vérification de l'émetteur (référence, QR code, signature numérique), puis une confirmation directe auprès de l'organisme par un canal officiel.
+- Toute confirmation externe doit être nécessaire, juridiquement fondée, proportionnée, annoncée à la personne lorsque requis et réalisée par un canal autorisé.
+- Ne jamais demander ou utiliser les identifiants personnels de connexion d'un étudiant ou d'un bailleur ; ne pas consulter une base privée ou administrative sans habilitation.
+- L'absence de réponse d'un organisme n'établit pas une fraude et ne déclenche pas de rejet automatique. Le dossier reste en vérification complémentaire ou fait l'objet d'un examen humain ; une autre preuve adaptée peut être demandée.
+- Les outils automatiques restent des aides et ne prennent aucune décision autonome de validation ou de rejet.
+
+**Conservation et suppression — règles de référence provisoires**
+| Catégorie | Règle de référence proposée |
+|---|---|
+| Dossier clôturé sans contrat signé | Jusqu'à douze mois après clôture uniquement pour les pièces encore nécessaires à la traçabilité ou à la gestion d'une contestation, puis suppression ou anonymisation sauf justification documentée. |
+| Pièces complémentaires non utilisées dans le contrat | Suppression dès qu'elles ne sont plus nécessaires ; objectif maximal de trois mois après clôture en l'absence de motif documenté. |
+| Copie d'une pièce d'identité | Suppression dès la fin du contrôle lorsqu'elle n'est plus nécessaire ; conserver séparément, si nécessaire, le résultat minimal et la preuve du contrôle. |
+| Contrat signé et preuves indispensables | Horizon pouvant aller jusqu'à dix ans après la fin du contrat proposé pour examen juridique ; ne s'applique pas automatiquement à chaque justificatif ou copie d'identité. |
+| Pièces justificatives comptables couvertes par l'AUDCIF | Dix ans pour les livres et pièces justificatives comptables visés par l'article 24 ; cela ne qualifie pas toutes les pièces personnelles de pièces comptables. |
+| Journaux de contrôle et d'accès | Durée distincte à définir selon la finalité probatoire et les obligations applicables ; contenu limité aux données nécessaires. |
+
+Ces durées sont des propositions de conception, et non une règle générale découlant de la prescription civile. La loi n° 2008-12 exige que les données soient conservées pendant une durée n'excédant pas celle nécessaire aux finalités. Les obligations comptables et les délais de prescription ne doivent pas être étendus indistinctement à toutes les pièces personnelles.
+
+**Prérequis de conformité**
+- Avant l'activation du dépôt de justificatifs, qualifier les traitements et accomplir les formalités réellement applicables auprès de la CDP.
+- Ne pas présumer que le formulaire CDP de collecte sur un site internet couvre à lui seul l'ensemble des traitements documentaires, contrôles externes ou transferts.
+- Examiner séparément les transferts vers un pays tiers et les traitements biométriques, sensibles, interconnectés ou autrement soumis à autorisation.
+- La validation des formalités CDP, des durées de conservation, de l'hébergement et des éventuels transferts est bloquante avant la mise en production du dépôt documentaire.
+
 ## 3. Déroulement du processus
 
 ### Étape 1 — Ouverture du dossier contractuel
@@ -231,15 +280,17 @@ La réservation temporaire reste régie par DEC-029 et est suivie séparément. 
 Les sujets suivants restent ouverts dans `OPEN-030` et les arbitrages transversaux concernés :
 
 - rédaction complète du modèle central, analyse de son applicabilité aux différentes formes de logement/occupation et validation juridique de chaque clause au regard du droit sénégalais ;
-- liste exhaustive des documents et formats recevables, critères de validité/actualité, contrôles d'authenticité et règles applicables aux situations particulières ;
+- inventaire définitif des pièces recevables selon le type de bail et les situations particulières, exceptions aux seuils internes de fraîcheur et critères de preuve propres à chaque document ;
+- autorisation, disponibilité et modalités concrètes des canaux de vérification externe auprès des registres, autorités, établissements et émetteurs ;
+- durées définitives de conservation par catégorie, gestion des litiges/suspensions, archivage, effacement et traçabilité des suppressions ;
+- qualification des traitements et formalités CDP applicables, notamment pour le portail de dépôt, l'hébergement, les transferts éventuels et les traitements soumis à autorisation ;
 - procédure de vérification de l'identité et du pouvoir du signataire bailleur ;
 - modalités détaillées de confirmation des conditions et de gestion des désaccords ;
-- délais de production, d'examen, de correction et de signature ;
+- délais de production, d'examen, de correction et de signature, ainsi que les règles de second contrôle ;
 - méthode de signature retenue et validation juridique/technique de la preuve ;
-- règles de versionnement définitif, d'accès, de remise des exemplaires, de conservation et d'effacement ;
 - articulation opérationnelle entre signature, paiements, remise des clés, état des lieux et prise d'effet du bail.
 
-Ces points ne doivent pas être présumés résolus par la seule validation de l'organisation générale du processus.
+Les formats PDF/JPG/JPEG/PNG, la limite initiale de 10 Mo, les seuils indicatifs de fraîcheur et les horizons de conservation provisoires sont décrits à la section 2.4 selon DEC-034. Ils ne doivent pas être considérés comme définitivement validés juridiquement. Aucun dépôt documentaire ne doit être activé en production avant résolution des prérequis de conformité.
 
 ## 6. Critères de validation complète
 
@@ -254,7 +305,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 7. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032 et DEC-033.
+- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033 et DEC-034.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014 et OPEN-030.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).
