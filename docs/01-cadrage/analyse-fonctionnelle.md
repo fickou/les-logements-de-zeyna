@@ -331,7 +331,7 @@ La conception responsive doit être vérifiée pour chaque fonctionnalité, et p
 
 1. Le parcours de connexion par profil est incomplet ; aucun écran de connexion administrateur n'est prévu dans la maquette.
 2. Le bouton « Poursuivre ma démarche » dans le détail étudiant est inactif et sa destination reste à définir.
-3. Les motifs de refus d'annonce et le parcours de correction sont dessinés, mais doivent être validés.
+3. Les motifs de refus et le parcours de correction sont couverts par DEC-015 ; les règles de modification et de maintien de visibilité des annonces publiées sont couvertes par DEC-016. La référence fonctionnelle globale est validée dans DEC-017 ; les détails d'interface, d'exploitation et de gouvernance restent à préciser.
 4. Aucun état final après refus d'un compte bailleur ni après confirmation d'une suspension n'est dessiné.
 5. Des actions de priorité du tableau de bord ADM-00 ne sont pas reliées.
 6. Le lien Nom du formulaire de PUB-03 Desktop est vide.
