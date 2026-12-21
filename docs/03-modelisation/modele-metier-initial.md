@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 0.1  
+**Version :** 0.2  
 **Date :** 21 décembre 2026  
-**Statut :** Base conceptuelle validée par DEC-035 ; relations et cardinalités en cours d'examen  
+**Statut :** Base conceptuelle et règle Logement–Annonce validées par DEC-035 et DEC-036 ; autres relations et cardinalités en cours d'examen  
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -117,7 +117,7 @@ La démarche est la suivante :
 
 1. **Compte ≠ partie contractante.** L'authentification appartient au compte ; les obligations du bail appartiennent aux parties désignées dans le contrat.
 2. **Bailleur ≠ propriétaire par défaut.** Le profil bailleur peut être un mandataire ; le titulaire du droit et le pouvoir de représentation doivent être identifiables.
-3. **Logement ≠ annonce.** Le logement représente le bien/unité locative ; l'annonce représente une offre datée, modérable et versionnée.
+3. **Logement ≠ annonce.** Le logement représente le bien/unité locative ; l'annonce représente une offre datée, modérable et versionnée. Un logement peut avoir plusieurs annonces successives, mais une seule au maximum peut être publiée à la fois (DEC-036).
 4. **Demande de visite ≠ demande de location.** L'une peut être anonyme/non connectée ; l'autre exige un compte étudiant authentifié.
 5. **Demande de location ≠ réservation.** La candidature ne réserve pas le logement ; la réservation temporaire exige un accord explicite.
 6. **Demande de location ≠ dossier contractuel.** L'acceptation et les confirmations requises déclenchent un autre processus.
@@ -136,7 +136,7 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | Compte utilisateur — profil bailleur | Un compte possède 0..1 profil bailleur ; un profil bailleur appartient à 1 compte. | L'exclusivité avec le profil étudiant est imposée par DEC-001. |
 | Compte — demande d'activation bailleur | Un compte peut déposer 0..N demandes historiques ; une demande appartient à 1 compte. | Les règles de nouvelle demande après refus restent à préciser. |
 | Profil bailleur — annonce | Un profil bailleur gère 0..N annonces ; chaque annonce a 1 profil bailleur responsable. | Un éventuel partage de gestion entre plusieurs comptes reste à examiner. |
-| Logement — annonce | Un logement peut avoir 0..N annonces successives ; chaque annonce concerne 1 logement. | Le nombre d'annonces simultanément publiées pour un même logement reste à arbitrer. |
+| Logement — annonce | Un logement peut avoir 0..N annonces successives ; chaque annonce concerne 1 logement. | DEC-036 impose au plus une annonce à l'état « Publiée » par logement à un instant donné. Les brouillons, annonces en vérification ou à corriger ne sont pas interdits par cette règle. Une correction reste une nouvelle version sous le même identifiant (DEC-016) ; une nouvelle offre distincte utilise un nouvel identifiant (DEC-015). |
 | Annonce — version annonce | Une annonce possède 1..N versions ; chaque version appartient à 1 annonce. | Les versions sont historisées, sans écrasement. |
 | Version annonce — photo annonce | Une version possède 0..N photos ; chaque photo est rattachée à 1 version. | Le minimum de trois photos conformes à la publication est déjà défini par DEC-013. |
 | Quartier — logement | Un quartier regroupe 0..N logements ; un logement est associé à 0..1 quartier référencé. | L'adresse ou la zone peut être plus précise que le quartier ; géographie à normaliser. |
@@ -174,7 +174,7 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 ## 6. Points à valider avant le premier MCD
 
 1. Le concept Logement représente-t-il toujours une unité locative autonome, ou faut-il distinguer immeuble, bâtiment et unité (chambre/studio/appartement) ?
-2. Un logement peut-il avoir plusieurs annonces actives simultanément, ou une seule annonce publiée à la fois ?
+2. **Résolu — DEC-036 :** un logement peut avoir plusieurs annonces successives, mais une seule au maximum peut être publiée à la fois. Les brouillons et annonces non publiées ne sont pas interdits par cette règle.
 3. Le profil bailleur peut-il gérer une annonce avec un autre bailleur ou un autre mandataire en co-gestion ?
 4. Un mandat peut-il couvrir plusieurs logements et plusieurs représentants ; comment gérer les périodes qui se chevauchent ?
 5. Une demande de visite peut-elle concerner plusieurs visiteurs, ou un seul demandeur principal ?
@@ -188,7 +188,7 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 
 ## 7. État et prochaine étape
 
-- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035).
+- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036).
 - **En cours de validation :** relations, cardinalités, optionalités et règles d'unicité (OPEN-031).
 - **Non commencé :** MCD validé, MLD, MPD, tables physiques, clés et types techniques.
 
