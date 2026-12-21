@@ -118,4 +118,29 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Une saisie correcte avant invalidation permet de valider l'adresse e-mail et de poursuivre le rattachement.
   - Après cinq saisies incorrectes, le demandeur doit obtenir un nouveau code ; l'ancien code ne peut plus être utilisé, même s'il n'a pas encore atteint sa limite de cinq minutes.
   - L'invalidation du code ne supprime pas la demande de visite et ne bloque pas à elle seule le compte étudiant. Les règles de renvoi et de limitation des nouvelles émissions restent à spécifier.
-- **Points non tranchés :** Le délai minimal entre deux émissions, le nombre de codes pouvant être demandés sur une période donnée, les éventuelles mesures temporaires anti-abus au niveau de l'adresse e-mail, du compte ou de l'adresse IP, ainsi que la durée de conservation des traces restent à spécifier.
+- **Évolution :** les règles de renvoi et les mesures de protection contre les demandes automatisées sont fixées par `DEC-008`. Les critères exacts de détection des comportements suspects, la durée de conservation des traces, le traitement des adresses inaccessibles ou modifiées et les demandes multiples restent à préciser.
+
+
+## DEC-008 — Renvoi des codes et protection contre les demandes automatisées
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Les décisions `DEC-005`, `DEC-006` et `DEC-007` définissent l'envoi d'un code e-mail, sa validité de cinq minutes et les cinq tentatives de saisie autorisées. Il fallait encadrer les renvois et limiter les abus automatisés.
+- **Décision — limites par adresse e-mail :**
+  - Un délai minimal de **60 secondes** doit séparer deux émissions de code vers une même adresse.
+  - La plateforme peut émettre au maximum **trois codes sur une fenêtre glissante de 15 minutes** pour une même adresse e-mail. Lorsque cette limite est atteinte, toute nouvelle émission vers cette adresse est bloquée pendant **30 minutes** à compter de l'atteinte du seuil.
+  - La plateforme peut émettre au maximum **dix codes sur une fenêtre glissante de 24 heures** pour une même adresse e-mail. Lorsque cette limite est atteinte, aucune nouvelle émission n'est autorisée tant qu'une émission antérieure n'est pas sortie de cette fenêtre.
+  - Toute nouvelle émission autorisée invalide immédiatement le code précédemment actif pour cette adresse et ce parcours de vérification.
+- **Décision — protection contre l'automatisation et confidentialité :**
+  - La plateforme détecte les demandes répétées provenant d'une même adresse IP et peut utiliser ce signal pour renforcer les contrôles.
+  - Un CAPTCHA est déclenché lorsque le comportement observé paraît suspect ou automatisé.
+  - Des limitations temporaires peuvent être appliquées en fonction du risque ; une adresse IP partagée, notamment sur un réseau universitaire, ne doit pas faire l'objet d'un blocage permanent et systématique.
+  - Les réponses affichées ne doivent pas révéler si l'adresse e-mail est déjà associée à un compte.
+  - Les traces techniques peuvent conserver les informations nécessaires à la sécurité et à l'audit, mais les codes de vérification ne doivent jamais être enregistrés en clair dans les journaux.
+- **Conséquences :**
+  - Les fenêtres de 15 minutes et de 24 heures sont évaluées côté serveur, avec une logique glissante.
+  - Les compteurs et les invalidations doivent être appliqués de façon atomique afin d'éviter les dépassements lors de demandes concurrentes.
+  - Les réponses publiques doivent rester neutres et ne pas permettre l'énumération des comptes.
+  - Les contrôles basés sur l'adresse IP doivent tenir compte des réseaux partagés et privilégier les mesures graduées.
+- **Points non tranchés :** Les critères précis déclenchant le CAPTCHA ou une limitation temporaire, la durée de conservation des journaux de sécurité, ainsi que les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
