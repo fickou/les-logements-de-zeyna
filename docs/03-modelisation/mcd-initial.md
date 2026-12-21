@@ -1,14 +1,14 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 0.5 — intégration de l'historique de modération et des contrôles de version d'annonce  
+**Version :** 0.6 — complétion des attributs fonctionnels et des dépendances du domaine immobilier et annonces  
 **Date :** 21 décembre 2026  
 **Statut :** Base conceptuelle relue ; cette version complète les relations de traçabilité des annonces (événements, contrôles, justificatifs et notifications), en plus des reconfirmations et des liens contractuels, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
 
-Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.3.
+Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.4.
 
 Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
@@ -16,7 +16,9 @@ Cette révision ne crée pas de nouvelle règle métier. Elle explicite les lien
 - le passage d'une demande individuelle ou d'un groupe vers un dossier contractuel, et du dossier vers le contrat signé (DEC-030, DEC-040 et MOD-MET-001) ;
 - les propositions de composition et leurs reconfirmations individuelles (DEC-041 à DEC-043) ;
 - le versionnement du modèle de bail et des projets contractuels (DEC-030 et DEC-031) ;
-- l'historisation des événements de modération, contrôles par version, justificatifs et notifications d'annonce (DEC-015, DEC-016 et SPEC-ANN-001).
+- l'historisation des événements de modération, contrôles par version, justificatifs et notifications d'annonce (DEC-015, DEC-016 et SPEC-ANN-001) ;
+- la génération de variantes de diffusion à partir des photos sources (DEC-013) ;
+- le détail de traçabilité des contrôles de loyer et de caution (DEC-014).
 
 Les points non tranchés restent suivis dans OPEN-031 et OPEN-032. Les attributs détaillés, types SQL, index physiques et choix d'implémentation ne sont pas fixés à cette étape.
 
@@ -32,8 +34,10 @@ erDiagram
     ANNONCE o|--o| VERSION_ANNONCE : derniere_version_publique_validee
     ANNONCE o|--o| VERSION_ANNONCE : version_candidate
     VERSION_ANNONCE ||--o{ PHOTO_ANNONCE : illustre
+    PHOTO_ANNONCE ||--o{ VARIANTE_PHOTO_ANNONCE : genere_variantes
     VERSION_ANNONCE ||--o{ PIECE_JUSTIFICATIVE_VERSION_ANNONCE : porte_justificatifs
     VERSION_ANNONCE ||--o{ CONTROLE_VERSION_ANNONCE : subit_controles
+    CONTROLE_VERSION_ANNONCE ||--o| DETAIL_CONTROLE_PRIX_ANNONCE : detaille_prix_et_caution
     PHOTO_ANNONCE o|--o{ CONTROLE_VERSION_ANNONCE : controle_photo
     PIECE_JUSTIFICATIVE_VERSION_ANNONCE o|--o{ CONTROLE_VERSION_ANNONCE : controle_piece
     ANNONCE ||--o{ EVENEMENT_ANNONCE : historise
@@ -79,7 +83,9 @@ erDiagram
 - Un bâtiment appartient à zéro ou un ensemble immobilier ; un ensemble immobilier regroupe au moins deux bâtiments.
 - Chaque logement est rattaché à un seul bâtiment ; un bâtiment regroupe une ou plusieurs unités locatives.
 - Chaque annonce concerne un seul logement. Un logement peut avoir plusieurs annonces successives, mais une seule annonce au maximum peut être publiée à un instant donné (DEC-036).
-- Une annonce possède au moins une version ; chaque version appartient à une annonce. Une version peut être illustrée par zéro à plusieurs photos. Le numéro de version est unique à l'intérieur d'une annonce.
+- Une annonce possède au moins une version ; chaque version appartient à une annonce. Les informations publiques et commerciales sont conservées comme photographie immuable à chaque version ; le numéro de version est unique à l'intérieur d'une annonce. Une version peut être illustrée par zéro à plusieurs photos.
+- Chaque photo source peut générer plusieurs variantes optimisées (ordinateur, tablette, mobile et miniature). Chaque variante appartient à une seule photo source ; son format et ses dimensions sont conservés.
+- Un contrôle générique de version peut, lorsqu'il porte sur le loyer ou la caution, posséder un détail spécialisé unique. Ce détail conserve les références/statistiques disponibles, les critères comparés, le niveau d'alerte et la décision humaine conformément à DEC-014. La collecte détaillée des références reste ouverte dans OPEN-019.
 - Une annonce distingue sa dernière version publique validée de sa version candidate en cours de vérification. Ces références pointent vers deux versions distinctes de la même annonce ; la candidate ne devient publique qu'après décision favorable explicite de ZEYNA (DEC-016). Le statut de l'annonce détermine si la dernière version validée demeure effectivement visible, notamment en cas de retrait ou de suspension.
 - Chaque photo et chaque justificatif restent rattachés à la version exacte sur laquelle ils ont été soumis. Les contrôles sont enregistrés au niveau de la version et peuvent viser une photo ou un justificatif précis.
 - Avant publication, la version retenue comporte au moins trois photos conformes et tous les contrôles obligatoires sont validés (SPEC-ANN-001). Les catégories de justificatifs, les règles détaillées de contrôle et les durées de conservation restent à préciser.
@@ -137,9 +143,9 @@ Les points ci-dessus restent suivis dans OPEN-031, OPEN-032 et les points contra
 
 ## 5. Validation de périmètre et prochaine étape
 
-Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.5 explicite les relations de traçabilité de la publication des annonces et complète les liens de reconfirmation et de contractualisation à partir des décisions et spécifications existantes, sans créer de nouvelles règles métier.
+Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.6 complète les relations nécessaires aux variantes de photos et au détail des contrôles de prix, et conserve les règles de traçabilité des annonces, reconfirmations et contrats sans créer de nouvelles règles métier.
 
-Le MLD-001 v0.3 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
+Le MLD-001 v0.4 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
 
 ## 6. Références
 
