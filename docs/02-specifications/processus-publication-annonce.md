@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 1.0  
-**Statut :** Spécification métier validée — distinction Bâtiment–Logement ajoutée par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
+**Version :** 1.1  
+**Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036 et DEC-037
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037 et DEC-038
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
@@ -79,6 +79,7 @@ Le formulaire de création présente les informations suivantes :
 | Information | Contenu représenté dans Figma |
 |---|---|
 | Titre de l'annonce | Intitulé descriptif de l'unité locative |
+| Ensemble immobilier (facultatif) | Nom ou référence de la résidence/du complexe lorsque le bâtiment appartient à un regroupement de plusieurs bâtiments | 
 | Bâtiment | Identification du bâtiment physique et de son adresse de référence |
 | Unité locative | Identification précise de la partie proposée (numéro, étage, chambre, porte ou autre repère utile) |
 | Type de logement | Type de l'unité locative : chambre, studio, appartement, maison entière ou autre forme retenue |
@@ -88,6 +89,8 @@ Le formulaire de création présente les informations suivantes :
 | Description | Description textuelle de l'unité locative proposée |
 
 Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante.
+
+**Règle EnsembleImmobilier–Bâtiment — DEC-038 :** lorsqu'une résidence ou un complexe comprend plusieurs bâtiments, ceux-ci peuvent être regroupés dans un EnsembleImmobilier. Cet identifiant de regroupement est facultatif : un bâtiment autonome n'a pas besoin d'être rattaché à un ensemble. Un EnsembleImmobilier regroupe au moins deux bâtiments, et chaque bâtiment appartient à zéro ou un ensemble. Le regroupement ne remplace pas l'identification propre de chaque bâtiment.
 
 **Règle Bâtiment–Logement — DEC-037 :** un bâtiment peut contenir plusieurs unités locatives indépendantes. Chaque annonce porte sur une seule unité locative, et non indistinctement sur tout le bâtiment lorsque plusieurs unités peuvent être louées séparément. Les caractéristiques propres à l'offre (surface, nombre de pièces, caractère meublé et équipements privatifs) décrivent l'unité locative ; l'adresse et les informations communes décrivent le bâtiment. Si le bâtiment entier est proposé comme une seule offre indivisible, il est représenté par un seul logement correspondant à l'ensemble proposé.
 
