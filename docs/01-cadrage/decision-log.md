@@ -234,3 +234,40 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les relances et escalades doivent être suivies dans le back-office et rester traçables.
   - Le calcul opérationnel des jours ouvrables (notamment le calendrier de référence et les jours fériés applicables) devra être précisé avant la mise en production.
 - **Points restant à préciser :** Les règles de calendrier et d'horodatage des jours ouvrables, les canaux exacts de notification des retards et le niveau de détail du suivi affiché au bailleur.
+
+
+## DEC-013 — Exigences techniques et qualité des photos d'une annonce
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le dépôt d'annonce exige au moins trois photos du logement. Les limites techniques d'envoi, les critères minimaux de qualité et le traitement automatique des images devaient être définis. Le sujet était suivi dans OPEN-018.
+- **Décision — nombre et organisation :**
+  - Une annonce doit comporter au minimum **trois photos conformes** et peut en comporter au maximum **quinze**.
+  - La première photo de la galerie est la photo principale.
+  - Le bailleur peut réorganiser les photos et supprimer ou remplacer une photo avant la soumission.
+- **Décision — formats et poids :**
+  - Les formats acceptés à l'envoi sont **JPEG/JPG et PNG**.
+  - Chaque fichier ne doit pas dépasser **8 Mo**.
+  - Les fichiers SVG, GIF animés et tout fichier qui n'est pas une image valide dans un format autorisé sont refusés.
+  - Le format réel du fichier doit être vérifié ; l'extension ou le type MIME déclaré par le client ne suffit pas à lui seul.
+- **Décision — dimensions et qualité :**
+  - Les dimensions minimales sont de **1 000 pixels sur le grand côté et 700 pixels sur le petit côté**.
+  - Les photos doivent être nettes, suffisamment lumineuses et ne pas être excessivement compressées ou pixélisées.
+  - Les photos floues, trop sombres, trompeuses, sans rapport avec le logement, les captures d'écran et les collages ne sont pas conformes.
+- **Décision — traitement automatique :**
+  - La plateforme corrige l'orientation à partir des métadonnées nécessaires au traitement, puis supprime les métadonnées personnelles, notamment les coordonnées GPS, des versions conservées et diffusées.
+  - Elle génère des versions optimisées pour les usages ordinateur, tablette et mobile ainsi que des miniatures pour les listes d'annonces.
+  - Les formats WebP ou AVIF peuvent être produits pour la diffusion, avec un format de secours adapté lorsque nécessaire.
+  - Le traitement automatique peut redimensionner, réencoder, compresser raisonnablement et corriger l'orientation, mais ne doit pas modifier le contenu représenté du logement.
+- **Décision — fidélité et modération :**
+  - Les photos doivent représenter fidèlement le logement réel.
+  - Il est interdit d'ajouter ou de supprimer artificiellement des éléments, de créer du mobilier fictif, de masquer des défauts ou de modifier les caractéristiques du logement d'une manière susceptible d'induire l'étudiant en erreur.
+  - ZEYNA vérifie la conformité des photos avant publication. Elle peut les accepter, demander leur remplacement ou refuser les images trompeuses, hors sujet ou portant atteinte à la vie privée.
+  - Une annonce ne peut pas être publiée tant qu'elle ne comporte pas au moins trois photos conformes.
+- **Conséquences :**
+  - Le formulaire et l'API doivent faire respecter les limites de nombre, de format, de poids et de dimensions côté serveur.
+  - Le stockage et la diffusion doivent utiliser des variantes optimisées afin de limiter les temps de chargement sur mobile.
+  - Le contrôle qualité des photos devient une vérification obligatoire de la modération.
+  - Les règles de traitement doivent préserver la fidélité du contenu et éviter la diffusion de métadonnées personnelles inutiles.
+- **Points restant à préciser :** Les formats et niveaux de compression finaux des variantes de diffusion, les profils précis de redimensionnement et les modalités d'échantillonnage/modération des photos restent à définir lors de la conception technique. Ces précisions ne modifient pas les limites fonctionnelles décidées ci-dessus.
