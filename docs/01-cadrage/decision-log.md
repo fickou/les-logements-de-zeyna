@@ -379,3 +379,20 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les opérations de publication, de retrait et de suspension doivent conserver leur auteur, leur date et leur motif.
   - L'historique de versions prévu par DEC-015 doit permettre de reconstituer les versions publiées, les candidates, les décisions et les périodes de visibilité.
 - **Points restant à préciser :** La classification exhaustive des attributs purement techniques ou internes, les détails d'interface pour distinguer l'état de l'annonce et celui de la version candidate, ainsi que les transitions techniques de retrait, de suspension et de remise en ligne devront être définis dans la conception fonctionnelle et technique.
+
+
+## DEC-017 — Validation globale du processus métier de publication des annonces
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — référence fonctionnelle globale
+- **Décideur :** Porteur du projet
+- **Contexte :** Les règles de dépôt, de vérification, de modération, de publication, de correction, de refus et de modification des annonces ont été consolidées dans la spécification `SPEC-ANN-001`. Une validation globale était nécessaire avant de poursuivre vers les modèles de données et les contrats d'API.
+- **Décision :** Le processus métier décrit dans [`processus-publication-annonce.md`](../02-specifications/processus-publication-annonce.md), version **0.8**, est validé comme référence fonctionnelle pour la suite du projet.
+- **Périmètre de la validation :**
+  - Le cycle de dépôt, de soumission et de contrôle d'une annonce par ZEYNA.
+  - Les décisions de publication, de demande de correction et de refus initial, conformément à DEC-015.
+  - La création de versions immuables, le maintien de l'identifiant lors des corrections et l'utilisation d'un nouvel identifiant après un refus initial.
+  - La modification d'une annonce publiée par version candidate, le maintien de la dernière version approuvée lorsqu'elle reste fiable et le retrait immédiat en cas d'inexactitude, d'indisponibilité ou de risque sérieux, conformément à DEC-016.
+  - Les principes de contrôle du droit à proposer le logement, des délais de modération, des photos, des loyers et des cautions, tels que définis par DEC-011 à DEC-014.
+- **Réserves :** cette validation porte sur les règles métier et leur cohérence d'ensemble. Elle ne clôt pas les précisions recensées dans OPEN-016 à OPEN-021, qui doivent être arbitrées ou explicitement reportées selon leur criticité avant la mise en production. Elle ne vaut pas validation du MCD, des contrats OpenAPI, de l'architecture technique détaillée, des habilitations finales ni des modalités juridiques et opérationnelles des flux financiers.
+- **Conséquences :** la spécification `SPEC-ANN-001` devient la référence fonctionnelle pour la modélisation et la conception technique. Les règles validées doivent être reprises sans contradiction dans le MCD, les contrats d'API, les parcours d'interface et les tests d'acceptation ; les points encore ouverts restent tracés dans le registre des arbitrages.
