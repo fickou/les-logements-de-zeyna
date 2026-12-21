@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.5  
-**Statut :** Brouillon de spécification — principes de vérification du bailleur, délais de modération, exigences photo et contrôle des prix acceptés ; précisions opérationnelles et juridiques restantes  
+**Version :** 0.6  
+**Statut :** Brouillon de spécification — principes de vérification du bailleur, délais de modération, exigences photo, contrôle des prix et versionnement des annonces acceptés ; précisions de gouvernance et juridiques restantes  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013 et DEC-014
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014 et DEC-015
 
 > Ce document décrit le dépôt d'une annonce par un bailleur, son contrôle par ZEYNA, les issues de correction ou de refus et sa publication dans le catalogue public. Il distingue les comportements explicitement représentés dans Figma des règles proposées qui nécessitent encore un arbitrage.
 
@@ -318,7 +318,7 @@ Lorsque l'annonce peut être corrigée plutôt que refusée :
 
 La maquette montre notamment un commentaire demandant d'ajouter une photo du séjour ou de préciser l'adresse.
 
-**Transition proposée à confirmer :** après correction et nouvelle soumission, l'annonce retourne dans la file « En vérification » sans perdre son historique. Le traitement exact d'une nouvelle version du dossier est suivi dans OPEN-020.
+**Règle acceptée — DEC-015 :** après correction, le bailleur resoumet l'annonce existante. L'annonce conserve son identifiant métier et la plateforme crée une nouvelle version immuable du dossier. Les versions antérieures ne sont jamais écrasées. La nouvelle version retourne dans la file « En vérification » et reste hors du catalogue public jusqu'à une nouvelle décision favorable de ZEYNA. Le nombre maximal de cycles de correction n'est pas fixé ; les situations qui n'aboutissent pas sont examinées au cas par cas.
 
 ### 6.2 Refus de l'annonce
 
@@ -339,7 +339,9 @@ Les motifs présentés sont :
 
 Le formulaire prévoit également un message complémentaire facultatif pour expliciter le refus, sauf pour le motif « Autre », qui doit être précisé.
 
-**Résultat attendu :** l'annonce refusée n'est pas publiée. Le bailleur reçoit le motif et peut déposer une nouvelle annonce. Le statut définitif à stocker et le traitement d'une éventuelle nouvelle soumission sont à confirmer dans OPEN-020.
+**Règle acceptée — DEC-015 :** l'annonce refusée reçoit l'état final « Refusée », n'est pas publiée et ne peut pas être réactivée directement sous son identifiant initial. Le bailleur reçoit le motif et les explications éventuelles. S'il souhaite proposer à nouveau le logement, il crée une nouvelle annonce avec un nouvel identifiant, soumise à l'intégralité du processus de vérification.
+
+Une fonction facultative de duplication peut reprendre certaines informations non sensibles de l'annonce refusée pour préremplir un nouveau brouillon. Elle doit créer un nouvel identifiant et ne reprend ni les décisions de modération, ni les validations, ni les justificatifs personnels comme éléments réputés encore valides. Toutes les vérifications sont recommencées.
 
 ## 7. États observés et états à normaliser
 
@@ -354,7 +356,7 @@ Les filtres de l'espace bailleur montrent les états suivants :
 
 L'analyse fonctionnelle initiale reprend également les états « Indisponible » et « Louée » observés dans Figma. Leur cycle de vie doit être spécifié avec le processus de location.
 
-Le refus est une issue explicitement prévue par le back-office, mais aucun filtre « Refusée » n'est visible dans la liste bailleur examinée. Il est proposé de conserver un état final de refus dans l'historique et de confirmer son libellé et sa visibilité avant la modélisation.
+Le refus est un état final « Refusée » pour l'annonce concernée (DEC-015). Même si aucun filtre « Refusée » n'est visible dans la liste bailleur examinée, l'annonce et son historique doivent rester consultables par les personnes habilitées. La possibilité de présenter cet état dans un filtre spécifique de l'espace bailleur sera vérifiée lors de la conception UX.
 
 Dans le back-office, le statut « À vérifier » correspond à l'annonce soumise qui doit être contrôlée par ZEYNA. Il s'agit du libellé opérationnel correspondant à « En vérification » dans l'espace bailleur.
 
@@ -381,21 +383,25 @@ La confirmation de dépôt informe également le bailleur que ZEYNA vérifie les
 
 Les relances après un jour ouvrable sans prise en charge et l'escalade après deux jours ouvrables sans décision sont internes à ZEYNA et doivent être visibles dans le suivi opérationnel du back-office.
 
-### 8.3 Historique minimal proposé
+### 8.3 Historique et versionnement — DEC-015
 
-Pour chaque annonce, l'historique doit pouvoir retracer :
+L'historique doit permettre de reconstituer chaque état du dossier et chaque décision de modération. Il comprend au minimum :
 
-1. La création et les sauvegardes du brouillon.
-2. La soumission par le bailleur.
-3. La prise en charge par ZEYNA.
-4. Les contrôles validés ou restant à effectuer.
-5. La définition ou la modification de la marge.
-6. Chaque demande de correction et chaque nouvelle soumission.
-7. Le refus éventuel et son motif.
-8. La confirmation et la date de publication.
-9. Les modifications de prix et les retours éventuels en vérification.
+1. L'identifiant stable de l'annonce et les identifiants de ses versions successives.
+2. Les données de chaque version soumise, sans écrasement des versions antérieures.
+3. Les photos et justificatifs associés à la version à laquelle ils ont été soumis.
+4. Les demandes de correction, leurs commentaires, les dates et les auteurs.
+5. Les nouvelles soumissions et les contrôles effectués sur chacune d'elles.
+6. Les décisions de refus, leurs motifs et les explications communiquées au bailleur.
+7. Les décisions de publication, leur auteur et leur date.
+8. Les modifications de prix, les retours en vérification et les événements de disponibilité.
+9. Les notifications et leurs traces d'envoi (canal, date, résultat lorsque disponible).
 
-Chaque événement doit conserver au minimum son type, sa date et son auteur. Les modalités de conservation, de consultation et la granularité du journal d'audit seront précisées dans la conception transversale.
+Les notes internes de ZEYNA doivent être stockées et présentées séparément des commentaires et motifs visibles par le bailleur. Les pièces et photos doivent rester rattachées à leur version d'origine.
+
+L'accès aux versions, aux justificatifs et aux notes doit être limité aux rôles autorisés, selon le principe du besoin d'en connaître. Les versions précédentes ne doivent pas être modifiables depuis les opérations ordinaires du bailleur ou des agents.
+
+**Conservation :** toutes les versions et les événements sont conservés dans l'historique métier ; la durée de conservation, les règles d'archivage et d'effacement, ainsi que les habilitations détaillées doivent être définies dans la politique transversale de conservation et de protection des données avant production.
 
 ## 9. Points de vigilance et règles de sécurité
 
@@ -404,7 +410,9 @@ Chaque événement doit conserver au minimum son type, sa date et son auteur. Le
 - La marge ZEYNA doit rester modifiable uniquement par les personnes ZEYNA autorisées.
 - La confirmation de publication doit présenter clairement les montants et le circuit financier appliqué, conformément à DEC-003.
 - Toute modification de prix après publication fait repasser l'annonce en vérification ; l'effet de ce retour sur la visibilité de l'annonce reste à arbitrer (OPEN-021).
-- Le refus doit être accompagné d'un motif communicable au bailleur.
+- Le refus doit être accompagné d'un motif communicable au bailleur et clôturer l'annonce concernée ; toute nouvelle proposition crée une annonce distincte (DEC-015).
+- Les versions soumises, photos, justificatifs, corrections, décisions et notifications doivent être historisés sans écrasement (DEC-015).
+- Les notes internes de ZEYNA doivent être séparées des informations communiquées au bailleur.
 - Les changements d'état, les décisions de modération et les modifications de prix doivent être traçables.
 - Les dates de soumission, de prise en charge, de complétude du dossier, de réception des pièces complémentaires, de reprise du délai et de décision doivent être conservées pour calculer et auditer les délais (DEC-012).
 - Un dépassement des délais de modération ne doit jamais entraîner une publication automatique.
@@ -417,7 +425,7 @@ Les points suivants sont enregistrés dans le registre global :
 - **OPEN-017 — Délais de modération :** préciser le calendrier de référence des jours ouvrables, les canaux de notification des retards et le niveau de détail du suivi bailleur. Les objectifs de prise en charge, de décision, de relance et d'escalade sont fixés par DEC-012.
 - **OPEN-018 — Règles techniques des photos :** préciser les profils de redimensionnement, les formats et niveaux de compression finaux ainsi que les modalités d'échantillonnage/modération. Les exigences fonctionnelles sont fixées par DEC-013.
 - **OPEN-019 — Contrôle des prix :** préciser la collecte, le dédoublonnage, la gouvernance et la mise à jour du référentiel, les critères de comparabilité pondérés, le traitement des loyers anormalement bas et la validation juridique détaillée des régimes de caution. La méthode statistique et les seuils d'alerte sont fixés par DEC-014.
-- **OPEN-020 — Correction et refus :** après correction, la même annonce est-elle réexaminée sous le même identifiant ? Après un refus, le bailleur doit-il toujours créer une nouvelle annonce ? Quel historique doit rester consultable ?
+- **OPEN-020 — Historique et conservation :** préciser les durées de conservation des versions, justificatifs, photos, décisions et journaux, les rôles habilités à consulter chaque élément ainsi que les règles d'archivage et d'effacement. Les règles métier de correction, de refus et de versionnement sont fixées par DEC-015.
 - **OPEN-021 — Modification d'une annonce publiée :** une modification de prix fait repasser l'annonce en vérification, mais l'annonce reste-t-elle visible pendant ce contrôle ? Quelles modifications autres que le prix déclenchent une nouvelle vérification ?
 
 ## 11. Critères d'acceptation du processus
@@ -436,7 +444,7 @@ Le processus de publication sera prêt pour validation lorsque :
 - une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
 - le bailleur est informé des décisions selon les canaux retenus ;
 - l'historique permet de retrouver les soumissions, contrôles, modifications de prix et décisions ;
-- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles, OPEN-018 ses précisions techniques et OPEN-019 ses précisions de collecte et de validation juridique, conformément à DEC-012, DEC-013 et DEC-014.
+- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles, OPEN-018 ses précisions techniques, OPEN-019 ses précisions de collecte et de validation juridique et OPEN-020 ses précisions de conservation et d'habilitation, conformément à DEC-012 à DEC-015.
 
 ## 12. Références et suite
 
