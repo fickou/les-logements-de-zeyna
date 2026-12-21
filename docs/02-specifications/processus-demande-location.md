@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 0.8  
-**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées et cycle de vie général validés ; motifs normalisés, réexamen détaillé, délais et modalités contractuelles à préciser  
+**Version :** 0.9  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie général et règles métier de délais, relances et notifications validés ; motifs normalisés, réexamen détaillé et modalités contractuelles à préciser  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025 et DEC-026
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026 et DEC-027
 
-> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées et le cycle de vie général des demandes. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen, les délais et les modalités contractuelles restent à préciser.
+> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général et les règles métier de délais, relances et notifications. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités contractuelles restent à préciser.
 
 ---
 
@@ -171,7 +171,7 @@ Le bailleur adresse sa réponse et, le cas échéant, son motif à ZEYNA. Toute 
 
 ZEYNA communique à l'étudiant la décision prise par le bailleur et lui indique la suite à donner. Elle communique également toute décision de non-transmission ou de refus de traitement prise par ZEYNA, avec son motif. Si un complément est nécessaire, l'étudiant le transmet à ZEYNA, qui le relaie au bailleur lorsque cela est utile.
 
-Les statuts, transitions de principe, règles de retrait, de clôture et de réexamen sont définis par DEC-026. Les motifs normalisés et les critères détaillés du réexamen restent à préciser dans OPEN-027 ; les délais, relances et notifications relèvent d'OPEN-028.
+Les statuts, transitions de principe, règles de retrait, de clôture et de réexamen sont définis par DEC-026. Les délais cibles, relances, suspensions de décompte, événements et destinataires des notifications sont fixés par DEC-027 ; les précisions techniques restantes sont suivies dans OPEN-028. Les motifs normalisés et les critères détaillés du réexamen restent à préciser dans OPEN-027.
 
 ### Étape 7 — Préparation de la location
 
@@ -277,7 +277,60 @@ L'historique des décisions et des transitions est append-only : il ne peut pas 
 - Si le réexamen n'est pas admis, le statut terminal et la décision initiale sont conservés.
 - Un réexamen ne crée pas automatiquement une nouvelle demande de location.
 
-Les critères détaillés de non-recevabilité, les motifs normalisés, les conditions et délais du réexamen, ainsi que les règles précises de clôture en présence de candidatures concurrentes restent à détailler dans OPEN-027 et OPEN-028.
+Les critères détaillés de non-recevabilité, les motifs normalisés, les conditions et délais du réexamen, ainsi que les règles précises de clôture en présence de candidatures concurrentes restent à détailler dans OPEN-027.
+
+### 5.6 Délais cibles de traitement — DEC-027
+
+Tous les délais ci-dessous sont exprimés en jours ouvrables selon le calendrier de référence applicable au Sénégal. Leur définition technique exacte (jours non ouvrés, jours fériés et heures de coupure) reste à paramétrer avant l'implémentation.
+
+| Étape | Délai cible |
+|---|---:|
+| Confirmation de réception après soumission | Immédiate |
+| Premier contrôle par ZEYNA après soumission | 1 jour ouvrable |
+| Transmission au bailleur après le contrôle initial | 1 jour ouvrable |
+| Examen du dossier par le bailleur | 3 jours ouvrables |
+| Transmission d'un complément par l'étudiant après demande | 5 jours ouvrables |
+| Vérification par ZEYNA après réception d'un complément | 1 jour ouvrable |
+| Communication d'une décision à l'étudiant par ZEYNA | Au plus 1 jour ouvrable après réception et qualification de la décision |
+
+Ces délais constituent des objectifs de traitement. Un dépassement n'entraîne jamais automatiquement l'acceptation, le refus ou la clôture de la demande.
+
+### 5.7 Relances et traitement des retards — DEC-027
+
+**Étudiant — complément attendu**
+- Notification immédiate lors de la demande de complément.
+- Première relance après trois jours ouvrables sans réception du complément.
+- Relance finale à l'échéance des cinq jours ouvrables.
+- Si l'étudiant signale une difficulté avant l'échéance, ZEYNA peut accorder une prolongation de deux jours ouvrables.
+- À l'expiration du délai, ZEYNA examine le dossier et décide de la suite à donner ; aucune non-recevabilité ou aucun refus n'est automatique.
+
+**Bailleur — décision attendue**
+- Notification immédiate lors de la transmission du dossier.
+- Première relance après deux jours ouvrables sans réponse.
+- Alerte interne ZEYNA à trois jours ouvrables sans réponse.
+- Au-delà de cinq jours ouvrables sans réponse, ZEYNA intervient auprès du bailleur et informe l'étudiant du retard.
+- Le silence du bailleur ne vaut ni acceptation ni refus.
+
+Les délais de traitement de ZEYNA sont suspendus pendant l'attente d'un complément de l'étudiant ou d'une vérification externe indispensable. Les délais de réponse dus par l'étudiant ou le bailleur ne sont pas suspendus par cette règle.
+
+### 5.8 Notifications — événements, destinataires et canaux — DEC-027
+
+| Événement | Destinataires |
+|---|---|
+| Soumission de la demande | Étudiant et équipe ZEYNA |
+| Transmission du dossier complet au bailleur | Étudiant, bailleur et équipe ZEYNA |
+| Demande de complément | Étudiant et équipe ZEYNA ; bailleur lorsque la demande provient de lui ou affecte son examen |
+| Réception d'un complément | Étudiant et équipe ZEYNA ; bailleur lorsque les éléments lui sont transmis ou utiles à son examen |
+| Décision du bailleur | Étudiant, bailleur et équipe ZEYNA ; ZEYNA relaie la décision à l'étudiant |
+| Retrait ou clôture | Étudiant et équipe ZEYNA ; bailleur selon son implication |
+| Retard de traitement | Étudiant et équipe ZEYNA ; bailleur lorsque le retard relève de son intervention |
+
+- La notification dans la plateforme est le canal principal de suivi.
+- L'e-mail est utilisé pour les confirmations de réception, les demandes de complément et les décisions importantes.
+- Le SMS ou WhatsApp peut être utilisé pour les rappels importants uniquement lorsque le canal est activé et autorisé par l'utilisateur.
+- Toute notification et toute relance significative sont tracées avec leur date, leur canal, leur destinataire et le résultat d'envoi disponible.
+- Tous les échanges opérationnels étudiant–bailleur restent relayés par ZEYNA ; les notifications ne créent aucun canal direct entre les parties, conformément à DEC-002.
+- Un dépassement d'échéance provoque une alerte ou une intervention humaine adaptée, jamais une décision automatique.
 
 ## 6. Limites avec les processus voisins
 
@@ -301,7 +354,7 @@ Les points suivants restent ouverts dans le registre transversal :
 | OPEN-025 | Le principe est décidé par `DEC-024` : ZEYNA contrôle la recevabilité et la conformité du dossier pour la poursuite du traitement ; le bailleur prend la décision finale d'accepter ou de refuser la candidature ; ZEYNA relaie la réponse. Les critères détaillés, motifs normalisés et habilitations restent à préciser. |
 | OPEN-026 | Les règles sont définies par DEC-025 : plusieurs demandes d'un étudiant pour des logements différents, une seule demande active par étudiant et logement, candidatures concurrentes possibles pour un logement disponible, sans réservation ni priorité automatique. |
 | OPEN-027 | Les statuts, transitions générales, règles de complément, de retrait, de clôture, d'historisation et le principe de réexamen sont définis par DEC-026. Les motifs normalisés, les critères détaillés de non-recevabilité et les modalités précises du réexamen restent à préciser. |
-| OPEN-028 | Quels délais de traitement, relances et notifications faut-il appliquer à chaque étape ? |
+| OPEN-028 | Les délais cibles, relances, règles de suspension des décomptes, événements, destinataires et canaux de notification sont définis par DEC-027 ; les paramètres techniques du calendrier et des prestataires restent à préciser. |
 | OPEN-029 | Quelles vérifications et validations marquent la fin de la demande et le début de la préparation, de la validation et de la signature du contrat ? |
 
 Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts actifs et terminaux sont définis par DEC-026. Les critères précis de réexamen et le traitement opérationnel des demandes concurrentes lorsque le logement devient indisponible restent à détailler dans OPEN-027 et OPEN-028 ; une éventuelle réservation après acceptation reste liée à OPEN-029.
@@ -314,14 +367,14 @@ La spécification pourra être proposée à validation complète lorsque :
 - la structure du formulaire et les informations demandées au dépôt seront définies ; les justificatifs éventuels et leur moment de collecte seront arbitrés ;
 - les responsabilités de ZEYNA dans le contrôle de recevabilité et du bailleur dans la décision finale seront appliquées conformément à `DEC-024` ;
 - les statuts, transitions et principes d'historisation définis par DEC-026 seront implémentés ;
-- les délais, notifications, compléments et possibilités de retrait seront décidés ;
+- les délais, relances et notifications seront appliqués conformément à DEC-027 ; les modalités techniques de calendrier et d'envoi seront précisées avant implémentation ;
 - le passage de la demande acceptée au contrat sera décrit sans ambiguïté ;
 - les liens avec le processus de visite et les processus financiers seront cohérents ;
 - les points ouverts seront arbitrés ou explicitement reportés.
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025 et DEC-026.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026 et DEC-027.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
