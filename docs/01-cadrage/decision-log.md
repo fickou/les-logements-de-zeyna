@@ -946,3 +946,26 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - AUDCIF OHADA, article 24, conservation pendant dix ans des livres comptables et pièces justificatives comptables : https://justice.sec.gouv.sn/wp-content/uploads/textes-reglements/OHADA/Acte-uniforme-relatif-droit-comptable-information-financiere-JAN-2017-JO.pdf
   - Nouveau COCC, articles 222 et 224 relatifs respectivement à la prescription de droit commun et aux loyers périodiques ; ces prescriptions ne définissent pas à elles seules une durée de conservation documentaire : https://justice.sec.gouv.sn/wp-content/uploads/2021/01/COCC.pdf
   - Commission de protection des données personnelles, formalités déclaratives et autorisations : https://www.cdp.sn/conformite/formalites
+
+
+## DEC-035 — Structure initiale du modèle métier
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée comme base de travail — périmètre conceptuel et regroupement des domaines ; relations, cardinalités, attributs, identifiants et structure logique restent à valider
+- **Décideur :** Porteur du projet
+- **Contexte :** Les processus de visite, d'annonce, de demande de location, de réservation et de contrat ont fait apparaître un ensemble de concepts métier qu'il faut organiser avant la conception du MCD.
+- **Décision :**
+  - Le modèle métier initial est structuré en six domaines : **comptes, profils et parties** ; **logements et annonces** ; **visites et communications** ; **demandes de location et réservations** ; **contrats et justificatifs** ; **locations, finances et exploitation**.
+  - Les concepts de compte, profil étudiant, profil bailleur, demande d'activation bailleur, partie contractante, titulaire de droit, mandat, logement, annonce, version d'annonce, photo, caractéristique, quartier, demande de visite, proposition de créneau, rendez-vous, retour de visite, message, événement de relais, demande de location, historique de statut, décision du bailleur, demande de complément, réservation temporaire, dossier contractuel, modèle et version de modèle, version de projet, contrat, signature, justificatif, vérification de justificatif, historique de document, location, échéance de loyer, paiement, reçu, reversement, caution, mouvement de caution, réclamation, notification et journal d'audit constituent l'inventaire conceptuel initial.
+  - Des associations métier peuvent être matérialisées ultérieurement si elles portent des informations ou une traçabilité propres, notamment DroitSurLogement et AffectationPaiement.
+  - Le logement désigne, dans le premier modèle, l'unité ou partie de bien effectivement proposée à la location ; la distinction éventuelle entre immeuble, ensemble immobilier et unité locative reste à confirmer.
+  - Les processus et cycles de vie restent distincts : demande de visite, demande de location, dossier contractuel, contrat signé et suivi de location ne sont pas un seul objet.
+  - Les concepts de bailleur/annonceur, titulaire du droit de louer, représentant et partie signataire ne doivent pas être confondus.
+- **Limites explicites :**
+  - La validation de cette structure ne valide pas le nombre de tables, les clés primaires/étrangères, les cardinalités, les attributs détaillés, les types SQL, les énumérations ou le choix de stockage.
+  - Les concepts cités sont des entités candidates ; certains pourront devenir des attributs, des associations, des événements, des historiques ou des référentiels.
+  - Les relations et cardinalités seront proposées dans le document de modélisation puis soumises à validation avant tout MCD.
+- **Conséquences :**
+  - Le document docs/03-modelisation/modele-metier-initial.md devient la base de travail de la modélisation conceptuelle.
+  - OPEN-031 suit la définition et la validation des relations, cardinalités, règles d'unicité et cas d'exception.
+  - Le MCD ne sera pas considéré comme prêt tant que les relations structurantes et les règles d'unicité n'auront pas été relues et validées.
