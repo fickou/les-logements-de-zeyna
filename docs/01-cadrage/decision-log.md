@@ -698,7 +698,7 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le passage au statut « Clôturée — location préparée » doit être conditionné par les vérifications de ZEYNA, la disponibilité du logement et l'accord des deux parties sur les conditions finales.
   - Le futur processus contractuel doit identifier les parties signataires et tracer la préparation, la signature et les événements associés.
   - Une acceptation ne doit jamais créer une réservation ou un contrat par automatisme.
-- **Points restant à préciser :** Les délais de confirmation de l'étudiant, les conséquences d'une absence de réponse ou d'un refus de poursuivre, le détail des pièces et contrôles finaux, les modalités de rédaction et de conservation du contrat, les étapes de signature ainsi que l'articulation temporelle avec les paiements restent à définir dans le processus contractuel et les arbitrages financiers associés. Les règles de réservation temporaire sont précisées par DEC-029.
+- **Points restant à préciser :** Les délais de confirmation de l'étudiant, les conséquences d'une absence de réponse ou d'un refus de poursuivre, le détail des pièces et contrôles finaux ainsi que l'articulation temporelle avec les paiements restent à préciser dans les processus concernés. Les règles de réservation temporaire sont précisées par DEC-029 ; l'organisation générale de la préparation, de la validation et de la signature du contrat est définie par DEC-030 et SPEC-CON-001.
 
 
 ## DEC-029 — Encadrement de la réservation temporaire d'un logement
@@ -734,4 +734,32 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les candidatures antérieures doivent rester consultables et pouvoir être reprises après la fin de la réservation, sous réserve de la confirmation de disponibilité du bailleur.
   - La réservation initiale et son unique prolongation doivent être bornées dans le temps et contrôlées côté serveur.
   - Aucun encaissement spécifique de réservation ne doit être déclenché dans le périmètre de cette décision.
-- **Points restant à préciser :** La matérialisation juridique de l'accord de réservation, les preuves et mentions à recueillir, les règles de calcul technique des échéances (heures de coupure, jours fériés et calendrier de référence), ainsi que le détail du processus contractuel et des paiements restent à préciser avant implémentation ou activation opérationnelle.
+- **Points restant à préciser :** La matérialisation juridique de l'accord de réservation, les preuves et mentions à recueillir, les règles de calcul technique des échéances (heures de coupure, jours fériés et calendrier de référence), ainsi que l'articulation opérationnelle entre réservation et processus contractuel/paiements restent à préciser avant implémentation ou activation opérationnelle. L'organisation générale du processus contractuel est définie par DEC-030.
+
+
+## DEC-030 — Organisation générale de la préparation et de la signature du contrat de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — organisation générale du processus
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-028 distingue la demande acceptée de la préparation et de la signature du contrat. Le passage au processus contractuel devait être décrit dans une spécification autonome, sans confondre transfert du dossier, projet de contrat, validation et signature.
+- **Décision :** Le processus contractuel est organisé en sept étapes distinctes :
+  1. **Ouverture du dossier contractuel :** à réception du dossier transféré depuis SPEC-LOC-001 après son statut « Clôturée — location préparée », ZEYNA ouvre un dossier contractuel distinct et lié à la demande, au logement, à l'étudiant et au bailleur.
+  2. **Vérification finale :** ZEYNA vérifie les informations utiles sur les parties, les justificatifs nécessaires et les éléments relatifs au logement, selon le principe de collecte progressive de DEC-023.
+  3. **Confirmation des conditions :** les deux parties confirment les conditions finales qui doivent figurer au contrat, notamment loyer, caution, charges éventuelles, durée, date de prise d'effet et obligations respectives.
+  4. **Préparation du projet :** ZEYNA prépare un projet à partir d'un modèle contractuel préalablement validé.
+  5. **Examen et validation :** le projet est transmis aux deux parties par l'intermédiaire de ZEYNA. Les demandes de correction sont traitées par ZEYNA ; chaque modification crée une nouvelle version identifiable et l'historique est conservé.
+  6. **Signature :** le contrat est signé par l'étudiant et le bailleur. ZEYNA coordonne les signatures et conserve les preuves nécessaires sans devenir automatiquement partie signataire.
+  7. **Finalisation et archivage :** après réception des signatures des deux parties, le dossier contractuel est marqué « Signé », chaque partie reçoit un exemplaire et ZEYNA conserve la version signée et les preuves nécessaires dans un espace à accès restreint.
+- **Décisions transversales :**
+  - Tous les échanges opérationnels entre l'étudiant et le bailleur restent médiatisés par ZEYNA conformément à DEC-002.
+  - Les pièces sont collectées de manière progressive et proportionnée conformément à DEC-023 ; leur liste précise et leurs critères de validité restent à définir.
+  - Le projet, les corrections, les validations et les signatures doivent être traçables ; les versions précédentes ne doivent pas être écrasées.
+  - Le contrat signé est distinct de la réservation temporaire de DEC-029 et du cycle de vie de la demande de location SPEC-LOC-001.
+  - Les paiements sont gérés séparément et suivent DEC-003 ; la présente décision ne déclenche aucun paiement.
+  - Le modèle contractuel, les clauses, les justificatifs précis, les délais, la méthode de signature et sa validité juridique, les conditions de conservation et l'articulation avec la remise des clés/prise d'effet doivent être validés avant activation opérationnelle, notamment au regard du droit applicable au Sénégal.
+- **Conséquences :**
+  - Un processus contractuel autonome est documenté dans SPEC-CON-001.
+  - SPEC-LOC-001 se termine au transfert du dossier sous le statut « Clôturée — location préparée » ; elle ne porte pas le détail du cycle de préparation et de signature du contrat.
+  - Le modèle de données devra distinguer la demande de location, le dossier contractuel, les versions du projet, le contrat signé et les preuves/documentations associées, sans figer prématurément le MCD.
+- **Points restant à préciser :** Les clauses et modèles contractuels applicables, la validation juridique détaillée, la liste des pièces et contrôles, les délais, la méthode de signature et sa preuve, la matrice d'accès, les durées de conservation, la prise d'effet, la remise des clés et l'articulation avec les paiements restent ouverts dans OPEN-030 et les points financiers associés.
