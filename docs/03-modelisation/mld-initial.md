@@ -1,14 +1,14 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.7 — complétion de l'arbitrage et du réexamen des décisions de colocation  
+**Version :** 0.8 — complétion du dossier contractuel, des parties et des signatures  
 **Date :** 21 décembre 2026  
 **Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions, arbitrages, consultations, notifications, réexamens et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
-**Référence conceptuelle :** [MCD-001 v0.9](./mcd-initial.md)
+**Référence conceptuelle :** [MCD-001 v1.0](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
 
-Ce document traduit le MCD-001 v0.9 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
+Ce document traduit le MCD-001 v1.0 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
@@ -551,20 +551,86 @@ Cette table permet de rattacher plusieurs observations, informations et pièces 
 
 Une ligne représente une tentative d'envoi pour un destinataire, un type de notification et un canal donné. Unicité : (id_arbitrage, id_demande_reexamen, type_destinataire, ref_destinataire, type_notification, canal, numero_tentative), avec prise en charge de NULL pour les notifications de l'arbitrage initial. Plusieurs canaux et essais techniques restent distincts. Une notification liée à un réexamen doit référencer le même arbitrage que celui auquel appartient la demande de réexamen. La clé candidate (id_arbitrage, id_notification) est également exposée pour permettre à DEMANDE_REEXAMEN_ARBITRAGE_GROUPE de référencer précisément la notification déclenchant le délai de contestation. Les contraintes d'unicité lorsque id_demande_reexamen est NULL sont réalisées au MPD par des index conditionnels adaptés.
 
-### 3.5 Dossier contractuel, modèle, projet et signatures
+### 3.5 Dossier contractuel, parties, modèle, projet et signatures
 
 **DOSSIER_CONTRACTUEL**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
 | id_dossier | PK, NN | Identifiant du dossier contractuel |
+| reference_dossier | Code, NN, UQ | Référence de suivi communiquée par ZEYNA |
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NULL, UQ | Origine individuelle, si location individuelle |
-| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL, UQ | Origine colocation, si location collective |
-| id_proposition_composition_retenue | FK composite (id_groupe, id_proposition_composition_retenue) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL | Proposition précise retenue, lorsqu'une composition proposée a été reconfirmée avant le transfert |
-| date_ouverture | DateHeure, NN | Ouverture du dossier |
-| statut_dossier | Code, NN | État du dossier contractuel, valeurs à normaliser |
+| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL, UQ | Origine collective, si colocation |
+| id_proposition_composition_retenue | FK composite (id_groupe, id_proposition_composition_retenue) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL | Proposition précise retenue si une composition modifiée a été reconfirmée |
+| id_logement | FK → LOGEMENT.id_logement, NN | Logement effectivement visé par le contrat |
+| date_transfert | DateHeure, NN | Date/heure du transfert depuis le processus de demande de location |
+| date_ouverture | DateHeure, NN | Date/heure d'ouverture du dossier contractuel |
+| statut_dossier | Code, NN | État du processus contractuel, nomenclature à finaliser |
+| date_cloture | DateHeure, NULL | Date de clôture du dossier, signé ou clos sans contrat |
+| motif_cloture | Texte, NULL | Motif de clôture lorsque le dossier n'aboutit pas à un contrat signé |
 
-Contrainte logique obligatoire : une et une seule des deux références d'origine est renseignée (id_demande XOR id_groupe). Les deux champs sont uniques lorsqu'ils sont renseignés : une demande individuelle et un groupe produisent chacun au plus un dossier contractuel dans le périmètre de MOD-MET-001. Si id_proposition_composition_retenue est renseigné, la proposition doit appartenir au groupe référencé par id_groupe ; ce champ reste nul pour une location individuelle et peut rester nul lorsque le groupe conserve sa composition initiale sans proposition de reconfirmation. Il permet de figer la proposition finale lorsqu'elle existe.
+Contrainte logique obligatoire : une et une seule des deux références d'origine est renseignée (id_demande XOR id_groupe). Les deux champs sont uniques lorsqu'ils sont renseignés : une demande individuelle et un groupe produisent chacun au plus un dossier contractuel dans le périmètre de MOD-MET-001. Le logement doit correspondre au logement de la demande ou du groupe d'origine. Si id_proposition_composition_retenue est renseigné, la proposition doit appartenir au groupe référencé ; le champ reste nul pour une location individuelle et peut rester nul lorsque la composition initiale du groupe est conservée. Le transfert n'ouvre pas un contrat et ne signifie pas que le contrat est signé.
+
+**PARTIE_CONTRACTANTE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_partie_contractante | PK, NN | Identifiant de la partie juridique |
+| nature_personne | Code, NN | Personne physique ou personne morale |
+| identite_partie | Texte, NN | Identité ou dénomination telle qu'elle doit apparaître au contrat |
+| qualite_partie | Texte, NULL | Qualité juridique ou qualité déclarée dans le contrat |
+| adresse_correspondance | Texte, NULL | Adresse de correspondance si elle est nécessaire au contrat |
+
+Cette entité représente la partie au contrat et non le compte utilisateur ou le profil opérationnel. Les informations de partie qui seront reprises dans le projet puis dans le contrat sont des instantanés contractuels. La personne morale et la personne physique qui la représente doivent être distinguées ; le lien détaillé entre leur identité et les profils de la plateforme reste polymorphe jusqu'à la finalisation du modèle d'identité et des règles de représentation.
+
+**PARTICIPANT_DOSSIER_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_participant_dossier | PK, NN | Identifiant de la relation entre le dossier et une partie |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier auquel la partie participe |
+| id_partie_contractante | FK → PARTIE_CONTRACTANTE.id_partie_contractante, NN | Partie juridique concernée |
+| role_partie | Code, NN | Rôle dans le dossier : Bailleur, Locataire ou autre rôle justifié et autorisé |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NULL | Demande individuelle du locataire lorsque le participant est un étudiant candidat |
+| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL | Groupe d'origine lorsque le participant est un locataire d'une colocation |
+| id_proposition_composition | FK composite (id_groupe, id_proposition_composition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL | Composition de référence, si une proposition a été retenue |
+| type_profil_source | Code, NN | Type du profil ou de l'identité opérationnelle à l'origine de la partie |
+| ref_profil_source | ID logique, NN | Référence du profil source ; FK à finaliser avec le modèle d'identité |
+| est_signataire_requis | Booléen, NN | Indique si cette partie doit signer le contrat |
+| date_ajout | DateHeure, NN | Date/heure d'intégration au dossier |
+
+Clés candidates : unicité de (id_dossier, id_participant_dossier) et (id_dossier, id_partie_contractante) ; unicité conditionnelle de id_demande lorsqu'il est renseigné. Pour un locataire d'une colocation, id_groupe et, si elle est applicable, id_proposition_composition doivent correspondre au groupe et à la composition retenue dans le dossier. Chaque demande locataire d'un dossier collectif doit appartenir à la composition finale confirmée, ou à la composition initiale active en l'absence de proposition modifiée. Pour une location individuelle, la demande du locataire doit être celle qui constitue l'origine du dossier. La cohérence exacte entre origine, demande, groupe et proposition est protégée par clés composites lorsqu'elle est matérialisable et contrôlée par le service métier. Les références de profils restent polymorphes ; aucun lien direct étudiant–bailleur n'est créé.
+
+**VERSION_CONDITIONS_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_version_conditions | PK, NN | Identifiant de la photographie des conditions |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier concerné |
+| numero_version_conditions | Entier logique, NN | Numéro séquentiel de cette photographie dans le dossier |
+| reference_recapitulatif | Texte, NN | Référence du récapitulatif documentaire ou structuré des conditions communiquées |
+| empreinte_contenu | Texte, NN | Empreinte permettant de vérifier que le contenu confirmé n'a pas changé |
+| date_creation | DateHeure, NN | Date/heure de création de la photographie |
+| date_transmission | DateHeure, NULL | Date/heure à laquelle cette version est soumise aux parties |
+| statut_version_conditions | Code, NN | État : EnPréparation, ÀConfirmer, Confirmée ou Remplacée |
+| type_auteur | Code, NN | Type de l'acteur ayant préparé la photographie |
+| ref_auteur | ID logique, NN | Référence de l'auteur ; FK à finaliser avec le modèle d'identité |
+
+Contraintes : unicité de (id_dossier, numero_version_conditions) et de (id_dossier, id_version_conditions). Cette version conserve une photographie identique pour tous les destinataires. Toute modification des conditions génère une nouvelle version et de nouvelles confirmations ; une confirmation antérieure ne vaut jamais pour une version ultérieure. Le contenu peut contenir les informations financières et contractuelles nécessaires, mais leur ventilation entre colocataires, les modalités de paiement et les engagements solidaires ne sont pas définis par cette table et restent ouverts.
+
+**CONFIRMATION_CONDITIONS_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_confirmation_conditions | PK, NN | Identifiant de la confirmation individuelle |
+| id_version_conditions | FK → VERSION_CONDITIONS_CONTRAT.id_version_conditions, NN | Version exacte des conditions présentée |
+| id_participant_dossier | FK → PARTICIPANT_DOSSIER_CONTRACTUEL.id_participant_dossier, NN | Partie appelée à confirmer |
+| date_notification | DateHeure, NN | Horodatage de la transmission individuelle de cette version |
+| statut_confirmation | Code, NN | État : EnAttente, AccordExplicite ou DesaccordExplicite |
+| date_reponse | DateHeure, NULL | Date/heure de la réponse explicite |
+| commentaire | Texte, NULL | Observation ou désaccord communiqué par la partie |
+
+Contrainte : unicité de (id_version_conditions, id_participant_dossier). La confirmation porte sur une version et une partie précises. Le silence reste un état EnAttente ; il ne vaut ni accord ni refus. La version de conditions ne peut être considérée comme confirmée tant que chaque participant appelé à confirmer n'a pas donné son accord explicite. Aucun délai de confirmation n'est ajouté : il reste à arbitrer dans OPEN-030.
 
 **MODELE_CONTRAT**
 
@@ -573,6 +639,9 @@ Contrainte logique obligatoire : une et une seule des deux références d'origin
 | id_modele | PK, NN | Identifiant du modèle centralisé |
 | code_modele | Code, NN, UQ | Référence du modèle |
 | nom_modele | Texte, NN | Intitulé du modèle |
+| objet_modele | Texte, NULL | Objet ou périmètre d'utilisation du modèle, lorsque précisé |
+
+Le modèle central est distinct de ses versions. Les variantes ne sont créées que si une différence fonctionnelle et juridique est justifiée et validée (DEC-031).
 
 **VERSION_MODELE_CONTRAT**
 
@@ -582,11 +651,17 @@ Contrainte logique obligatoire : une et une seule des deux références d'origin
 | id_modele | FK → MODELE_CONTRAT.id_modele, NN | Modèle parent |
 | numero_version | Code, NN | Numéro de version |
 | date_effet | Date, NN | Date d'effet de la version |
+| reference_document_modele | Texte, NN | Référence du fichier ou contenu source de cette version |
+| format_document | Code, NN | Format du document source |
+| empreinte_contenu | Texte, NN | Empreinte du contenu versionné |
 | statut_validation_juridique | Code, NN | État de validation juridique |
-| autorite_validation | Texte ou référence d'acteur, NULL | Autorité/personne ayant validé |
-| date_validation | DateHeure, NULL | Date de validation |
+| type_autorite_validation | Code, NULL | Type de l'autorité ou du professionnel ayant validé |
+| ref_autorite_validation | ID logique, NULL | Référence de l'autorité/personne validatrice ; FK à finaliser |
+| qualite_autorite_validation | Texte, NULL | Qualité ou fonction du validateur |
+| date_validation | DateHeure, NULL | Date/heure de validation juridique |
+| motif_changement | Texte, NULL | Motif des changements par rapport à la version précédente, le cas échéant |
 
-Le numéro de version est unique à l'intérieur d'un modèle. Une version non validée juridiquement ne doit pas être utilisée pour générer un contrat (DEC-031).
+Le numéro de version est unique à l'intérieur d'un modèle. Une version non validée juridiquement ne doit pas être utilisée pour générer un projet. Une version validée conserve son contenu, son empreinte et les informations de validation ; une nouvelle rédaction crée une nouvelle version sans modifier les précédentes (DEC-031).
 
 **VERSION_PROJET_CONTRAT**
 
@@ -594,13 +669,32 @@ Le numéro de version est unique à l'intérieur d'un modèle. Une version non v
 |---|---|---|
 | id_version_projet | PK, NN | Identifiant de la version du projet |
 | id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier concerné |
+| id_version_projet_precedente | FK composite (id_dossier, id_version_projet_precedente) → VERSION_PROJET_CONTRAT(id_dossier, id_version_projet), NULL | Version antérieure remplacée ou corrigée, si applicable |
 | id_version_modele | FK → VERSION_MODELE_CONTRAT.id_version_modele, NN | Version exacte du modèle utilisée |
-| numero_version_projet | Code, NN | Référence de version du projet |
-| date_creation | DateHeure, NN | Date de génération ou de création |
-| statut_version_projet | Code, NN | État de la version du projet |
-| reference_document | Texte, NN | Référence du document conservé |
+| numero_version_projet | Entier logique, NN | Numéro séquentiel de la version dans le dossier |
+| date_creation | DateHeure, NN | Date/heure de génération ou de création |
+| date_transmission | DateHeure, NULL | Date/heure de transmission aux parties pour examen |
+| statut_version_projet | Code, NN | État de la version : Brouillon, EnExamen, CorrectionDemandee, Remplacée, PrêtePourSignature ou Signée |
+| reference_document | Texte, NN | Référence du document de projet conservé |
+| format_document | Code, NN | Format du projet |
+| empreinte_contenu | Texte, NN | Empreinte du contenu transmis et examiné |
+| type_auteur | Code, NN | Type de l'acteur ayant généré ou préparé la version |
+| ref_auteur | ID logique, NN | Référence de l'auteur ; FK à finaliser avec le modèle d'identité |
 
-Chaque correction crée une nouvelle version ; les versions antérieures ne sont pas écrasées. Chaque version de projet conserve exactement la version du modèle qui l'a générée (DEC-030 et DEC-031). Les numéros (id_dossier, numero_version_projet) sont uniques à l'intérieur d'un dossier ; la paire (id_dossier, id_version_projet) est également unique afin de permettre le lien composite depuis CONTRAT_BAIL.
+Clés candidates : unicité de (id_dossier, numero_version_projet) et de (id_dossier, id_version_projet), cette dernière servant aux références composites du contrat et de la version précédente. Chaque projet conserve exactement la version du modèle qui l'a généré. Toute correction crée une nouvelle version et ne modifie pas le document précédemment transmis. Seule la version retenue et effectivement signée est référencée par CONTRAT_BAIL. Une version destinée à la signature doit reprendre les conditions confirmées par toutes les parties concernées.
+
+**RETOUR_EXAMEN_PROJET_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_retour_projet | PK, NN | Identifiant du retour d'examen |
+| id_version_projet | FK → VERSION_PROJET_CONTRAT.id_version_projet, NN | Version exacte examinée |
+| id_participant_dossier | FK → PARTICIPANT_DOSSIER_CONTRACTUEL.id_participant_dossier, NN | Partie ayant transmis le retour |
+| type_retour | Code, NN | Type : CorrectionDemandee, DemandePrecision ou Observation |
+| contenu_retour | Texte, NN | Description du retour et des éléments à examiner |
+| date_retour | DateHeure, NN | Date/heure de transmission du retour |
+
+Les retours sont rattachés à la version précise et à la partie qui les a formulés. Ils ne modifient jamais la version transmise ; une correction retenue produit une nouvelle VERSION_PROJET_CONTRAT. Les modalités d'approbation formelle et les délais d'examen restent à préciser dans OPEN-030.
 
 **CONTRAT_BAIL**
 
@@ -608,35 +702,47 @@ Chaque correction crée une nouvelle version ; les versions antérieures ne sont
 |---|---|---|
 | id_contrat | PK, NN | Identifiant du contrat conclu |
 | id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN, UQ | Dossier d'origine ; au plus un contrat signé par dossier dans le modèle de base |
-| date_conclusion | DateHeure, NULL | Date de conclusion effective |
-| reference_contrat | Code, NN, UQ | Référence du contrat signé |
+| date_conclusion | DateHeure, NULL | Date/heure de conclusion juridiquement retenue, à renseigner selon la méthode de signature validée |
+| reference_contrat | Code, NN, UQ | Référence unique du contrat signé |
 | id_version_projet_signee | FK composite (id_dossier, id_version_projet_signee) → VERSION_PROJET_CONTRAT(id_dossier, id_version_projet), NN, UQ | Version exacte du projet ayant donné lieu au contrat signé |
-| reference_document_signe | Texte, NN | Référence du fichier contractuel signé |
+| reference_document_signe | Texte, NN | Référence du fichier contractuel final signé |
+| format_document_signe | Code, NN | Format du document signé conservé |
+| empreinte_document_signe | Texte, NN | Empreinte du document signé permettant de vérifier l'intégrité du fichier |
+| date_archivage | DateHeure, NULL | Date/heure d'archivage du contrat et des éléments probatoires nécessaires |
 
-La méthode de signature et les exigences de preuve restent à valider juridiquement avant activation.
+Le contrat final est distinct du modèle et des projets. Il est lié à une seule version de projet et au même dossier. La méthode de signature, la valeur probante de la preuve et la date juridiquement pertinente de conclusion restent à valider avant activation.
 
-**PARTIE_CONTRACTANTE**
+**SIGNATAIRE_CONTRAT**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_partie_contractante | PK, NN | Identifiant de la partie au contrat |
-| nature_partie | Code, NN | Nature juridique de la partie ; valeurs à préciser |
-| identite_partie | Texte, NN | Identité de la partie selon les justificatifs validés |
+| id_signataire | PK, NN | Identifiant de la personne attendue pour signer |
+| id_dossier | FK composite (id_dossier, id_participant_dossier) → PARTICIPANT_DOSSIER_CONTRACTUEL(id_dossier, id_participant_dossier), NN ; FK composite (id_dossier, id_contrat) → CONTRAT_BAIL(id_dossier, id_contrat), NN | Garantit que la personne signataire est une partie du même dossier que le contrat |
+| id_contrat | FK composite avec id_dossier, NN | Contrat concerné |
+| id_participant_dossier | FK composite avec id_dossier, NN | Partie contractante représentée par ce signataire |
+| type_signataire | Code, NN | Partie elle-même ou représentant autorisé |
+| identite_signataire | Texte, NN | Identité de la personne physique qui appose la signature |
+| qualite_signataire | Texte, NULL | Qualité ou fonction du signataire, notamment lorsqu'il représente une personne morale |
+| type_profil_signataire | Code, NN | Type du profil source du signataire |
+| ref_profil_signataire | ID logique, NN | Référence du profil source ; FK à finaliser avec le modèle d'identité |
+| statut_suivi_signature | Code, NN | État de préparation et de suivi de la signature, nomenclature à finaliser |
+| date_transmission_signature | DateHeure, NULL | Date/heure de transmission du contrat à ce signataire |
 
-Cette entité juridique est distincte du compte utilisateur et du profil opérationnel (MOD-MET-001).
+Clés candidates : unicité de (id_dossier, id_signataire) et de (id_contrat, id_participant_dossier) dans le modèle de base. Un signataire agit pour une partie contractante identifiée dans le même dossier. Pour un bailleur personne morale ou une situation de représentation, la partie contractante et la personne physique qui signe en son nom sont distinctes. La vérification du pouvoir de représentation relève des contrôles de DEC-032/DEC-033 ; les formes multiples de représentation doivent être validées avant mise en production.
 
 **SIGNATURE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_signature | PK, NN | Identifiant de la signature |
-| id_contrat | FK → CONTRAT_BAIL.id_contrat, NN | Contrat signé |
-| id_partie_contractante | FK → PARTIE_CONTRACTANTE.id_partie_contractante, NN | Signataire |
-| date_signature | DateHeure, NN | Horodatage de signature |
-| methode_signature | Code, NULL | Méthode, à valider juridiquement |
-| reference_preuve | Texte, NULL | Référence de la preuve de signature |
+| id_signature | PK, NN | Identifiant de l'enregistrement de signature |
+| id_signataire | FK → SIGNATAIRE_CONTRAT.id_signataire, NN, UQ | Personne attendue ayant effectivement signé |
+| date_signature | DateHeure, NN | Date/heure de l'acte de signature enregistré |
+| methode_signature | Code, NULL | Méthode utilisée, à définir et valider juridiquement |
+| reference_preuve | Texte, NN | Référence de la preuve conservée pour cette signature |
+| empreinte_preuve | Texte, NULL | Empreinte du fichier ou élément probatoire, si disponible |
 
-Le contrat doit comporter la signature du bailleur et celle d'au moins un étudiant locataire. Pour une colocation, chaque locataire désigné signe individuellement le même contrat (DEC-039). Le contrôle de complétude des signatures s'effectue avant de marquer le dossier comme signé.
+Une ligne représente la signature recueillie pour un signataire précis. Le contrat ne peut être considéré comme entièrement signé que lorsque la signature du bailleur et celle de chacun des étudiants désignés comme locataires signataires sont présentes. Les tentatives et incidents techniques intermédiaires relèvent du journal opérationnel à définir ; une signature enregistrée n'est jamais réutilisée pour une autre version du contrat.
+
 
 ## 4. Contraintes logiques dérivées des décisions
 
@@ -693,10 +799,21 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 49. **Indépendance, effets et résultat du réexamen — DEC-048 :** le responsable habilité est distinct du décideur initial lorsque cela est possible. La décision initiale n'est jamais écrasée ; le résultat est DecisionConfirmée, DecisionModifiée ou DecisionAnnulée. Une modification conserve l'issue opérationnelle nouvelle. La portée et la période de suspension ciblée ainsi que le blocage du transfert contractuel sont historisés selon l'effet nécessaire au réexamen. Le réexamen ne modifie pas automatiquement les demandes individuelles.
 50. **Pièces, observations et notifications du réexamen — DEC-047 et DEC-048 :** plusieurs éléments complémentaires peuvent être liés à une contestation. Les notifications sont tracées par arbitrage, réexamen éventuel, destinataire, type, canal et tentative ; le lien composite empêche d'associer une notification au réexamen d'un autre arbitrage.
 51. **Notification individuelle déclenchant le recours — DEC-048 :** chaque demande de réexamen référence une notification de type décision d'arbitrage et appartenant au même arbitrage ; le destinataire de cette notification doit être le contestataire. La FK composite garantit le rattachement au bon arbitrage ; la correspondance des références polymorphes est vérifiée par le service métier jusqu'à la finalisation de l'identité.
+52. **Origine du dossier contractuel — DEC-028 et DEC-040 :** exactement une des références id_demande ou id_groupe est renseignée. Le logement du dossier correspond au logement de l'origine et chaque origine ne produit au plus qu'un dossier dans le périmètre de base. Une proposition de composition retenue appartient au groupe du dossier.
+53. **Parties du dossier — DEC-028, DEC-030, DEC-032 et DEC-039 :** chaque dossier identifie le bailleur et chaque étudiant appelé à devenir locataire signataire. Une partie juridique est reliée au dossier par PARTICIPANT_DOSSIER_CONTRACTUEL ; la source opérationnelle est conservée. Les demandes des participants d'une colocation doivent être membres de la composition finale confirmée et du même logement. Les demandes retirées ou refusées ne deviennent pas des parties signataires.
+54. **Confirmation des conditions — DEC-028 :** les conditions communiquées sont conservées dans une version immuable par dossier. Chaque participant appelé à confirmer dispose d'un enregistrement relatif à cette version ; toutes les réponses requises doivent être AccordExplicite avant la préparation du projet. Toute modification crée une nouvelle version et invalide les confirmations précédentes pour le nouveau contenu. Le silence ne vaut jamais accord.
+55. **Gouvernance du modèle — DEC-031 :** un projet utilise une version précise du modèle centralisé. Une version de modèle non validée juridiquement ne peut pas être utilisée. Le numéro de version est unique dans le modèle ; le contenu source, son empreinte et l'autorité/date de validation sont conservés. Une nouvelle rédaction crée une nouvelle version.
+56. **Versionnement du projet — DEC-030 et DEC-031 :** les versions de projet sont numérotées dans le dossier et immuables. Chaque version conserve la référence exacte du modèle source et peut désigner sa version précédente dans le même dossier. Une correction crée une nouvelle version ; aucun retour ou examen ne réécrit une version déjà transmise.
+57. **Examen de projet — DEC-030 :** les retours sont rattachés à la version exacte et à la partie qui les formule. La version destinée à la signature doit correspondre aux conditions confirmées et être celle examinée puis retenue. La procédure et les délais d'approbation formelle restent ouverts dans OPEN-030.
+58. **Signataires attendus — DEC-030 et DEC-039 :** chaque signataire est rattaché à une partie du même dossier et au contrat issu de ce dossier. Le modèle de base prévoit la signature du bailleur et de chacun des étudiants désignés comme locataires. Pour une colocation, les étudiants signent individuellement le même contrat ; aucune signature collective ou unique ne vaut pour plusieurs étudiants.
+59. **Contrat et preuve — DEC-030 et DEC-031 :** le contrat conclu référence une seule version de projet du même dossier. Le fichier final signé, son format, son empreinte et la référence des preuves individuelles sont conservés. La méthode et la valeur probante de chaque signature restent à valider juridiquement.
+60. **Finalisation du dossier — DEC-030 et DEC-039 :** le dossier ne passe à l'état Signé qu'après réception des signatures requises de toutes les parties signataires prévues. La signature du contrat, la remise d'un exemplaire à chaque partie, l'archivage, la remise des clés et l'entrée dans les lieux restent des événements distincts.
+61. **Absence de solidarité implicite — DEC-003 et DEC-039 :** le modèle conserve les parties signataires et les conditions portées au contrat sans définir de ventilation du loyer, des charges ou de la caution entre colocataires ni présumer une solidarité financière. Toute répartition ou clause de solidarité relève d'une décision et d'une validation juridique distinctes (OPEN-032).
+62. **Justificatifs et conformité documentaire — DEC-032 à DEC-034 :** la modélisation détaillée des pièces, vérifications, historiques documentaires, accès et suppressions reste subordonnée à OPEN-030, à la finalisation des durées et formalités CDP et à la validation des canaux de vérification. Les règles fonctionnelles de collecte, de contrôle humain et de format restent applicables ; aucune collecte documentaire ne doit être activée en production avant résolution des prérequis décidés.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
-## 5. Éléments non inclus dans MLD-001 v0.7
+## 5. Éléments non inclus dans MLD-001 v0.8
 
 Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
 - gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
@@ -712,7 +829,7 @@ Les omissions sont des reports de périmètre ; elles ne valent pas décision m�
 
 ## 6. Étape suivante
 
-Après revue du MLD-001 v0.7 et validation des attributs du domaine arbitrage/réexamen, la prochaine étape sera de compléter les attributs fonctionnels des domaines contractuel et opérationnel qui restent dans le périmètre, puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+Après revue du MLD-001 v0.8 et validation du noyau contractuel, la prochaine étape sera de traiter séparément la modélisation détaillée des justificatifs et vérifications sous réserve des prérequis OPEN-030, puis de compléter les domaines opérationnels et d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
 
 ## 7. Références
 
