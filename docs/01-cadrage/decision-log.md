@@ -466,7 +466,7 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Lorsqu'une demande de visite existe, elle peut être associée à la demande de location comme contexte facultatif ; cette association n'est pas une condition de dépôt.
   - La vérification de l'état publié et disponible du logement est effectuée au moment de la soumission et doit être confirmée lors du traitement initial par ZEYNA.
   - Cette décision ne modifie pas l'obligation d'un compte étudiant authentifié prévue par `DEC-020`, ni la distinction entre les demandes de visite et de location prévue par `DEC-018`.
-- **Points restant à préciser :** La règle de réservation temporaire ou de blocage du logement pendant l'examen d'une demande, ainsi que le traitement des demandes concurrentes lorsque plusieurs étudiants sont intéressés par le même logement, restent à définir dans `OPEN-026` et dans le processus de location.
+- **Évolution :** Les règles générales sur les demandes simultanées, les doublons et l'absence de réservation ou de priorité automatique au dépôt sont fixées par DEC-025. Les statuts détaillés, le traitement des demandes en cours lorsqu'un logement devient indisponible et les conditions de passage à la préparation de la location restent suivis dans OPEN-027 et OPEN-029.
 
 
 ## DEC-022 — Structure des informations du formulaire de demande de location
@@ -550,4 +550,24 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les motifs de décision doivent respecter les règles applicables et ne pas être discriminatoires.
   - Une candidature acceptée passe ensuite à une étape distincte de préparation de la location et du contrat.
 - **Points restant à préciser :** Les critères détaillés de recevabilité, les catégories de non-conformité, les motifs normalisés, les niveaux d'habilitation internes ZEYNA et les modalités de contestation ou de réexamen restent à définir dans les spécifications détaillées et les points transversaux correspondants.
+
+## DEC-025 — Demandes simultanées, doublons et concurrence pour un même logement
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Les règles permettant à un étudiant de candidater à plusieurs logements, ainsi que le traitement de plusieurs candidatures pour un même logement, restaient à définir dans OPEN-026.
+- **Décision :**
+  1. **Plusieurs logements pour un même étudiant :** un étudiant peut déposer plusieurs demandes de location simultanément, à condition que chacune concerne un logement différent. Aucun plafond arbitraire du nombre de demandes actives sur des logements différents n'est fixé à ce stade. Chaque demande conserve sa référence, son dossier, son suivi et sa décision propres.
+  2. **Plusieurs étudiants pour un même logement :** plusieurs étudiants peuvent déposer une demande pour un même logement tant que celui-ci est publié et disponible. Chaque candidature est examinée individuellement par ZEYNA puis transmise au bailleur selon le processus défini par DEC-024.
+  3. **Doublon du même étudiant pour le même logement :** un étudiant ne peut détenir qu'une seule demande active pour un logement donné. Tant qu'une demande pour ce couple étudiant–logement est en cours, la plateforme doit empêcher la création d'un doublon et orienter l'étudiant vers le dossier existant. Une nouvelle demande pour ce même logement devient possible lorsque la précédente est clôturée, retirée ou refusée.
+  4. **Absence de réservation automatique :** le dépôt d'une demande ne réserve pas le logement, ne le bloque pas et ne crée aucun droit prioritaire au profit du demandeur. L'ordre de dépôt ne constitue pas, à lui seul, un critère de priorité.
+  5. **Disponibilité et concurrence :** la disponibilité doit être contrôlée au dépôt, lors de la vérification initiale par ZEYNA et à nouveau avant le passage à la préparation de la location. Si le logement devient indisponible, les demandes encore en cours sont traitées selon les règles de cycle de vie qui restent à préciser dans OPEN-027.
+- **Conséquences :**
+  - Le contrôle de doublon doit s'appuyer sur le couple compte étudiant–logement et empêcher deux demandes actives de ce même étudiant pour le même logement.
+  - Le modèle doit permettre plusieurs demandes d'un étudiant vers des logements différents et plusieurs demandes d'étudiants différents vers un même logement.
+  - La création d'une demande ne modifie pas à elle seule la disponibilité de l'annonce et n'effectue aucune réservation ou mise en attente du logement.
+  - Les demandes concurrentes doivent être suivies individuellement ; la décision finale pour chaque candidature reste celle du bailleur, conformément à DEC-024, dans le respect des règles applicables.
+  - Le contrôle de disponibilité doit être répété avant la préparation de la location afin d'éviter de poursuivre sur un logement devenu indisponible.
+- **Points restant à préciser :** Les statuts permettant de déterminer techniquement qu'une demande est active ou terminale, les effets d'une indisponibilité sur les demandes déjà déposées, ainsi que les conditions d'une éventuelle réservation après décision favorable restent à préciser dans OPEN-027 et OPEN-029.
 
