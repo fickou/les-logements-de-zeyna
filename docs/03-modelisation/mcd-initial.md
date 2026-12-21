@@ -81,8 +81,8 @@ erDiagram
     DEMANDE_LOCATION o|--o| DOSSIER_CONTRACTUEL : origine_individuelle
     GROUPE_CANDIDATURE_COLOCATION o|--o| DOSSIER_CONTRACTUEL : origine_colocation
     PROPOSITION_COMPOSITION_GROUPE o|--o| DOSSIER_CONTRACTUEL : composition_retenue_si_applicable
-    DOSSIER_CONTRACTUEL ||--|{ PARTICIPANT_DOSSIER_CONTRACTUEL : identifie_parties
-    PARTIE_CONTRACTANTE ||--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : representee
+    DOSSIER_CONTRACTUEL ||--|{ PARTIE_CONTRACTANTE : conserve_instantanes
+    PARTIE_CONTRACTANTE ||--|| PARTICIPANT_DOSSIER_CONTRACTUEL : qualifiee_dans_dossier
     DEMANDE_LOCATION o|--o| PARTICIPANT_DOSSIER_CONTRACTUEL : identifie_locataire
     GROUPE_CANDIDATURE_COLOCATION o|--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : regroupe_locataires
     PROPOSITION_COMPOSITION_GROUPE o|--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : fixe_composition
@@ -166,7 +166,7 @@ erDiagram
 
 - Une demande individuelle peut produire zéro ou un dossier contractuel. Un groupe de colocation peut également produire zéro ou un dossier contractuel commun. Un dossier est issu d'une seule origine : demande individuelle ou groupe ; les deux références sont mutuellement exclusives (DEC-028 et DEC-040).
 - Le dossier conserve le logement concerné, la date du transfert et son état de traitement contractuel, sans confondre transfert, préparation du projet, signature, remise des exemplaires et remise des clés.
-- Chaque dossier identifie ses parties contractantes : le bailleur et chaque étudiant appelé à devenir locataire signataire. Une partie juridique est distinguée de son compte/profil source ; l'instantané des informations destinées au contrat est conservé pour ce dossier.
+- Chaque dossier identifie ses parties contractantes : le bailleur et chaque étudiant appelé à devenir locataire signataire. Chaque partie contractante est un instantané propre à un seul dossier ; le participant précise son rôle, sa demande source éventuelle et si sa signature est requise. Une partie juridique est distinguée de son compte/profil source.
 - Pour un dossier individuel, le locataire est relié à la demande qui constitue l'origine du dossier. Pour une colocation, chaque locataire est relié à une demande individuelle appartenant au groupe et, si elle est renseignée, à la composition finale proposée retenue. Les membres refusés ou retirés ne sont pas inclus parmi les locataires signataires.
 - Les conditions finales sont conservées sous forme de versions immuables. Chaque version est soumise individuellement au bailleur et à chacun des étudiants appelés à signer ; chaque accord est explicite et porte sur une version précise. Toute modification crée une nouvelle version et exige de nouvelles confirmations (DEC-028).
 - Un modèle de bail possède une ou plusieurs versions identifiées. Chaque version conserve son contenu source et les informations de validation juridique ; seule une version validée peut être utilisée pour générer un projet (DEC-031).
