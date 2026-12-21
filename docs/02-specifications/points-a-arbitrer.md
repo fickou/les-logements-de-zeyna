@@ -1,0 +1,33 @@
+# Points métier et fonctionnels à arbitrer
+
+**Date de mise à jour :** 20 décembre 2026
+**Statut :** registre initial — les points ci-dessous doivent être clarifiés ou explicitement reportés.
+
+Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. Leur présence dans ce registre ne signifie pas qu'une option est déjà retenue.
+
+| ID | Sujet | Question / décision attendue | Impact principal | État |
+|---|---|---|---|---|
+| `OPEN-001` | Périmètre d'une demande | La plateforme gère-t-elle seulement des demandes de visite, ou aussi une demande de location distincte ? | Parcours, statuts, données, API | À arbitrer |
+| `OPEN-002` | Connexion par profil | Quel est le parcours de connexion des étudiants, bailleurs et membres de l'équipe ZEYNA ? La maquette ne montre pas d'écran de connexion administrateur. | Authentification, RBAC, UX | À spécifier |
+| `OPEN-003` | Refus et correction d'annonce | Quels motifs sont définitifs et quelles transitions suivent une demande de correction ou un refus ? | Workflow des annonces, notifications | À valider |
+| `OPEN-004` | Refus / suspension bailleur | Quels états, notifications, possibilités de recours et effets sur les annonces suivent un refus ou une suspension ? | Comptes, annonces, sécurité | À spécifier |
+| `OPEN-005` | Marge et encaissement | Préciser les règles de calcul et de ventilation de la marge, les justificatifs, les modalités d'encaissement/reversement et le cadre juridique applicable. Le circuit conditionnel des loyers est fixé par `DEC-003`. | Finance, contrats, conformité | Partiellement décidé — bloquant avant activation réelle des flux financiers |
+| `OPEN-006` | Caution | Définir la remise, la détention, les éventuelles retenues, la restitution et les justificatifs requis. Le passage systématique par ZEYNA est fixé par `DEC-003`. | Locations, finance, audit | Partiellement décidé — détails à spécifier |
+| `OPEN-007` | Avis après visite | Quelle variante de l'écran « Visite effectuée » est retenue et quelles conséquences a l'avis étudiant ? | Visites, UX, données | À arbitrer |
+| `OPEN-008` | Contacts et disponibilité | Quels téléphone, e-mail, horaires et délais de réponse officiels doivent être affichés ? | Site public, notifications | À fournir |
+| `OPEN-009` | Responsive back-office | Quels modules administratifs doivent être opérables sur tablette et mobile, et quelles actions peuvent rester desktop-only ? | UX, périmètre responsive | À arbitrer |
+| `OPEN-010` | Rôles internes ZEYNA | Quels sous-rôles sont nécessaires (administrateur, gestionnaire, opérateur financier, etc.) et quelles permissions leur associer ? | RBAC, audit, sécurité | À modéliser |
+| `OPEN-011` | Démarche étudiant | Quelle action le bouton « Poursuivre ma démarche » doit-il déclencher ? | Parcours étudiant, état de demande | À définir |
+| `OPEN-012` | Contacts d'une demande | Quel comportement exact est attendu pour le champ Nom vide dans la fiche logement desktop ? | Formulaire public | À corriger dans Figma / spécification |
+| `OPEN-013` | Modalités de médiation ZEYNA | La médiation obligatoire entre étudiant et bailleur sera-t-elle réalisée manuellement, automatiquement par la plateforme, ou de manière mixte ? Quels canaux seront utilisés et quelles coordonnées seront visibles par chaque partie ? | Processus opérationnel, messagerie, notifications, confidentialité, modèle de données | À spécifier |
+| `OPEN-014` | Circuit financier du loyer et de la caution | Préciser les modalités opérationnelles et justificatifs du circuit décidé : loyer via ZEYNA si une marge est appliquée, loyer directement au bailleur sans marge, caution toujours via ZEYNA. | Paiements, reversements, cautions, contrats, conformité juridique et comptable | Principe décidé — détails à spécifier (`DEC-003`) |
+
+## Décisions liées
+
+- `DEC-001` — un même compte ne peut pas cumuler les profils opérationnels étudiant et bailleur. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
+- `DEC-002` — tous les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA dans les deux sens. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
+- `DEC-003` — le paiement du loyer passe par ZEYNA si une marge est appliquée ; sans marge, il est payé directement au bailleur ; la caution passe toujours par ZEYNA. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
+
+## Règle de gestion du registre
+
+Chaque arbitrage doit être reporté dans `decision-log.md` avec une référence `DEC-NNN`, sa date, son contexte, la décision et ses conséquences. Une question ne doit pas être supprimée silencieusement : son état doit être mis à jour (`Décidée`, `Reportée`, `Hors périmètre` ou `À arbitrer`).
