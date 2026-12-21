@@ -68,7 +68,9 @@ La relation bâtiment–logement distingue l'adresse et les informations commune
 | id_version_publique_validee | FK composite (id_annonce, id_version_publique_validee) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Dernière version approuvée servant de référence au contenu public |
 | id_version_candidate | FK composite (id_annonce, id_version_candidate) → VERSION_ANNONCE(id_annonce, id_version_annonce), NULL | Version candidate actuellement soumise à vérification, si applicable |
 
-Contrainte : unicité de (id_logement, id_annonce), utilisée pour garantir que la demande référence une annonce portant sur le même logement.\n\nLes deux références de version doivent appartenir à la même annonce. La version candidate ne peut pas être la version publique validée. Le refus initial clôt l'annonce ; une nouvelle proposition crée une nouvelle annonce et un nouvel identifiant (DEC-015). Le retrait ou la suspension d'une annonce publiée ne supprime pas l'identifiant ni les versions conservées (DEC-016).
+Contrainte : unicité de (id_logement, id_annonce), utilisée pour garantir que la demande référence une annonce portant sur le même logement.
+
+Les deux références de version doivent appartenir à la même annonce. La version candidate ne peut pas être la version publique validée. Le refus initial clôt l'annonce ; une nouvelle proposition crée une nouvelle annonce et un nouvel identifiant (DEC-015). Le retrait ou la suspension d'une annonce publiée ne supprime pas l'identifiant ni les versions conservées (DEC-016).
 
 **VERSION_ANNONCE**
 
