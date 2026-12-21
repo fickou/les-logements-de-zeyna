@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 1.7  
+**Version :** 1.9  
 **Date :** 21 décembre 2026  
-**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; MCD-001 v0.3 aligné sur DEC-026, DEC-030, DEC-031 et DEC-040 ; MLD-001 v0.1 préparé comme traduction logique ; les autres points métier restent reportés dans OPEN-031/032
+**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; MCD-001 v0.5 et MLD-001 v0.3 alignés sur les décisions et spécifications ; traçabilité des annonces, reconfirmations et contrats intégrée ; les attributs fonctionnels et autres points métier restent à compléter dans le périmètre prévu et OPEN-031/032
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -57,6 +57,10 @@ La démarche est la suivante :
 | Annonce | Offre commerciale publiée ou en cours de publication pour un logement. | Une annonce n'est pas le logement lui-même. |
 | VersionAnnonce | Version soumise, corrigée, validée ou publiée d'une annonce. | L'historique des versions doit être conservé. |
 | PhotoAnnonce | Image liée à une version d'annonce. | Le rattachement à une version permet de préserver l'historique éditorial. |
+| PieceJustificativeVersionAnnonce | Justificatif déposé pour une annonce. | Le document est rattaché à la version exacte sur laquelle il a été soumis. |
+| ControleVersionAnnonce | Contrôle réalisé sur une version, une photo ou un justificatif. | Le résultat, la date, le contrôleur et le motif éventuel doivent rester traçables. |
+| EvenementAnnonce | Trace les soumissions, corrections, resoumissions, décisions, publications, retraits, suspensions et autres événements pertinents. | L'événement appartient à une annonce et peut être rattaché à une version précise ; son auteur, sa date et son motif sont conservés lorsqu'ils sont applicables. |
+| NotificationAnnonce | Message émis à la suite d'un événement de gestion d'annonce. | Chaque destinataire et chaque canal disposent de leur propre trace d'envoi, de résultat et de lecture lorsqu'elle est disponible. |
 | CaracteristiqueLogement | Type d'équipement ou attribut descriptif normalisé. | Plusieurs caractéristiques peuvent être associées à un logement. |
 | Quartier | Référentiel géographique permettant le classement et la recherche. | Les zones géographiques exactes et leur hiérarchie restent à préciser. |
 | DroitSurLogement (association candidate) | Porte le lien entre un logement et le titulaire du droit, avec la nature et la portée du droit. | Permet de ne pas confondre compte bailleur, représentant et propriétaire. |
@@ -204,7 +208,7 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 
 ## 6. Points restant à arbitrer et volontairement reportés
 
-Les relations ci-dessous ne bloquent pas la production du MCD partiel MCD-001 v0.1, car elles sont explicitement exclues de son périmètre. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
+Les relations ci-dessous restent explicitement hors du périmètre de base du MCD-001 v0.5 ; leur absence ne bloque pas la modélisation des relations déjà établies. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
 
 1. La co-gestion éventuelle d'une annonce par plusieurs bailleurs ou mandataires.
 2. La portée d'un mandat, le nombre de logements et de représentants concernés et les chevauchements de périodes.
@@ -222,10 +226,10 @@ Les délais et modalités de contestation/réexamen des arbitrages sont désorma
 ## 7. État et prochaine étape
 
 - **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039), regroupement des demandes individuelles (DEC-040) et règles de refus/retrait, reconfirmation, arbitrage, notification et réexamen (DEC-041 à DEC-048).
-- **MCD de travail :** MCD-001 v0.3, accepté comme base de travail pour la traduction logique.
-- **MLD de travail :** MLD-001 v0.1 créé ; tables, clés et contraintes déductibles sont recensées.
+- **MCD de travail :** MCD-001 v0.5, base conceptuelle relue et alignée sur les décisions et spécifications applicables.
+- **MLD de travail :** MLD-001 v0.3 créé et relu ; tables, clés, contraintes déductibles et liens de traçabilité sont recensés.
 - **Reporté :** les associations non résolues restent dans OPEN-031 et OPEN-032 ; elles ne sont pas transformées en décisions implicites.
-- **Prochaine étape :** revue et validation du MLD-001 v0.1, puis complétion progressive des attributs fonctionnels avant le MPD.
+- **Prochaine étape :** compléter progressivement les attributs fonctionnels à partir des spécifications, puis préparer le MPD PostgreSQL sans figer les points métier encore ouverts.
 
 ## 8. Références internes
 
