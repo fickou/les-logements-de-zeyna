@@ -51,10 +51,20 @@ note right of ActivationEnAttente
 end note
 
 note bottom of Refusee
-  Le refus, son caractère définitif, une
-  éventuelle nouvelle demande ou une voie
-  de réexamen ne sont pas définis.
-  Ne pas implémenter ces règles sans arbitrage.
+  La demande refusée demeure clôturée.
+
+  DEC-051 : le candidat peut déposer une
+  nouvelle demande si sa situation a évolué
+  ou s'il apporte des informations complémentaires.
+  Cette nouvelle demande constitue un nouvel
+  objet avec un nouvel identifiant ; la demande
+  initiale et son refus restent conservés.
+  La nouvelle demande est instruite séparément
+  et ne vaut ni réexamen ni acceptation automatique.
+
+  La procédure éventuelle de réexamen de la
+  décision initiale et ses modalités restent
+  à arbitrer.
 end note
 
 note bottom of Suspendu
@@ -79,7 +89,9 @@ note bottom
     et activation de l'accès.
 
   Les états de complément et de refus restent des
-  propositions. La suspension et ses effets sur
-  l'accès et les annonces sont décidés par DEC-050.
+  propositions à confirmer dans leur détail. La possibilité
+  d'une nouvelle demande après refus est décidée par DEC-051.
+  La suspension et ses effets sur l'accès et les annonces
+  sont décidés par DEC-050.
 end note
 @enduml
