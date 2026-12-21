@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.6  
-**Statut :** Brouillon de spécification — principes de vérification du bailleur, délais de modération, exigences photo, contrôle des prix et versionnement des annonces acceptés ; précisions de gouvernance et juridiques restantes  
+**Version :** 0.7  
+**Statut :** Brouillon de spécification — principes de modération, versionnement et maintien de visibilité des annonces publiées acceptés ; précisions opérationnelles, de gouvernance et juridiques restantes  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014 et DEC-015
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015 et DEC-016
 
 > Ce document décrit le dépôt d'une annonce par un bailleur, son contrôle par ZEYNA, les issues de correction ou de refus et sa publication dans le catalogue public. Il distingue les comportements explicitement représentés dans Figma des règles proposées qui nécessitent encore un arbitrage.
 
@@ -343,6 +343,44 @@ Le formulaire prévoit également un message complémentaire facultatif pour exp
 
 Une fonction facultative de duplication peut reprendre certaines informations non sensibles de l'annonce refusée pour préremplir un nouveau brouillon. Elle doit créer un nouvel identifiant et ne reprend ni les décisions de modération, ni les validations, ni les justificatifs personnels comme éléments réputés encore valides. Toutes les vérifications sont recommencées.
 
+### 6.3 Modification d'une annonce déjà publiée — DEC-016
+
+Toute modification d'une information publique susceptible d'influencer la décision de l'étudiant déclenche une nouvelle vérification par ZEYNA. Sont notamment concernés :
+
+- le loyer et la caution ;
+- l'adresse et la localisation ;
+- le type de logement, la superficie et le nombre de pièces ;
+- le caractère meublé ;
+- les équipements, services et charges inclus ;
+- la date de disponibilité ;
+- la description ;
+- les photos et la photo principale ;
+- les justificatifs établissant le droit du bailleur à proposer le logement.
+
+Les notes et commentaires purement internes à ZEYNA ne déclenchent pas, à eux seuls, une nouvelle vérification de publication. Ils restent historisés. Si une note révèle un risque sérieux (fraude, sécurité, indisponibilité ou absence de droit à proposer le logement), le retrait immédiat décrit ci-dessous s'applique.
+
+**Séparation entre version publiée et version candidate**
+
+1. Le bailleur modifie l'annonce existante ; chaque soumission crée une nouvelle version immuable rattachée au même identifiant d'annonce, conformément à DEC-015.
+2. La plateforme conserve séparément la dernière version publiée et validée et la nouvelle version candidate en cours de vérification.
+3. Le catalogue public continue de servir exclusivement la dernière version validée, tant qu'elle demeure exacte, disponible et sans risque sérieux connu.
+4. La version candidate n'est jamais visible publiquement avant une décision favorable explicite de ZEYNA. Le statut « Modification en vérification » concerne la version candidate et ne remplace pas l'état « Publiée » de la version actuellement visible.
+5. Lorsque ZEYNA approuve la candidate, celle-ci remplace la version publiée. Le basculement doit être cohérent : la page publique ne doit jamais mélanger des champs issus de deux versions.
+6. Si la candidate est renvoyée pour correction ou refusée, elle n'est pas publiée. La version précédemment publiée reste visible si elle demeure exacte, disponible et sans risque sérieux. La candidate, la décision et son motif restent dans l'historique. Cette règle concerne le refus d'une modification candidate et ne modifie pas la règle de refus initial d'une annonce définie par DEC-015.
+
+**Retrait immédiat et suspension volontaire**
+
+La dernière version publiée est retirée immédiatement du catalogue lorsque :
+- les informations encore visibles sont devenues inexactes ;
+- le logement n'est plus disponible ;
+- ZEYNA constate un risque sérieux lié à la sécurité, à une fraude ou au droit de proposer le logement.
+
+Le bailleur peut également suspendre volontairement son annonce. Celle-ci est alors retirée du catalogue jusqu'à une nouvelle demande de remise en ligne et aux contrôles requis. Tout retrait ou toute suspension est horodaté et historisé avec son motif ; le bailleur en est informé, sauf restriction nécessaire à une investigation ou à la sécurité.
+
+**Délai de vérification**
+
+La nouvelle version suit le délai cible de deux jours ouvrables après réception d'un dossier complet, conformément à DEC-012. Une demande de pièces complémentaires ou une vérification externe suspend le délai selon les règles de DEC-012. Un dépassement du délai ne publie jamais automatiquement la version candidate.
+
 ## 7. États observés et états à normaliser
 
 Les filtres de l'espace bailleur montrent les états suivants :
@@ -359,6 +397,8 @@ L'analyse fonctionnelle initiale reprend également les états « Indisponible �
 Le refus est un état final « Refusée » pour l'annonce concernée (DEC-015). Même si aucun filtre « Refusée » n'est visible dans la liste bailleur examinée, l'annonce et son historique doivent rester consultables par les personnes habilitées. La possibilité de présenter cet état dans un filtre spécifique de l'espace bailleur sera vérifiée lors de la conception UX.
 
 Dans le back-office, le statut « À vérifier » correspond à l'annonce soumise qui doit être contrôlée par ZEYNA. Il s'agit du libellé opérationnel correspondant à « En vérification » dans l'espace bailleur.
+
+Pour une annonce déjà publiée, la version actuellement diffusée peut conserver l'état « Publiée » tandis qu'une autre version porte séparément l'état « Modification en vérification ». Ces deux informations ne doivent pas être confondues : seul le contenu de la version publiée est accessible dans le catalogue.
 
 ## 8. Notifications, historique et traçabilité
 
@@ -387,7 +427,7 @@ Les relances après un jour ouvrable sans prise en charge et l'escalade après d
 
 L'historique doit permettre de reconstituer chaque état du dossier et chaque décision de modération. Il comprend au minimum :
 
-1. L'identifiant stable de l'annonce et les identifiants de ses versions successives.
+1. L'identifiant stable de l'annonce et les identifiants de ses versions successives, en distinguant la version actuellement publiée, la version candidate et les périodes de visibilité publique.
 2. Les données de chaque version soumise, sans écrasement des versions antérieures.
 3. Les photos et justificatifs associés à la version à laquelle ils ont été soumis.
 4. Les demandes de correction, leurs commentaires, les dates et les auteurs.
@@ -409,13 +449,14 @@ L'accès aux versions, aux justificatifs et aux notes doit être limité aux rô
 - Un agent ne doit pas pouvoir publier une annonce tant qu'un contrôle obligatoire est incomplet, y compris la vérification du droit du bailleur à proposer le logement (DEC-011).
 - La marge ZEYNA doit rester modifiable uniquement par les personnes ZEYNA autorisées.
 - La confirmation de publication doit présenter clairement les montants et le circuit financier appliqué, conformément à DEC-003.
-- Toute modification de prix après publication fait repasser l'annonce en vérification ; l'effet de ce retour sur la visibilité de l'annonce reste à arbitrer (OPEN-021).
+- Toute modification d'une information publique importante ou d'un justificatif de droit crée une version candidate à vérifier (DEC-016). La dernière version approuvée reste visible si elle demeure exacte, disponible et sans risque sérieux ; la candidate n'est jamais publique avant validation explicite de ZEYNA.
 - Le refus doit être accompagné d'un motif communicable au bailleur et clôturer l'annonce concernée ; toute nouvelle proposition crée une annonce distincte (DEC-015).
 - Les versions soumises, photos, justificatifs, corrections, décisions et notifications doivent être historisés sans écrasement (DEC-015).
 - Les notes internes de ZEYNA doivent être séparées des informations communiquées au bailleur.
 - Les changements d'état, les décisions de modération et les modifications de prix doivent être traçables.
 - Les dates de soumission, de prise en charge, de complétude du dossier, de réception des pièces complémentaires, de reprise du délai et de décision doivent être conservées pour calculer et auditer les délais (DEC-012).
 - Un dépassement des délais de modération ne doit jamais entraîner une publication automatique.
+- Une annonce publiée dont la version candidate est en vérification doit exposer uniquement la version précédemment validée, sauf retrait immédiat ou suspension volontaire selon DEC-016.
 
 ## 10. Questions à arbitrer avant validation du processus
 
@@ -426,7 +467,7 @@ Les points suivants sont enregistrés dans le registre global :
 - **OPEN-018 — Règles techniques des photos :** préciser les profils de redimensionnement, les formats et niveaux de compression finaux ainsi que les modalités d'échantillonnage/modération. Les exigences fonctionnelles sont fixées par DEC-013.
 - **OPEN-019 — Contrôle des prix :** préciser la collecte, le dédoublonnage, la gouvernance et la mise à jour du référentiel, les critères de comparabilité pondérés, le traitement des loyers anormalement bas et la validation juridique détaillée des régimes de caution. La méthode statistique et les seuils d'alerte sont fixés par DEC-014.
 - **OPEN-020 — Historique et conservation :** préciser les durées de conservation des versions, justificatifs, photos, décisions et journaux, les rôles habilités à consulter chaque élément ainsi que les règles d'archivage et d'effacement. Les règles métier de correction, de refus et de versionnement sont fixées par DEC-015.
-- **OPEN-021 — Modification d'une annonce publiée :** une modification de prix fait repasser l'annonce en vérification, mais l'annonce reste-t-elle visible pendant ce contrôle ? Quelles modifications autres que le prix déclenchent une nouvelle vérification ?
+- **OPEN-021 — Modification d'une annonce publiée :** préciser la classification exhaustive des attributs purement internes/techniques et les transitions détaillées de retrait, suspension et remise en ligne. Les règles de déclenchement, de maintien de la version publiée et de validation de la candidate sont fixées par DEC-016.
 
 ## 11. Critères d'acceptation du processus
 
@@ -444,7 +485,7 @@ Le processus de publication sera prêt pour validation lorsque :
 - une annonce à corriger reste hors ligne jusqu'à sa nouvelle soumission ;
 - le bailleur est informé des décisions selon les canaux retenus ;
 - l'historique permet de retrouver les soumissions, contrôles, modifications de prix et décisions ;
-- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles, OPEN-018 ses précisions techniques, OPEN-019 ses précisions de collecte et de validation juridique et OPEN-020 ses précisions de conservation et d'habilitation, conformément à DEC-012 à DEC-015.
+- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles, OPEN-018 ses précisions techniques, OPEN-019 ses précisions de collecte et de validation juridique, OPEN-020 ses précisions de conservation et d'habilitation et OPEN-021 ses détails de classification et de transitions, conformément à DEC-012 à DEC-016.
 
 ## 12. Références et suite
 
