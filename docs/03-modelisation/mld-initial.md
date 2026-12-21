@@ -715,7 +715,7 @@ Après revue du MLD-001 v0.7 et validation des attributs du domaine arbitrage/r�
 
 ## 7. Références
 
-- [MCD-001 v0.8](./mcd-initial.md)
+- [MCD-001 v0.9](./mcd-initial.md)
 - [Modèle métier initial](./modele-metier-initial.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
 - [Journal des décisions](../01-cadrage/decision-log.md)
