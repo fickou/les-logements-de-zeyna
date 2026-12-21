@@ -1014,3 +1014,21 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - La décision ne crée pas encore d'entité « Ensemble immobilier » regroupant plusieurs bâtiments ; cette éventuelle hiérarchie reste à examiner.
   - Les cas de sous-location de chambre, de colocation, de résidence avec parties communes et de location d'une portion non autonome doivent être examinés selon la portée du droit et du contrat, sans présumer que toute pièce physique est automatiquement une unité locative distincte.
   - La cardinalité et la possibilité de rattacher un logement à plusieurs bâtiments ne sont pas prévues dans le modèle initial ; toute exception devra être examinée explicitement.
+
+## DEC-038 — Regroupement de plusieurs bâtiments en ensemble immobilier
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Après avoir distingué le bâtiment physique du logement effectivement proposé à la location (DEC-037), il fallait déterminer si plusieurs bâtiments pouvaient être regroupés sous une même résidence ou un même ensemble immobilier.
+- **Décision :**
+  - Un **EnsembleImmobilier** peut regrouper **deux bâtiments ou plus** lorsqu'ils appartiennent à une même résidence, un même complexe ou un regroupement immobilier cohérent.
+  - Un **Bâtiment** appartient à **zéro ou un** ensemble immobilier. Un bâtiment isolé peut donc être enregistré sans être rattaché à un ensemble.
+  - La hiérarchie métier devient, lorsqu'un regroupement existe : **Ensemble immobilier → Bâtiment → Logement**.
+  - Chaque Logement reste rattaché à un seul Bâtiment, conformément à DEC-037, et chaque Annonce continue de porter sur un seul Logement.
+- **Conséquences :**
+  - MOD-MET-001 introduit le concept candidat EnsembleImmobilier et la relation EnsembleImmobilier 2..N Bâtiments ; Bâtiment 0..1 EnsembleImmobilier.
+  - L'identification de l'ensemble est facultative dans le parcours de publication ; elle n'est renseignée que lorsque le bâtiment appartient effectivement à un regroupement de plusieurs bâtiments.
+  - Les informations physiques et de localisation propres à chaque bâtiment restent portées par le Bâtiment ; les caractéristiques et conditions de location restent portées par le Logement.
+  - La règle d'unicité de publication de DEC-036 reste appliquée par Logement. L'ajout d'un ensemble immobilier ne change ni l'identifiant de l'annonce ni l'unité faisant l'objet de l'offre.
+- **Points non tranchés :** Les attributs détaillés d'un ensemble immobilier (adresse commune éventuelle, nom, accès et informations partagées), son affichage et ses fonctions de recherche seront précisés ultérieurement. Cette décision ne fixe pas encore leur représentation technique dans le MCD.
