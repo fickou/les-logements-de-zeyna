@@ -21,7 +21,7 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 | `OPEN-012` | Contacts d'une demande | Quel comportement exact est attendu pour le champ Nom vide dans la fiche logement desktop ? | Formulaire public | À corriger dans Figma / spécification |
 | `OPEN-013` | Modalités de médiation ZEYNA | La médiation obligatoire entre étudiant et bailleur sera-t-elle réalisée manuellement, automatiquement par la plateforme, ou de manière mixte ? Quels canaux seront utilisés et quelles coordonnées seront visibles par chaque partie ? | Processus opérationnel, messagerie, notifications, confidentialité, modèle de données | À spécifier |
 | `OPEN-014` | Circuit financier du loyer et de la caution | Préciser les modalités opérationnelles et justificatifs du circuit décidé : loyer via ZEYNA si une marge est appliquée, loyer directement au bailleur sans marge, caution toujours via ZEYNA. | Paiements, reversements, cautions, contrats, conformité juridique et comptable | Principe décidé — détails à spécifier (`DEC-003`) |
-| `OPEN-015` | Sécurité du rattachement par code e-mail | Définir les règles de renvoi et de limitation des nouvelles émissions, la durée de conservation des traces, ainsi que les traitements d'une adresse inaccessible ou modifiée et de plusieurs demandes pour une même adresse. La validité de cinq minutes et la limite de cinq tentatives par code sont décidées par `DEC-006` et `DEC-007`. | Authentification, sécurité, rattachement des demandes, notifications | Partiellement décidé (`DEC-005`, `DEC-006`, `DEC-007`) — paramètres restants à spécifier |
+| `OPEN-015` | Sécurité du rattachement par code e-mail | Définir les critères précis déclenchant le CAPTCHA ou une limitation IP temporaire, la durée de conservation des journaux, ainsi que les traitements d'une adresse inaccessible ou modifiée et de plusieurs demandes pour une même adresse. Les règles de validité, tentatives et renvoi sont décidées par `DEC-006` à `DEC-008`. | Authentification, sécurité, rattachement des demandes, notifications | Partiellement décidé (`DEC-005` à `DEC-008`) — cas particuliers et critères techniques à spécifier |
 
 ## Décisions liées
 
@@ -31,7 +31,8 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 - `DEC-004` — un visiteur non connecté peut soumettre une demande de visite ; sa demande peut ensuite être rattachée à son compte étudiant après vérification. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
 - `DEC-005` — le rattachement est déclenché après validation d'un code envoyé à l'adresse e-mail enregistrée sur la demande ; ce contrôle prouve la possession de cette adresse, pas l'identité civile.
 - `DEC-006` — le code de vérification par e-mail est valable cinq minutes à compter de son émission.
-- `DEC-007` — chaque code autorise au maximum cinq tentatives de saisie ; après cinq saisies incorrectes, il est invalidé. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
+- `DEC-007` — chaque code autorise au maximum cinq tentatives de saisie ; après cinq saisies incorrectes, il est invalidé.
+- `DEC-008` — le délai minimal entre deux émissions est de 60 secondes ; trois codes maximum peuvent être envoyés en 15 minutes (blocage de 30 minutes après atteinte du seuil) et dix en 24 heures glissantes. Les contrôles anti-automatisation, le CAPTCHA conditionnel et la confidentialité des réponses sont également définis. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
 
 
 ## Questions spécifiques au processus de visite
@@ -50,7 +51,7 @@ Le détail du processus figure dans [Processus métier — Demande et organisati
 | `VIS-OPEN-08` | Après une visite positive, l'étudiant soumet-il une demande de location distincte ? | Parcours location, entités et contrats | À arbitrer — lié à OPEN-001 |
 | `VIS-OPEN-09` | Combien de demandes actives un étudiant peut-il avoir pour un même logement, et une demande peut-elle couvrir plusieurs visiteurs ? | Doublons, cardinalités et capacité | À arbitrer |
 | `VIS-OPEN-10` | Quels membres ZEYNA peuvent consulter, traiter, réaffecter ou clôturer une demande ? | RBAC, confidentialité, audit | À arbitrer — lié à OPEN-010 |
-| `VIS-OPEN-11` | Quelles règles de renvoi et de limitation des nouvelles émissions prévoir, et comment traiter une adresse inaccessible ou modifiée ainsi que plusieurs demandes liées à la même adresse ? La validité de cinq minutes et la limite de cinq tentatives par code sont décidées par `DEC-006` et `DEC-007`. | Sécurité du rattachement, accès aux demandes, traitement des échecs | Partiellement décidé (`DEC-005`, `DEC-006`, `DEC-007`) — détails à spécifier (`OPEN-015`) |
+| `VIS-OPEN-11` | Quels critères précis déclenchent le CAPTCHA ou une limitation IP temporaire, quelle durée de conservation appliquer aux journaux, et comment traiter une adresse inaccessible ou modifiée ainsi que plusieurs demandes liées à la même adresse ? Les règles de validité, de tentatives et de renvoi sont décidées par `DEC-006` à `DEC-008`. | Sécurité du rattachement, détection des abus et accès aux demandes | Partiellement décidé (`DEC-005` à `DEC-008`) — détails à spécifier (`OPEN-015`) |
 
 ## Règle de gestion du registre
 
