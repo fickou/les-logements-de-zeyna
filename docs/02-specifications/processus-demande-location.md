@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 0.1  
-**Statut :** Brouillon de spécification — structure générale et responsabilités validées ; règles détaillées à arbitrer  
+**Version :** 0.5  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire et principes de collecte des justificatifs validés ; règles détaillées à arbitrer  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018 et DEC-019
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022 et DEC-023
 
-> Cette première version formalise la structure générale du processus approuvée par le porteur du projet. Elle ne constitue pas encore une validation complète des règles métier : les conditions de dépôt, les données, les justificatifs, les décisions, les délais et les modalités contractuelles restent à préciser.
+> Cette version formalise la structure générale du processus, le formulaire de dépôt et les principes de collecte progressive des justificatifs. Elle ne constitue pas encore une validation complète des règles métier : les critères détaillés de validité des pièces, les décisions, les délais, les statuts et les modalités contractuelles restent à préciser.
 
 ---
 
@@ -22,7 +22,7 @@ La demande de location est distincte de la demande de visite :
 - une demande de location possède sa propre référence, son propre cycle de vie et ses propres décisions ;
 - la demande est liée au logement concerné et peut référencer la demande de visite à l'origine de la démarche.
 
-La nécessité d'une visite préalable pour pouvoir déposer une demande de location reste à arbitrer. Le parcours décrit ci-dessous présente le scénario courant dans lequel l'étudiant souhaite poursuivre après une visite, sans préjuger des autres cas éventuels.
+Une visite préalable n'est pas obligatoire pour déposer une demande de location (DEC-021). L'étudiant peut soumettre sa demande depuis un logement publié et disponible, même s'il ne l'a pas encore visité et même si aucune demande de visite n'existe. Lorsqu'une visite a eu lieu, elle peut être associée à la demande comme contexte facultatif.
 
 Ce document ne définit pas encore le contrat de location, l'encaissement du loyer, la gestion de la caution ou les mouvements financiers. Ces éléments feront l'objet de règles et de processus dédiés, en cohérence avec les décisions déjà prises.
 
@@ -34,7 +34,17 @@ L'étudiant doit déclencher explicitement la demande de location. Le système n
 
 La demande de location dispose de son propre identifiant et de son propre suivi. Elle peut conserver une référence vers le logement concerné et, lorsqu'elle existe, vers la demande de visite d'origine.
 
-### 2.2 Médiation obligatoire par ZEYNA — DEC-002
+### 2.2 Accès au dépôt avec un compte étudiant authentifié — DEC-020
+
+La soumission d'une demande de location exige que l'étudiant dispose d'un compte étudiant et soit authentifié sur la plateforme au moment du dépôt. Une personne non connectée ne peut pas soumettre cette demande. Le système doit rattacher la demande au compte étudiant connecté et conserver la traçabilité de son auteur.
+
+Cette exigence est propre à la demande de location et ne change pas la possibilité de soumettre une demande de visite sans compte (DEC-004). L'absence d'obligation de visite préalable est fixée par DEC-021.
+
+### 2.3 Absence d'obligation de visite préalable — DEC-021
+
+Une visite préalable du logement n'est pas une condition de dépôt. Un étudiant qui dispose d'un compte et est authentifié peut demander à louer un logement sans l'avoir visité et sans qu'une demande de visite existe. En revanche, le logement doit être publié dans le catalogue ZEYNA et déclaré disponible au moment de la soumission. Cette disponibilité est de nouveau contrôlée par ZEYNA lors de la vérification initiale. Si une visite ou une demande de visite existe, elle peut être liée à la demande de location comme contexte facultatif.
+
+### 2.4 Médiation obligatoire par ZEYNA — DEC-002
 
 Tous les échanges opérationnels entre l'étudiant et le bailleur passent par ZEYNA, dans les deux sens :
 
@@ -43,9 +53,52 @@ Tous les échanges opérationnels entre l'étudiant et le bailleur passent par Z
 
 La décision de confier au bailleur l'examen de la candidature ne crée donc pas de canal direct entre les parties. Les modalités opérationnelles de cette médiation restent à préciser.
 
-### 2.3 Distinction entre accord et location effective
+### 2.5 Distinction entre accord et location effective
 
 Une réponse favorable à la demande ne signifie pas à elle seule que le contrat est conclu, signé ou que les paiements ont été réalisés. Les conditions de passage de la demande acceptée à la préparation du contrat et à la location effective devront être décrites dans les spécifications correspondantes.
+
+### 2.6 Structure du formulaire de demande — DEC-022
+
+Le formulaire de dépôt est organisé en trois parties :
+
+**A. Informations de l'étudiant**
+- Nom et prénoms préremplis à partir du compte étudiant ; l'étudiant peut les corriger dans les informations de sa demande si nécessaire.
+- Adresse e-mail préremplie à partir du compte étudiant.
+- Numéro de téléphone obligatoire, à renseigner ou confirmer par l'étudiant avant l'envoi.
+
+**B. Projet de location**
+- Le logement concerné est repris automatiquement depuis l'annonce.
+- Le loyer et la caution sont affichés à titre informatif et restent non modifiables dans le formulaire.
+- La date d'entrée souhaitée est obligatoire.
+- La durée de location envisagée est facultative.
+- Un message ou une précision libre peut être ajouté de manière facultative.
+
+**C. Récapitulatif et confirmation**
+- Un récapitulatif est présenté avant la soumission.
+- L'étudiant confirme l'exactitude des informations transmises.
+- Le formulaire indique clairement que ZEYNA relaie au bailleur les informations nécessaires à l'examen de la demande.
+- Le formulaire précise que la soumission ne constitue pas un contrat de location et ne conclut pas, à elle seule, la location.
+
+Aucun document d'identité, carte d'étudiant, justificatif de revenus ou document relatif à un garant n'est exigé à ce stade initial. Les justificatifs éventuels, leur moment de collecte et leurs règles de vérification restent à arbitrer dans OPEN-024.
+
+Le mécanisme technique de confirmation du numéro de téléphone, ses contrôles de format et les règles détaillées de conservation des données ne sont pas fixés par cette décision ; ils seront précisés lors de la conception détaillée.
+
+### 2.7 Collecte progressive des justificatifs — DEC-023
+
+Les justificatifs ne sont pas exigés au dépôt initial. Ils sont demandés progressivement, uniquement lorsqu'ils sont nécessaires à l'examen de la candidature ou à la préparation de la location.
+
+**Après le premier examen par ZEYNA**, les pièces éventuellement demandées dépendent de la situation :
+- certificat de scolarité ou carte étudiante, uniquement si le statut étudiant doit être vérifié ou constitue un critère d'accès au logement ;
+- justificatif de ressources ou de prise en charge, uniquement si une vérification de capacité de paiement est nécessaire ;
+- documents relatifs à un garant uniquement lorsqu'un garant est prévu ou demandé, après information et accord de la personne concernée.
+
+**Avant la préparation du contrat**, une pièce d'identité et les autres pièces strictement nécessaires à l'identification des parties et à la formalisation de la location peuvent être demandées.
+
+Les documents sont transmis dans un espace sécurisé. Leur accès est réservé aux membres ZEYNA habilités et les opérations d'accès et de traitement sont tracées. Le bailleur ne reçoit, par ZEYNA, que les informations ou pièces nécessaires à l'examen de la candidature ; aucun accès général au dossier documentaire n'est accordé par défaut.
+
+Avant chaque collecte, l'étudiant est informé de la finalité, du caractère obligatoire ou facultatif, des destinataires et de la durée de conservation applicable. Les documents excessifs au regard de la finalité, tels que des relevés bancaires complets ou des documents de membres de la famille sans nécessité établie, ne sont pas demandés.
+
+Les durées précises de conservation, les pièces acceptables et leurs critères de validité, les habilitations détaillées, les modalités de suppression et les exigences de sécurité doivent être documentés avant la mise en production. Aucune conservation indéfinie n'est prévue.
 
 ## 3. Acteurs et responsabilités — structure validée
 
@@ -62,15 +115,15 @@ La répartition précise des pouvoirs de décision entre ZEYNA et le bailleur n'
 
 ### Étape 1 — Manifestation de l'intérêt
 
-Après une visite, l'étudiant peut décider de poursuivre sa démarche. Il choisit explicitement l'action permettant d'initier une demande de location.
+L'étudiant se connecte à son compte étudiant puis choisit explicitement l'action permettant d'initier une demande de location depuis un logement publié et disponible. Il peut le faire même s'il n'a pas encore visité le logement. Lorsqu'une visite ou une demande de visite existe, il peut l'associer à sa démarche comme contexte facultatif.
 
-Le caractère obligatoire ou non d'une visite préalable reste à arbitrer (OPEN-022).
+La demande doit être soumise depuis une session authentifiée conformément à DEC-020. Aucune visite préalable n'est exigée conformément à DEC-021.
 
 ### Étape 2 — Soumission de la demande
 
-L'étudiant renseigne le formulaire et transmet les informations demandées. La plateforme crée une demande de location dotée d'une référence unique et confirme sa réception.
+L'étudiant connecté renseigne le formulaire et transmet les informations demandées. Au moment de la soumission, la plateforme vérifie l'authentification ainsi que le statut publié et disponible du logement. Elle rattache ensuite la demande au compte étudiant connecté, crée une référence unique et confirme la réception. Une demande de visite antérieure n'est pas requise.
 
-Le caractère obligatoire d'un compte étudiant et d'une visite préalable reste à définir (OPEN-022). Les informations à recueillir et les justificatifs éventuels restent à définir (OPEN-023 et OPEN-024).
+L'obligation d'un compte étudiant connecté est décidée par DEC-020. L'absence d'obligation de visite préalable et la condition de disponibilité du logement sont décidées par DEC-021. La structure du formulaire est définie par DEC-022. Les principes de collecte des justificatifs sont définis par DEC-023 : aucun document n'est exigé au dépôt initial et toute pièce complémentaire est demandée progressivement, selon les besoins du dossier.
 
 ### Étape 3 — Vérification initiale par ZEYNA
 
@@ -136,9 +189,8 @@ Les points suivants restent ouverts dans le registre transversal :
 
 | Référence | Sujet restant à préciser |
 |---|---|
-| OPEN-022 | Le compte étudiant est-il obligatoire pour soumettre une demande de location ? Une visite préalable est-elle obligatoire ? |
-| OPEN-023 | Quelles informations, coordonnées et préférences l'étudiant doit-il fournir dans le formulaire ? |
-| OPEN-024 | Quels justificatifs sont nécessaires, à quel moment sont-ils demandés et comment sont-ils vérifiés et conservés ? |
+| OPEN-023 | La structure du formulaire est définie par DEC-022 ; les précisions techniques restantes sont suivies dans le registre transversal. |
+| OPEN-024 | Le principe de collecte progressive et les catégories conditionnelles de justificatifs sont définis par DEC-023 ; les pièces acceptables, critères de validité, habilitations et durées de conservation restent à préciser. |
 | OPEN-025 | Qui prend la décision finale d'acceptation : le bailleur, ZEYNA ou une combinaison de décision du bailleur et de contrôles ZEYNA ? |
 | OPEN-026 | Une demande peut-elle être déposée pour plusieurs logements ou auprès de plusieurs bailleurs simultanément ? Quelles limites s'appliquent au même logement ? |
 | OPEN-027 | Quels statuts, transitions, motifs de refus, règles de complément, de retrait, de clôture et de réexamen sont autorisés ? |
@@ -152,7 +204,7 @@ Les règles relatives aux paiements et à la caution restent également liées �
 La spécification pourra être proposée à validation complète lorsque :
 
 - les conditions d'éligibilité et de dépôt seront définies ;
-- le formulaire et les justificatifs attendus seront connus ;
+- la structure du formulaire et les informations demandées au dépôt seront définies ; les justificatifs éventuels et leur moment de collecte seront arbitrés ;
 - les responsabilités de ZEYNA et du bailleur dans l'examen et la décision seront explicites ;
 - les issues, statuts et transitions seront normalisés ;
 - les délais, notifications, compléments et possibilités de retrait seront décidés ;
@@ -162,8 +214,8 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018 et DEC-019.
-- [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-022 à OPEN-029 et points financiers transversaux.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022 et DEC-023.
+- [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
 

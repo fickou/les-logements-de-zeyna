@@ -436,3 +436,94 @@ Ce document conserve les décisions métier et architecturales qui influencent l
 - **Responsabilités retenues :** l'étudiant initie la demande, suit son dossier et fournit les compléments ; ZEYNA reçoit, vérifie, transmet et assure la médiation ; le bailleur examine la demande qui lui est transmise et communique sa réponse à ZEYNA ; la plateforme enregistre la demande, son historique et les notifications prévues.
 - **Réserves :** cette validation porte uniquement sur l'enchaînement général et la répartition de responsabilités. Elle ne valide pas les conditions d'éligibilité, l'obligation d'un compte ou d'une visite préalable, les informations et justificatifs, le pouvoir de décision final, les demandes simultanées, les statuts et transitions, les délais ni les modalités contractuelles.
 - **Conséquences :** le processus est documenté dans `SPEC-LOC-001` version 0.1. Les points restant à préciser sont suivis dans `OPEN-022` à `OPEN-029`. Le MCD et les contrats OpenAPI ne doivent pas être considérés comme validés sur la seule base de cette structure initiale.
+
+
+## DEC-020 — Compte étudiant connecté obligatoire pour soumettre une demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Les conditions d'accès au dépôt d'une demande de location devaient être distinguées du parcours de demande de visite, qui autorise une soumission sans compte étudiant (`DEC-004`).
+- **Décision :** La soumission d'une demande de location est réservée à un étudiant disposant d'un compte étudiant et authentifié sur la plateforme au moment du dépôt. Une personne non connectée ne peut pas soumettre une demande de location.
+- **Conséquences :**
+  - Le parcours de dépôt doit être accessible depuis un espace étudiant authentifié.
+  - La demande doit être rattachée au compte étudiant qui l'a soumise et son auteur doit être traçable.
+  - Le parcours doit prévoir une redirection ou une invitation à se connecter avant de permettre le dépôt lorsqu'un visiteur non connecté tente d'engager cette démarche.
+  - Cette exigence ne modifie pas le parcours de demande de visite : un visiteur non connecté peut toujours soumettre une demande de visite selon DEC-004.
+- **Point restant à arbitrer :** Cette décision ne détermine pas si une visite préalable du logement est obligatoire avant le dépôt d'une demande de location. Cette question reste suivie dans `OPEN-022`.
+
+
+## DEC-021 — Absence d'obligation de visite préalable pour une demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Après avoir décidé qu'une demande de location exige un compte étudiant authentifié (`DEC-020`), il restait à préciser si l'étudiant devait obligatoirement avoir visité le logement avant de pouvoir déposer sa demande (`OPEN-022`).
+- **Décision :** Une visite préalable du logement n'est pas obligatoire pour déposer une demande de location. Un étudiant connecté peut soumettre une demande même s'il n'a pas encore visité le logement et même si aucune demande de visite n'existe.
+- **Condition de disponibilité :** Au moment du dépôt, le logement doit être publié dans le catalogue ZEYNA et déclaré disponible. Si le logement n'est plus publié ou n'est plus disponible, la demande ne peut pas être soumise pour ce logement.
+- **Conséquences :**
+  - Le parcours doit permettre à un étudiant authentifié d'initier une demande de location depuis un logement publié et disponible, sans exiger une visite antérieure.
+  - Lorsqu'une demande de visite existe, elle peut être associée à la demande de location comme contexte facultatif ; cette association n'est pas une condition de dépôt.
+  - La vérification de l'état publié et disponible du logement est effectuée au moment de la soumission et doit être confirmée lors du traitement initial par ZEYNA.
+  - Cette décision ne modifie pas l'obligation d'un compte étudiant authentifié prévue par `DEC-020`, ni la distinction entre les demandes de visite et de location prévue par `DEC-018`.
+- **Points restant à préciser :** La règle de réservation temporaire ou de blocage du logement pendant l'examen d'une demande, ainsi que le traitement des demandes concurrentes lorsque plusieurs étudiants sont intéressés par le même logement, restent à définir dans `OPEN-026` et dans le processus de location.
+
+
+## DEC-022 — Structure des informations du formulaire de demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — structure du formulaire
+- **Décideur :** Porteur du projet
+- **Contexte :** Après validation des conditions d'accès à la demande de location (DEC-020 et DEC-021), il restait à déterminer les informations que l'étudiant doit fournir lors du dépôt (OPEN-023).
+- **Décision :** Le formulaire de demande de location est organisé en trois parties :
+  1. **Informations de l'étudiant :**
+     - nom et prénoms préremplis à partir du compte étudiant ; ils peuvent être corrigés dans la demande si nécessaire ;
+     - adresse e-mail préremplie à partir du compte étudiant ;
+     - numéro de téléphone obligatoire, que l'étudiant doit renseigner ou confirmer avant la soumission.
+  2. **Informations sur le projet de location :**
+     - logement concerné repris automatiquement depuis l'annonce ;
+     - montant du loyer et montant de la caution affichés à titre informatif et non modifiables dans le formulaire ;
+     - date d'entrée souhaitée obligatoire ;
+     - durée de location envisagée facultative ;
+     - message ou précision libre facultatif.
+  3. **Récapitulatif et confirmation :**
+     - présentation d'un récapitulatif avant l'envoi ;
+     - confirmation par l'étudiant de l'exactitude des informations transmises ;
+     - information claire indiquant que ZEYNA relaie au bailleur les éléments nécessaires à l'examen de la demande ;
+     - indication explicite que la soumission ne constitue pas un contrat de location et ne vaut pas, à elle seule, conclusion de la location.
+- **Pièces justificatives :** Aucun document d'identité, carte d'étudiant, justificatif de revenus ou document relatif à un garant n'est exigé dans ce formulaire initial. Les principes de collecte progressive et les catégories conditionnelles de justificatifs sont définis par DEC-023.
+- **Conséquences :**
+  - Le formulaire doit distinguer visuellement les données du compte, les données reprises de l'annonce et les informations saisies par l'étudiant.
+  - Le logement, le loyer et la caution affichés doivent provenir de l'annonce concernée et ne peuvent pas être modifiés par l'étudiant depuis ce formulaire.
+  - La date d'entrée souhaitée et le numéro de téléphone sont obligatoires ; la durée envisagée et le message sont facultatifs.
+  - Le récapitulatif et la confirmation de l'étudiant précèdent la création effective de la demande.
+  - Une correction du nom ou des prénoms dans le formulaire ne modifie pas automatiquement les données du profil étudiant.
+- **Points restant à préciser :** Le format et les contrôles du numéro de téléphone, le mécanisme technique de confirmation éventuelle, les formats de date acceptés et les règles détaillées de conservation des données seront définis lors de la spécification détaillée et de la conception. La décision ne préjuge pas du mécanisme de vérification du numéro.
+
+
+## DEC-023 — Collecte progressive et proportionnée des justificatifs de l'étudiant
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — principes de collecte
+- **Décideur :** Porteur du projet
+- **Contexte :** Après validation du formulaire initial sans pièce jointe obligatoire (DEC-022), il restait à définir le moment et les principes de collecte des justificatifs de l'étudiant (OPEN-024).
+- **Décision :** Les justificatifs sont demandés progressivement, uniquement lorsque leur utilité pour l'examen de la candidature ou la préparation de la location est établie :
+  1. **Au dépôt initial :** aucun justificatif n'est exigé. L'étudiant soumet d'abord sa demande avec les informations prévues par DEC-022.
+  2. **Après le premier examen par ZEYNA :** des pièces complémentaires peuvent être demandées si elles sont nécessaires à l'examen de la candidature. À titre conditionnel :
+     - un certificat de scolarité ou une carte étudiante, uniquement lorsque le statut étudiant doit être vérifié ou constitue un critère d'accès au logement ;
+     - un justificatif de ressources ou de prise en charge, uniquement lorsqu'une vérification de capacité de paiement est nécessaire ;
+     - les documents relatifs à un garant, uniquement lorsqu'un garant est prévu ou demandé pour le dossier, après information et accord de la personne concernée.
+  3. **Avant la préparation du contrat :** une pièce d'identité et les autres pièces strictement nécessaires à l'identification des parties et à la formalisation de la location peuvent être demandées à ce stade.
+- **Transmission et accès :**
+  - Les justificatifs sont transmis par un espace sécurisé de la plateforme.
+  - ZEYNA réalise les vérifications nécessaires à l'étape concernée et conserve une trace des opérations d'accès et de traitement.
+  - L'accès est limité aux membres ZEYNA expressément habilités pour le traitement du dossier.
+  - Le bailleur ne reçoit, par l'intermédiaire de ZEYNA, que les informations ou pièces strictement nécessaires à l'examen de la candidature ; aucun accès général au dossier documentaire n'est accordé par défaut.
+- **Information et minimisation :** avant toute collecte, l'étudiant est informé de la finalité de la pièce demandée, de son caractère obligatoire ou facultatif, de ses destinataires et de la durée de conservation applicable. Les documents excessifs au regard de la finalité ne doivent pas être demandés, notamment les relevés bancaires complets ou les documents de membres de la famille sans nécessité établie.
+- **Conservation :** les justificatifs ne sont pas conservés indéfiniment. Une durée adaptée à chaque finalité doit être définie et documentée avant la mise en production, en tenant compte des obligations applicables.
+- **Conséquences :**
+  - Le dépôt initial d'une demande de location reste possible sans téléversement de justificatif.
+  - La plateforme doit permettre à ZEYNA de demander des pièces complémentaires de manière ciblée, en précisant le motif et l'étape du dossier.
+  - Les documents fournis doivent être associés au dossier concerné et leur accès limité et traçable.
+  - Les pièces transmises au bailleur sont limitées à celles nécessaires à son examen et passent obligatoirement par ZEYNA conformément à DEC-002.
+- **Points restant à préciser :** La liste exhaustive des pièces acceptables selon les situations, leurs critères de validité, les durées précises de conservation, les rôles techniques et niveaux d'habilitation, les modalités de suppression et les exigences de sécurité détaillées seront spécifiés avant la mise en production. La conformité juridique des cas particuliers devra être vérifiée.
