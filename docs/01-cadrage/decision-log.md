@@ -49,3 +49,23 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les cautions doivent disposer d'un historique de mouvements géré par ZEYNA, incluant au minimum leur encaissement et les opérations de reversement ou de restitution prévues dans le cycle de location.
   - Les écrans et les contrats ne doivent pas laisser croire que ZEYNA encaisse systématiquement les loyers lorsque sa marge est nulle.
 - **Points non tranchés :** Les règles de calcul et de ventilation d'une éventuelle marge sur la caution, les justificatifs attendus, les moyens et délais de paiement, les conditions de retenue et de restitution ainsi que le cadre juridique, fiscal et comptable restent à spécifier ou à valider (`OPEN-005`, `OPEN-006`).
+
+
+## DEC-004 — Demande de visite sans compte et rattachement ultérieur
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le parcours Figma permet d'initier une demande de visite depuis une fiche logement, puis de rattacher la demande à un compte lors de l'inscription. Il fallait confirmer si la création préalable d'un compte était obligatoire.
+- **Décision :**
+  - Un visiteur non connecté peut soumettre une demande de visite sans créer préalablement un compte étudiant.
+  - Après la soumission, la plateforme enregistre la demande et fournit au demandeur une référence de suivi.
+  - Si ce visiteur crée ensuite un compte étudiant, la demande antérieure est automatiquement rattachée à son compte après vérification de son identité.
+  - La vérification d'identité constitue une condition préalable au rattachement. La méthode de vérification n'est pas déterminée par cette décision.
+- **Conséquences :**
+  - Le formulaire public doit recueillir les informations nécessaires pour enregistrer la demande et permettre à ZEYNA de recontacter le demandeur.
+  - Une demande créée sans compte doit pouvoir exister indépendamment d'un compte étudiant, tout en conservant une référence unique.
+  - Le système doit empêcher qu'une personne accède à une demande qui ne lui appartient pas au moyen de la seule connaissance d'une référence publique.
+  - Le rattachement doit être déclenché après vérification d'identité et être traçable (date, compte associé et opération réalisée).
+  - L'inscription ultérieure ne doit pas obliger le visiteur à soumettre une seconde demande pour le même logement.
+- **Points non tranchés :** Les justificatifs et le mécanisme de vérification (par exemple téléphone, e-mail ou vérification assistée par ZEYNA), la gestion des coordonnées modifiées et le traitement des demandes dont le rattachement échoue restent à spécifier.

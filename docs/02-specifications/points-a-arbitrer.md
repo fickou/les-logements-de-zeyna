@@ -1,6 +1,6 @@
 # Points métier et fonctionnels à arbitrer
 
-**Date de mise à jour :** 20 décembre 2026
+**Date de mise à jour :** 21 décembre 2026
 **Statut :** registre initial — les points ci-dessous doivent être clarifiés ou explicitement reportés.
 
 Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. Leur présence dans ce registre ne signifie pas qu'une option est déjà retenue.
@@ -27,6 +27,26 @@ Les sujets sont repris de la documentation Figma et de l'analyse fonctionnelle. 
 - `DEC-001` — un même compte ne peut pas cumuler les profils opérationnels étudiant et bailleur. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
 - `DEC-002` — tous les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA dans les deux sens. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
 - `DEC-003` — le paiement du loyer passe par ZEYNA si une marge est appliquée ; sans marge, il est payé directement au bailleur ; la caution passe toujours par ZEYNA. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
+- `DEC-004` — un visiteur non connecté peut soumettre une demande de visite ; après création d'un compte étudiant et vérification de son identité, la demande est automatiquement rattachée à ce compte. Voir [`../01-cadrage/decision-log.md`](../01-cadrage/decision-log.md).
+
+
+## Questions spécifiques au processus de visite
+
+Le détail du processus figure dans [Processus métier — Demande et organisation d'une visite](./processus-demande-visite.md). Les lignes indiquées comme décidées renvoient au journal des décisions ; les autres restent ouvertes.
+
+| Référence | Question | Impact principal | État |
+|---|---|---|---|
+| `VIS-OPEN-01` | Un visiteur non connecté peut soumettre une demande de visite ; après création d'un compte étudiant et vérification de son identité, la demande est automatiquement rattachée à ce compte. | Identification, rattachement, parcours public | Décidé — `DEC-004` |
+| `VIS-OPEN-02` | Les préférences de créneaux sont-elles saisies dès la demande ou proposées seulement après la réponse du bailleur ? | Données et séquence de médiation | À arbitrer |
+| `VIS-OPEN-03` | Le bailleur peut-il refuser une demande sans proposer de créneau, et quels motifs peuvent être communiqués ? | Issues, motifs, notifications | À arbitrer |
+| `VIS-OPEN-04` | Qui confirme qu'une visite a réellement eu lieu ? | Statut, preuve, réclamations | À arbitrer |
+| `VIS-OPEN-05` | Quels délais de réponse et de relance ZEYNA applique-t-elle au bailleur ? | Exploitation, notifications, SLA | À arbitrer |
+| `VIS-OPEN-06` | Quelles règles s'appliquent aux annulations par l'étudiant ou le bailleur, notamment après confirmation ? | Transitions et notifications | À arbitrer |
+| `VIS-OPEN-07` | Le retour post-visite est-il facultatif ou obligatoire, visible par le bailleur et modifiable ? | Confidentialité, clôture, expérience étudiant | À arbitrer |
+| `VIS-OPEN-08` | Après une visite positive, l'étudiant soumet-il une demande de location distincte ? | Parcours location, entités et contrats | À arbitrer — lié à OPEN-001 |
+| `VIS-OPEN-09` | Combien de demandes actives un étudiant peut-il avoir pour un même logement, et une demande peut-elle couvrir plusieurs visiteurs ? | Doublons, cardinalités et capacité | À arbitrer |
+| `VIS-OPEN-10` | Quels membres ZEYNA peuvent consulter, traiter, réaffecter ou clôturer une demande ? | RBAC, confidentialité, audit | À arbitrer — lié à OPEN-010 |
+| `VIS-OPEN-11` | Quelle méthode et quelles preuves permettent de vérifier l'identité du visiteur avant le rattachement de sa demande à son compte étudiant ? Comment traiter un échec de vérification ou des coordonnées modifiées ? | Sécurité du rattachement, identité, accès aux demandes | À arbitrer |
 
 ## Règle de gestion du registre
 

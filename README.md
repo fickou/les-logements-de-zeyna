@@ -21,7 +21,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 
 - `DEC-001` : un même compte ne peut pas cumuler les profils opérationnels **étudiant** et **bailleur**.
 - `DEC-002` : tous les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA.
-- `DEC-003` : les loyers passent par ZEYNA lorsqu'une marge est appliquée ; sans marge, ils sont payés directement au bailleur ; les cautions passent toujours par ZEYNA. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-003` : les loyers passent par ZEYNA lorsqu'une marge est appliquée ; sans marge, ils sont payés directement au bailleur ; les cautions passent toujours par ZEYNA.
+- `DEC-004` : un visiteur non connecté peut soumettre une demande de visite ; après création de son compte étudiant et vérification de son identité, la demande est automatiquement rattachée à ce compte. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
