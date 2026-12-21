@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 0.5  
-**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire et principes de collecte des justificatifs validés ; règles détaillées à arbitrer  
+**Version :** 0.6  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs et répartition du pouvoir de décision validés ; règles détaillées à arbitrer  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022 et DEC-023
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023 et DEC-024
 
-> Cette version formalise la structure générale du processus, le formulaire de dépôt et les principes de collecte progressive des justificatifs. Elle ne constitue pas encore une validation complète des règles métier : les critères détaillés de validité des pièces, les décisions, les délais, les statuts et les modalités contractuelles restent à préciser.
+> Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs et la répartition du contrôle initial et du pouvoir de décision. Elle ne constitue pas encore une validation complète des règles métier : les critères détaillés de validité des pièces, les délais, les statuts et les modalités contractuelles restent à préciser.
 
 ---
 
@@ -100,16 +100,16 @@ Avant chaque collecte, l'étudiant est informé de la finalité, du caractère o
 
 Les durées précises de conservation, les pièces acceptables et leurs critères de validité, les habilitations détaillées, les modalités de suppression et les exigences de sécurité doivent être documentés avant la mise en production. Aucune conservation indéfinie n'est prévue.
 
-## 3. Acteurs et responsabilités — structure validée
+## 3. Acteurs, responsabilités et pouvoir de décision — DEC-024
 
-| Acteur | Responsabilités retenues dans la structure |
+| Acteur | Responsabilités |
 |---|---|
-| Étudiant | Décide de poursuivre, déclenche explicitement la demande, renseigne les informations requises, suit le dossier et fournit les compléments demandés. |
-| Équipe ZEYNA | Reçoit la demande, réalise les vérifications prévues, transmet les éléments au bailleur, relaie les réponses et assure le suivi du dossier. |
-| Bailleur | Examine la demande qui lui est transmise par ZEYNA et communique sa réponse à ZEYNA. |
-| Plateforme | Crée une référence, enregistre les informations, conserve l'historique du traitement et envoie les notifications prévues. |
+| Étudiant | Déclenche explicitement la demande, fournit les informations requises, suit le dossier et transmet les compléments demandés à ZEYNA. |
+| Équipe ZEYNA | Réalise le contrôle initial de complétude, de cohérence apparente, de conformité aux règles de la plateforme et de disponibilité du logement ; décide si le dossier peut être transmis ; demande les compléments nécessaires ; relaie la candidature et la réponse du bailleur ; communique la décision à l'étudiant et assure le suivi. |
+| Bailleur | Examine la candidature transmise par ZEYNA selon les critères de location applicables et prend la décision finale d'acceptation ou de refus ; transmet sa réponse et, le cas échéant, son motif à ZEYNA. Toute demande de complément passe par ZEYNA. |
+| Plateforme | Crée une référence, enregistre les informations, conserve l'historique et la traçabilité des contrôles et décisions, et envoie les notifications prévues. |
 
-La répartition précise des pouvoirs de décision entre ZEYNA et le bailleur n'est pas encore arrêtée. La vérification de conformité par ZEYNA et la décision du bailleur devront être articulées sans ambiguïté.
+**Séparation des décisions :** ZEYNA décide de la recevabilité du dossier pour la poursuite du traitement et peut demander des compléments ou refuser sa transmission dans les cas prévus par DEC-024. Le bailleur reste seul décisionnaire de l'acceptation ou du refus de la candidature à son logement. Les décisions de ZEYNA et du bailleur sont motivées lorsque nécessaire et enregistrées avec leur auteur et leur date. Les motifs appliqués doivent respecter les règles légales et le principe de non-discrimination. L'accord du bailleur ne vaut pas contrat de location.
 
 ## 4. Grandes étapes du processus — structure validée
 
@@ -125,11 +125,11 @@ L'étudiant connecté renseigne le formulaire et transmet les informations deman
 
 L'obligation d'un compte étudiant connecté est décidée par DEC-020. L'absence d'obligation de visite préalable et la condition de disponibilité du logement sont décidées par DEC-021. La structure du formulaire est définie par DEC-022. Les principes de collecte des justificatifs sont définis par DEC-023 : aucun document n'est exigé au dépôt initial et toute pièce complémentaire est demandée progressivement, selon les besoins du dossier.
 
-### Étape 3 — Vérification initiale par ZEYNA
+### Étape 3 — Vérification initiale et recevabilité par ZEYNA
 
-L'équipe ZEYNA examine la complétude du dossier, la cohérence des informations et les conditions nécessaires à la poursuite du traitement. La disponibilité du logement doit également être prise en compte.
+L'équipe ZEYNA contrôle la complétude du dossier, la cohérence apparente des informations et justificatifs requis à l'étape concernée, le respect des règles de la plateforme et la disponibilité du logement.
 
-La liste des contrôles, leurs critères et leurs effets sur le dossier restent à définir.
+ZEYNA peut demander des compléments. Elle peut suspendre ou refuser la transmission lorsque le dossier est incomplet, présente des éléments frauduleux ou ne respecte pas les règles de la plateforme. Toute décision de non-transmission ou de refus de traitement est motivée et enregistrée. Ce contrôle détermine si le dossier peut poursuivre le processus ; il ne remplace pas l'évaluation de la candidature par le bailleur (DEC-024).
 
 ### Étape 4 — Transmission au bailleur
 
@@ -137,21 +137,17 @@ Lorsque les vérifications nécessaires le permettent, ZEYNA transmet au bailleu
 
 Les informations communicables, les canaux employés et les traces à conserver restent à spécifier.
 
-### Étape 5 — Examen par le bailleur
+### Étape 5 — Examen et décision du bailleur
 
-Le bailleur examine la demande et transmet sa réponse à ZEYNA. Les issues envisagées à ce stade sont :
+Après transmission par ZEYNA, le bailleur examine la candidature selon les critères de location applicables et prend la décision finale d'accepter ou de refuser la candidature à son logement. Il peut également demander des informations complémentaires.
 
-- accord ;
-- refus ;
-- demande de complément ou de précision.
+Le bailleur adresse sa réponse et, le cas échéant, son motif à ZEYNA. Toute demande de complément est transmise à l'étudiant par ZEYNA ; aucun échange direct entre le bailleur et l'étudiant n'est autorisé dans le cadre du service. La décision du bailleur doit respecter les règles applicables et le principe de non-discrimination (DEC-024).
 
-La portée de la décision du bailleur, les contrôles ou validations complémentaires de ZEYNA et les motifs communicables restent à arbitrer (OPEN-025).
+### Étape 6 — Communication et suivi par ZEYNA
 
-### Étape 6 — Communication de la décision
+ZEYNA communique à l'étudiant la décision prise par le bailleur et lui indique la suite à donner. Elle communique également toute décision de non-transmission ou de refus de traitement prise par ZEYNA, avec son motif. Si un complément est nécessaire, l'étudiant le transmet à ZEYNA, qui le relaie au bailleur lorsque cela est utile.
 
-ZEYNA communique la réponse à l'étudiant et lui indique la suite à donner. Si le dossier doit être complété, l'étudiant fournit les éléments demandés à ZEYNA, qui les relaie au bailleur lorsque nécessaire.
-
-Les statuts, transitions, motifs, retraits et règles de clôture restent à définir (OPEN-027). Les délais, relances et notifications restent à définir (OPEN-028).
+Les statuts, transitions, motifs normalisés, retraits et règles de clôture restent à définir (OPEN-027). Les délais, relances et notifications restent à définir (OPEN-028).
 
 ### Étape 7 — Préparation de la location
 
@@ -191,7 +187,7 @@ Les points suivants restent ouverts dans le registre transversal :
 |---|---|
 | OPEN-023 | La structure du formulaire est définie par DEC-022 ; les précisions techniques restantes sont suivies dans le registre transversal. |
 | OPEN-024 | Le principe de collecte progressive et les catégories conditionnelles de justificatifs sont définis par DEC-023 ; les pièces acceptables, critères de validité, habilitations et durées de conservation restent à préciser. |
-| OPEN-025 | Qui prend la décision finale d'acceptation : le bailleur, ZEYNA ou une combinaison de décision du bailleur et de contrôles ZEYNA ? |
+| OPEN-025 | Le principe est décidé par `DEC-024` : ZEYNA contrôle la recevabilité et la conformité du dossier pour la poursuite du traitement ; le bailleur prend la décision finale d'accepter ou de refuser la candidature ; ZEYNA relaie la réponse. Les critères détaillés, motifs normalisés et habilitations restent à préciser. |
 | OPEN-026 | Une demande peut-elle être déposée pour plusieurs logements ou auprès de plusieurs bailleurs simultanément ? Quelles limites s'appliquent au même logement ? |
 | OPEN-027 | Quels statuts, transitions, motifs de refus, règles de complément, de retrait, de clôture et de réexamen sont autorisés ? |
 | OPEN-028 | Quels délais de traitement, relances et notifications faut-il appliquer à chaque étape ? |
@@ -205,7 +201,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 - les conditions d'éligibilité et de dépôt seront définies ;
 - la structure du formulaire et les informations demandées au dépôt seront définies ; les justificatifs éventuels et leur moment de collecte seront arbitrés ;
-- les responsabilités de ZEYNA et du bailleur dans l'examen et la décision seront explicites ;
+- les responsabilités de ZEYNA dans le contrôle de recevabilité et du bailleur dans la décision finale seront appliquées conformément à `DEC-024` ;
 - les issues, statuts et transitions seront normalisés ;
 - les délais, notifications, compléments et possibilités de retrait seront décidés ;
 - le passage de la demande acceptée au contrat sera décrit sans ambiguïté ;
@@ -214,7 +210,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022 et DEC-023.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023 et DEC-024.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
