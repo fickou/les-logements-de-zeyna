@@ -1,10 +1,10 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 1.3  
+**Version :** 1.4  
 **Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel et réservation temporaire validés ; motifs normalisés, réexamen détaillé et modalités contractuelles opérationnelles à préciser  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030 et DEC-039
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039 et DEC-040
 
 > Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général, les règles métier de délais, relances et notifications, le passage vers le processus contractuel et les règles de réservation temporaire. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités opérationnelles du processus contractuel restent à préciser.
 
@@ -118,10 +118,13 @@ Les durées précises de conservation, les pièces acceptables et leurs critère
 - Une nouvelle demande pour ce même logement devient possible lorsque la précédente est clôturée, retirée ou refusée.
 - Une candidature acceptée qui est encore en cours de préparation de la location reste une demande en cours ; elle ne permet pas de déposer une seconde demande pour le même logement.
 
-**Portée de la colocation — DEC-039**
-- Un même logement peut finalement être loué à plusieurs étudiants dans le cadre d'une colocation, et le même contrat peut être signé par chacun des colocataires.
-- Cette possibilité ne transforme pas automatiquement le formulaire actuel en demande collective : la demande déposée reste rattachée à l'étudiant qui l'a soumise, conformément aux règles du formulaire et à DEC-020/DEC-022.
-- Le mécanisme permettant de réunir plusieurs candidatures ou d'ajouter d'autres colocataires au dossier contractuel n'est pas encore décidé ; il est suivi dans OPEN-032.
+**Colocation et regroupement des demandes — DEC-039 et DEC-040**
+- Chaque étudiant dépose individuellement sa demande depuis son compte authentifié. Une demande porte sur un seul étudiant et un seul logement, et conserve sa propre référence, ses informations, ses justificatifs, ses contrôles, ses décisions et son historique.
+- Les étudiants qui souhaitent louer ensemble le même logement ne remplissent pas un formulaire commun : ils déposent des demandes individuelles distinctes pour ce logement.
+- ZEYNA examine chaque demande individuellement et la transmet au bailleur selon DEC-024. Le bailleur prend une décision pour chaque candidature ; un regroupement ne fusionne pas ces décisions.
+- Après réception des demandes, ZEYNA crée un GroupeCandidatureColocation lorsqu'au moins deux demandes concernent le même logement et que chaque étudiant a confirmé explicitement son souhait de participer au projet commun.
+- Le groupe conserve les liens vers chaque demande individuelle. Il ne remplace pas les dossiers individuels, ne vaut pas acceptation automatique, ne donne aucune priorité et ne réserve pas le logement.
+- Lorsque les candidatures du groupe retenues pour le projet sont acceptées et que chaque étudiant concerné confirme les conditions finales, ZEYNA peut transférer un dossier contractuel commun issu du groupe. Le traitement d'un refus, d'un retrait ou d'une absence de confirmation au sein du groupe reste ouvert dans OPEN-032.
 
 **Absence de priorité automatique et contrôle de disponibilité**
 - L'ordre de dépôt ne crée aucune priorité automatique entre les candidats.
@@ -180,15 +183,15 @@ Les statuts, transitions de principe, règles de retrait, de clôture et de rée
 
 ### Étape 7 — Préparation de la location et transfert au processus contractuel — DEC-028
 
-Après acceptation de la candidature par le bailleur, ZEYNA communique la décision à l'étudiant. L'acceptation ne vaut ni réservation automatique ni contrat de location.
+Après acceptation d'une candidature par le bailleur, ZEYNA communique la décision à l'étudiant concerné. L'acceptation ne vaut ni réservation automatique ni contrat de location. En colocation, chaque candidature conserve sa décision individuelle.
 
 Le passage vers la préparation contractuelle suit les règles suivantes :
 
-1. **Confirmation de l'étudiant.** L'étudiant confirme explicitement à ZEYNA qu'il souhaite poursuivre la démarche. Sans cette confirmation, la préparation contractuelle ne démarre pas automatiquement. L'étudiant peut retirer sa candidature conformément à DEC-026.
-2. **Vérifications et préparation par ZEYNA.** ZEYNA vérifie une nouvelle fois que le logement est disponible, contrôle les informations et justificatifs nécessaires à cette étape selon DEC-023, puis clarifie les conditions finales : loyer, caution, charges éventuelles, durée et date d'entrée.
-3. **Accord sur les conditions finales.** Les deux parties doivent confirmer leur accord sur les conditions finales avant le transfert vers le processus contractuel.
-4. **Clôture de la demande et transfert.** Lorsque l'étudiant a confirmé son intention, que les vérifications nécessaires sont réalisées, que le logement est toujours disponible et que les deux parties ont confirmé les conditions finales, la demande passe au statut **Clôturée — location préparée**. Ce statut met fin au processus SPEC-LOC-001 et transfère le dossier vers un processus distinct de préparation et de signature du contrat. Il ne signifie pas que le contrat est déjà établi ou signé.
-5. **Processus contractuel distinct.** Après le transfert, la préparation du projet, son examen, la signature par l'étudiant et le bailleur, puis la remise et l'archivage sont régis par le processus autonome `SPEC-CON-001` conformément à DEC-030. Ces opérations ne font pas partie du cycle de vie de la demande `SPEC-LOC-001`.
+1. **Confirmation individuelle.** Chaque étudiant dont la candidature a été acceptée confirme explicitement à ZEYNA s'il souhaite poursuivre. Pour une colocation, chaque participant confirme aussi son souhait de figurer dans le même groupe et le même contrat que les autres étudiants concernés. Aucun étudiant ne peut être ajouté au groupe sans sa confirmation.
+2. **Vérifications et préparation par ZEYNA.** ZEYNA vérifie une nouvelle fois que le logement est disponible, contrôle les informations et justificatifs nécessaires pour chacun des futurs locataires selon DEC-023, puis clarifie les conditions finales : loyer, caution, charges éventuelles, durée et date d'entrée.
+3. **Accord sur la composition et les conditions finales.** Le bailleur et chacun des étudiants retenus confirment la composition du groupe de colocation et les conditions finales avant le transfert vers le processus contractuel. Le bailleur doit avoir accepté individuellement les candidatures concernées conformément à DEC-024.
+4. **Clôture et transfert.** Pour une location individuelle, la demande de l'étudiant passe au statut **Clôturée — location préparée** lorsque les conditions de DEC-028 sont réunies. Pour une colocation, chacune des demandes individuelles retenues est clôturée individuellement lorsque les conditions communes sont confirmées ; ZEYNA crée un seul dossier contractuel relié au GroupeCandidatureColocation et à toutes les demandes concernées. La clôture des demandes ne signifie pas que le contrat est déjà établi ou signé.
+5. **Processus contractuel distinct.** Après le transfert, la préparation du projet, son examen, la signature par le bailleur et par chacun des locataires, puis la remise et l'archivage sont régis par le processus autonome `SPEC-CON-001` conformément à DEC-030 et DEC-039. Ces opérations ne font pas partie du cycle de vie individuel des demandes `SPEC-LOC-001`.
 
 **Réservation temporaire — DEC-029**
 - L'acceptation du bailleur ne bloque jamais automatiquement le logement. Une réservation temporaire ne commence qu'après confirmation explicite de l'étudiant et du bailleur, enregistrée par ZEYNA.
@@ -402,7 +405,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030 et DEC-039.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030, DEC-039 et DEC-040.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-032 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de préparation et de signature du contrat](./processus-contractuel-location.md) — SPEC-CON-001, déclenché après le transfert depuis SPEC-LOC-001.
