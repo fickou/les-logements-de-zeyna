@@ -65,8 +65,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 
 - [`Analyse fonctionnelle`](docs/01-cadrage/analyse-fonctionnelle.md) — inventaire initial des domaines, acteurs, fonctionnalités, parcours, règles et points ouverts issus de Figma.
 - [`Modèle métier initial`](docs/03-modelisation/modele-metier-initial.md) — inventaire conceptuel des domaines, entités candidates, responsabilités et règles métier.
-- [`MCD initial de travail`](docs/03-modelisation/mcd-initial.md) — MCD-001 v0.6, relations établies et dépendances du domaine immobilier/annonces, incluant les variantes de photos et les détails de contrôle des prix.
-- [`MLD initial`](docs/03-modelisation/mld-initial.md) — MLD-001 v0.4, tables, PK/FK, contraintes logiques et attributs fonctionnels du domaine immobilier/annonces ; les autres domaines seront complétés progressivement et les types physiques/index PostgreSQL seront traités au MPD.
+- [`MCD initial de travail`](docs/03-modelisation/mcd-initial.md) — MCD-001 v0.7, relations du domaine immobilier/annonces et des demandes individuelles, avec version d'annonce de référence et suivi des échéances.
+- [`MLD initial`](docs/03-modelisation/mld-initial.md) — MLD-001 v0.5, attributs fonctionnels du domaine immobilier/annonces et du dépôt de demande étudiante, historique des statuts, échéances, suspensions et notifications ; les types physiques/index PostgreSQL seront traités au MPD.
 - [`Journal des décisions`](docs/01-cadrage/decision-log.md) — décisions métier et architecturales traçables.
 - [`Points à arbitrer`](docs/02-specifications/points-a-arbitrer.md) — sujets restant à clarifier avant la modélisation et les contrats.
 - [`Processus de demande de visite`](docs/02-specifications/processus-demande-visite.md) — cycle de vie d'une demande de visite et médiation entre étudiant, ZEYNA et bailleur.
