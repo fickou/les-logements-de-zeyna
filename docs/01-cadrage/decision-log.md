@@ -762,4 +762,43 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Un processus contractuel autonome est documenté dans SPEC-CON-001.
   - SPEC-LOC-001 se termine au transfert du dossier sous le statut « Clôturée — location préparée » ; elle ne porte pas le détail du cycle de préparation et de signature du contrat.
   - Le modèle de données devra distinguer la demande de location, le dossier contractuel, les versions du projet, le contrat signé et les preuves/documentations associées, sans figer prématurément le MCD.
-- **Points restant à préciser :** Les clauses et modèles contractuels applicables, la validation juridique détaillée, la liste des pièces et contrôles, les délais, la méthode de signature et sa preuve, la matrice d'accès, les durées de conservation, la prise d'effet, la remise des clés et l'articulation avec les paiements restent ouverts dans OPEN-030 et les points financiers associés.
+- **Points restant à préciser :** Le contenu détaillé des clauses et du modèle central, la validation juridique finale, la liste des pièces et contrôles, les délais, la méthode de signature et sa preuve, la matrice d'accès, les durées de conservation, la prise d'effet, la remise des clés et l'articulation avec les paiements restent ouverts dans OPEN-030 et les points financiers associés. La trame documentaire et la gouvernance du modèle sont décidées par DEC-031.
+
+
+## DEC-031 — Trame contractuelle et gouvernance du modèle de bail
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — trame fonctionnelle et principe de gouvernance ; validation juridique du modèle non réalisée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-030 a validé l'organisation générale du processus de préparation et de signature du contrat. Il fallait choisir les grandes rubriques du contrat et la manière de maintenir le modèle utilisé par ZEYNA, sans rédiger ni déclarer juridiquement valide un bail non encore examiné par un professionnel habilité.
+- **Décision — trame du contrat :** Le contrat de bail d'habitation est organisé autour des huit rubriques fonctionnelles suivantes :
+  1. **Identification des parties :** identité du bailleur et du locataire, ainsi que la qualité et le pouvoir du représentant éventuel.
+  2. **Désignation du logement :** adresse, description du logement loué, pièce/chambre ou partie privative concernée, dépendances, équipements et parties communes pertinentes.
+  3. **Durée et prise d'effet :** forme et durée juridiquement applicables, date de prise d'effet, règles de renouvellement et références aux conditions de congé/résiliation applicables.
+  4. **Conditions financières :** loyer, charges récupérables et justificatifs, caution, échéances et modalités de paiement, avec articulation aux circuits de DEC-003.
+  5. **Obligations du bailleur :** délivrance et entretien relevant de sa responsabilité, garanties et obligations prévues par les textes applicables.
+  6. **Obligations du locataire :** paiement, destination et usage des lieux, entretien courant, menues réparations et autres obligations applicables.
+  7. **État des lieux et annexes :** inventaire et annexes utiles ; l'état des lieux contradictoire d'entrée et de sortie est suivi comme un document distinct lié au bail et établi lors de la remise/restitution des clés selon les obligations applicables.
+  8. **Formalisation et signatures :** date et lieu de conclusion, signatures du bailleur et du locataire, exemplaires remis et références des documents associés.
+- **Décision — modèle centralisé et versionné :**
+  - ZEYNA maintient un modèle principal de bail d'habitation, centralisé, identifié et versionné.
+  - Chaque version doit comporter au minimum un identifiant, un numéro de version, une date d'effet, un état de validation juridique, la référence de l'autorité/personne ayant validé le modèle et un historique des modifications.
+  - Un projet de contrat généré doit conserver la référence et la version exacte du modèle utilisé ; une mise à jour du modèle ne modifie jamais rétroactivement un projet déjà généré ou un contrat signé.
+  - Des variantes, notamment meublé/non meublé, ne sont créées que lorsqu'une différence juridique ou fonctionnelle réelle est confirmée et validée. La simple destination étudiante ne justifie pas à elle seule un modèle de durée dérogatoire.
+  - Aucun modèle ni clause ne peut être publié pour génération de contrats avant validation juridique explicite et datée.
+- **Garde-fous juridiques à intégrer au contrôle du modèle :**
+  - Le COCC consulté, notamment ses articles 568, 569 et 571, couvre les locaux d'habitation relevant de son champ d'application, qualifie ces dispositions d'ordre public et prévoit pour les baux concernés une durée de trois ans renouvelable par tacite reconduction ou une durée indéterminée. En conséquence, aucun bail étudiant de neuf ou dix mois ou autre durée dérogatoire ne doit être généré automatiquement sans analyse juridique préalable de son applicabilité au logement et à l'occupation concernés.
+  - Les articles 572 et 573 du COCC encadrent la fixation du loyer par rapport à l'évaluation de la valeur de l'immeuble et l'exigibilité des charges récupérables sur justification.
+  - Le décret n° 2023-382 du 24 février 2023 prévoit, pour les baux d'habitation entrant dans son champ, des taux de baisse du loyer selon les tranches prévues par le texte, des conditions de plafonnement et d'échelonnement de la caution pour les loyers mensuels concernés jusqu'à 500 000 FCFA, ainsi que le paiement du loyer à la fin du mois de jouissance et non à l'avance. Le traitement doit tenir compte du champ d'application et de l'exception prévue par l'article 2 du décret ; aucune règle financière ne doit être appliquée sans vérifier le régime juridique effectivement applicable.
+  - Les articles 581 et 582 du COCC traitent notamment de l'état des lieux contradictoire à la sortie et à la remise des clés au locataire, ainsi que de la remise d'une quittance après paiement du loyer ou d'un reçu en cas de paiement partiel.
+  - La distinction entre bail d'habitation ordinaire, chambre, logement meublé, colocation, résidence ou autre forme d'hébergement étudiant doit être examinée juridiquement avant d'appliquer automatiquement une clause ou un régime.
+- **Conséquences :**
+  - SPEC-CON-001 décrit la trame fonctionnelle et les règles de gouvernance du modèle, mais ne constitue pas le modèle contractuel final.
+  - Le moteur ou service documentaire doit sélectionner uniquement une version approuvée et juridiquement valide à la date de génération, selon le type de location et les paramètres confirmés.
+  - Les clauses non validées ne peuvent être proposées comme texte contractuel obligatoire ; elles restent des éléments de travail tant qu'elles n'ont pas été approuvées.
+  - Les états des lieux, quittances et reçus sont liés au dossier de location/contrat mais peuvent être des documents distincts du bail lui-même.
+- **Points restant à préciser :** La rédaction complète et la validation juridique du modèle, l'analyse des différents types d'occupation et de location, les variantes pertinentes, les clauses précises, les données et pièces obligatoires, la méthode de calcul du loyer applicable, le traitement conditionnel de la caution, ainsi que les exigences de preuve, d'enregistrement et de remise des documents restent ouverts dans OPEN-030.
+- **Références juridiques consultées (à revalider avant mise en production) :**
+  - Nouveau Code des obligations civiles et commerciales du Sénégal, notamment articles 568 à 573 et 581 à 582 : https://justice.sec.gouv.sn/wp-content/uploads/2021/01/COCC.pdf
+  - Décret n° 2023-382 du 24 février 2023, Journal officiel n° 7605 du 28 février 2023 : https://commerce.gouv.sn/wp-content/uploads/2023/03/SITE-LOPYER-20.-JO-N%C2%B0-7605-DU-JEUDI-02-MARS-2023.pdf
+  - Communication du Conseil des ministres du 10 décembre 2026 demandant la soumission de textes relatifs à la politique du logement : https://www.primature.sn/publications/conseil-des-ministres-du-10-decembre-2026
