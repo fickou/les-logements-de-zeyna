@@ -1,0 +1,125 @@
+@startuml ZEYNA_V1_Organisation_Visite
+title Les Logements de ZEYNA — Demande et organisation d'une visite
+
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Manrope
+skinparam actorBorderColor #1F3A5F
+skinparam actorFontColor #1C1A17
+skinparam usecaseBorderColor #1F3A5F
+skinparam usecaseBackgroundColor #F6F1E8
+skinparam packageBorderColor #A4511F
+skinparam ArrowColor #1F3A5F
+skinparam noteBorderColor #A4511F
+skinparam noteBackgroundColor #FFFFFF
+
+actor "Visiteur /\ndemandeur non connecté" as Visiteur
+actor "Étudiant\nconnecté" as Etudiant
+actor "Bailleur validé" as Bailleur
+actor "Membre ZEYNA\nhabilité" as Zeyna
+actor "Service de courrier\nélectronique" as Email
+
+Etudiant -|> Visiteur
+
+rectangle "Plateforme Les Logements de ZEYNA — V1.0" {
+
+  package "Demandeur et espace étudiant" {
+    usecase "UC-VIS-01\nSoumettre une demande\nsans compte" as VIS01
+    usecase "UC-VIS-02\nConsulter la confirmation\net la référence" as VIS02
+    usecase "UC-AUT-03\nRattacher une demande\naprès vérification e-mail" as AUT03
+    usecase "UC-ETU-01 / 02\nConsulter ses demandes\net leur détail" as ETU01
+    usecase "UC-ETU-03\nRépondre à la proposition\nde créneau" as ETU03
+  }
+
+  package "Espace bailleur" {
+    usecase "UC-BAI-12\nConsulter les demandes\nrelayées par ZEYNA" as BAI12
+    usecase "UC-BAI-13\nCommuniquer ses disponibilités\nou son refus à ZEYNA" as BAI13
+    usecase "UC-BAI-14\nConfirmer ou invalider\nle créneau retenu" as BAI14
+  }
+
+  package "Coordination par ZEYNA" {
+    usecase "UC-VIS-03\nExaminer la demande et\nla disponibilité du logement" as VIS03
+    usecase "UC-VIS-04\nRelayer la demande\nau bailleur" as VIS04
+    usecase "UC-VIS-05\nConsigner la réponse\ndu bailleur" as VIS05
+    usecase "UC-VIS-06\nProposer un créneau\nau demandeur" as VIS06
+    usecase "UC-VIS-07\nConsigner la réponse\ndu demandeur" as VIS07
+    usecase "UC-VIS-08\nTransmettre le choix\nau bailleur" as VIS08
+    usecase "UC-VIS-09\nConfirmer le rendez-vous\net informer les parties" as VIS09
+    usecase "UC-VIS-10\nTraiter refus, annulation\nou indisponibilité" as VIS10
+  }
+
+  package "Services système" {
+    usecase "UC-SYS-03\nVérifier le code\nde rattachement" as SYS03
+    usecase "UC-SYS-05\nHistoriser les relais\net changements d'état" as SYS05
+    usecase "UC-NOT-01\nEnvoyer et tracer les\nnotifications essentielles" as NOT01
+  }
+}
+
+Visiteur --> VIS01
+Visiteur --> VIS02
+Visiteur --> AUT03
+
+Etudiant --> AUT03
+Etudiant --> ETU01
+Etudiant --> ETU03
+
+Bailleur --> BAI12
+Bailleur --> BAI13
+Bailleur --> BAI14
+
+Zeyna --> VIS03
+Zeyna --> VIS04
+Zeyna --> VIS05
+Zeyna --> VIS06
+Zeyna --> VIS07
+Zeyna --> VIS08
+Zeyna --> VIS09
+Zeyna --> VIS10
+
+Email --> AUT03
+Email --> NOT01
+
+AUT03 ..> SYS03 : <<include>>
+VIS01 ..> VIS02 : <<include>>
+VIS04 ..> VIS03 : <<include>>
+VIS04 ..> SYS05 : <<include>>
+BAI13 ..> VIS05 : <<include>>
+BAI14 ..> VIS05 : <<include>>
+VIS05 ..> SYS05 : <<include>>
+VIS06 ..> NOT01 : <<include>>
+ETU03 ..> SYS05 : <<include>>
+VIS07 ..> SYS05 : <<include>>
+VIS08 ..> SYS05 : <<include>>
+VIS09 ..> BAI14 : <<include>>
+VIS09 ..> NOT01 : <<include>>
+VIS09 ..> SYS05 : <<include>>
+VIS10 ..> NOT01 : <<include>>
+VIS10 ..> SYS05 : <<include>>
+
+note bottom of Visiteur
+  Un demandeur non connecté peut soumettre
+  sa demande et recevoir une référence.
+  Les propositions et réponses sont relayées
+  par ZEYNA selon un canal à préciser.
+end note
+
+note right of Bailleur
+  Le bailleur communique uniquement avec ZEYNA.
+  Il ne reçoit pas les coordonnées personnelles
+  de l'étudiant par défaut.
+end note
+
+note bottom of Zeyna
+  Parcours obligatoire :
+  Étudiant → ZEYNA → Bailleur
+  Bailleur → ZEYNA → Étudiant
+  Aucun lien direct n'est créé entre les deux parties.
+end note
+
+note bottom of VIS09
+  Le créneau n'est confirmé qu'après le retour
+  du bailleur et la communication séparée
+  aux deux parties.
+end note
+
+@enduml

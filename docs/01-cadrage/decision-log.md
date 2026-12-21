@@ -1274,3 +1274,19 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - La décision initiale est conservée dans l'historique même lorsqu'elle est modifiée ou annulée ; la décision de réexamen constitue un nouvel événement traçable.
   - Le blocage du transfert est appliqué lorsqu'un réexamen en cours est susceptible d'en modifier les conditions ou l'issue.
 - **Points non tranchés :** Le calendrier technique de référence des heures et jours ouvrables, les délais de consultation et d'instruction précédant l'arbitrage initial, les conséquences détaillées des échecs techniques de notification, ainsi que les voies de recours externes et leur articulation juridique restent à préciser ou à valider dans OPEN-032.
+## DEC-049 — Périmètre fonctionnel du MVP V1.0
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La maquette Figma couvre plusieurs domaines, depuis la découverte des logements jusqu'à la gestion locative et financière. Une première version doit rester suffisamment limitée pour être réalisée, testée et mise en service sans embarquer prématurément tous les processus à long terme.
+- **Décision :** La V1.0 couvre le catalogue public et la consultation des annonces publiées, la demande et l'organisation des visites par ZEYNA, le suivi étudiant minimal avec rattachement sécurisé d'une demande, la demande et l'activation des bailleurs, le dépôt et la gestion des annonces, leur vérification et publication par ZEYNA, ainsi que les notifications transactionnelles et l'administration opérationnelle minimales. Le MVP s'arrête au parcours de découverte et d'organisation de visite ; il ne réalise pas encore une location.
+- **Décision complémentaire :** Les demandes de location, réservations, justificatifs de locataires, colocation, contrats, gestion locative, paiements et reversements, cautions opérationnelles, réclamations/incidents et fonctions financières avancées sont reportés à des versions ultérieures. Les règles métier déjà décidées pour ces domaines sont conservées et ne sont pas annulées par leur report.
+- **Principes maintenus :** Les échanges étudiant–bailleur passent par ZEYNA ; les bailleurs et annonces sont validés selon les contrôles prévus ; les loyers suivent la règle conditionnelle de DEC-003 et les cautions passent toujours par ZEYNA lorsque le domaine financier sera activé.
+- **Référence normative :** Le document PER-MVP-001 (docs/01-cadrage/perimetre-mvp-v1.md) définit les fonctionnalités incluses, les exclusions, les parcours de sortie, les exigences transversales et les points à préciser. Il prévaut pour déterminer si une fonctionnalité appartient à la V1.0.
+- **Conséquences :**
+  - Les prochaines spécifications, le modèle V1.0, les contrats OpenAPI et les tâches d'implémentation doivent être dérivés de PER-MVP-001.
+  - Les documents MOD-MET-001, MCD-001 et MLD-001 existants représentent une vision métier plus large ; ils ne constituent pas une instruction d'implémenter l'ensemble de leurs concepts dans la V1.0.
+  - Un sous-ensemble de données V1.0 doit être identifié et validé avant la conception physique et l'exposition des API.
+  - Tout élargissement du MVP exige une décision explicite et la mise à jour de PER-MVP-001.
+- **Points restant à préciser :** Les champs exacts des formulaires, les délais opérationnels de traitement des visites, les règles détaillées d'annulation et d'indisponibilité, les notifications et leur conservation, ainsi que les prérequis juridiques et de protection des données applicables à la mise en production restent à formaliser avant le développement ou l'activation des fonctions concernées.

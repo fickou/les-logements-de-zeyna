@@ -1,18 +1,18 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.6 — complétion des groupes de colocation, participants et reconfirmations  
+**Version :** 0.9 — modélisation des justificatifs contractuels, contrôles, accès et conservation  
 **Date :** 21 décembre 2026  
-**Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
-**Référence conceptuelle :** [MCD-001 v0.8](./mcd-initial.md)
+**Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions, arbitrages, consultations, notifications, réexamens et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
+**Référence conceptuelle :** [MCD-001 v1.1](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
 
-Ce document traduit le MCD-001 v0.8 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
+Ce document traduit le MCD-001 v1.1 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
-Les attributs fonctionnels du domaine immobilier/annonces, des demandes étudiantes et du suivi des groupes de colocation ont été complétés à partir des décisions et spécifications applicables. Les attributs et structures des autres domaines, notamment les justificatifs étudiants, les visites, les réservations et la location après signature, seront ajoutés progressivement. Les associations et règles encore en attente de décision restent inscrites dans OPEN-024, OPEN-031 et OPEN-032 ; elles ne sont pas ajoutées comme contraintes au présent MLD.
+Les attributs fonctionnels du domaine immobilier/annonces, des demandes étudiantes, du suivi des groupes de colocation, du noyau contractuel et du cycle documentaire des justificatifs contractuels ont été complétés à partir des décisions et spécifications applicables. Les listes exhaustives de pièces, les règles juridiques finales de validité, les durées de conservation, les formalités CDP et la matrice détaillée d'habilitation restent ouvertes dans OPEN-030 et OPEN-031 ; elles ne sont pas transformées en règles définitives dans le présent MLD.
 
 ## 2. Conventions
 
@@ -402,7 +402,7 @@ Contraintes : unicité de (id_groupe, id_proposition), clé candidate utilisée 
 | id_proposition | PK composite avec id_demande, NN | Proposition concernée |
 | id_demande | PK composite avec id_proposition, FK composite via id_groupe vers PARTICIPANT_GROUPE_CANDIDATURE, NN | Demande individuelle incluse dans cette photographie de composition |
 
-La clé primaire composée (id_proposition, id_demande) empêche de dupliquer une demande dans une même proposition. Une demande peut apparaître dans plusieurs propositions historiques successives. Chaque membre proposé doit déjà être un participant du groupe ; une nouvelle composition ne réécrit ni les anciennes propositions ni les demandes individuelles.
+La clé primaire composée (id_proposition, id_demande) empêche de dupliquer une demande dans une même proposition. Une demande peut apparaître dans plusieurs propositions historiques successives. Chaque membre proposé doit déjà être un participant du groupe ; une nouvelle composition ne réécrit ni les anciennes propositions ni les demandes individuelles. Clé candidate supplémentaire : (id_groupe, id_proposition, id_demande), utilisée pour garantir les rattachements composites des participants au dossier contractuel.
 
 **RECONFIRMATION_COMPOSITION_GROUPE**
 
@@ -449,83 +449,191 @@ Une ligne représente une tentative d'envoi sur un canal donné. L'unicité de (
 | id_arbitrage | PK, NN | Identifiant de l'arbitrage |
 | id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NN | Groupe arbitré |
 | id_proposition | FK composite (id_groupe, id_proposition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NN | Proposition exacte sur laquelle porte l'arbitrage |
-| issue | Code, NN | MaintienEnAttente, NouvelleCompositionProposée ou ClôtureGroupe |
-| motif_decision | Texte, NN | Motivation |
-| date_decision | DateHeure, NN | Date de validation |
-| type_gestionnaire | Code, NN | Type de l'acteur ayant instruit |
-| ref_gestionnaire | ID logique, NN | Référence de l'instructeur |
-| type_responsable_validation | Code, NN | Type du responsable habilité |
-| ref_responsable_validation | ID logique, NN | Référence du décideur habilité |
-| date_reexamen_prevue | DateHeure, NULL | Date prévue si l'issue est MaintienEnAttente |
+| date_situation_declenchante | DateHeure, NN | Date/heure du fait déclencheur, notamment l'expiration de la seconde période sans réponse |
+| motif_declenchement | Texte, NN | Description des faits qui rendent l'arbitrage nécessaire |
+| issue | Code, NN | MaintienEnAttente, NouvelleCompositionProposée ou ClôtureGroupe (DEC-045) |
+| motif_decision | Texte, NN | Motivation de la décision prise au regard des critères de DEC-045 et DEC-046 |
+| date_decision | DateHeure, NN | Date/heure de validation de la décision par le responsable habilité |
+| date_limite_notification | DateHeure, NN | Échéance de notification, au plus tard 24 heures ouvrables après la validation |
+| type_gestionnaire | Code, NN | Type de l'acteur ayant instruit le dossier et préparé la recommandation |
+| ref_gestionnaire | ID logique, NN | Référence de l'instructeur ; FK à définir avec le modèle d'identité |
+| type_responsable_validation | Code, NN | Type du responsable habilité des opérations locatives ayant décidé |
+| ref_responsable_validation | ID logique, NN | Référence du décideur habilité ; FK à définir avec le modèle d'identité |
+| date_reexamen_prevue | DateHeure, NULL | Date de réexamen prévue si l'issue est MaintienEnAttente, au plus tard cinq jours ouvrables après la décision |
+| type_responsable_suivi | Code, NULL | Type de l'acteur responsable du suivi si l'issue est MaintienEnAttente |
+| ref_responsable_suivi | ID logique, NULL | Référence du responsable du suivi, à raccorder au modèle d'identité/RBAC |
 
-Les références des acteurs seront raccordées à l'annuaire et à la matrice RBAC ; elles ne constituent pas encore des FK vers une table d'utilisateur finalisée.
+Les références des acteurs sont raccordées à l'annuaire et à la matrice RBAC lorsqu'ils seront définis. Le gestionnaire instruit et recommande ; le responsable habilité rend et valide la décision. La décision initiale est conservée même si elle est ensuite réexaminée. Le calendrier technique des jours ouvrables reste à préciser dans OPEN-032.
 
 **CONSULTATION_ARBITRAGE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_consultation | PK, NN | Identifiant de la consultation |
+| id_consultation | PK, NN | Identifiant de la tentative/trace de consultation |
 | id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage concerné |
-| type_destinataire | Code, NN | Type de la personne consultée |
-| ref_destinataire | ID logique, NN | Référence du destinataire |
-| date_contact | DateHeure, NN | Date de la tentative/consultation |
-| canal | Code, NN | Canal utilisé |
-| observation | Texte, NULL | Observation recueillie |
-| reponse | Texte, NULL | Réponse recueillie |
-| date_reponse | DateHeure, NULL | Date de réponse |
+| type_destinataire | Code, NN | Type de la personne consultée : étudiant ou bailleur |
+| ref_destinataire | ID logique, NN | Référence du destinataire ; FK à finaliser avec le modèle d'identité |
+| type_initiateur | Code, NN | Type de l'acteur ZEYNA ayant effectué le contact |
+| ref_initiateur | ID logique, NN | Référence de l'initiateur de la consultation |
+| date_contact | DateHeure, NN | Date/heure de la tentative ou du contact |
+| canal | Code, NN | Canal utilisé par ZEYNA |
+| objet_consultation | Texte, NN | Sujet ou question soumis à la personne consultée |
+| contenu_transmis | Texte, NULL | Contenu exact communiqué, lorsqu'il est conservé |
+| resultat_contact | Code, NN | Résultat de la tentative : réponse recueillie, contact établi sans réponse ou échec de contact, selon nomenclature à finaliser |
+| observation | Texte, NULL | Observation ou élément de contexte recueilli |
+| reponse | Texte, NULL | Réponse fournie par la personne consultée, le cas échéant |
+| date_reponse | DateHeure, NULL | Date/heure de réception de la réponse |
 
-Cette table de détail permet de conserver plusieurs tentatives, consultations et réponses distinctes pour un même arbitrage (DEC-044).
+Chaque tentative ou échange est conservé séparément, ce qui permet plusieurs consultations du même destinataire dans un même arbitrage (DEC-044). Les dates et canaux de contact sont tracés ; aucun délai obligatoire de consultation avant décision n'est ajouté à ce stade car il reste ouvert dans OPEN-032.
 
 **DEMANDE_REEXAMEN_ARBITRAGE_GROUPE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_demande_reexamen | PK, NN | Identifiant de la contestation |
+| id_demande_reexamen | PK, NN | Identifiant de la contestation interne |
 | id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage contesté |
-| type_contestataire | Code, NN | Étudiant, bailleur ou participant concerné |
-| ref_contestataire | ID logique, NN | Référence du contestataire |
-| date_reception | DateHeure, NN | Réception de la demande |
-| motifs | Texte, NN | Motifs exposés |
-| date_accuse_reception | DateHeure, NULL | Date d'accusé de réception |
-| type_responsable_reexamen | Code, NN | Type du responsable habilité |
-| ref_responsable_reexamen | ID logique, NN | Responsable du nouvel examen |
-| date_decision | DateHeure, NULL | Date de la décision de réexamen |
-| resultat | Code, NULL | DecisionConfirmée, DecisionModifiée ou DecisionAnnulée |
-| motivation_decision | Texte, NULL | Motivation de l'issue |
+| type_contestataire | Code, NN | Type du contestataire : étudiant, bailleur ou participant directement affecté |
+| ref_contestataire | ID logique, NN | Référence du contestataire ; FK à finaliser avec le modèle d'identité |
+| id_notification_declencheur_delai | FK composite (id_arbitrage, id_notification_declencheur_delai) → NOTIFICATION_ARBITRAGE_GROUPE(id_arbitrage, id_notification), NN | Notification individuelle de l'arbitrage qui déclenche le délai de contestation |
+| date_limite_depot | DateHeure, NN | Date limite de dépôt, dans les trois jours ouvrables suivant la notification individuelle |
+| date_reception | DateHeure, NN | Date/heure de réception de la contestation par ZEYNA |
+| motifs | Texte, NN | Motifs exposés par le contestataire |
+| statut_instruction | Code, NN | État de la demande : Reçue, EnInstruction, DecisionRendue ou Cloturee |
+| date_prise_en_charge | DateHeure, NULL | Date de prise en charge de l'instruction |
+| date_limite_accuse_reception | DateHeure, NN | Échéance de l'accusé de réception, au plus tard un jour ouvrable après la réception |
+| date_accuse_reception | DateHeure, NULL | Date/heure effective de l'accusé de réception |
+| date_limite_decision | DateHeure, NN | Échéance de la décision motivée, au plus tard trois jours ouvrables après la réception |
+| type_responsable_reexamen | Code, NULL | Type du responsable habilité chargé du nouvel examen, renseigné lors de son attribution |
+| ref_responsable_reexamen | ID logique, NULL | Référence du responsable de réexamen ; FK à finaliser avec le modèle d'identité |
+| date_attribution_reexamen | DateHeure, NULL | Date d'attribution au responsable habilité |
+| date_decision | DateHeure, NULL | Date/heure de la décision de réexamen |
+| resultat | Code, NULL | DecisionConfirmée, DecisionModifiée ou DecisionAnnulée (DEC-048) |
+| issue_apres_reexamen | Code, NULL | NouvelleCompositionProposée, MaintienEnAttente ou ClôtureGroupe lorsque le résultat est DecisionModifiée |
+| motivation_decision | Texte, NULL | Motivation de l'issue rendue |
+| perimetre_suspension | Texte, NULL | Décrit l'exécution de l'issue initiale suspendue et/ou les opérations gelées pendant le réexamen, dans la mesure nécessaire |
+| date_debut_suspension | DateHeure, NULL | Début effectif de la suspension ciblée, si applicable |
+| date_fin_suspension | DateHeure, NULL | Fin de la suspension ciblée, si applicable |
+| transfert_contractuel_bloque | Booléen, NN | Indique si le transfert reste bloqué parce que le réexamen peut affecter sa légitimité ou ses conditions |
 
-Le délai de dépôt, l'accusé de réception et le délai de décision suivent DEC-048. La décision initiale reste conservée.
+Clé candidate : unicité de (id_arbitrage, id_demande_reexamen), utilisée par les notifications pour garantir qu'un réexamen notifié appartient au même arbitrage. La demande est propre à un contestataire et à un arbitrage ; plusieurs contestations peuvent être conservées. Elle référence la notification individuelle qui déclenche son délai de dépôt de trois jours ouvrables ; la FK composite impose que cette notification concerne le même arbitrage. Le service vérifie aussi que le destinataire de la notification est bien le contestataire. Le choix du canal ou de l'événement horodaté faisant foi et le calendrier ouvrable restent à préciser dans OPEN-032. Le responsable du réexamen est distinct du décideur initial lorsque cela est possible ; toute exception doit être motivée dans le dossier d'instruction.
+
+**ELEMENT_REEXAMEN_ARBITRAGE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_element_reexamen | PK, NN | Identifiant de l'élément complémentaire |
+| id_demande_reexamen | FK → DEMANDE_REEXAMEN_ARBITRAGE_GROUPE.id_demande_reexamen, NN | Demande de réexamen concernée |
+| nature_element | Code, NN | Nature : observation, pièce justificative ou information complémentaire |
+| description | Texte, NN | Description et contexte de l'élément présenté |
+| reference_document | Texte, NULL | Référence du fichier conservé par le service documentaire, si l'élément est une pièce |
+| type_contributeur | Code, NN | Type de l'acteur ayant soumis l'élément |
+| ref_contributeur | ID logique, NN | Référence du contributeur ; FK à finaliser avec le modèle d'identité |
+| date_depot | DateHeure, NN | Date/heure de dépôt ou d'ajout au dossier |
+
+Cette table permet de rattacher plusieurs observations, informations et pièces au même réexamen. Elle conserve la référence documentaire sans préjuger des formats, conditions d'accès et durées de conservation, qui restent à définir.
 
 **NOTIFICATION_ARBITRAGE_GROUPE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_notification | PK, NN | Identifiant de la notification |
+| id_notification | PK, NN | Identifiant de la notification ou tentative d'envoi |
 | id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage concerné |
-| id_demande_reexamen | FK → DEMANDE_REEXAMEN_ARBITRAGE_GROUPE.id_demande_reexamen, NULL | Réexamen dont le résultat est notifié, le cas échéant |
-| type_destinataire | Code, NN | Type du destinataire |
-| ref_destinataire | ID logique, NN | Référence du destinataire |
-| canal | Code, NN | Canal utilisé |
-| contenu | Texte, NN | Contenu transmis |
+| id_demande_reexamen | FK composite (id_arbitrage, id_demande_reexamen) → DEMANDE_REEXAMEN_ARBITRAGE_GROUPE(id_arbitrage, id_demande_reexamen), NULL | Demande de réexamen du même arbitrage, si la notification en découle |
+| type_notification | Code, NN | Décision d'arbitrage, accusé de réception du réexamen ou résultat du réexamen |
+| type_destinataire | Code, NN | Type du destinataire : étudiant ou bailleur concerné |
+| ref_destinataire | ID logique, NN | Référence du destinataire ; FK à finaliser avec le modèle d'identité |
+| canal | Code, NN | Canal utilisé : application ZEYNA, e-mail ou SMS |
+| numero_tentative | Entier logique, NN | Numéro de tentative pour ce type de notification et ce canal |
+| contenu | Texte, NN | Contenu transmis au destinataire |
 | date_envoi | DateHeure, NN | Horodatage d'envoi |
 | resultat_transmission | Code, NN | Résultat de transmission |
 | date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
 
-Une ligne représente un destinataire et un canal d'envoi. Les relances ou nouveaux envois doivent conserver leurs propres traces. Les notifications d'un réexamen conservent à la fois la référence de l'arbitrage d'origine et celle du réexamen concerné.
+Une ligne représente une tentative d'envoi pour un destinataire, un type de notification et un canal donné. Unicité : (id_arbitrage, id_demande_reexamen, type_destinataire, ref_destinataire, type_notification, canal, numero_tentative), avec prise en charge de NULL pour les notifications de l'arbitrage initial. Plusieurs canaux et essais techniques restent distincts. Une notification liée à un réexamen doit référencer le même arbitrage que celui auquel appartient la demande de réexamen. La clé candidate (id_arbitrage, id_notification) est également exposée pour permettre à DEMANDE_REEXAMEN_ARBITRAGE_GROUPE de référencer précisément la notification déclenchant le délai de contestation. Les contraintes d'unicité lorsque id_demande_reexamen est NULL sont réalisées au MPD par des index conditionnels adaptés.
 
-### 3.5 Dossier contractuel, modèle, projet et signatures
+### 3.5 Dossier contractuel, parties, modèle, projet et signatures
 
 **DOSSIER_CONTRACTUEL**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
 | id_dossier | PK, NN | Identifiant du dossier contractuel |
+| reference_dossier | Code, NN, UQ | Référence de suivi communiquée par ZEYNA |
 | id_demande | FK → DEMANDE_LOCATION.id_demande, NULL, UQ | Origine individuelle, si location individuelle |
-| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL, UQ | Origine colocation, si location collective |
-| id_proposition_composition_retenue | FK composite (id_groupe, id_proposition_composition_retenue) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL | Proposition précise retenue, lorsqu'une composition proposée a été reconfirmée avant le transfert |
-| date_ouverture | DateHeure, NN | Ouverture du dossier |
-| statut_dossier | Code, NN | État du dossier contractuel, valeurs à normaliser |
+| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL, UQ | Origine collective, si colocation |
+| id_proposition_composition_retenue | FK composite (id_groupe, id_proposition_composition_retenue) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL | Proposition précise retenue si une composition modifiée a été reconfirmée |
+| id_logement | FK → LOGEMENT.id_logement, NN | Logement effectivement visé par le contrat |
+| date_transfert | DateHeure, NN | Date/heure du transfert depuis le processus de demande de location |
+| date_ouverture | DateHeure, NN | Date/heure d'ouverture du dossier contractuel |
+| statut_dossier | Code, NN | État du processus contractuel, nomenclature à finaliser |
+| date_cloture | DateHeure, NULL | Date de clôture du dossier, signé ou clos sans contrat |
+| motif_cloture | Texte, NULL | Motif de clôture lorsque le dossier n'aboutit pas à un contrat signé |
 
-Contrainte logique obligatoire : une et une seule des deux références d'origine est renseignée (id_demande XOR id_groupe). Les deux champs sont uniques lorsqu'ils sont renseignés : une demande individuelle et un groupe produisent chacun au plus un dossier contractuel dans le périmètre de MOD-MET-001. Si id_proposition_composition_retenue est renseigné, la proposition doit appartenir au groupe référencé par id_groupe ; ce champ reste nul pour une location individuelle et peut rester nul lorsque le groupe conserve sa composition initiale sans proposition de reconfirmation. Il permet de figer la proposition finale lorsqu'elle existe.
+Contrainte logique obligatoire : une et une seule des deux références d'origine est renseignée (id_demande XOR id_groupe). Les deux champs sont uniques lorsqu'ils sont renseignés : une demande individuelle et un groupe produisent chacun au plus un dossier contractuel dans le périmètre de MOD-MET-001. Clés candidates composites : (id_dossier, id_groupe) et (id_dossier, id_groupe, id_proposition_composition_retenue), activées lorsque les références correspondantes sont renseignées. Le logement doit correspondre au logement de la demande ou du groupe d'origine. Si id_proposition_composition_retenue est renseigné, la proposition doit appartenir au groupe référencé ; le champ reste nul pour une location individuelle et peut rester nul lorsque la composition initiale du groupe est conservée. Le transfert n'ouvre pas un contrat et ne signifie pas que le contrat est signé.
+
+**PARTIE_CONTRACTANTE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_partie_contractante | PK, NN | Identifiant de l'instantané de la partie juridique |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier auquel cet instantané contractuel est propre |
+| nature_personne | Code, NN | Personne physique ou personne morale |
+| identite_partie | Texte, NN | Identité ou dénomination telle qu'elle doit apparaître au contrat |
+| qualite_partie | Texte, NULL | Qualité juridique ou qualité déclarée dans le contrat |
+| adresse_correspondance | Texte, NULL | Adresse de correspondance si elle est nécessaire au contrat |
+| date_creation_instantane | DateHeure, NN | Date de création de l'instantané de l'identité contractuelle |
+
+Cette entité représente la partie au contrat et non le compte utilisateur ou le profil opérationnel. L'instantané d'identité est propre au dossier concerné et ne doit pas être réécrit lorsqu'un profil source est modifié ; un nouveau dossier crée son propre instantané. Les informations de partie qui seront reprises dans le projet puis dans le contrat sont des instantanés contractuels. La personne morale et la personne physique qui la représente doivent être distinguées ; le lien détaillé entre leur identité et les profils de la plateforme reste polymorphe jusqu'à la finalisation du modèle d'identité et des règles de représentation.
+
+**PARTICIPANT_DOSSIER_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_participant_dossier | PK, NN | Identifiant de la relation entre le dossier et une partie |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier auquel la partie participe |
+| id_partie_contractante | FK composite (id_dossier, id_partie_contractante) → PARTIE_CONTRACTANTE(id_dossier, id_partie_contractante), NN | Instantané de la partie juridique de ce même dossier |
+| role_partie | Code, NN | Rôle dans le dossier : Bailleur, Locataire ou autre rôle justifié et autorisé |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NULL ; FK composite (id_groupe, id_demande) → PARTICIPANT_GROUPE_CANDIDATURE(id_groupe, id_demande), NULL | Demande individuelle du locataire ; pour un dossier collectif, garantit son appartenance au groupe d'origine |
+| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL ; FK composite (id_dossier, id_groupe) → DOSSIER_CONTRACTUEL(id_dossier, id_groupe), NULL | Groupe d'origine du locataire, obligatoirement celui du dossier collectif |
+| id_proposition_composition | FK composite (id_groupe, id_proposition_composition) → PROPOSITION_COMPOSITION_GROUPE(id_groupe, id_proposition), NULL ; FK composite (id_dossier, id_groupe, id_proposition_composition) → DOSSIER_CONTRACTUEL(id_dossier, id_groupe, id_proposition_composition_retenue), NULL ; FK composite (id_groupe, id_proposition_composition, id_demande) → PROPOSITION_COMPOSITION_MEMBRE(id_groupe, id_proposition, id_demande), NULL | Composition retenue dans le dossier et demande membre de cette même photographie |
+| type_profil_source | Code, NN | Type du profil ou de l'identité opérationnelle à l'origine de la partie |
+| ref_profil_source | ID logique, NN | Référence du profil source ; FK à finaliser avec le modèle d'identité |
+| est_signataire_requis | Booléen, NN | Indique si cette partie doit signer le contrat |
+| date_ajout | DateHeure, NN | Date/heure d'intégration au dossier |
+
+Clés candidates : unicité de (id_dossier, id_participant_dossier) et de id_partie_contractante ; unicité conditionnelle de id_demande lorsqu'il est renseigné. La clé composite vers PARTIE_CONTRACTANTE garantit que l'instantané juridique appartient au même dossier. Pour un locataire d'une colocation, (id_groupe, id_demande) référence une participation du groupe et, si une proposition a été retenue, (id_groupe, id_proposition_composition, id_demande) référence un membre de cette proposition. Les membres d'une proposition exposent cette clé composée comme clé candidate. Pour une location individuelle, (id_dossier, id_demande) doit correspondre à l'origine du dossier. Le service vérifie également que le groupe et la proposition de chaque participant correspondent aux références du dossier. Les références de profils restent polymorphes ; aucun lien direct étudiant–bailleur n'est créé.
+
+**VERSION_CONDITIONS_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_version_conditions | PK, NN | Identifiant de la photographie des conditions |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier concerné |
+| numero_version_conditions | Entier logique, NN | Numéro séquentiel de cette photographie dans le dossier |
+| reference_recapitulatif | Texte, NN | Référence du récapitulatif documentaire ou structuré des conditions communiquées |
+| empreinte_contenu | Texte, NN | Empreinte permettant de vérifier que le contenu confirmé n'a pas changé |
+| date_creation | DateHeure, NN | Date/heure de création de la photographie |
+| date_transmission | DateHeure, NULL | Date/heure à laquelle cette version est soumise aux parties |
+| statut_version_conditions | Code, NN | État : EnPréparation, ÀConfirmer, Confirmée ou Remplacée |
+| type_auteur | Code, NN | Type de l'acteur ayant préparé la photographie |
+| ref_auteur | ID logique, NN | Référence de l'auteur ; FK à finaliser avec le modèle d'identité |
+
+Contraintes : unicité de (id_dossier, numero_version_conditions) et de (id_dossier, id_version_conditions). Cette version conserve une photographie identique pour tous les destinataires. Toute modification des conditions génère une nouvelle version et de nouvelles confirmations ; une confirmation antérieure ne vaut jamais pour une version ultérieure. Le contenu peut contenir les informations financières et contractuelles nécessaires, mais leur ventilation entre colocataires, les modalités de paiement et les engagements solidaires ne sont pas définis par cette table et restent ouverts.
+
+**CONFIRMATION_CONDITIONS_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_confirmation_conditions | PK, NN | Identifiant de la confirmation individuelle |
+| id_dossier | NN ; FK composite (id_dossier, id_version_conditions) → VERSION_CONDITIONS_CONTRAT(id_dossier, id_version_conditions), NN ; FK composite (id_dossier, id_participant_dossier) → PARTICIPANT_DOSSIER_CONTRACTUEL(id_dossier, id_participant_dossier), NN | Garantit que la version confirmée et la partie appartiennent au même dossier |
+| id_version_conditions | FK composite avec id_dossier, NN | Version exacte des conditions présentée |
+| id_participant_dossier | FK composite avec id_dossier, NN | Partie appelée à confirmer |
+| date_notification | DateHeure, NN | Horodatage de la transmission individuelle de cette version |
+| statut_confirmation | Code, NN | État : EnAttente, AccordExplicite ou DesaccordExplicite |
+| date_reponse | DateHeure, NULL | Date/heure de la réponse explicite |
+| commentaire | Texte, NULL | Observation ou désaccord communiqué par la partie |
+
+Clés candidates : unicité de (id_dossier, id_confirmation_conditions) et de (id_version_conditions, id_participant_dossier). La confirmation porte sur une version et une partie précises du même dossier. Le silence reste un état EnAttente ; il ne vaut ni accord ni refus. La version de conditions ne peut être considérée comme confirmée tant que chaque participant appelé à confirmer n'a pas donné son accord explicite. Aucun délai de confirmation n'est ajouté : il reste à arbitrer dans OPEN-030.
 
 **MODELE_CONTRAT**
 
@@ -534,6 +642,9 @@ Contrainte logique obligatoire : une et une seule des deux références d'origin
 | id_modele | PK, NN | Identifiant du modèle centralisé |
 | code_modele | Code, NN, UQ | Référence du modèle |
 | nom_modele | Texte, NN | Intitulé du modèle |
+| objet_modele | Texte, NULL | Objet ou périmètre d'utilisation du modèle, lorsque précisé |
+
+Le modèle central est distinct de ses versions. Les variantes ne sont créées que si une différence fonctionnelle et juridique est justifiée et validée (DEC-031).
 
 **VERSION_MODELE_CONTRAT**
 
@@ -543,11 +654,17 @@ Contrainte logique obligatoire : une et une seule des deux références d'origin
 | id_modele | FK → MODELE_CONTRAT.id_modele, NN | Modèle parent |
 | numero_version | Code, NN | Numéro de version |
 | date_effet | Date, NN | Date d'effet de la version |
+| reference_document_modele | Texte, NN | Référence du fichier ou contenu source de cette version |
+| format_document | Code, NN | Format du document source |
+| empreinte_contenu | Texte, NN | Empreinte du contenu versionné |
 | statut_validation_juridique | Code, NN | État de validation juridique |
-| autorite_validation | Texte ou référence d'acteur, NULL | Autorité/personne ayant validé |
-| date_validation | DateHeure, NULL | Date de validation |
+| type_autorite_validation | Code, NULL | Type de l'autorité ou du professionnel ayant validé |
+| ref_autorite_validation | ID logique, NULL | Référence de l'autorité/personne validatrice ; FK à finaliser |
+| qualite_autorite_validation | Texte, NULL | Qualité ou fonction du validateur |
+| date_validation | DateHeure, NULL | Date/heure de validation juridique |
+| motif_changement | Texte, NULL | Motif des changements par rapport à la version précédente, le cas échéant |
 
-Le numéro de version est unique à l'intérieur d'un modèle. Une version non validée juridiquement ne doit pas être utilisée pour générer un contrat (DEC-031).
+Le numéro de version est unique à l'intérieur d'un modèle. Une version non validée juridiquement ne doit pas être utilisée pour générer un projet. Une version validée conserve son contenu, son empreinte et les informations de validation ; une nouvelle rédaction crée une nouvelle version sans modifier les précédentes (DEC-031).
 
 **VERSION_PROJET_CONTRAT**
 
@@ -555,13 +672,33 @@ Le numéro de version est unique à l'intérieur d'un modèle. Une version non v
 |---|---|---|
 | id_version_projet | PK, NN | Identifiant de la version du projet |
 | id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier concerné |
+| id_version_projet_precedente | FK composite (id_dossier, id_version_projet_precedente) → VERSION_PROJET_CONTRAT(id_dossier, id_version_projet), NULL | Version antérieure remplacée ou corrigée, si applicable |
 | id_version_modele | FK → VERSION_MODELE_CONTRAT.id_version_modele, NN | Version exacte du modèle utilisée |
-| numero_version_projet | Code, NN | Référence de version du projet |
-| date_creation | DateHeure, NN | Date de génération ou de création |
-| statut_version_projet | Code, NN | État de la version du projet |
-| reference_document | Texte, NN | Référence du document conservé |
+| numero_version_projet | Entier logique, NN | Numéro séquentiel de la version dans le dossier |
+| date_creation | DateHeure, NN | Date/heure de génération ou de création |
+| date_transmission | DateHeure, NULL | Date/heure de transmission aux parties pour examen |
+| statut_version_projet | Code, NN | État de la version : Brouillon, EnExamen, CorrectionDemandee, Remplacée, PrêtePourSignature ou Signée |
+| reference_document | Texte, NN | Référence du document de projet conservé |
+| format_document | Code, NN | Format du projet |
+| empreinte_contenu | Texte, NN | Empreinte du contenu transmis et examiné |
+| type_auteur | Code, NN | Type de l'acteur ayant généré ou préparé la version |
+| ref_auteur | ID logique, NN | Référence de l'auteur ; FK à finaliser avec le modèle d'identité |
 
-Chaque correction crée une nouvelle version ; les versions antérieures ne sont pas écrasées. Chaque version de projet conserve exactement la version du modèle qui l'a générée (DEC-030 et DEC-031). Les numéros (id_dossier, numero_version_projet) sont uniques à l'intérieur d'un dossier ; la paire (id_dossier, id_version_projet) est également unique afin de permettre le lien composite depuis CONTRAT_BAIL.
+Clés candidates : unicité de (id_dossier, numero_version_projet) et de (id_dossier, id_version_projet), cette dernière servant aux références composites du contrat et de la version précédente. Chaque projet conserve exactement la version du modèle qui l'a généré. Toute correction crée une nouvelle version et ne modifie pas le document précédemment transmis. Seule la version retenue et effectivement signée est référencée par CONTRAT_BAIL. Une version destinée à la signature doit reprendre les conditions confirmées par toutes les parties concernées.
+
+**RETOUR_EXAMEN_PROJET_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_retour_projet | PK, NN | Identifiant du retour d'examen |
+| id_dossier | NN ; FK composite (id_dossier, id_version_projet) → VERSION_PROJET_CONTRAT(id_dossier, id_version_projet), NN ; FK composite (id_dossier, id_participant_dossier) → PARTICIPANT_DOSSIER_CONTRACTUEL(id_dossier, id_participant_dossier), NN | Garantit que le projet et la partie ayant répondu appartiennent au même dossier |
+| id_version_projet | FK composite avec id_dossier, NN | Version exacte examinée |
+| id_participant_dossier | FK composite avec id_dossier, NN | Partie ayant transmis le retour |
+| type_retour | Code, NN | Type : CorrectionDemandee, DemandePrecision ou Observation |
+| contenu_retour | Texte, NN | Description du retour et des éléments à examiner |
+| date_retour | DateHeure, NN | Date/heure de transmission du retour |
+
+Clé candidate : unicité de (id_dossier, id_retour_projet). Les retours sont rattachés à la version précise et à la partie qui les a formulés dans le même dossier. Ils ne modifient jamais la version transmise ; une correction retenue produit une nouvelle VERSION_PROJET_CONTRAT. Les modalités d'approbation formelle et les délais d'examen restent à préciser dans OPEN-030.
 
 **CONTRAT_BAIL**
 
@@ -569,35 +706,198 @@ Chaque correction crée une nouvelle version ; les versions antérieures ne sont
 |---|---|---|
 | id_contrat | PK, NN | Identifiant du contrat conclu |
 | id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN, UQ | Dossier d'origine ; au plus un contrat signé par dossier dans le modèle de base |
-| date_conclusion | DateHeure, NULL | Date de conclusion effective |
-| reference_contrat | Code, NN, UQ | Référence du contrat signé |
+| date_conclusion | DateHeure, NULL | Date/heure de conclusion juridiquement retenue, à renseigner selon la méthode de signature validée |
+| reference_contrat | Code, NN, UQ | Référence unique du contrat signé |
 | id_version_projet_signee | FK composite (id_dossier, id_version_projet_signee) → VERSION_PROJET_CONTRAT(id_dossier, id_version_projet), NN, UQ | Version exacte du projet ayant donné lieu au contrat signé |
-| reference_document_signe | Texte, NN | Référence du fichier contractuel signé |
+| reference_document_signe | Texte, NN | Référence du fichier contractuel final signé |
+| format_document_signe | Code, NN | Format du document signé conservé |
+| empreinte_document_signe | Texte, NN | Empreinte du document signé permettant de vérifier l'intégrité du fichier |
+| date_archivage | DateHeure, NULL | Date/heure d'archivage du contrat et des éléments probatoires nécessaires |
 
-La méthode de signature et les exigences de preuve restent à valider juridiquement avant activation.
+Le contrat final est distinct du modèle et des projets. Il est lié à une seule version de projet et au même dossier. La méthode de signature, la valeur probante de la preuve et la date juridiquement pertinente de conclusion restent à valider avant activation.
 
-**PARTIE_CONTRACTANTE**
+**SIGNATAIRE_CONTRAT**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_partie_contractante | PK, NN | Identifiant de la partie au contrat |
-| nature_partie | Code, NN | Nature juridique de la partie ; valeurs à préciser |
-| identite_partie | Texte, NN | Identité de la partie selon les justificatifs validés |
+| id_signataire | PK, NN | Identifiant de la personne attendue pour signer |
+| id_dossier | FK composite (id_dossier, id_participant_dossier) → PARTICIPANT_DOSSIER_CONTRACTUEL(id_dossier, id_participant_dossier), NN ; FK composite (id_dossier, id_contrat) → CONTRAT_BAIL(id_dossier, id_contrat), NN | Garantit que la personne signataire est une partie du même dossier que le contrat |
+| id_contrat | FK composite avec id_dossier, NN | Contrat concerné |
+| id_participant_dossier | FK composite avec id_dossier, NN | Partie contractante représentée par ce signataire |
+| type_signataire | Code, NN | Partie elle-même ou représentant autorisé |
+| identite_signataire | Texte, NN | Identité de la personne physique qui appose la signature |
+| qualite_signataire | Texte, NULL | Qualité ou fonction du signataire, notamment lorsqu'il représente une personne morale |
+| type_profil_signataire | Code, NN | Type du profil source du signataire |
+| ref_profil_signataire | ID logique, NN | Référence du profil source ; FK à finaliser avec le modèle d'identité |
+| statut_suivi_signature | Code, NN | État de préparation et de suivi de la signature, nomenclature à finaliser |
+| date_transmission_signature | DateHeure, NULL | Date/heure de transmission du contrat à ce signataire |
 
-Cette entité juridique est distincte du compte utilisateur et du profil opérationnel (MOD-MET-001).
+Clés candidates : unicité de (id_dossier, id_signataire) et de (id_contrat, id_participant_dossier) dans le modèle de base. Un signataire agit pour une partie contractante identifiée dans le même dossier. Pour un bailleur personne morale ou une situation de représentation, la partie contractante et la personne physique qui signe en son nom sont distinctes. La vérification du pouvoir de représentation relève des contrôles de DEC-032/DEC-033 ; les formes multiples de représentation doivent être validées avant mise en production.
 
 **SIGNATURE**
 
 | Attribut | Clé / nullabilité | Rôle |
 |---|---|---|
-| id_signature | PK, NN | Identifiant de la signature |
-| id_contrat | FK → CONTRAT_BAIL.id_contrat, NN | Contrat signé |
-| id_partie_contractante | FK → PARTIE_CONTRACTANTE.id_partie_contractante, NN | Signataire |
-| date_signature | DateHeure, NN | Horodatage de signature |
-| methode_signature | Code, NULL | Méthode, à valider juridiquement |
-| reference_preuve | Texte, NULL | Référence de la preuve de signature |
+| id_signature | PK, NN | Identifiant de l'enregistrement de signature |
+| id_signataire | FK → SIGNATAIRE_CONTRAT.id_signataire, NN, UQ | Personne attendue ayant effectivement signé |
+| date_signature | DateHeure, NN | Date/heure de l'acte de signature enregistré |
+| methode_signature | Code, NULL | Méthode utilisée, à définir et valider juridiquement |
+| reference_preuve | Texte, NN | Référence de la preuve conservée pour cette signature |
+| empreinte_preuve | Texte, NULL | Empreinte du fichier ou élément probatoire, si disponible |
 
-Le contrat doit comporter la signature du bailleur et celle d'au moins un étudiant locataire. Pour une colocation, chaque locataire désigné signe individuellement le même contrat (DEC-039). Le contrôle de complétude des signatures s'effectue avant de marquer le dossier comme signé.
+Une ligne représente la signature recueillie pour un signataire précis. Le contrat ne peut être considéré comme entièrement signé que lorsque la signature du bailleur et celle de chacun des étudiants désignés comme locataires signataires sont présentes. Les tentatives et incidents techniques intermédiaires relèvent du journal opérationnel à définir ; une signature enregistrée n'est jamais réutilisée pour une autre version du contrat.
+
+
+
+**EXIGENCE_JUSTIFICATIF_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_exigence_justificatif | PK, NN | Identifiant de l'exigence documentaire créée pour le dossier |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier contractuel concerné |
+| type_cible | Code, NN | Cible de la pièce : ParticipantDossier, Logement, Dossier, Garant ou Representant |
+| id_participant_dossier | FK composite (id_dossier, id_participant_dossier) → PARTICIPANT_DOSSIER_CONTRACTUEL(id_dossier, id_participant_dossier), NULL | Partie du dossier concernée lorsque la cible est un participant contractuel |
+| ref_cible | ID logique, NULL | Référence polymorphe d'un garant ou d'un représentant non représenté comme participant du dossier ; FK à finaliser avec le modèle d'identité |
+| type_justificatif | Code, NN | Catégorie fonctionnelle de la pièce attendue ; nomenclature détaillée extensible et non exhaustive à ce stade |
+| description_attendue | Texte, NN | Description concrète du document ou de l'information attendue |
+| finalite_collecte | Texte, NN | Finalité précise et proportionnée de la collecte |
+| caractere_exigence | Code, NN | Nécessaire ou Conditionnelle selon la situation |
+| condition_applicabilite | Texte, NULL | Condition factuelle qui rend la demande applicable |
+| est_applicable | Booléen, NN | Indique si une pièce conditionnelle est applicable au dossier |
+| motif_non_applicabilite | Texte, NULL | Justification de la non-applicabilité d'une pièce conditionnelle |
+| stade_collecte | Code, NN | Étape du parcours à laquelle la pièce est demandée |
+| consequence_absence | Texte, NN | Conséquence expliquée en cas d'absence ou de non-transmission |
+| categories_destinataires_autorises | Texte, NN | Catégories de destinataires auxquelles la pièce ou son résultat peut être communiqué |
+| id_regle_conservation | FK → REGLE_CONSERVATION_DOCUMENTAIRE.id_regle_conservation, NULL | Règle de conservation applicable lorsqu'elle est définie et validée |
+| date_creation | DateHeure, NN | Date de création de l'exigence |
+| date_demande | DateHeure, NULL | Date à laquelle ZEYNA demande effectivement la pièce |
+| type_demandeur | Code, NN | Type de l'acteur ZEYNA ayant défini ou demandé la pièce |
+| ref_demandeur | ID logique, NN | Référence de l'acteur demandeur ; FK à finaliser avec le modèle d'identité |
+
+Clés candidates : unicité de (id_dossier, id_exigence_justificatif). Si type_cible = ParticipantDossier, id_participant_dossier est obligatoire, appartient au même dossier et ref_cible est nul. Pour Logement ou Dossier, la cible est déterminée par le dossier et les références de personne sont nulles. Pour Garant ou Representant, ref_cible conserve provisoirement une référence polymorphe ; sa résolution dépend du modèle d'identité, de la représentation et des mandats (OPEN-031). Une pièce conditionnelle non applicable est conservée comme exigence qualifiée mais n'est pas traitée comme une pièce manquante. La création d'une exigence ne déclenche jamais une collecte au dépôt initial de la demande de location (DEC-022, DEC-023 et DEC-032).
+
+**JUSTIFICATIF_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_justificatif | PK, NN | Identifiant logique du justificatif transmis |
+| id_dossier | NN ; FK composite (id_dossier, id_exigence_justificatif) → EXIGENCE_JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif), NN | Dossier et exigence documentaire de rattachement |
+| id_exigence_justificatif | FK composite avec id_dossier, NN | Exigence précise à laquelle répond le document |
+| numero_version | Entier logique, NN | Numéro séquentiel de la version transmise pour cette exigence |
+| id_justificatif_precedent | FK composite (id_dossier, id_exigence_justificatif, id_justificatif_precedent) → JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif, id_justificatif), NULL | Version antérieure remplacée, si applicable |
+| reference_fichier_securise | Texte, NULL | Référence interne du fichier original dans le stockage sécurisé ; devient nulle après purge du contenu |
+| nom_fichier_original | Texte, NULL | Nom d'origine conservé uniquement s'il est nécessaire au traitement |
+| format_source | Code, NN | Format réellement reçu du fichier original |
+| taille_octets | Entier logique, NN | Taille du fichier reçu |
+| empreinte_contenu | Texte, NN | Empreinte de contrôle d'intégrité du contenu reçu |
+| date_depot | DateHeure, NN | Date et heure de réception |
+| type_deposant | Code, NN | Type de la personne ou du service ayant transmis le document |
+| ref_deposant | ID logique, NN | Référence du déposant ; FK à finaliser avec le modèle d'identité |
+| emetteur_document | Texte, NULL | Émetteur indiqué sur le document, lorsqu'il est utile |
+| date_emission_document | Date, NULL | Date d'émission inscrite sur le document |
+| date_expiration_document | Date, NULL | Date d'expiration lorsque le document en comporte une |
+| statut_verification_courant | Code, NN | Statut courant parmi les sept statuts de DEC-033 |
+| etat_contenu | Code, NN | État du fichier stocké : Disponible, Purge ou Anonymisé |
+| date_purge_contenu | DateHeure, NULL | Date de purge du fichier original, distincte de la conservation des traces nécessaires |
+| motif_purge_contenu | Texte, NULL | Motif ou règle ayant déclenché la purge |
+
+Clés candidates : unicité de (id_dossier, id_exigence_justificatif, numero_version) et de (id_dossier, id_exigence_justificatif, id_justificatif). La version précédente doit relever de la même exigence et du même dossier. Une nouvelle transmission crée une nouvelle version ; elle ne remplace pas physiquement l'ancienne ligne. Les statuts de vérification sont Reçu, En vérification, Complément demandé, Vérification externe, Validé, Non validé et Remplacé (DEC-033). L'état du contenu stocké est distinct du statut de vérification, afin de pouvoir purger un fichier sans effacer l'historique nécessaire. Le fichier original, notamment s'il contient une signature électronique ou un QR code de vérification, est conservé dans son format reçu tant que sa conservation est autorisée (DEC-034).
+
+**CONTROLE_JUSTIFICATIF_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_controle_justificatif | PK, NN | Identifiant du contrôle documentaire |
+| id_dossier | NN ; FK composite (id_dossier, id_exigence_justificatif, id_justificatif) → JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif, id_justificatif), NN | Dossier, exigence et version exacte contrôlée |
+| id_exigence_justificatif | FK composite avec dossier et justificatif, NN | Exigence documentaire contrôlée |
+| id_justificatif | FK composite avec dossier et exigence, NN | Version exacte du justificatif examinée |
+| type_controle | Code, NN | Contrôle commun, contrôle ciblé, vérification externe, second regard ou autre contrôle normalisé |
+| resultat_controle | Code, NN | Résultat de cette opération de contrôle, distinct du statut courant du document |
+| date_controle | DateHeure, NN | Date et heure de l'opération |
+| type_controleur | Code, NN | Type de l'acteur ayant réalisé ou supervisé le contrôle |
+| ref_controleur | ID logique, NN | Référence du contrôleur ; FK à finaliser avec le modèle d'identité |
+| aide_automatisee_utilisee | Booléen, NN | Indique si un outil automatique a assisté l'examen |
+| decision_humaine_confirmee | Booléen, NN | Indique qu'un membre habilité a confirmé la décision lorsque le contrôle modifie le statut de vérification |
+| source_externe | Texte, NULL | Organisme ou source externe consulté, si applicable |
+| canal_verification_externe | Code, NULL | Canal autorisé de confirmation externe, si applicable |
+| reference_verification_externe | Texte, NULL | Référence utile de la vérification auprès de la source, sans identifiants ou données non nécessaires |
+| date_reponse_externe | DateHeure, NULL | Date de réponse de la source externe, si applicable |
+| motif_ou_observation | Texte, NULL | Motif, anomalie, réserve ou synthèse utile à l'audit |
+
+Clé candidate : (id_dossier, id_exigence_justificatif, id_justificatif, id_controle_justificatif). Un justificatif peut subir plusieurs contrôles. Les contrôles externes sont conservés avec leur source et leur canal autorisé lorsqu'ils sont pertinents. Les outils automatiques ne prennent jamais seuls la décision de validation ou de non-validation ; tout changement vers un statut décisionnel exige la confirmation humaine d'un membre ZEYNA habilité (DEC-033).
+
+**RESULTAT_CRITERE_CONTROLE_JUSTIFICATIF**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_controle_justificatif | FK → CONTROLE_JUSTIFICATIF_CONTRACTUEL.id_controle_justificatif, NN | Contrôle auquel le résultat détaillé se rapporte |
+| critere_controle | Code, NN | Critère examiné : lisibilité, complétude, intégrité apparente, cohérence, validité/actualité, origine/authenticité ou critère ciblé |
+| resultat_critere | Code, NN | Résultat du critère : conforme, non conforme, non applicable, à confirmer ou autre valeur normalisée |
+| observation | Texte, NULL | Observation strictement utile à la compréhension du résultat |
+
+PK : (id_controle_justificatif, critere_controle). Plusieurs critères peuvent être enregistrés pour un contrôle. La liste reste extensible par catégorie de justificatif ; un résultat automatisé constitue une aide et ne se substitue pas à la décision humaine.
+
+**HISTORIQUE_STATUT_JUSTIFICATIF**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_historique_statut_justificatif | PK, NN | Identifiant de l'événement de statut |
+| id_dossier | NN ; FK composite (id_dossier, id_exigence_justificatif, id_justificatif) → JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif, id_justificatif), NN | Dossier et version documentaire concernée |
+| id_exigence_justificatif | FK composite avec dossier et justificatif, NN | Exigence documentaire concernée |
+| id_justificatif | FK composite avec dossier et exigence, NN | Version du justificatif dont le statut évolue |
+| ancien_statut | Code, NULL | Statut précédent, nul lors de la réception initiale |
+| nouveau_statut | Code, NN | Nouveau statut parmi les sept statuts de DEC-033 |
+| date_evenement | DateHeure, NN | Date et heure du changement |
+| type_auteur | Code, NN | Type de l'acteur ou du service à l'origine de l'événement |
+| ref_auteur | ID logique, NN | Référence de l'auteur ; FK à finaliser avec le modèle d'identité |
+| id_controle_justificatif | FK composite (id_dossier, id_exigence_justificatif, id_justificatif, id_controle_justificatif) → CONTROLE_JUSTIFICATIF_CONTRACTUEL, NULL | Contrôle qui motive le changement, lorsque le statut résulte d'un contrôle |
+| motif | Texte, NULL | Motif du changement ou précision utile |
+
+Clé candidate : (id_dossier, id_exigence_justificatif, id_justificatif, id_historique_statut_justificatif). L'historique est append-only ; un remplacement ou une non-validation ne supprime ni le document antérieur ni ses contrôles. La cohérence entre le statut courant et le dernier événement est maintenue par le service métier et les transactions.
+
+**TRACE_ACCES_JUSTIFICATIF_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_trace_acces_justificatif | PK, NN | Identifiant de l'événement d'accès ou d'opération |
+| id_dossier | NN ; FK composite (id_dossier, id_exigence_justificatif, id_justificatif) → JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif, id_justificatif), NN | Dossier et version documentaire faisant l'objet de l'opération |
+| id_exigence_justificatif | FK composite avec dossier et justificatif, NN | Exigence correspondante |
+| id_justificatif | FK composite avec dossier et exigence, NN | Justificatif concerné |
+| type_acteur | Code, NN | Type de l'acteur ayant effectué l'opération |
+| ref_acteur | ID logique, NN | Référence de l'acteur ; FK à finaliser avec le modèle d'identité |
+| operation | Code, NN | Consultation, téléchargement, transmission, export, purge ou autre opération sensible normalisée |
+| finalite_acces | Texte, NN | Motif ou finalité opérationnelle de l'accès |
+| date_operation | DateHeure, NN | Date et heure de l'opération |
+| resultat_operation | Code, NN | Résultat : autorisée, refusée, échouée ou autre état normalisé |
+| type_destinataire | Code, NULL | Type du destinataire lors d'une transmission |
+| ref_destinataire | ID logique, NULL | Référence du destinataire lors d'une transmission ; FK à finaliser |
+| canal_transmission | Code, NULL | Canal utilisé lors d'une transmission |
+
+Clé candidate : (id_dossier, id_exigence_justificatif, id_justificatif, id_trace_acces_justificatif). Les événements sont append-only et ne recopient pas le contenu du fichier. Une transmission au bailleur ne porte que sur les informations ou pièces strictement nécessaires à sa décision ou à la formalisation du contrat ; elle ne lui ouvre pas le dossier documentaire complet. Les règles d'autorisation détaillées restent alignées sur le RBAC à finaliser dans OPEN-031.
+
+**REGLE_CONSERVATION_DOCUMENTAIRE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_regle_conservation | PK, NN | Identifiant de la règle de conservation |
+| portee_donnee | Code, NN | Catégorie de donnée : fichier original, copie d'identité, résultat de contrôle, journal d'accès ou autre catégorie distincte |
+| type_justificatif | Code, NULL | Catégorie documentaire concernée lorsque la règle vise une pièce précise |
+| finalite | Texte, NN | Finalité justifiant la durée et le traitement de conservation |
+| evenement_declencheur | Code, NN | Événement à partir duquel le délai de conservation est calculé |
+| duree_proposee | Entier logique, NULL | Durée indicative ou hypothèse de conception, non validée juridiquement |
+| unite_duree_proposee | Code, NULL | Unité de la durée proposée |
+| duree_validee | Entier logique, NULL | Durée définitivement validée, obligatoire uniquement après validation juridique |
+| unite_duree_validee | Code, NULL | Unité de la durée validée |
+| mode_fin_conservation | Code, NN | Suppression, anonymisation ou archivage restreint selon la règle retenue |
+| statut_validation_juridique | Code, NN | À valider, Validée ou Suspendue |
+| date_validation | DateHeure, NULL | Date de validation juridique |
+| type_validateur | Code, NULL | Type du validateur juridique |
+| ref_validateur | ID logique, NULL | Référence du validateur ; FK à finaliser |
+| reference_validation | Texte, NULL | Référence de l'avis ou de l'acte de validation |
+| date_effet | Date, NULL | Date d'entrée en vigueur de la règle |
+
+Les durées proposées par DEC-034 peuvent être conservées comme paramètres de travail mais ne sont pas des durées définitives. Les règles applicables aux fichiers originaux, aux résultats de contrôle et aux journaux d'accès sont séparées. Une exigence ne peut être activée pour une collecte en production sans règle de conservation validée correspondant à sa finalité et à sa catégorie de donnée. La suppression du fichier original peut intervenir sans effacer les traces minimales qui doivent légalement ou opérationnellement subsister ; celles-ci disposent de leur propre règle de conservation.
+
 
 ## 4. Contraintes logiques dérivées des décisions
 
@@ -648,29 +948,66 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 44. **Arbitrage ancré sur une composition — DEC-043 à DEC-046 :** chaque arbitrage de groupe référence la proposition exacte concernée et cette proposition doit appartenir au même groupe que l'arbitrage. L'issue arbitrale ne vaut pas confirmation explicite d'un étudiant ou du bailleur et ne lève pas le blocage contractuel lorsque des confirmations restent requises.
 45. **Dissolution ou passage individuel — DEC-041 :** si un seul étudiant reste dans le projet, le groupe est dissous et la demande peut poursuivre le parcours individuel uniquement après confirmation explicite de cet étudiant et du bailleur ; si aucun participant ne reste, le groupe est clôturé sans dossier contractuel commun.
 
+46. **Consultations avant arbitrage — DEC-044 :** chaque tentative de consultation du bailleur ou des étudiants concernés est conservée avec son initiateur ZEYNA, son destinataire, sa date, son canal, son objet et son résultat ; les observations et réponses sont historisées. Plusieurs tentatives peuvent concerner un même destinataire. Aucun délai préalable de consultation n'est fixé tant qu'il reste ouvert dans OPEN-032.
+47. **Autorité et notification de l'arbitrage — DEC-044 à DEC-047 :** le gestionnaire instructeur est distingué du responsable habilité qui valide l'issue et sa motivation. La date de validation et l'échéance de notification sous 24 heures ouvrables sont conservées ; en cas de MaintienEnAttente, la date de réexamen indiquée ne dépasse pas cinq jours ouvrables après la décision. Le calendrier technique reste à définir.
+48. **Délai de contestation et instruction — DEC-048 :** chaque contestation est individuelle, identifie le contestataire et l'arbitrage, conserve le point de départ et la limite de dépôt à trois jours ouvrables, la réception, l'échéance d'accusé de réception à un jour ouvrable et la limite de décision à trois jours ouvrables après réception. Les échéances calculées sont conservées même si le calendrier ouvrable reste paramétrable.
+49. **Indépendance, effets et résultat du réexamen — DEC-048 :** le responsable habilité est distinct du décideur initial lorsque cela est possible. La décision initiale n'est jamais écrasée ; le résultat est DecisionConfirmée, DecisionModifiée ou DecisionAnnulée. Une modification conserve l'issue opérationnelle nouvelle. La portée et la période de suspension ciblée ainsi que le blocage du transfert contractuel sont historisés selon l'effet nécessaire au réexamen. Le réexamen ne modifie pas automatiquement les demandes individuelles.
+50. **Pièces, observations et notifications du réexamen — DEC-047 et DEC-048 :** plusieurs éléments complémentaires peuvent être liés à une contestation. Les notifications sont tracées par arbitrage, réexamen éventuel, destinataire, type, canal et tentative ; le lien composite empêche d'associer une notification au réexamen d'un autre arbitrage.
+51. **Notification individuelle déclenchant le recours — DEC-048 :** chaque demande de réexamen référence une notification de type décision d'arbitrage et appartenant au même arbitrage ; le destinataire de cette notification doit être le contestataire. La FK composite garantit le rattachement au bon arbitrage ; la correspondance des références polymorphes est vérifiée par le service métier jusqu'à la finalisation de l'identité.
+52. **Origine du dossier contractuel — DEC-028 et DEC-040 :** exactement une des références id_demande ou id_groupe est renseignée. Le logement du dossier correspond au logement de l'origine et chaque origine ne produit au plus qu'un dossier dans le périmètre de base. Une proposition de composition retenue appartient au groupe du dossier.
+53. **Parties du dossier — DEC-028, DEC-030, DEC-032 et DEC-039 :** chaque dossier identifie le bailleur et chaque étudiant appelé à devenir locataire signataire. Une partie juridique est reliée au dossier par PARTICIPANT_DOSSIER_CONTRACTUEL ; la source opérationnelle est conservée. Les demandes des participants d'une colocation doivent être membres de la composition finale confirmée et du même logement. Les demandes retirées ou refusées ne deviennent pas des parties signataires.
+54. **Confirmation des conditions — DEC-028 :** les conditions communiquées sont conservées dans une version immuable par dossier. Chaque participant appelé à confirmer dispose d'un enregistrement relatif à cette version ; toutes les réponses requises doivent être AccordExplicite avant la préparation du projet. Toute modification crée une nouvelle version et invalide les confirmations précédentes pour le nouveau contenu. Le silence ne vaut jamais accord.
+55. **Gouvernance du modèle — DEC-031 :** un projet utilise une version précise du modèle centralisé. Une version de modèle non validée juridiquement ne peut pas être utilisée. Le numéro de version est unique dans le modèle ; le contenu source, son empreinte et l'autorité/date de validation sont conservés. Une nouvelle rédaction crée une nouvelle version.
+56. **Versionnement du projet — DEC-030 et DEC-031 :** les versions de projet sont numérotées dans le dossier et immuables. Chaque version conserve la référence exacte du modèle source et peut désigner sa version précédente dans le même dossier. Une correction crée une nouvelle version ; aucun retour ou examen ne réécrit une version déjà transmise.
+57. **Examen de projet — DEC-030 :** les retours sont rattachés à la version exacte et à la partie qui les formule. La version destinée à la signature doit correspondre aux conditions confirmées et être celle examinée puis retenue. La procédure et les délais d'approbation formelle restent ouverts dans OPEN-030.
+58. **Signataires attendus — DEC-030 et DEC-039 :** chaque signataire est rattaché à une partie du même dossier et au contrat issu de ce dossier. Le modèle de base prévoit la signature du bailleur et de chacun des étudiants désignés comme locataires. Pour une colocation, les étudiants signent individuellement le même contrat ; aucune signature collective ou unique ne vaut pour plusieurs étudiants.
+59. **Contrat et preuve — DEC-030 et DEC-031 :** le contrat conclu référence une seule version de projet du même dossier. Le fichier final signé, son format, son empreinte et la référence des preuves individuelles sont conservés. La méthode et la valeur probante de chaque signature restent à valider juridiquement.
+60. **Finalisation du dossier — DEC-030 et DEC-039 :** le dossier ne passe à l'état Signé qu'après réception des signatures requises de toutes les parties signataires prévues. La signature du contrat, la remise d'un exemplaire à chaque partie, l'archivage, la remise des clés et l'entrée dans les lieux restent des événements distincts.
+61. **Absence de solidarité implicite — DEC-003 et DEC-039 :** le modèle conserve les parties signataires et les conditions portées au contrat sans définir de ventilation du loyer, des charges ou de la caution entre colocataires ni présumer une solidarité financière. Toute répartition ou clause de solidarité relève d'une décision et d'une validation juridique distinctes (OPEN-032).
+62. **Structure documentaire contractuelle — DEC-032 à DEC-034 :** les exigences de collecte, les versions de fichiers, les contrôles et critères, l'historique des sept statuts, les traces d'accès et les règles de conservation sont représentés par des relations distinctes. Les types de pièces exhaustifs, les critères propres à chaque catégorie, les durées définitives, les canaux externes et les formalités CDP restent à valider dans OPEN-030 ; aucun dépôt documentaire ne peut être activé en production avant cette validation.
+
+63. **Collecte progressive et proportionnée — DEC-022, DEC-023 et DEC-032 :** aucune exigence documentaire n'est créée comme pièce à fournir au dépôt initial de la demande de location. Les exigences sont définies dans le dossier contractuel au stade où leur nécessité apparaît ; les pièces conditionnelles non applicables ne constituent pas des pièces manquantes.
+
+64. **Ciblage et périmètre documentaire — DEC-032 :** chaque exigence est rattachée à un seul dossier et identifie une cible, une finalité, son caractère nécessaire ou conditionnel, le stade de collecte, les conséquences de l'absence et les catégories de destinataires autorisés. Une cible participant appartient au même dossier ; les références de garant ou de représentant restent polymorphes jusqu'à la finalisation du modèle d'identité.
+
+65. **Versionnement des justificatifs — DEC-033 :** chaque transmission crée une version documentaire distincte rattachée à une exigence précise. Le remplacement conserve la version antérieure et la référence de la nouvelle version ; les fichiers originaux ne sont pas écrasés. Les sept statuts de vérification sont suivis indépendamment de l'état physique du contenu stocké.
+
+66. **Contrôles et critères — DEC-033 :** chaque contrôle porte sur une version et une exigence du même dossier ; ses critères communs ou ciblés sont enregistrés séparément. Les résultats de l'OCR, de l'extraction ou d'autres outils automatiques restent des aides. Un passage vers Validé ou Non validé exige une décision humaine d'un membre ZEYNA habilité et motivée.
+
+67. **Formats et intégrité des fichiers — DEC-034 :** les formats de base acceptés sont PDF, JPG/JPEG et PNG et la limite initiale est de 10 Mo par fichier ; cette limite est configurable. Le format original est préservé lorsqu'il contient une signature électronique ou un mécanisme de vérification. Ces paramètres ne dispensent pas de valider les formats et contrôles spécifiques de chaque catégorie.
+
+68. **Accès et transmissions — DEC-032 à DEC-034 :** les consultations, téléchargements, transmissions, exports et purges sont journalisés avec acteur, date, finalité, résultat et destinataire/canal lorsqu'applicable. Les traces n'enregistrent pas le contenu documentaire. Le bailleur ne reçoit que les éléments nécessaires et ne dispose pas d'un accès général au dossier de l'étudiant.
+
+69. **Conservation différenciée — DEC-033 et DEC-034 :** les règles de conservation distinguent les fichiers, les copies d'identité, les résultats de contrôle et les journaux d'accès. Les durées proposées restent séparées des durées validées ; la règle applicable dépend de la finalité, de la catégorie et de l'événement déclencheur. Toute purge de contenu conserve uniquement les traces dont la conservation est elle-même justifiée.
+
+70. **Pièce nécessaire ou conditionnelle — DEC-032 et DEC-033 :** une exigence nécessaire non validée bloque la préparation finale du contrat jusqu'à régularisation ou décision humaine motivée. Une exigence conditionnelle non applicable ne bloque pas le dossier. Aucun signal automatique ne provoque un rejet global du dossier ou d'une candidature.
+
+71. **Activation du dépôt documentaire — DEC-034 :** aucune collecte documentaire ne peut être activée en production avant validation des formalités CDP effectivement applicables, des durées de conservation, de l'hébergement et des éventuels transferts, ainsi que des canaux de vérification externe et des contrôles juridiques requis.
+
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
-## 5. Éléments non inclus dans MLD-001 v0.6
+## 5. Éléments non inclus dans MLD-001 v0.9
 
 Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
 - gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
 - demandes de visite, propositions de créneau, rendez-vous et retour de visite ;
-- gestion détaillée des pièces justificatives autres que celles rattachées aux versions d'annonce, et contrôles documentaires propres aux dossiers contractuels ;
+- inventaire exhaustif des types de justificatifs recevables, critères de validité et de fraîcheur par catégorie, canaux précis de vérification externe et règles détaillées de second regard ;
+- matrice fine des droits d'accès, délégations de consultation/transmission et articulation avec les permissions RBAC ;
 - réservations temporaires et leur lien exact avec demande/logement ;
 - Location opérationnelle et participants locataires après signature, notamment les effets d'un départ/remplacement ;
 - échéances, paiements, reçus, affectations, reversements, cautions et mouvements de caution ;
 - réclamations et leur lien obligatoire ou non avec une visite/location ;
 - éventuelle gestion multi-dossiers, réouverture contractuelle, renouvellements et avenants au-delà du périmètre de base.
 
-Les omissions sont des reports de périmètre ; elles ne valent pas décision métier.
+Les relations documentaires, les versions de justificatifs, les vérifications, les historiques de statuts, les journaux d'accès et les règles configurables de conservation sont désormais représentés. Leur paramétrage opérationnel demeure subordonné aux arbitrages de conformité d'OPEN-030. Les autres omissions sont des reports de périmètre ; elles ne valent pas décision métier.
 
 ## 6. Étape suivante
 
-Après revue du MLD-001 v0.6 et validation des attributs du domaine colocation, la prochaine étape sera de compléter les attributs fonctionnels des domaines contractuel et opérationnel qui restent dans le périmètre, puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+Le MLD-001 v0.9 complète le cycle documentaire contractuel. La prochaine étape consistera à poursuivre les domaines opérationnels encore reportés, puis à préparer le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations, mécanismes de stockage sécurisé, purge et journalisation. Les points non décidés d'OPEN-030, OPEN-031 et OPEN-032 devront être arbitrés avant les fonctions qu'ils conditionnent ; ils ne sont pas transformés en décisions implicites.
 
 ## 7. Références
 
-- [MCD-001 v0.8](./mcd-initial.md)
+- [MCD-001 v1.1](./mcd-initial.md)
 - [Modèle métier initial](./modele-metier-initial.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
 - [Journal des décisions](../01-cadrage/decision-log.md)

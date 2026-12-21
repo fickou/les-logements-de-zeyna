@@ -1,8 +1,8 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 1.5  
-**Statut :** Brouillon de spécification — organisation générale, modèle, justificatifs, colocation, reconfirmation et arbitrage ZEYNA définis par DEC-030 à DEC-046 ; notification des arbitrages définie par DEC-047 et réexamen interne par DEC-048 ; pièces détaillées, calendrier de référence des heures et jours ouvrables, délais de consultation et d'instruction avant arbitrage, effet des échecs techniques, articulation des recours externes, engagements financiers, formalités CDP et modalités de signature à préciser avant mise en production.
+**Version :** 1.7  
+**Statut :** Brouillon de spécification — organisation générale et décisions DEC-030 à DEC-048 intégrées ; MCD-001 v1.1 et MLD-001 v0.9 modélisent le dossier, les parties, les conditions versionnées, le projet, les signatures et le cycle documentaire (exigences, versions, contrôles, statuts, accès et conservation) ; rédaction finale du bail, inventaire exhaustif des pièces, durée de conservation validée, canaux externes, formalités CDP, hébergement, transferts, méthode de signature, délais d'examen, engagements financiers et articulation avec la location restent à préciser avant mise en production.
 **Date :** 21 décembre 2026  
 **Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046, DEC-047 et DEC-048
 
@@ -211,9 +211,19 @@ La référence du dossier contractuel et son lien avec la demande d'origine doiv
 
 ### Étape 2 — Vérification finale des parties et des pièces
 
-ZEYNA vérifie les informations utiles sur le bailleur et sur chacun des étudiants appelés à signer comme locataires, les justificatifs nécessaires et leur cohérence apparente, ainsi que les éléments relatifs au logement.
+ZEYNA vérifie les informations utiles sur le bailleur, sur chacun des étudiants appelés à signer comme locataires et sur le logement. La collecte demeure progressive et proportionnée conformément à DEC-023 et DEC-032 : aucun justificatif n'est demandé au dépôt initial de la demande de location.
 
-La collecte demeure progressive et proportionnée conformément à DEC-023 et DEC-032. Les catégories nécessaires et conditionnelles sont décrites à la section 2.2 ; les critères communs, contrôles ciblés et statuts documentaires sont définis à la section 2.3 conformément à DEC-033. Les formats acceptés, critères spécifiques d'actualité par catégorie, canaux externes autorisés, modalités de second contrôle et durées de conservation restent à définir et à valider avant implémentation.
+Pour chaque pièce envisagée, ZEYNA crée une exigence documentaire rattachée au dossier contractuel. Cette exigence précise la cible, la catégorie de pièce, la finalité, son caractère nécessaire ou conditionnel, la condition d'applicabilité, le stade de collecte, les conséquences d'une absence et les catégories de destinataires autorisés. Les catégories exactes de pièces demeurent extensibles ; les pièces d'un garant ou d'un représentant ne sont demandées que si la situation réelle le justifie.
+
+Chaque transmission crée une version distincte du justificatif. Le fichier original et ses métadonnées utiles sont conservés dans un stockage sécurisé ; un remplacement crée une nouvelle version et ne supprime pas l'ancienne version logique. Les formats de base et la limite initiale sont ceux de DEC-034, sous réserve des paramètres et validations nécessaires. Un document signé électroniquement ou portant un mécanisme de vérification est conservé dans son format original tant que sa conservation est autorisée.
+
+Le contrôle porte sur la version précise reçue. Il consigne les critères communs (lisibilité, complétude, intégrité apparente, cohérence, validité/actualité, origine/authenticité) et les critères ciblés pertinents pour la catégorie. Les résultats des contrôles successifs, les sources externes autorisées et les motifs sont historisés. Les outils automatiques peuvent assister l'examen ; ils ne décident jamais seuls de la validation ou du rejet. La modification du statut vers **Validé** ou **Non validé** exige la décision d'un membre ZEYNA habilité et un motif traçable (DEC-033).
+
+Les sept statuts d'un justificatif sont : **Reçu**, **En vérification**, **Complément demandé**, **Vérification externe**, **Validé**, **Non validé** et **Remplacé**. Une pièce conditionnelle non applicable n'est pas une pièce manquante. Une pièce nécessaire qui n'est pas validée bloque la préparation finale du contrat jusqu'à régularisation ou décision humaine motivée ; aucun signal automatisé ne rejette globalement le dossier.
+
+Les consultations, téléchargements, transmissions, exports et purges sont journalisés avec l'acteur, la date, la finalité, le résultat et le destinataire/canal lorsqu'il y a transmission. Le bailleur ne reçoit que les éléments strictement nécessaires à sa décision ou à la formalisation du bail ; il ne dispose pas d'un accès général au dossier documentaire de l'étudiant.
+
+Les règles de conservation des fichiers originaux, copies d'identité, résultats de contrôle et journaux d'accès sont distinctes. Les horizons provisoires de DEC-034 ne sont pas des durées définitivement validées. Les exigences documentaires et le dépôt restent inactifs en production tant que les règles de conservation, formalités CDP, hébergement, transferts éventuels et canaux de vérification externe n'ont pas fait l'objet des validations requises.
 
 ### Étape 3 — Confirmation des conditions de location
 
@@ -271,7 +281,7 @@ Les transmissions entre l'étudiant et le bailleur passent par ZEYNA (DEC-002). 
 
 ### 4.3 Confidentialité et accès
 
-Les pièces et le contrat ne sont accessibles qu'aux personnes ZEYNA habilitées selon leur rôle et le besoin d'en connaître. Les consultations, transmissions et opérations importantes sont tracées. Le bailleur ne reçoit que les éléments strictement nécessaires à la décision ou à la formalisation du contrat, et non l'intégralité du dossier du locataire. Les finalités, le caractère obligatoire ou facultatif, les destinataires et la durée de conservation sont communiqués au moment de la collecte. La matrice détaillée d'accès et les durées précises restent à arbitrer.
+Les pièces et le contrat ne sont accessibles qu'aux personnes ZEYNA habilitées selon leur rôle et le besoin d'en connaître. Chaque consultation, téléchargement, transmission, export ou purge d'un justificatif est journalisé avec l'acteur, la date, la finalité, le résultat et le destinataire/canal lorsqu'il y a transmission. Le bailleur ne reçoit que les éléments strictement nécessaires à sa décision ou à la formalisation du contrat, et non l'intégralité du dossier du locataire. Les finalités, le caractère obligatoire ou facultatif, les destinataires et la règle de conservation sont communiqués au moment de la collecte. La matrice détaillée d'accès, les durées définitives et le détail du RBAC restent à arbitrer.
 
 ### 4.4 Articulation avec les paiements
 
@@ -286,9 +296,10 @@ La réservation temporaire reste régie par DEC-029 et est suivie séparément. 
 Les sujets suivants restent ouverts dans `OPEN-030` et les arbitrages transversaux concernés :
 
 - rédaction complète du modèle central, analyse de son applicabilité aux différentes formes de logement/occupation et validation juridique de chaque clause au regard du droit sénégalais ;
-- inventaire définitif des pièces recevables selon le type de bail et les situations particulières, exceptions aux seuils internes de fraîcheur et critères de preuve propres à chaque document ;
-- autorisation, disponibilité et modalités concrètes des canaux de vérification externe auprès des registres, autorités, établissements et émetteurs ;
-- durées définitives de conservation par catégorie, gestion des litiges/suspensions, archivage, effacement et traçabilité des suppressions ;
+- inventaire définitif des types de pièces recevables par partie et par situation, critères de validité/fraîcheur propres à chaque catégorie et exceptions aux seuils internes proposés ;
+- disponibilité, base juridique, autorisation et modalités concrètes des canaux de vérification externe auprès des registres, autorités, établissements et émetteurs ;
+- durées définitives distinctes pour les fichiers originaux, copies d'identité, résultats de contrôle et journaux d'accès ; gestion des litiges/suspensions, archivage, effacement et preuve des suppressions ;
+- matrice d'accès et de transmission détaillée, rôles autorisés, délégations et second regard, en cohérence avec le RBAC ;
 - qualification des traitements et formalités CDP applicables, notamment pour le portail de dépôt, l'hébergement, les transferts éventuels et les traitements soumis à autorisation ;
 - procédure de vérification de l'identité et du pouvoir du signataire bailleur ;
 - modalités détaillées de confirmation des conditions et de gestion des désaccords ;
@@ -306,8 +317,11 @@ Les formats PDF/JPG/JPEG/PNG, la limite initiale de 10 Mo, les seuils indicatifs
 
 La spécification pourra être proposée à validation complète lorsque :
 - le modèle et les clauses contractuelles auront été validés juridiquement ;
-- les pièces requises et leurs critères de validité seront définis ;
+- les types de pièces, leurs exigences nécessaires/conditionnelles et leurs critères de validité auront été définis ;
+- les contrôles par critère, la validation humaine, les remplacements et l'historique des sept statuts auront été vérifiés ;
 - les responsabilités et contrôles de chaque acteur seront précisés ;
+- les accès, transmissions et purges seront journalisés et les habilitations détaillées seront validées ;
+- les durées de conservation distinctes, les formalités CDP, l'hébergement et les transferts éventuels seront validés avant activation du dépôt ;
 - le fonctionnement des versions et validations sera défini ;
 - la méthode de signature et ses preuves seront validées ;
 - les règles de remise, d'accès et de conservation du contrat seront définies ;
@@ -317,6 +331,8 @@ La spécification pourra être proposée à validation complète lorsque :
 ## 7. Documents liés
 
 - [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046, DEC-047 et DEC-048.
+- [MCD initial](../03-modelisation/mcd-initial.md) — MCD-001 v1.1, relations du dossier, des parties et du cycle documentaire des justificatifs.
+- [MLD initial](../03-modelisation/mld-initial.md) — MLD-001 v0.9, 49 tables logiques et 71 contraintes, dont les exigences, versions, contrôles, historiques, journaux d'accès et règles de conservation des justificatifs.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014, OPEN-030 et OPEN-032.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).

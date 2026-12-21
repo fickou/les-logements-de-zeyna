@@ -6,6 +6,8 @@ Plateforme de mise en relation et de suivi opérationnel autour de la recherche 
 
 Le projet est en phase de cadrage et de conception. Aucun code applicatif n'est initialisé. Les besoins, règles métier, modèles de données, architecture et contrats API seront documentés et validés avant l'implémentation.
 
+Le périmètre du MVP V1.0 est approuvé et décrit dans [PER-MVP-001 — Périmètre du MVP V1.0](docs/01-cadrage/perimetre-mvp-v1.md). La première version couvre le catalogue, les annonces, les espaces étudiant et bailleur nécessaires à l'organisation des visites, ainsi que les opérations essentielles de ZEYNA. Elle ne réalise pas encore une location. Les modèles métier et de données existants conservent une vision plus large et ne doivent pas être implémentés intégralement pour la V1.0.
+
 ## Stack cible
 
 - **Frontend :** React / Next.js / TypeScript
@@ -61,12 +63,17 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-047` : après validation, ZEYNA notifie l'arbitrage sous 24 heures ouvrables par notification dans l'espace personnel et e-mail, avec SMS complémentaire si nécessaire. Le maintien indique un responsable et une date de réexamen sous cinq jours ouvrables au plus tard ; une nouvelle composition suit les périodes de 48 heures de DEC-042/043 ; la clôture collective ne ferme pas les demandes individuelles. Les envois et résultats de transmission sont tracés ; le silence ne vaut pas consentement et le transfert reste soumis aux confirmations explicites.
 - `DEC-048` : le bailleur, les étudiants et les participants directement concernés peuvent contester un arbitrage dans les trois jours ouvrables suivant sa notification. ZEYNA accuse réception sous un jour ouvrable et rend une décision motivée sous trois jours ouvrables après réception. Un responsable habilité, distinct du décideur initial lorsque possible, confirme, modifie ou annule l'arbitrage ; l'issue contestée est suspendue dans la mesure nécessaire et le transfert est bloqué si le réexamen peut l'affecter. Les demandes individuelles ne sont pas automatiquement suspendues ou clôturées et les recours légaux restent préservés.
 
+- `DEC-049` : le périmètre fonctionnel du MVP V1.0 est approuvé. La V1.0 s'arrête à l'organisation des visites ; les demandes de location, contrats, gestion locative, finances, cautions opérationnelles, colocation et réclamations sont reportés. Voir [PER-MVP-001](docs/01-cadrage/perimetre-mvp-v1.md) et `decision-log.md`.
+
 ## Documentation
 
+- [`Matrice des cas d'utilisation V1.0`](docs/01-cadrage/matrice-cas-utilisation-v1.md) — CU-MVP-001, services attendus par acteur et scénarios du MVP.
+- [`Diagrammes UML V1.0`](docs/03-modelisation/uml/README.md) — vue globale, publication d'annonce et organisation des visites.
+- [`Périmètre du MVP V1.0`](docs/01-cadrage/perimetre-mvp-v1.md) — PER-MVP-001, référence normative des fonctionnalités incluses et reportées.
 - [`Analyse fonctionnelle`](docs/01-cadrage/analyse-fonctionnelle.md) — inventaire initial des domaines, acteurs, fonctionnalités, parcours, règles et points ouverts issus de Figma.
-- [`Modèle métier initial`](docs/03-modelisation/modele-metier-initial.md) — inventaire conceptuel des domaines, entités candidates, responsabilités et règles métier.
-- [`MCD initial de travail`](docs/03-modelisation/mcd-initial.md) — MCD-001 v0.8, relations du domaine immobilier/annonces, des demandes individuelles et des groupes de colocation, avec suivi des participations, compositions, reconfirmations et arbitrages.
-- [`MLD initial`](docs/03-modelisation/mld-initial.md) — MLD-001 v0.6, attributs fonctionnels des annonces, demandes étudiantes, participations de colocation, propositions de composition, reconfirmations et notifications ; les types physiques/index PostgreSQL seront traités au MPD.
+- [`Modèle métier initial`](docs/03-modelisation/modele-metier-initial.md) — MOD-MET-001 v2.5, inventaire conceptuel des domaines, entités candidates, responsabilités et règles métier.
+- [`MCD initial de travail`](docs/03-modelisation/mcd-initial.md) — MCD-001 v1.1, relations du domaine immobilier/annonces, des demandes, de la colocation, de l'arbitrage, du noyau contractuel et du cycle documentaire des justificatifs.
+- [`MLD initial`](docs/03-modelisation/mld-initial.md) — MLD-001 v0.9, 49 tables logiques et 71 contraintes couvrant les annonces, demandes, colocation, arbitrage, contrat et justificatifs (exigences, versions, contrôles, historiques, accès et conservation) ; les types physiques/index PostgreSQL seront traités au MPD.
 - [`Journal des décisions`](docs/01-cadrage/decision-log.md) — décisions métier et architecturales traçables.
 - [`Points à arbitrer`](docs/02-specifications/points-a-arbitrer.md) — sujets restant à clarifier avant la modélisation et les contrats.
 - [`Processus de demande de visite`](docs/02-specifications/processus-demande-visite.md) — cycle de vie d'une demande de visite et médiation entre étudiant, ZEYNA et bailleur.

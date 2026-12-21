@@ -1,16 +1,16 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 0.8 — précision des participants, compositions et reconfirmations de colocation  
+**Version :** 1.1 — modélisation du cycle documentaire contractuel  
 **Date :** 21 décembre 2026  
-**Statut :** Base conceptuelle relue ; cette version précise la traçabilité des participations, des photographies de composition et des reconfirmations, et relie chaque arbitrage à la composition concernée, sans ajouter de décision métier.  
+**Statut :** Base conceptuelle relue ; cette version complète le cycle des justificatifs contractuels, des exigences de collecte aux contrôles, historiques, accès et règles de conservation, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
 
-Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.6.
+Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.9.
 
-Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
+Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes, notamment DEC-032 à DEC-034. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
 - le lien entre un groupe et son logement, ainsi que le lien entre un participant et sa demande individuelle ; chaque demande appartient à zéro ou un groupe (DEC-040) ;
 - le passage d'une demande individuelle ou d'un groupe vers un dossier contractuel, et du dossier vers le contrat signé (DEC-030, DEC-040 et MOD-MET-001) ;
@@ -75,17 +75,39 @@ erDiagram
     ARBITRAGE_GROUPE_COLOCATION ||--o{ NOTIFICATION_ARBITRAGE_GROUPE : notifie
     ARBITRAGE_GROUPE_COLOCATION ||--o{ DEMANDE_REEXAMEN_ARBITRAGE_GROUPE : peut_etre_conteste
     DEMANDE_REEXAMEN_ARBITRAGE_GROUPE ||--o{ NOTIFICATION_ARBITRAGE_GROUPE : notifie_le_resultat
+    NOTIFICATION_ARBITRAGE_GROUPE ||--o{ DEMANDE_REEXAMEN_ARBITRAGE_GROUPE : declenche_delai_contestation
+    DEMANDE_REEXAMEN_ARBITRAGE_GROUPE ||--o{ ELEMENT_REEXAMEN_ARBITRAGE : documente
 
     DEMANDE_LOCATION o|--o| DOSSIER_CONTRACTUEL : origine_individuelle
     GROUPE_CANDIDATURE_COLOCATION o|--o| DOSSIER_CONTRACTUEL : origine_colocation
     PROPOSITION_COMPOSITION_GROUPE o|--o| DOSSIER_CONTRACTUEL : composition_retenue_si_applicable
-    DOSSIER_CONTRACTUEL ||--o{ VERSION_PROJET_CONTRAT : conserve
+    DOSSIER_CONTRACTUEL ||--|{ PARTIE_CONTRACTANTE : conserve_instantanes
+    PARTIE_CONTRACTANTE ||--|| PARTICIPANT_DOSSIER_CONTRACTUEL : qualifiee_dans_dossier
+    DEMANDE_LOCATION o|--o| PARTICIPANT_DOSSIER_CONTRACTUEL : identifie_locataire
+    GROUPE_CANDIDATURE_COLOCATION o|--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : regroupe_locataires
+    PROPOSITION_COMPOSITION_GROUPE o|--o{ PARTICIPANT_DOSSIER_CONTRACTUEL : fixe_composition
+    DOSSIER_CONTRACTUEL ||--o{ VERSION_CONDITIONS_CONTRAT : versionne_conditions
+    VERSION_CONDITIONS_CONTRAT ||--|{ CONFIRMATION_CONDITIONS_CONTRAT : soumise_a_confirmation
+    PARTICIPANT_DOSSIER_CONTRACTUEL ||--o{ CONFIRMATION_CONDITIONS_CONTRAT : confirme
     MODELE_CONTRAT ||--|{ VERSION_MODELE_CONTRAT : versionne
     VERSION_MODELE_CONTRAT ||--o{ VERSION_PROJET_CONTRAT : sert_de_base
+    DOSSIER_CONTRACTUEL ||--o{ VERSION_PROJET_CONTRAT : conserve
+    VERSION_PROJET_CONTRAT ||--o{ RETOUR_EXAMEN_PROJET_CONTRAT : recueille
+    PARTICIPANT_DOSSIER_CONTRACTUEL ||--o{ RETOUR_EXAMEN_PROJET_CONTRAT : formule
     DOSSIER_CONTRACTUEL ||--o| CONTRAT_BAIL : aboutit
     VERSION_PROJET_CONTRAT ||--o| CONTRAT_BAIL : version_signee
-    CONTRAT_BAIL ||--|{ SIGNATURE : recoit
-    PARTIE_CONTRACTANTE ||--o{ SIGNATURE : signe
+    CONTRAT_BAIL ||--|{ SIGNATAIRE_CONTRAT : designe
+    PARTICIPANT_DOSSIER_CONTRACTUEL ||--o{ SIGNATAIRE_CONTRAT : represente
+    SIGNATAIRE_CONTRAT ||--o| SIGNATURE : signe
+
+    DOSSIER_CONTRACTUEL ||--o{ EXIGENCE_JUSTIFICATIF_CONTRACTUEL : definit_besoins
+    PARTICIPANT_DOSSIER_CONTRACTUEL o|--o{ EXIGENCE_JUSTIFICATIF_CONTRACTUEL : cible_partie
+    REGLE_CONSERVATION_DOCUMENTAIRE o|--o{ EXIGENCE_JUSTIFICATIF_CONTRACTUEL : encadre_conservation
+    EXIGENCE_JUSTIFICATIF_CONTRACTUEL ||--o{ JUSTIFICATIF_CONTRACTUEL : reçoit_versions
+    JUSTIFICATIF_CONTRACTUEL ||--o{ HISTORIQUE_STATUT_JUSTIFICATIF : historise_statuts
+    JUSTIFICATIF_CONTRACTUEL ||--o{ CONTROLE_JUSTIFICATIF_CONTRACTUEL : subit_controles
+    CONTROLE_JUSTIFICATIF_CONTRACTUEL ||--o{ RESULTAT_CRITERE_CONTROLE_JUSTIFICATIF : detaille_criteres
+    JUSTIFICATIF_CONTRACTUEL ||--o{ TRACE_ACCES_JUSTIFICATIF_CONTRACTUEL : journalise_acces
 ~~~
 
 ## 3. Règles de lecture et contraintes métier
@@ -139,21 +161,36 @@ erDiagram
 
 ### 3.5 Arbitrage, notification et réexamen
 
-- Un groupe peut faire l'objet de plusieurs arbitrages historisés ; chaque arbitrage porte sur un seul groupe et référence la proposition de composition précise qui est soumise à arbitrage. La proposition doit appartenir au groupe arbitré.
-- Les consultations effectuées avant l'arbitrage sont conservées individuellement avec leur destinataire, leur date, le canal, les observations et la réponse éventuelle.
-- Chaque notification est liée à l'arbitrage concerné. Lorsqu'elle communique le résultat d'un réexamen, elle référence également la demande de réexamen correspondante (DEC-047 et DEC-048).
-- Chaque demande de réexamen porte sur un seul arbitrage. Un arbitrage peut ne faire l'objet d'aucune contestation ou en recevoir plusieurs.
-- Le silence ne constitue jamais un accord, un refus ou un retrait. Les arbitrages et réexamens ne modifient pas automatiquement les demandes individuelles.
+- Un groupe peut faire l'objet de plusieurs arbitrages historisés ; chaque arbitrage porte sur un seul groupe et référence la proposition de composition précise qui est soumise à arbitrage. La proposition doit appartenir au groupe arbitré. L'arbitrage conserve le fait déclencheur, son motif, l'issue, la motivation, la date de validation, l'échéance de notification et les responsables de l'instruction, de la décision et, si nécessaire, du suivi (DEC-043 à DEC-047).
+- Le gestionnaire instruit le dossier, mène les consultations et prépare une recommandation ; le responsable habilité des opérations locatives valide l'arbitrage. Ces responsabilités sont distinctes et les habilitations seront définies dans le RBAC (DEC-046).
+- Les consultations effectuées avant l'arbitrage sont historisées individuellement avec leur destinataire, leur initiateur ZEYNA, leur date, leur canal, leur objet, le résultat du contact, les observations et la réponse éventuelle. Plusieurs tentatives peuvent être conservées pour une même personne.
+- Chaque notification d'arbitrage ou de réexamen est individualisée par destinataire, type, canal et tentative, avec son contenu, son horodatage, son résultat de transmission et sa lecture disponible (DEC-047 et DEC-048).
+- Chaque demande de réexamen porte sur un seul arbitrage. Elle référence la notification individuelle précise qui déclenche le délai de contestation, et cette notification doit appartenir au même arbitrage. Le destinataire de cette notification doit correspondre au contestataire ; cette correspondance est contrôlée par le service métier tant que l'identité n'est pas unifiée.
+- Les délais décidés sont conservés : dépôt dans les trois jours ouvrables suivant la notification individuelle, accusé de réception sous un jour ouvrable après réception et décision motivée sous trois jours ouvrables après réception de la contestation (DEC-048).
+- Un réexamen conserve ses observations, pièces et informations complémentaires dans des éléments rattachés à la contestation. La décision initiale demeure historisée ; le résultat du réexamen est DecisionConfirmée, DecisionModifiée ou DecisionAnnulée. Une modification conserve la nouvelle issue opérationnelle, sans écraser l'arbitrage initial.
+- L'exécution de l'issue contestée peut être suspendue dans la mesure nécessaire. La portée et les dates de suspension sont tracées ; le transfert contractuel est bloqué lorsque le réexamen peut l'affecter. Le réexamen ne modifie pas automatiquement les demandes individuelles (DEC-048).
+- Le calendrier technique de référence des jours ouvrables, les délais de consultation avant l'arbitrage initial, et la définition de l'événement qui fait foi parmi les canaux de notification restent à préciser dans OPEN-032.
 
 ### 3.6 Dossier contractuel et contrat
 
-- Une demande individuelle peut produire zéro ou un dossier contractuel. Un groupe de colocation peut également produire zéro ou un dossier contractuel commun (MOD-MET-001 et DEC-040).
-- Un dossier contractuel est issu d'un seul parcours : soit une demande individuelle, soit un groupe de colocation. Les deux origines sont mutuellement exclusives.
-- Un dossier contractuel conserve zéro à plusieurs versions de projet ; chaque version de projet appartient à un dossier et utilise exactement une version du modèle de bail. Les numéros de version sont uniques à l'intérieur du dossier.
-- Lorsqu'un dossier de colocation provient d'une composition proposée puis reconfirmée, il peut conserver la référence de cette proposition précise. Cette référence est absente pour une location individuelle et peut être absente lorsque la colocation conserve sa composition initiale.
-- Un modèle de bail possède une ou plusieurs versions identifiées. Chaque projet conserve la version exacte du modèle utilisée ; les numéros de version sont uniques à l'intérieur du modèle (DEC-031).
-- Un dossier contractuel produit zéro ou un contrat signé dans le périmètre de base du modèle métier. Le contrat signé référence la version précise du projet qui a été signée ; les renouvellements et avenants restent à préciser.
-- Un contrat reçoit la signature du bailleur et d'au moins un étudiant locataire. En colocation, chaque étudiant désigné comme locataire signataire signe individuellement le même contrat (DEC-039).
+- Une demande individuelle peut produire zéro ou un dossier contractuel. Un groupe de colocation peut également produire zéro ou un dossier contractuel commun. Un dossier est issu d'une seule origine : demande individuelle ou groupe ; les deux références sont mutuellement exclusives (DEC-028 et DEC-040).
+- Le dossier conserve le logement concerné, la date du transfert et son état de traitement contractuel, sans confondre transfert, préparation du projet, signature, remise des exemplaires et remise des clés.
+- Chaque dossier identifie ses parties contractantes : le bailleur et chaque étudiant appelé à devenir locataire signataire. Chaque partie contractante est un instantané propre à un seul dossier ; le participant précise son rôle, sa demande source éventuelle et si sa signature est requise. Une partie juridique est distinguée de son compte/profil source.
+- Pour un dossier individuel, le locataire est relié à la demande qui constitue l'origine du dossier. Pour une colocation, chaque locataire est relié à une demande individuelle appartenant au groupe et, si elle est renseignée, à la composition finale proposée retenue. Les membres refusés ou retirés ne sont pas inclus parmi les locataires signataires.
+- Les conditions finales sont conservées sous forme de versions immuables. Chaque version est soumise individuellement au bailleur et à chacun des étudiants appelés à signer ; chaque accord est explicite et porte sur une version précise. Toute modification crée une nouvelle version et exige de nouvelles confirmations (DEC-028).
+- Un modèle de bail possède une ou plusieurs versions identifiées. Chaque version conserve son contenu source et les informations de validation juridique ; seule une version validée peut être utilisée pour générer un projet (DEC-031).
+- Un dossier contractuel conserve zéro à plusieurs versions de projet. Chaque projet utilise exactement une version du modèle et possède un numéro unique dans le dossier. Les corrections produisent une nouvelle version ; les retours d'examen sont liés à la version précise et à la partie qui les a formulés (DEC-030 et DEC-031).
+- Un dossier contractuel produit zéro ou un contrat conclu dans le périmètre de base. Le contrat signé référence la version précise du projet retenue. Les renouvellements et avenants restent à préciser.
+- Le contrat désigne chacun des signataires attendus. Un signataire agit pour une partie contractante du même dossier ; lorsque le bailleur est une personne morale ou agit par représentant, la partie contractante est distinguée de la personne physique qui signe en son nom.
+- Un contrat reçoit la signature du bailleur et d'au moins un étudiant locataire. En colocation, chaque étudiant désigné comme locataire signe individuellement le même contrat (DEC-039). Le contrat n'est considéré comme signé qu'après réception de toutes les signatures requises.
+- ZEYNA coordonne les échanges mais n'est pas automatiquement une partie ou une signataire du bail (DEC-030). La méthode de signature, sa preuve, les règles définitives de représentation et les délais d'examen restent à valider dans OPEN-030.
+- Le MCD ne fixe ni la répartition du loyer, des charges ou de la caution entre colocataires, ni une solidarité financière implicite. Ces points restent ouverts dans OPEN-032.
+
+- Chaque dossier contractuel définit zéro à plusieurs exigences documentaires. Une exigence précise la cible (partie du dossier, logement, dossier, garant ou représentant), la finalité, le caractère nécessaire ou conditionnel, le stade de collecte, l'applicabilité, les conséquences de l'absence et les destinataires autorisés. Les références de garant ou de représentant qui ne sont pas encore représentées dans les parties restent polymorphes jusqu'à finalisation du modèle d'identité (DEC-032).
+- Une exigence peut recevoir zéro à plusieurs versions successives de justificatif. Chaque version conserve le fichier original et ses métadonnées utiles, son numéro, son statut de vérification et, en cas de remplacement, le lien vers la version antérieure. Les sept statuts sont suivis séparément de l'état du contenu stocké (DEC-033).
+- Un justificatif peut faire l'objet de plusieurs contrôles. Chaque contrôle conserve son auteur, sa date, son résultat, l'éventuelle source externe et les critères examinés ; les résultats par critère sont liés au contrôle précis. Les outils automatiques peuvent assister l'examen mais une décision de validation ou non-validation exige un contrôle humain habilité (DEC-033).
+- Les transitions de statut d'un justificatif sont historisées de façon append-only. Les consultations, téléchargements, transmissions, exports et purges sont également journalisés avec leur acteur, leur finalité, leur date, leur résultat et, en cas de transmission, le destinataire et le canal.
+- Les règles de conservation distinguent les fichiers originaux, les copies d'identité, les résultats de contrôle et les journaux d'accès. Les durées proposées restent distinctes des durées validées ; une exigence documentaire ne peut être activée en production sans règle de conservation validée et prérequis de conformité satisfaits (DEC-034).
 
 ## 4. Points qui restent hors du périmètre
 
@@ -163,6 +200,9 @@ Les questions suivantes ne sont pas résolues par ce MCD :
 - nombre de visiteurs par demande de visite, multiplicité des rendez-vous et preuve de visite réalisée ;
 - lien exact entre une demande de visite et une demande de location ;
 - relation entre le compte utilisateur et les profils métier, ainsi que le détail du RBAC ;
+- inventaire exhaustif des types de justificatifs recevables, critères propres à chaque catégorie, canaux externes autorisés, matrice d'habilitation, durées définitives, formalités CDP, hébergement et transferts éventuels ; les relations d'exigence, de versions documentaires, de contrôles, d'historique, d'accès et de conservation sont désormais représentées ;
+- modalités exactes de représentation des personnes morales, mandats, pouvoirs de signature et vérification de l'identité du représentant ;
+- méthode de signature, niveau de preuve, incidents de signature, calendrier de transmission et modalités détaillées d'approbation/correction du projet ;
 - répartition du loyer, des charges, de la caution et des obligations financières entre colocataires ;
 - paiements partiels ou groupés, échéances, reversements et mouvements de caution ;
 - départ/remplacement d'un colocataire pendant le bail, effets et avenants ;
@@ -173,14 +213,14 @@ Les points ci-dessus restent suivis dans OPEN-031, OPEN-032 et les points contra
 
 ## 5. Validation de périmètre et prochaine étape
 
-Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.8 précise les participants et compositions de colocation, les états de reconfirmation et le lien entre arbitrage et proposition concernée, conformément à DEC-040 à DEC-046, sans ajouter de règle métier.
+Le MCD-001 a été accepté comme base de travail pour le MLD. La version 1.1 complète le cycle documentaire contractuel conformément à DEC-032 à DEC-034 : exigences ciblées, versions de justificatifs, contrôles par critères, historique des statuts, journalisation des accès et règles configurables de conservation, sans ajouter de règle métier.
 
-Le MLD-001 v0.6 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
+Le MLD-001 v0.9 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
 
 ## 6. Références
 
 - [Modèle métier initial](./modele-metier-initial.md)
-- [MLD initial](./mld-initial.md)
+- [MLD initial v0.9](./mld-initial.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
 - [Journal des décisions](../01-cadrage/decision-log.md)
 - [Processus de publication d'une annonce](../02-specifications/processus-publication-annonce.md)
