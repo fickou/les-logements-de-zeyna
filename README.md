@@ -41,6 +41,7 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - `DEC-027` : les délais cibles de traitement, les relances étudiant/bailleur, les suspensions des décomptes ZEYNA, les événements de notification, leurs destinataires et les canaux autorisés sont définis ; aucun retard ne produit d'acceptation ou de refus automatique. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 - `DEC-028` : après acceptation du bailleur, l'étudiant confirme explicitement sa volonté de poursuivre ; ZEYNA vérifie les éléments nécessaires, la disponibilité et les conditions finales ; après accord des deux parties, le dossier est transféré au processus contractuel. Le contrat est signé par l'étudiant et le bailleur ; l'acceptation ne vaut pas réservation automatique. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
 - `DEC-029` : une réservation temporaire exige l'accord explicite de l'étudiant et du bailleur ; elle dure trois jours ouvrables et peut être prolongée une seule fois de deux jours ouvrables avec l'accord des deux parties avant l'échéance. Les nouvelles candidatures sont suspendues, les dossiers existants sont mis en attente, aucun frais de réservation n'est exigé et la remise en disponibilité suppose la confirmation du bailleur. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+- `DEC-030` : le processus contractuel suit sept étapes, de l'ouverture du dossier à la remise et l'archivage du contrat signé par l'étudiant et le bailleur. ZEYNA coordonne les échanges sans être automatiquement signataire ; le modèle, les pièces, les délais et la méthode de signature restent à valider juridiquement. Voir [`SPEC-CON-001`](docs/02-specifications/processus-contractuel-location.md) et [`decision-log.md`](docs/01-cadrage/decision-log.md).
 
 ## Documentation
 
@@ -48,7 +49,8 @@ Les versions précises seront verrouillées dans des Architecture Decision Recor
 - [`Journal des décisions`](docs/01-cadrage/decision-log.md) — décisions métier et architecturales traçables.
 - [`Points à arbitrer`](docs/02-specifications/points-a-arbitrer.md) — sujets restant à clarifier avant la modélisation et les contrats.
 - [`Processus de demande de visite`](docs/02-specifications/processus-demande-visite.md) — cycle de vie d'une demande de visite et médiation entre étudiant, ZEYNA et bailleur.
-- [`Processus de demande de location`](docs/02-specifications/processus-demande-location.md) — structure initiale du traitement d'une demande de location, avec responsabilités et points à arbitrer.
+- [`Processus de demande de location`](docs/02-specifications/processus-demande-location.md) — traitement de la candidature jusqu'au transfert du dossier préparé vers le processus contractuel.
+- [`Processus de préparation et de signature du contrat`](docs/02-specifications/processus-contractuel-location.md) — SPEC-CON-001, de l'ouverture du dossier contractuel à la remise et l'archivage du contrat signé.
 - [`Processus de publication d'une annonce`](docs/02-specifications/processus-publication-annonce.md) — dépôt du logement par le bailleur, contrôles ZEYNA, correction, refus et publication.
 - [`Méthode de travail`](docs/CONTRIBUTING.md) — conventions de documentation, commits et validation.
 
