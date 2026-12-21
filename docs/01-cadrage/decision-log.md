@@ -118,7 +118,7 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Une saisie correcte avant invalidation permet de valider l'adresse e-mail et de poursuivre le rattachement.
   - Après cinq saisies incorrectes, le demandeur doit obtenir un nouveau code ; l'ancien code ne peut plus être utilisé, même s'il n'a pas encore atteint sa limite de cinq minutes.
   - L'invalidation du code ne supprime pas la demande de visite et ne bloque pas à elle seule le compte étudiant. Les règles de renvoi et de limitation des nouvelles émissions restent à spécifier.
-- **Évolution :** les règles de renvoi et les mesures de protection contre les demandes automatisées sont fixées par `DEC-008`. Les critères exacts de détection des comportements suspects, la durée de conservation des traces, le traitement des adresses inaccessibles ou modifiées et les demandes multiples restent à préciser.
+- **Évolution :** les règles de renvoi et de protection contre les demandes automatisées sont fixées par `DEC-008` et `DEC-009`. La durée de conservation des traces, le traitement des adresses inaccessibles ou modifiées et des demandes multiples restent à préciser.
 
 
 ## DEC-008 — Renvoi des codes et protection contre les demandes automatisées
@@ -143,4 +143,25 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les compteurs et les invalidations doivent être appliqués de façon atomique afin d'éviter les dépassements lors de demandes concurrentes.
   - Les réponses publiques doivent rester neutres et ne pas permettre l'énumération des comptes.
   - Les contrôles basés sur l'adresse IP doivent tenir compte des réseaux partagés et privilégier les mesures graduées.
-- **Points non tranchés :** Les critères précis déclenchant le CAPTCHA ou une limitation temporaire, la durée de conservation des journaux de sécurité, ainsi que les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
+- **Évolution :** le seuil initial de déclenchement du CAPTCHA et la suspension de session après échec sont définis par `DEC-009`. Les critères de renforcement supplémentaire en cas de récidive, la durée de conservation des journaux, ainsi que les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
+
+
+## DEC-009 — Déclenchement du CAPTCHA et suspension temporaire après échec
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** `DEC-008` fixe les limites d'émission des codes par adresse e-mail et prévoit un CAPTCHA conditionnel. Le seuil initial et le traitement d'un CAPTCHA échoué doivent être explicités, en tenant compte des réseaux partagés.
+- **Décision :**
+  - Lorsqu'une même adresse IP soumet **plus de cinq demandes de code en dix minutes** à destination de plusieurs adresses e-mail différentes, un CAPTCHA est déclenché pour les demandes suivantes concernées.
+  - Le seuil est évalué sur une fenêtre glissante de dix minutes. « Plus de cinq » signifie que le déclenchement intervient à partir de la sixième demande répondant à ce critère.
+  - Si le CAPTCHA échoue, les demandes de code sont suspendues pendant **quinze minutes pour la session concernée**.
+  - La suspension de quinze minutes s'applique à la session concernée, et non automatiquement à toutes les personnes partageant la même adresse IP.
+  - En cas de répétition de comportements suspects, la plateforme renforce progressivement les contrôles. Les mesures supplémentaires doivent rester graduées et proportionnées au risque.
+  - Une adresse IP partagée, notamment celle d'un réseau universitaire, ne doit pas faire l'objet d'un blocage permanent et systématique sur le seul fondement de son partage.
+- **Conséquences :**
+  - Le comptage des demandes par IP et par fenêtre glissante doit être réalisé côté serveur.
+  - Le contrôle doit prendre en compte la diversité des adresses e-mail ciblées afin de ne pas assimiler un usage normal multi-utilisateur à une automatisation certaine.
+  - L'état de suspension de quinze minutes est associé à la session qui a échoué au CAPTCHA ; une autre session utilisant la même IP n'est pas automatiquement suspendue par cette seule règle.
+  - Les événements de déclenchement, de réussite ou d'échec du CAPTCHA et de suspension doivent être journalisés sans conserver les codes de vérification en clair.
+- **Points non tranchés :** Les contrôles gradués précis en cas de récidive, les règles de détection de la diversité des adresses, la durée de conservation des journaux et les modalités de renouvellement d'une session restent à spécifier.
