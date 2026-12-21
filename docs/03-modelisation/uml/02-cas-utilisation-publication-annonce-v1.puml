@@ -79,7 +79,6 @@ OPS10 ..> OPS07 : <<include>>
 OPS10 ..> SYS05 : <<include>>
 OPS11 ..> OPS07 : <<include>>
 OPS11 ..> SYS05 : <<include>>
-OPS12 ..> OPS07 : <<include>>
 OPS12 ..> SYS05 : <<include>>
 OPS09 ..> NOT01 : <<include>>
 OPS10 ..> NOT01 : <<include>>
