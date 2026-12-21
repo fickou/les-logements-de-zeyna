@@ -433,3 +433,5 @@ L'analyse fonctionnelle pourra être considérée comme validée lorsque :
 ## 14. Prochaine étape
 
 Après validation de cette analyse, produire le cahier des charges fonctionnel détaillé et le registre des décisions métier. Ensuite seulement, établir les diagrammes de cas d'utilisation, les diagrammes d'état et les séquences métier, puis engager le MCD/MLD/MPD.
+
+
