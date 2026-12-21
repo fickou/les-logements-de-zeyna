@@ -227,6 +227,7 @@ La V1.0 peut être livrée lorsque :
 ## 10. Documents de référence
 
 - [Matrice des cas d'utilisation V1.0](./matrice-cas-utilisation-v1.md) — CU-MVP-001, acteurs, cas inclus, relations, scénarios prioritaires et points à arbitrer.
+- [Diagrammes UML V1.0](../03-modelisation/uml/README.md) — vue globale et diagrammes ciblés de publication et de visite.
 - [Analyse fonctionnelle](./analyse-fonctionnelle.md)
 - [Journal des décisions](./decision-log.md) — DEC-049
 - [Processus de publication d'une annonce](../02-specifications/processus-publication-annonce.md)
