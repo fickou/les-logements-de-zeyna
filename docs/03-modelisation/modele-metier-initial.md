@@ -92,6 +92,7 @@ La démarche est la suivante :
 | VersionProjetContrat | Version de travail préparée et corrigée avant signature. | Les versions antérieures ne doivent pas être écrasées. |
 | ContratBail | Document contractuel conclu et signé. | À distinguer du projet et du modèle. |
 | Signature | Signature d'une partie et preuve associée. | La méthode et la valeur probante restent à valider juridiquement. |
+| DossierDocumentaire | Regroupe les justificatifs demandés ou reçus dans le cadre d'une démarche précise. | Le contexte peut être l'activation bailleur, une annonce ou le dossier contractuel ; la réutilisation entre finalités n'est pas automatique. |
 | Justificatif | Document fourni pour établir une identité, un statut, une ressource ou un droit. | Collecte progressive et limitée à une finalité. |
 | VerificationJustificatif | Contrôle d'un justificatif, son résultat, sa date et son auteur. | Un document peut faire l'objet de plusieurs contrôles. |
 | HistoriqueDocument | Remplacement, changement de version et historique d'une pièce. | Peut être implémenté comme versionnement du justificatif. |
@@ -156,7 +157,7 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | Version projet — version du modèle | Une version de projet utilise exactement 1 version du modèle ; une version de modèle peut générer 0..N projets. | Référence précise obligatoire pour l'audit. |
 | Dossier contractuel — contrat signé | Un dossier produit 0..1 contrat signé ; un contrat appartient à 1 dossier. | Les avenants, renouvellements et contrats successifs restent à définir. |
 | Contrat signé — signatures | Un contrat possède au moins les signatures des deux parties ; chaque signature se rapporte à 1 contrat et à 1 signataire. | Les représentants et co-bailleurs peuvent modifier le nombre de signataires. |
-| Dossier documentaire — justificatifs | Un dossier reçoit 0..N justificatifs ; un justificatif appartient à 1 contexte de collecte. | Le contexte peut être activation bailleur, annonce ou contrat ; ne pas réutiliser librement un fichier entre finalités. |
+| DossierDocumentaire — justificatifs | Un dossier documentaire reçoit 0..N justificatifs ; chaque justificatif appartient à 1 contexte de collecte. | Le contexte peut être activation bailleur, annonce ou contrat ; ne pas réutiliser librement un fichier entre finalités. |
 | Justificatif — vérifications | Un justificatif possède 0..N vérifications ; chaque vérification concerne 1 version de justificatif. | Les contrôles successifs et remplacements sont traçables. |
 | Demande de location — location | Une demande aboutit à 0..1 location ; une location provient de 1 demande initiale. | À confirmer pour les renouvellements et changements de titulaire. |
 | Location — contrats | Une location peut référencer 1..N contrats ou avenants ; chaque contrat se rapporte à 1 location. | Proposition à préciser selon la gestion des renouvellements et avenants. |
