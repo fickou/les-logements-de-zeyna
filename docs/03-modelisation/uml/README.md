@@ -6,7 +6,7 @@
 **Périmètre :** PER-MVP-001  
 **Matrice de référence :** CU-MVP-001
 
-Les diagrammes de ce dossier représentent les cas d'utilisation du MVP. Ils sont écrits en PlantUML afin de conserver des sources textuelles modifiables, versionnables et exportables en SVG ou PNG.
+Les diagrammes de ce dossier représentent les cas d'utilisation et les cycles d'état des principaux objets métier du MVP. Ils sont écrits en PlantUML afin de conserver des sources textuelles modifiables, versionnables et exportables en SVG ou PNG.
 
 ## 1. Diagrammes disponibles
 
@@ -15,6 +15,9 @@ Les diagrammes de ce dossier représentent les cas d'utilisation du MVP. Ils son
 | [01-cas-utilisation-global-v1.puml](./01-cas-utilisation-global-v1.puml) | Vue globale des acteurs et des services majeurs de la V1.0 |
 | [02-cas-utilisation-publication-annonce-v1.puml](./02-cas-utilisation-publication-annonce-v1.puml) | Dépôt, vérification, correction, refus, publication et retrait d'une annonce |
 | [03-cas-utilisation-visite-v1.puml](./03-cas-utilisation-visite-v1.puml) | Demande sans compte, rattachement étudiant, médiation ZEYNA et confirmation de visite |
+| [04-etats-annonce-v1.puml](./04-etats-annonce-v1.puml) | Cycle de vie de l'annonce initiale et cycle distinct des versions candidates après publication |
+| [05-etats-compte-bailleur-v1.puml](./05-etats-compte-bailleur-v1.puml) | Demande de devenir bailleur, examen par ZEYNA et activation de l'accès |
+| [06-etats-demande-visite-v1.puml](./06-etats-demande-visite-v1.puml) | Réception, contrôle, médiation des créneaux et confirmation du rendez-vous dans le périmètre V1.0 |
 
 ## 2. Règles de lecture
 
@@ -24,6 +27,8 @@ Les diagrammes de ce dossier représentent les cas d'utilisation du MVP. Ils son
 - `<<extend>>` indique un comportement conditionnel qui complète le cas principal.
 - Les identifiants `UC-...` renvoient aux cas de la matrice CU-MVP-001.
 - Les cas d'utilisation sont des objectifs métier ; ils ne définissent ni endpoints HTTP, ni tables, ni composants d'interface.
+- Dans un diagramme d'état, un état représente une situation persistante d'un objet métier et une transition décrit l'événement ou la décision qui permet d'en sortir.
+- Les mentions « proposition à arbitrer » identifient des statuts ou transitions non validés. Elles ne doivent pas être considérées comme des règles métier approuvées.
 
 ## 3. Règles de périmètre et de responsabilité
 
@@ -44,13 +49,16 @@ Exemple avec l'outil PlantUML installé localement :
 plantuml -tsvg docs/03-modelisation/uml/*.puml
 ```
 
-Aucun export graphique n'est considéré comme validé tant que le rendu des trois sources n'a pas été vérifié visuellement.
+Aucun export graphique n'est considéré comme validé tant que le rendu des six sources n'a pas été vérifié visuellement.
 
 ## 5. Vérifications de cohérence à effectuer
 
 - Chaque identifiant de cas représenté existe dans CU-MVP-001.
 - Les acteurs correspondent aux profils du MVP ; les permissions précises restent définies par les spécifications d'accès.
 - Les relations `include` et `extend` expriment une dépendance fonctionnelle réelle et non un simple ordre chronologique.
-- Le parcours de visite respecte DEC-002.
+- Le parcours de visite respecte DEC-002 et s'arrête à la confirmation du rendez-vous dans le MVP (DEC-049).
 - La publication respecte DEC-011 à DEC-017 et DEC-036.
+- Le cycle des annonces distingue le refus initial (DEC-015) des décisions portant sur une version candidate d'une annonce publiée (DEC-016).
+- Les états du compte bailleur non encore décidés restent explicitement marqués comme propositions.
+- Les statuts de visite restent des codes proposés tant qu'ils ne sont pas confirmés ; les points VIS-OPEN-03, VIS-OPEN-04 et VIS-OPEN-06 restent à arbitrer.
 - Les fonctionnalités financières de collecte et de reversement restent exclues conformément à DEC-003 et DEC-049.
