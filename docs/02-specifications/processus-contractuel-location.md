@@ -1,10 +1,10 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 1.1  
-**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032, principes de vérification par DEC-033, formats et conservation provisoire par DEC-034, colocation et regroupement des demandes individuelles par DEC-039 et DEC-040, poursuite après modification du groupe par DEC-041 et délai initial de 48 heures, relance puis seconde période de 48 heures et blocage du transfert par DEC-042 et DEC-043 ; responsabilité de l'arbitrage ZEYNA après consultation par DEC-044 ; critères, suites et habilitation interne de cet arbitrage restent à définir, pièces détaillées, non-réponses, engagements financiers, délais opérationnels, formalités CDP et modalités de signature à préciser avant mise en production.  
+**Version :** 1.2  
+**Statut :** Brouillon de spécification — organisation générale validée par DEC-030, trame et gouvernance du modèle par DEC-031, catégories de pièces par DEC-032, principes de vérification par DEC-033, formats et conservation provisoire par DEC-034, colocation et regroupement des demandes individuelles par DEC-039 et DEC-040, poursuite après modification du groupe par DEC-041 et délai initial de 48 heures, relance puis seconde période de 48 heures et blocage du transfert par DEC-042 et DEC-043 ; responsabilité de l'arbitrage ZEYNA après consultation par DEC-044 et trois issues possibles définies par DEC-045 ; critères détaillés et habilitation interne de cet arbitrage restent à définir, pièces détaillées, non-réponses, engagements financiers, délais opérationnels, formalités CDP et modalités de signature à préciser avant mise en production.  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043 et DEC-044
+**Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044 et DEC-045
 
 > Cette spécification décrit le parcours contractuel qui suit le transfert d'une demande de location préparée. Elle distingue l'ouverture du dossier, les vérifications finales, la confirmation des conditions, la préparation du projet, sa validation, la signature et l'archivage. Elle ne constitue pas un modèle de contrat ni un avis juridique.
 
@@ -199,7 +199,7 @@ Ces durées sont des propositions de conception, et non une règle générale d�
 - **Location individuelle :** le dossier est relié à la demande individuelle d'origine, à l'étudiant, au logement, au bailleur et aux conditions finales confirmées.
 - **Colocation :** le dossier est relié au GroupeCandidatureColocation, à la composition finale active et confirmée, aux demandes individuelles des étudiants retenus comme locataires signataires, au logement, au bailleur et aux conditions finales confirmées. Les demandes des membres refusés ou retirés ne sont pas effacées : elles restent liées à l'historique du groupe mais ne sont pas incluses parmi les locataires signataires.
 
-Pour une colocation dont la composition a changé, ZEYNA vérifie avant l'ouverture du dossier que chaque étudiant restant et le bailleur ont explicitement confirmé la composition. Le délai individuel initial est de 48 heures à compter de la notification. Après cette échéance sans réponse, ZEYNA relance le destinataire, qui dispose d'une seconde période de 48 heures à compter de l'envoi de la relance. Si cette seconde période expire sans réponse, ZEYNA arbitre la suite opérationnelle après consultation du bailleur et des étudiants concernés. L'arbitrage est motivé, daté et tracé ; il ne vaut pas consentement et ne permet pas le transfert sans les confirmations explicites requises de la composition finale (DEC-042 à DEC-044).
+Pour une colocation dont la composition a changé, ZEYNA vérifie avant l'ouverture du dossier que chaque étudiant restant et le bailleur ont explicitement confirmé la composition. Le délai individuel initial est de 48 heures à compter de la notification. Après cette échéance sans réponse, ZEYNA relance le destinataire, qui dispose d'une seconde période de 48 heures à compter de l'envoi de la relance. Si cette seconde période expire sans réponse, ZEYNA arbitre la suite opérationnelle après consultation du bailleur et des étudiants concernés. Selon DEC-045, l'issue peut être un maintien temporaire en attente avec date de réexamen, une proposition de nouvelle composition soumise aux confirmations explicites du bailleur et des étudiants qui y figurent, ou la clôture du projet collectif sans clôture/refus automatique des demandes individuelles. Une proposition ne retire automatiquement aucun participant. L'arbitrage est motivé, daté et tracé ; le silence ne vaut ni accord ni refus et le transfert reste impossible sans les confirmations explicites requises de la composition finale (DEC-042 à DEC-045).
 
 Le regroupement des demandes est déjà effectué par ZEYNA dans le processus SPEC-LOC-001 conformément à DEC-040 ; le dossier contractuel conserve les liens sans fusionner ni écraser les demandes individuelles.
 
@@ -291,7 +291,7 @@ Les sujets suivants restent ouverts dans `OPEN-030` et les arbitrages transversa
 - délais de production, d'examen, de correction et de signature, ainsi que les règles de second contrôle ;
 - méthode de signature retenue et validation juridique/technique de la preuve ;
 - articulation opérationnelle entre signature, paiements, remise des clés, état des lieux et prise d'effet du bail ;
-- critères et suites possibles de l'arbitrage ZEYNA, niveau d'habilitation interne, délai et modalités de consultation et de décision après expiration de la seconde période (OPEN-032) ;
+- critères détaillés de choix entre les trois issues de l'arbitrage ZEYNA, niveau d'habilitation interne, délai et modalités de consultation/décision, notification et voies de contestation ou de réexamen après expiration de la seconde période (OPEN-032) ;
 - conditions d'ajout ou de retrait d'un colocataire avant la signature (OPEN-032) ;
 - conséquences d'un départ ou remplacement pendant le bail et éventuels avenants (OPEN-032) ;
 - répartition du loyer, des charges et de la caution ainsi que les responsabilités de chaque colocataire, après validation juridique (OPEN-032).
@@ -312,7 +312,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 7. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043 et DEC-044.
+- [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044 et DEC-045.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014, OPEN-030 et OPEN-032.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).
