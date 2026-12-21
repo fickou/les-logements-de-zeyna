@@ -1,0 +1,39 @@
+# Les Logements de ZEYNA
+
+Plateforme de mise en relation et de suivi opérationnel autour de la recherche et de la gestion de logements à Saint-Louis et dans les environs de l'Université Gaston Berger (UGB).
+
+## État du projet
+
+Le projet est en phase de cadrage et de conception. Aucun code applicatif n'est initialisé. Les besoins, règles métier, modèles de données, architecture et contrats API seront documentés et validés avant l'implémentation.
+
+## Stack cible
+
+- **Frontend :** React / Next.js / TypeScript
+- **Backend :** Node.js / NestJS / TypeScript
+- **Base de données :** PostgreSQL
+- **ORM :** Prisma
+- **Conteneurisation :** Docker / Docker Compose
+- **Contrats API :** OpenAPI 3.1
+
+Les versions précises seront verrouillées dans des Architecture Decision Records (ADR) et dans les fichiers de configuration au moment de l'initialisation technique, après vérification de compatibilité.
+
+## Décisions déjà validées
+
+- `DEC-001` : un même compte ne peut pas cumuler les profils opérationnels **étudiant** et **bailleur**.
+- `DEC-002` : tous les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA.
+- `DEC-003` : les loyers passent par ZEYNA lorsqu'une marge est appliquée ; sans marge, ils sont payés directement au bailleur ; les cautions passent toujours par ZEYNA. Voir [`decision-log.md`](docs/01-cadrage/decision-log.md).
+
+## Documentation
+
+- [`Analyse fonctionnelle`](docs/01-cadrage/analyse-fonctionnelle.md) — inventaire initial des domaines, acteurs, fonctionnalités, parcours, règles et points ouverts issus de Figma.
+- [`Journal des décisions`](docs/01-cadrage/decision-log.md) — décisions métier et architecturales traçables.
+- [`Points à arbitrer`](docs/02-specifications/points-a-arbitrer.md) — sujets restant à clarifier avant la modélisation et les contrats.
+- [`Méthode de travail`](docs/CONTRIBUTING.md) — conventions de documentation, commits et validation.
+
+## Référence de conception
+
+La maquette et son Design System sont conservés dans Figma : [Les Logements de ZEYNA](https://www.figma.com/design/p8gbKpfVoZxjDKXdGIAG3H/Les-Logements-de-Zeyna).
+
+## Méthode
+
+Conception d'abord, analyse métier, modélisation UML et des données, architecture documentée, contrats OpenAPI, puis implémentation par modules avec tests et revues. Aucun saut d'étape n'est prévu pour les livrables structurants.
