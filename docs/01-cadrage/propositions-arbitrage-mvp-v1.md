@@ -41,7 +41,7 @@ Cette distinction évite de confondre le refus d'une candidature avec la suspens
 **À arbitrer :**
 - Le statut « En attente d'information » doit-il être un véritable état ou un indicateur de dossier incomplet pendant l'examen ?
 - **Décidé — DEC-051 :** le candidat peut déposer une nouvelle demande après un refus lorsqu'il apporte des informations complémentaires ou que sa situation a évolué. La nouvelle demande reçoit un nouvel identifiant ; la demande initiale et son refus restent conservés. La nouvelle instruction ne constitue ni un réexamen de l'ancienne décision ni une acceptation automatique.
-- Une procédure de réexamen distincte de la nouvelle demande est-elle nécessaire ? Elle n'est pas décidée ; aucun délai ni droit de recours ne doit être inventé dans l'interface.
+- **Décidé — DEC-052 :** le candidat peut demander une seule fois le réexamen motivé de la décision de refus concernée. Il s'agit d'une démarche distincte d'une nouvelle demande (DEC-051) ; un autre membre ZEYNA habilité examine le dossier lorsque cela est possible. Le délai, le canal, le contenu minimal, les issues, les notifications et le cas où aucun autre membre habilité n'est disponible restent à préciser.
 
 **Règles recommandées pour un refus :**
 - décision prise par un membre ZEYNA habilité ;
@@ -69,16 +69,16 @@ Cette distinction évite de confondre le refus d'une candidature avec la suspens
 - motifs normalisés, rôle habilité et procédure de décision ;
 - notification du bailleur et informations communicables ;
 - conditions et habilitations de réactivation ;
-- éventuel réexamen de la décision initiale et modalités pratiques des demandes successives.
+- modalités pratiques des demandes successives ; délai, canal, contenu, issues, notifications et solution en l'absence d'un autre membre habilité pour le réexamen décidé par DEC-052.
 
 ### 2.4 Validations nécessaires pour OPEN-004
 
 1. Confirmer la séparation entre demande de validation et compte bailleur.
 2. **Décidé — DEC-051 :** une nouvelle demande est permise après refus si la situation a évolué ou si des informations complémentaires sont apportées ; elle reçoit un nouvel identifiant et l'ancien dossier est conservé.
-3. Déterminer si un réexamen distinct de la décision initiale est nécessaire et, le cas échéant, ses conditions.
+3. **Décidé — DEC-052 :** une demande unique de réexamen motivé peut être déposée contre une décision de refus ; elle est examinée par un autre membre ZEYNA habilité lorsque cela est possible. Définir les modalités de dépôt, les issues et le traitement de l'indisponibilité d'un autre examinateur.
 4. **Décidé — DEC-050 :** la suspension bloque l'accès et les nouvelles opérations du compte.
 5. **Décidé — DEC-050 :** les annonces sont examinées individuellement ; aucun retrait automatique global n'est appliqué, et les critères de retrait immédiat de DEC-016 restent obligatoires.
-6. Déterminer les rôles habilités, les motifs normalisés, les notifications, les conditions de réactivation et les éventuelles modalités de réexamen de la décision initiale.
+6. Déterminer les motifs normalisés, les habilitations et notifications de suspension, les conditions de réactivation, ainsi que les modalités encore ouvertes du réexamen prévu par DEC-052.
 
 ## 3. Refus d'une demande de visite — VIS-OPEN-03
 
