@@ -1,9 +1,9 @@
 # Les Logements de ZEYNA — Analyse fonctionnelle initiale
 
-**Version :** 0.6 — analyse initiale mise à jour après décisions DEC-001 à DEC-004
-**Date :** 20 décembre 2026
+**Version :** 0.7 — analyse initiale mise à jour après DEC-018
+**Date :** 21 décembre 2026
 **Source principale :** fichier Figma « Les Logements de Zeyna », pages Documentation & Références, Desktop, Tablette, Mobile et Design System.
-**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions et la demande de visite sans compte préalable sont prises.
+**Statut :** analyse initiale à relire et valider avant modélisation définitive. Les décisions sur la non-cumulabilité des profils étudiant et bailleur, l’intermédiation relationnelle obligatoire par ZEYNA, le circuit de paiement des loyers/cautions, la demande de visite sans compte préalable et la séparation entre demande de visite et demande de location sont prises.
 
 ---
 
@@ -355,7 +355,7 @@ Certaines de ces fonctions sont indispensables au fonctionnement sécurisé et �
 
 ### 9.3 Décisions métier ouvertes
 
-1. La plateforme collecte-t-elle une demande de visite seulement, ou aussi une demande de location distincte ?
+1. Le principe de demande de location distincte, créée explicitement après une visite positive, est décidé par `DEC-018`. Le processus détaillé de demande de location reste à spécifier.
 2. Quel est le parcours exact de connexion pour étudiant, bailleur et administrateur ?
 3. Quels sont les motifs définitifs et les conséquences d'un refus ou d'une demande de correction d'annonce ?
 4. Que voit et que peut faire un bailleur après suspension ou refus ?
@@ -405,12 +405,12 @@ Les concepts suivants semblent nécessaires au regard des écrans, mais la liste
 - identité et accès : `User`, `Role`, `UserRole` (à confirmer), `StudentProfile`, `LandlordProfile`, `LandlordApplication` ;
 - catalogue : `Property`, `PropertyImage`, `PropertyFeature` ou caractéristiques équivalentes, `District`/`Neighborhood` ;
 - visites et médiation : `VisitRequest`, `VisitSlot`, `VisitResponse`, `VisitStatusHistory`, ainsi que des concepts de fil de communication, message et événement de relais à préciser ;
-- gestion locative : `Rental`, `LeaseContract`, `RentSchedule` ;
+- demandes et gestion locative : `RentalRequest` (concept de demande de location distinct de `VisitRequest`), `Rental`, `LeaseContract`, `RentSchedule` ;
 - finance : `Payment`, `PaymentReceipt`, `LandlordRemittance`, `Deposit`, `DepositMovement` ;
 - support : `Claim`, `Notification`, `NotificationTemplate`, `NotificationLog` ;
 - gouvernance : `AuditLog`.
 
-Ces noms sont des concepts de travail. Il faudra notamment déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
+Ces noms sont des concepts de travail et ne constituent pas le MCD définitif. Conformément à DEC-018, `RentalRequest` devra être distinct de `VisitRequest`, avec son propre identifiant et son propre cycle de vie ; le lien avec le logement et la demande de visite d'origine devra être défini. Il faudra également déterminer si un reçu est un justificatif attaché à un paiement ou une entité autonome, si une caution est un dépôt financier avec mouvements séparés, et si les statuts sont modélisés par enums ou par tables de référence.
 
 ## 12. Décisions validées depuis l’analyse
 | Référence | Décision | Conséquence | Statut |
@@ -425,6 +425,7 @@ Ces noms sont des concepts de travail. Il faudra notamment déterminer si un re�
 | `DEC-008` | Le renvoi est limité à un code toutes les 60 secondes, trois codes par 15 minutes (blocage 30 minutes) et dix codes par 24 heures glissantes par adresse. Des protections anti-automatisation et de confidentialité sont obligatoires. | Tout nouveau code invalide l'ancien ; CAPTCHA conditionnel, limitations temporaires graduées, messages non révélateurs et absence de codes en clair dans les journaux. | Validée |
 | `DEC-009` | Un CAPTCHA est déclenché à partir de la sixième demande de code en dix minutes depuis une même IP vers plusieurs adresses e-mail ; après échec, les demandes sont suspendues quinze minutes pour la session concernée. | Le seuil est évalué sur une fenêtre glissante ; une IP partagée n'entraîne pas de blocage permanent et systématique. Les contrôles sont renforcés progressivement en cas de récidive. | Validée |
 | `DEC-010` | Deuxième échec CAPTCHA dans les 24 heures : suspension de la session pendant une heure. Comportement suspect persistant : CAPTCHA systématique sur les demandes suivantes de la session pendant 24 heures. | Journaux de sécurité conservés 90 jours, avec date/heure, type de tentative, résultat CAPTCHA et identifiants pseudonymisés ; accès réservé aux membres autorisés, sans codes en clair, purge automatique sous réserve des obligations légales. | Validée |
+| `DEC-018` | La demande de visite et la demande de location sont deux processus distincts ; la demande de location est créée explicitement par l'étudiant et n'est jamais générée automatiquement par une visite positive. | Le futur modèle distinguera les deux demandes, leurs identifiants et leurs cycles de vie, tout en permettant un lien explicite avec le logement et la visite d'origine. | Validée |
 
 La distinction entre profil métier, rôle d'autorisation et statut du compte sera approfondie dans le modèle d'identité et la matrice RBAC. Le processus et les canaux de médiation seront détaillés dans les spécifications métier.
 
