@@ -396,3 +396,24 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les principes de contrôle du droit à proposer le logement, des délais de modération, des photos, des loyers et des cautions, tels que définis par DEC-011 à DEC-014.
 - **Réserves :** cette validation porte sur les règles métier et leur cohérence d'ensemble. Elle ne clôt pas les précisions recensées dans OPEN-016 à OPEN-021, qui doivent être arbitrées ou explicitement reportées selon leur criticité avant la mise en production. Elle ne vaut pas validation du MCD, des contrats OpenAPI, de l'architecture technique détaillée, des habilitations finales ni des modalités juridiques et opérationnelles des flux financiers.
 - **Conséquences :** la spécification `SPEC-ANN-001` devient la référence fonctionnelle pour la modélisation et la conception technique. Les règles validées doivent être reprises sans contradiction dans le MCD, les contrats d'API, les parcours d'interface et les tests d'acceptation ; les points encore ouverts restent tracés dans le registre des arbitrages.
+
+
+## DEC-018 — Séparation entre demande de visite et demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le périmètre des démarches permettant à un étudiant de passer d'une visite à une éventuelle location devait être clarifié (`OPEN-001` et `VIS-OPEN-08`). Il fallait éviter de confondre une demande de visite, l'expression d'un intérêt et une démarche explicite de location.
+- **Décision :**
+  - La demande de visite et la demande de location sont deux processus métier distincts.
+  - Une visite effectuée ou un retour positif de l'étudiant ne crée jamais automatiquement une demande de location.
+  - Après la visite, l'étudiant qui souhaite poursuivre doit engager explicitement une demande de location selon le parcours qui sera spécifié séparément.
+  - La demande de location possède sa propre référence, son propre cycle de vie et ses propres décisions. Elle est liée au logement concerné et peut référencer la demande de visite à l'origine de la démarche.
+  - Le retour post-visite reste une information propre au processus de visite ; il ne vaut ni demande de location ni acceptation du bailleur.
+  - Les échanges liés à la demande de location restent soumis à la médiation obligatoire de ZEYNA prévue par `DEC-002`.
+- **Conséquences :**
+  - Le processus de visite se termine indépendamment de l'ouverture et du traitement d'une demande de location.
+  - Le modèle de données devra distinguer les objets « demande de visite » et « demande de location », avec des identifiants et des statuts propres. Le lien éventuel entre les deux devra être explicite et traçable.
+  - Le parcours étudiant devra proposer une action explicite pour initier une demande de location après une visite, sans conversion automatique du dossier de visite.
+  - Le processus de demande de location devra être spécifié avant la validation définitive du MCD et des contrats OpenAPI.
+- **Points restant à préciser :** Les critères d'éligibilité au dépôt d'une demande de location, les informations et justificatifs demandés, les étapes de traitement par ZEYNA et le bailleur, les motifs de décision, les délais, les règles de priorité ou de doublon et le passage éventuel au contrat de location restent à définir dans une spécification dédiée.
