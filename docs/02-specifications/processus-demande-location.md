@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 0.4  
-**Statut :** Brouillon de spécification — structure générale, responsabilités et structure du formulaire validées ; règles détaillées à arbitrer  
+**Version :** 0.5  
+**Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire et principes de collecte des justificatifs validés ; règles détaillées à arbitrer  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021 et DEC-022
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022 et DEC-023
 
-> Cette version formalise la structure générale du processus ainsi que la structure du formulaire de dépôt. Elle ne constitue pas encore une validation complète des règles métier : les justificatifs, les décisions, les délais, les statuts et les modalités contractuelles restent à préciser.
+> Cette version formalise la structure générale du processus, le formulaire de dépôt et les principes de collecte progressive des justificatifs. Elle ne constitue pas encore une validation complète des règles métier : les critères détaillés de validité des pièces, les décisions, les délais, les statuts et les modalités contractuelles restent à préciser.
 
 ---
 
@@ -83,6 +83,23 @@ Aucun document d'identité, carte d'étudiant, justificatif de revenus ou docume
 
 Le mécanisme technique de confirmation du numéro de téléphone, ses contrôles de format et les règles détaillées de conservation des données ne sont pas fixés par cette décision ; ils seront précisés lors de la conception détaillée.
 
+### 2.7 Collecte progressive des justificatifs — DEC-023
+
+Les justificatifs ne sont pas exigés au dépôt initial. Ils sont demandés progressivement, uniquement lorsqu'ils sont nécessaires à l'examen de la candidature ou à la préparation de la location.
+
+**Après le premier examen par ZEYNA**, les pièces éventuellement demandées dépendent de la situation :
+- certificat de scolarité ou carte étudiante, uniquement si le statut étudiant doit être vérifié ou constitue un critère d'accès au logement ;
+- justificatif de ressources ou de prise en charge, uniquement si une vérification de capacité de paiement est nécessaire ;
+- documents relatifs à un garant uniquement lorsqu'un garant est prévu ou demandé, après information et accord de la personne concernée.
+
+**Avant la préparation du contrat**, une pièce d'identité et les autres pièces strictement nécessaires à l'identification des parties et à la formalisation de la location peuvent être demandées.
+
+Les documents sont transmis dans un espace sécurisé. Leur accès est réservé aux membres ZEYNA habilités et les opérations d'accès et de traitement sont tracées. Le bailleur ne reçoit, par ZEYNA, que les informations ou pièces nécessaires à l'examen de la candidature ; aucun accès général au dossier documentaire n'est accordé par défaut.
+
+Avant chaque collecte, l'étudiant est informé de la finalité, du caractère obligatoire ou facultatif, des destinataires et de la durée de conservation applicable. Les documents excessifs au regard de la finalité, tels que des relevés bancaires complets ou des documents de membres de la famille sans nécessité établie, ne sont pas demandés.
+
+Les durées précises de conservation, les pièces acceptables et leurs critères de validité, les habilitations détaillées, les modalités de suppression et les exigences de sécurité doivent être documentés avant la mise en production. Aucune conservation indéfinie n'est prévue.
+
 ## 3. Acteurs et responsabilités — structure validée
 
 | Acteur | Responsabilités retenues dans la structure |
@@ -106,7 +123,7 @@ La demande doit être soumise depuis une session authentifiée conformément à 
 
 L'étudiant connecté renseigne le formulaire et transmet les informations demandées. Au moment de la soumission, la plateforme vérifie l'authentification ainsi que le statut publié et disponible du logement. Elle rattache ensuite la demande au compte étudiant connecté, crée une référence unique et confirme la réception. Une demande de visite antérieure n'est pas requise.
 
-L'obligation d'un compte étudiant connecté est décidée par DEC-020. L'absence d'obligation de visite préalable et la condition de disponibilité du logement sont décidées par DEC-021. La structure des informations à recueillir dans le formulaire est définie par DEC-022 ; les justificatifs éventuels restent à arbitrer dans OPEN-024.
+L'obligation d'un compte étudiant connecté est décidée par DEC-020. L'absence d'obligation de visite préalable et la condition de disponibilité du logement sont décidées par DEC-021. La structure du formulaire est définie par DEC-022. Les principes de collecte des justificatifs sont définis par DEC-023 : aucun document n'est exigé au dépôt initial et toute pièce complémentaire est demandée progressivement, selon les besoins du dossier.
 
 ### Étape 3 — Vérification initiale par ZEYNA
 
@@ -173,7 +190,7 @@ Les points suivants restent ouverts dans le registre transversal :
 | Référence | Sujet restant à préciser |
 |---|---|
 | OPEN-023 | La structure du formulaire est définie par DEC-022 ; les précisions techniques restantes sont suivies dans le registre transversal. |
-| OPEN-024 | Quels justificatifs sont nécessaires, à quel moment sont-ils demandés et comment sont-ils vérifiés et conservés ? |
+| OPEN-024 | Le principe de collecte progressive et les catégories conditionnelles de justificatifs sont définis par DEC-023 ; les pièces acceptables, critères de validité, habilitations et durées de conservation restent à préciser. |
 | OPEN-025 | Qui prend la décision finale d'acceptation : le bailleur, ZEYNA ou une combinaison de décision du bailleur et de contrôles ZEYNA ? |
 | OPEN-026 | Une demande peut-elle être déposée pour plusieurs logements ou auprès de plusieurs bailleurs simultanément ? Quelles limites s'appliquent au même logement ? |
 | OPEN-027 | Quels statuts, transitions, motifs de refus, règles de complément, de retrait, de clôture et de réexamen sont autorisés ? |
@@ -197,7 +214,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021 et DEC-022.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022 et DEC-023.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
