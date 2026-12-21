@@ -1,0 +1,171 @@
+# Processus métier — Demande de location
+
+**Référence :** SPEC-LOC-001  
+**Version :** 0.1  
+**Statut :** Brouillon de spécification — structure générale et responsabilités validées ; règles détaillées à arbitrer  
+**Date :** 21 décembre 2026  
+**Décisions applicables :** DEC-002, DEC-018 et DEC-019
+
+> Cette première version formalise la structure générale du processus approuvée par le porteur du projet. Elle ne constitue pas encore une validation complète des règles métier : les conditions de dépôt, les données, les justificatifs, les décisions, les délais et les modalités contractuelles restent à préciser.
+
+---
+
+## 1. Objectif et périmètre
+
+Décrire le processus par lequel un étudiant manifeste explicitement son intention de louer un logement, soumet une demande à ZEYNA, puis suit son traitement jusqu'à une décision et, le cas échéant, à la préparation de la location.
+
+La demande de location est distincte de la demande de visite :
+
+- une demande de visite sert à organiser et suivre une visite du logement ;
+- une demande de location constitue une démarche distincte, initiée explicitement par l'étudiant ;
+- une visite effectuée ou un retour positif après visite ne crée jamais automatiquement une demande de location ;
+- une demande de location possède sa propre référence, son propre cycle de vie et ses propres décisions ;
+- la demande est liée au logement concerné et peut référencer la demande de visite à l'origine de la démarche.
+
+La nécessité d'une visite préalable pour pouvoir déposer une demande de location reste à arbitrer. Le parcours décrit ci-dessous présente le scénario courant dans lequel l'étudiant souhaite poursuivre après une visite, sans préjuger des autres cas éventuels.
+
+Ce document ne définit pas encore le contrat de location, l'encaissement du loyer, la gestion de la caution ou les mouvements financiers. Ces éléments feront l'objet de règles et de processus dédiés, en cohérence avec les décisions déjà prises.
+
+## 2. Principes métier applicables
+
+### 2.1 Démarche explicite et autonome — DEC-018
+
+L'étudiant doit déclencher explicitement la demande de location. Le système ne transforme pas une demande de visite et ne crée pas automatiquement une demande de location à partir d'un avis positif.
+
+La demande de location dispose de son propre identifiant et de son propre suivi. Elle peut conserver une référence vers le logement concerné et, lorsqu'elle existe, vers la demande de visite d'origine.
+
+### 2.2 Médiation obligatoire par ZEYNA — DEC-002
+
+Tous les échanges opérationnels entre l'étudiant et le bailleur passent par ZEYNA, dans les deux sens :
+
+- Étudiant → ZEYNA → Bailleur ;
+- Bailleur → ZEYNA → Étudiant.
+
+La décision de confier au bailleur l'examen de la candidature ne crée donc pas de canal direct entre les parties. Les modalités opérationnelles de cette médiation restent à préciser.
+
+### 2.3 Distinction entre accord et location effective
+
+Une réponse favorable à la demande ne signifie pas à elle seule que le contrat est conclu, signé ou que les paiements ont été réalisés. Les conditions de passage de la demande acceptée à la préparation du contrat et à la location effective devront être décrites dans les spécifications correspondantes.
+
+## 3. Acteurs et responsabilités — structure validée
+
+| Acteur | Responsabilités retenues dans la structure |
+|---|---|
+| Étudiant | Décide de poursuivre, déclenche explicitement la demande, renseigne les informations requises, suit le dossier et fournit les compléments demandés. |
+| Équipe ZEYNA | Reçoit la demande, réalise les vérifications prévues, transmet les éléments au bailleur, relaie les réponses et assure le suivi du dossier. |
+| Bailleur | Examine la demande qui lui est transmise par ZEYNA et communique sa réponse à ZEYNA. |
+| Plateforme | Crée une référence, enregistre les informations, conserve l'historique du traitement et envoie les notifications prévues. |
+
+La répartition précise des pouvoirs de décision entre ZEYNA et le bailleur n'est pas encore arrêtée. La vérification de conformité par ZEYNA et la décision du bailleur devront être articulées sans ambiguïté.
+
+## 4. Grandes étapes du processus — structure validée
+
+### Étape 1 — Manifestation de l'intérêt
+
+Après une visite, l'étudiant peut décider de poursuivre sa démarche. Il choisit explicitement l'action permettant d'initier une demande de location.
+
+Le caractère obligatoire ou non d'une visite préalable reste à arbitrer (OPEN-022).
+
+### Étape 2 — Soumission de la demande
+
+L'étudiant renseigne le formulaire et transmet les informations demandées. La plateforme crée une demande de location dotée d'une référence unique et confirme sa réception.
+
+Le caractère obligatoire d'un compte étudiant, les informations à recueillir et les justificatifs éventuels restent à définir (OPEN-023 et OPEN-024).
+
+### Étape 3 — Vérification initiale par ZEYNA
+
+L'équipe ZEYNA examine la complétude du dossier, la cohérence des informations et les conditions nécessaires à la poursuite du traitement. La disponibilité du logement doit également être prise en compte.
+
+La liste des contrôles, leurs critères et leurs effets sur le dossier restent à définir.
+
+### Étape 4 — Transmission au bailleur
+
+Lorsque les vérifications nécessaires le permettent, ZEYNA transmet au bailleur les éléments utiles à l'examen de la demande. La transmission est enregistrée et demeure médiatisée par ZEYNA.
+
+Les informations communicables, les canaux employés et les traces à conserver restent à spécifier.
+
+### Étape 5 — Examen par le bailleur
+
+Le bailleur examine la demande et transmet sa réponse à ZEYNA. Les issues envisagées à ce stade sont :
+
+- accord ;
+- refus ;
+- demande de complément ou de précision.
+
+La portée de la décision du bailleur, les contrôles ou validations complémentaires de ZEYNA et les motifs communicables restent à arbitrer (OPEN-025).
+
+### Étape 6 — Communication de la décision
+
+ZEYNA communique la réponse à l'étudiant et lui indique la suite à donner. Si le dossier doit être complété, l'étudiant fournit les éléments demandés à ZEYNA, qui les relaie au bailleur lorsque nécessaire.
+
+Les délais, relances, motifs, notifications et transitions détaillées restent à définir (OPEN-026 et OPEN-027).
+
+### Étape 7 — Préparation de la location
+
+En cas d'issue favorable, le dossier peut passer vers une étape distincte de préparation de la location : vérification des conditions finales, préparation du contrat et formalisation de l'accord entre les parties.
+
+L'accord de principe ne doit pas être confondu avec la signature du contrat, l'entrée dans les lieux ou l'exécution des paiements. Les conditions de passage entre ces étapes devront être définies dans la spécification contractuelle et les processus financiers (OPEN-028, OPEN-005, OPEN-006 et OPEN-014).
+
+## 5. Issues à prendre en compte — propositions non encore validées comme statuts
+
+Le traitement doit au minimum pouvoir distinguer les situations métier suivantes :
+
+- demande acceptée ou favorable à la poursuite ;
+- demande refusée ;
+- dossier à compléter ;
+- demande retirée par l'étudiant ;
+- logement devenu indisponible ;
+- demande clôturée après traitement.
+
+Cette liste décrit des issues à étudier. Elle ne fixe pas encore les codes de statut, les transitions autorisées, les motifs, ni le caractère définitif de chaque issue. Ces éléments restent à arbitrer (OPEN-027).
+
+## 6. Limites avec les processus voisins
+
+| Processus voisin | Limite à respecter |
+|---|---|
+| Demande de visite | Objet et identifiant distincts ; aucun passage automatique d'une visite positive à une demande de location (DEC-018). |
+| Publication et disponibilité du logement | La demande de location ne peut pas rendre disponible un logement qui ne l'est plus ; les contrôles de catalogue et de disponibilité doivent être cohérents avec l'annonce publiée. |
+| Contrat de location | L'acceptation de la demande ne vaut pas automatiquement contrat signé. Le parcours contractuel devra être spécifié séparément. |
+| Loyer et marge ZEYNA | Le circuit du loyer dépend de l'application d'une marge, selon DEC-003. Les modalités opérationnelles et juridiques restent à préciser dans OPEN-005 et OPEN-014. |
+| Caution | La caution passe toujours par ZEYNA selon DEC-003 ; sa remise, sa détention, sa restitution et ses éventuelles retenues restent à détailler dans OPEN-006. |
+| Communication | Tous les échanges étudiant–bailleur demeurent médiatisés par ZEYNA conformément à DEC-002. |
+
+## 7. Arbitrages nécessaires avant validation complète
+
+Les points suivants restent ouverts dans le registre transversal :
+
+| Référence | Sujet restant à préciser |
+|---|---|
+| OPEN-022 | Le compte étudiant est-il obligatoire pour soumettre une demande de location ? Une visite préalable est-elle obligatoire ? |
+| OPEN-023 | Quelles informations, coordonnées et préférences l'étudiant doit-il fournir dans le formulaire ? |
+| OPEN-024 | Quels justificatifs sont nécessaires, à quel moment sont-ils demandés et comment sont-ils vérifiés et conservés ? |
+| OPEN-025 | Qui prend la décision finale d'acceptation : le bailleur, ZEYNA ou une combinaison de décision du bailleur et de contrôles ZEYNA ? |
+| OPEN-026 | Une demande peut-elle être déposée pour plusieurs logements ou auprès de plusieurs bailleurs simultanément ? Quelles limites s'appliquent au même logement ? |
+| OPEN-027 | Quels statuts, transitions, motifs de refus, règles de complément, de retrait, de clôture et de réexamen sont autorisés ? |
+| OPEN-028 | Quels délais de traitement, relances, notifications et règles de passage à la préparation et à la signature du contrat faut-il appliquer ? |
+
+Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données.
+
+## 8. Critères de validation complète
+
+La spécification pourra être proposée à validation complète lorsque :
+
+- les conditions d'éligibilité et de dépôt seront définies ;
+- le formulaire et les justificatifs attendus seront connus ;
+- les responsabilités de ZEYNA et du bailleur dans l'examen et la décision seront explicites ;
+- les issues, statuts et transitions seront normalisés ;
+- les délais, notifications, compléments et possibilités de retrait seront décidés ;
+- le passage de la demande acceptée au contrat sera décrit sans ambiguïté ;
+- les liens avec le processus de visite et les processus financiers seront cohérents ;
+- les points ouverts seront arbitrés ou explicitement reportés.
+
+## 9. Documents liés
+
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018 et DEC-019.
+- [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-022 à OPEN-028 et points financiers transversaux.
+- [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
+- [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
+
+## 10. Suite proposée
+
+Après stabilisation des règles de demande de location, décrire le processus de préparation et de conclusion du contrat, puis les processus financiers associés. Le MCD ne devra être validé qu'après stabilisation des processus qui déterminent les entités, leurs relations, leurs identifiants et leurs cycles de vie.
