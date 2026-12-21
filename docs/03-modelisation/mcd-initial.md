@@ -1,16 +1,16 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 1.0 — complétion du dossier contractuel, des parties et des signatures  
+**Version :** 1.1 — modélisation du cycle documentaire contractuel  
 **Date :** 21 décembre 2026  
-**Statut :** Base conceptuelle relue ; cette version complète la traçabilité du dossier contractuel, des parties, des confirmations de conditions, des versions de projet, des signataires et des signatures, sans ajouter de décision métier.  
+**Statut :** Base conceptuelle relue ; cette version complète le cycle des justificatifs contractuels, des exigences de collecte aux contrôles, historiques, accès et règles de conservation, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
 
 Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.8.
 
-Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
+Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes, notamment DEC-032 à DEC-034. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
 - le lien entre un groupe et son logement, ainsi que le lien entre un participant et sa demande individuelle ; chaque demande appartient à zéro ou un groupe (DEC-040) ;
 - le passage d'une demande individuelle ou d'un groupe vers un dossier contractuel, et du dossier vers le contrat signé (DEC-030, DEC-040 et MOD-MET-001) ;
@@ -99,6 +99,15 @@ erDiagram
     CONTRAT_BAIL ||--|{ SIGNATAIRE_CONTRAT : designe
     PARTICIPANT_DOSSIER_CONTRACTUEL ||--o{ SIGNATAIRE_CONTRAT : represente
     SIGNATAIRE_CONTRAT ||--o| SIGNATURE : signe
+
+    DOSSIER_CONTRACTUEL ||--o{ EXIGENCE_JUSTIFICATIF_CONTRACTUEL : definit_besoins
+    PARTICIPANT_DOSSIER_CONTRACTUEL o|--o{ EXIGENCE_JUSTIFICATIF_CONTRACTUEL : cible_partie
+    REGLE_CONSERVATION_DOCUMENTAIRE o|--o{ EXIGENCE_JUSTIFICATIF_CONTRACTUEL : encadre_conservation
+    EXIGENCE_JUSTIFICATIF_CONTRACTUEL ||--o{ JUSTIFICATIF_CONTRACTUEL : reçoit_versions
+    JUSTIFICATIF_CONTRACTUEL ||--o{ HISTORIQUE_STATUT_JUSTIFICATIF : historise_statuts
+    JUSTIFICATIF_CONTRACTUEL ||--o{ CONTROLE_JUSTIFICATIF_CONTRACTUEL : subit_controles
+    CONTROLE_JUSTIFICATIF_CONTRACTUEL ||--o{ RESULTAT_CRITERE_CONTROLE_JUSTIFICATIF : detaille_criteres
+    JUSTIFICATIF_CONTRACTUEL ||--o{ TRACE_ACCES_JUSTIFICATIF_CONTRACTUEL : journalise_acces
 ~~~
 
 ## 3. Règles de lecture et contraintes métier
@@ -177,6 +186,12 @@ erDiagram
 - ZEYNA coordonne les échanges mais n'est pas automatiquement une partie ou une signataire du bail (DEC-030). La méthode de signature, sa preuve, les règles définitives de représentation et les délais d'examen restent à valider dans OPEN-030.
 - Le MCD ne fixe ni la répartition du loyer, des charges ou de la caution entre colocataires, ni une solidarité financière implicite. Ces points restent ouverts dans OPEN-032.
 
+- Chaque dossier contractuel définit zéro à plusieurs exigences documentaires. Une exigence précise la cible (partie du dossier, logement, dossier, garant ou représentant), la finalité, le caractère nécessaire ou conditionnel, le stade de collecte, l'applicabilité, les conséquences de l'absence et les destinataires autorisés. Les références de garant ou de représentant qui ne sont pas encore représentées dans les parties restent polymorphes jusqu'à finalisation du modèle d'identité (DEC-032).
+- Une exigence peut recevoir zéro à plusieurs versions successives de justificatif. Chaque version conserve le fichier original et ses métadonnées utiles, son numéro, son statut de vérification et, en cas de remplacement, le lien vers la version antérieure. Les sept statuts sont suivis séparément de l'état du contenu stocké (DEC-033).
+- Un justificatif peut faire l'objet de plusieurs contrôles. Chaque contrôle conserve son auteur, sa date, son résultat, l'éventuelle source externe et les critères examinés ; les résultats par critère sont liés au contrôle précis. Les outils automatiques peuvent assister l'examen mais une décision de validation ou non-validation exige un contrôle humain habilité (DEC-033).
+- Les transitions de statut d'un justificatif sont historisées de façon append-only. Les consultations, téléchargements, transmissions, exports et purges sont également journalisés avec leur acteur, leur finalité, leur date, leur résultat et, en cas de transmission, le destinataire et le canal.
+- Les règles de conservation distinguent les fichiers originaux, les copies d'identité, les résultats de contrôle et les journaux d'accès. Les durées proposées restent distinctes des durées validées ; une exigence documentaire ne peut être activée en production sans règle de conservation validée et prérequis de conformité satisfaits (DEC-034).
+
 ## 4. Points qui restent hors du périmètre
 
 Les questions suivantes ne sont pas résolues par ce MCD :
@@ -185,7 +200,7 @@ Les questions suivantes ne sont pas résolues par ce MCD :
 - nombre de visiteurs par demande de visite, multiplicité des rendez-vous et preuve de visite réalisée ;
 - lien exact entre une demande de visite et une demande de location ;
 - relation entre le compte utilisateur et les profils métier, ainsi que le détail du RBAC ;
-- modèle détaillé des justificatifs contractuels, versions documentaires, vérifications, accès, durées de conservation et suppressions, tant que les arbitrages OPEN-030 et les prérequis CDP ne sont pas finalisés ;
+- inventaire exhaustif des types de justificatifs recevables, critères propres à chaque catégorie, canaux externes autorisés, matrice d'habilitation, durées définitives, formalités CDP, hébergement et transferts éventuels ; les relations d'exigence, de versions documentaires, de contrôles, d'historique, d'accès et de conservation sont désormais représentées ;
 - modalités exactes de représentation des personnes morales, mandats, pouvoirs de signature et vérification de l'identité du représentant ;
 - méthode de signature, niveau de preuve, incidents de signature, calendrier de transmission et modalités détaillées d'approbation/correction du projet ;
 - répartition du loyer, des charges, de la caution et des obligations financières entre colocataires ;
@@ -198,14 +213,14 @@ Les points ci-dessus restent suivis dans OPEN-031, OPEN-032 et les points contra
 
 ## 5. Validation de périmètre et prochaine étape
 
-Le MCD-001 a été accepté comme base de travail pour le MLD. La version 1.0 complète les relations du dossier contractuel, des parties contractantes, des confirmations individuelles des conditions, des retours sur projet et des signatures par partie, conformément à DEC-028 à DEC-031 et DEC-039, sans ajouter de règle métier.
+Le MCD-001 a été accepté comme base de travail pour le MLD. La version 1.1 complète le cycle documentaire contractuel conformément à DEC-032 à DEC-034 : exigences ciblées, versions de justificatifs, contrôles par critères, historique des statuts, journalisation des accès et règles configurables de conservation, sans ajouter de règle métier.
 
-Le MLD-001 v0.8 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
+Le MLD-001 v0.9 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
 
 ## 6. Références
 
 - [Modèle métier initial](./modele-metier-initial.md)
-- [MLD initial](./mld-initial.md)
+- [MLD initial v0.9](./mld-initial.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
 - [Journal des décisions](../01-cadrage/decision-log.md)
 - [Processus de publication d'une annonce](../02-specifications/processus-publication-annonce.md)
