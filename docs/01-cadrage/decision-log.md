@@ -466,7 +466,7 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Lorsqu'une demande de visite existe, elle peut être associée à la demande de location comme contexte facultatif ; cette association n'est pas une condition de dépôt.
   - La vérification de l'état publié et disponible du logement est effectuée au moment de la soumission et doit être confirmée lors du traitement initial par ZEYNA.
   - Cette décision ne modifie pas l'obligation d'un compte étudiant authentifié prévue par `DEC-020`, ni la distinction entre les demandes de visite et de location prévue par `DEC-018`.
-- **Points restant à préciser :** La règle de réservation temporaire ou de blocage du logement pendant l'examen d'une demande, ainsi que le traitement des demandes concurrentes lorsque plusieurs étudiants sont intéressés par le même logement, restent à définir dans `OPEN-026` et dans le processus de location.
+- **Évolution :** Les règles générales sur les demandes simultanées, les doublons et l'absence de réservation ou de priorité automatique au dépôt sont fixées par DEC-025. Les statuts détaillés, le traitement des demandes en cours lorsqu'un logement devient indisponible et les conditions de passage à la préparation de la location restent suivis dans OPEN-027 et OPEN-029.
 
 
 ## DEC-022 — Structure des informations du formulaire de demande de location
@@ -527,3 +527,83 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les documents fournis doivent être associés au dossier concerné et leur accès limité et traçable.
   - Les pièces transmises au bailleur sont limitées à celles nécessaires à son examen et passent obligatoirement par ZEYNA conformément à DEC-002.
 - **Points restant à préciser :** La liste exhaustive des pièces acceptables selon les situations, leurs critères de validité, les durées précises de conservation, les rôles techniques et niveaux d'habilitation, les modalités de suppression et les exigences de sécurité détaillées seront spécifiés avant la mise en production. La conformité juridique des cas particuliers devra être vérifiée.
+
+## DEC-024 — Répartition du contrôle du dossier et du pouvoir de décision sur une demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La structure du processus de demande de location et les rôles initiaux étaient définis par DEC-019, mais la portée du contrôle effectué par ZEYNA et le pouvoir d'acceptation ou de refus de la candidature restaient à arbitrer (OPEN-025).
+- **Décision :**
+  - **ZEYNA assure le contrôle initial du dossier :** complétude, cohérence apparente des informations et justificatifs requis à l'étape concernée, respect des règles de la plateforme et disponibilité du logement.
+  - **ZEYNA décide de la recevabilité pour la poursuite du traitement.** Elle peut demander des compléments ou suspendre/refuser la transmission lorsqu'un dossier est incomplet, présente des éléments frauduleux ou ne respecte pas les règles de la plateforme. Toute décision de non-transmission ou de refus de traitement doit être motivée et enregistrée.
+  - **Le bailleur prend la décision finale d'accepter ou de refuser la candidature à son logement**, après examen des éléments que ZEYNA lui transmet et des critères de location applicables, dans le respect des règles légales et du principe de non-discrimination.
+  - Le bailleur adresse sa réponse et, le cas échéant, son motif à ZEYNA. Toute demande d'information complémentaire passe également par ZEYNA.
+  - **ZEYNA communique la décision du bailleur à l'étudiant** et assure le suivi opérationnel. Aucun échange direct étudiant–bailleur n'est créé.
+  - L'accord du bailleur sur la candidature ne vaut pas, à lui seul, conclusion ou signature d'un contrat de location.
+- **Traçabilité :** Les contrôles, demandes de compléments, décisions de recevabilité de ZEYNA et décisions du bailleur doivent être enregistrés avec leur auteur, leur date et leur motif lorsque celui-ci est applicable.
+- **Conséquences :**
+  - Le processus distingue explicitement le contrôle de recevabilité effectué par ZEYNA de la décision finale du bailleur sur la candidature.
+  - ZEYNA ne se substitue pas au bailleur pour apprécier et accepter ou refuser une candidature ; elle reste responsable du contrôle initial et de la conformité du traitement sur la plateforme.
+  - Le bailleur ne peut communiquer sa réponse à l'étudiant que par l'intermédiaire de ZEYNA conformément à DEC-002.
+  - Les décisions de non-transmission ou de refus de traitement par ZEYNA doivent être explicites, motivées et auditables.
+  - Les motifs de décision doivent respecter les règles applicables et ne pas être discriminatoires.
+  - Une candidature acceptée passe ensuite à une étape distincte de préparation de la location et du contrat.
+- **Points restant à préciser :** Les critères détaillés de recevabilité, les catégories de non-conformité, les motifs normalisés, les niveaux d'habilitation internes ZEYNA et les modalités de contestation ou de réexamen restent à définir dans les spécifications détaillées et les points transversaux correspondants.
+
+## DEC-025 — Demandes simultanées, doublons et concurrence pour un même logement
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Les règles permettant à un étudiant de candidater à plusieurs logements, ainsi que le traitement de plusieurs candidatures pour un même logement, restaient à définir dans OPEN-026.
+- **Décision :**
+  1. **Plusieurs logements pour un même étudiant :** un étudiant peut déposer plusieurs demandes de location simultanément, à condition que chacune concerne un logement différent. Aucun plafond arbitraire du nombre de demandes actives sur des logements différents n'est fixé à ce stade. Chaque demande conserve sa référence, son dossier, son suivi et sa décision propres.
+  2. **Plusieurs étudiants pour un même logement :** plusieurs étudiants peuvent déposer une demande pour un même logement tant que celui-ci est publié et disponible. Chaque candidature est examinée individuellement par ZEYNA puis transmise au bailleur selon le processus défini par DEC-024.
+  3. **Doublon du même étudiant pour le même logement :** un étudiant ne peut détenir qu'une seule demande active pour un logement donné. Tant qu'une demande pour ce couple étudiant–logement est en cours, la plateforme doit empêcher la création d'un doublon et orienter l'étudiant vers le dossier existant. Une nouvelle demande pour ce même logement devient possible lorsque la précédente a atteint un statut terminal défini par DEC-026, sous réserve que le logement soit de nouveau publié et disponible et que l'ancienne demande n'ait pas été rouverte à la suite d'un réexamen.
+  4. **Absence de réservation automatique :** le dépôt d'une demande ne réserve pas le logement, ne le bloque pas et ne crée aucun droit prioritaire au profit du demandeur. L'ordre de dépôt ne constitue pas, à lui seul, un critère de priorité.
+  5. **Disponibilité et concurrence :** la disponibilité doit être contrôlée au dépôt, lors de la vérification initiale par ZEYNA et à nouveau avant le passage à la préparation de la location. Si le logement devient indisponible, les demandes encore en cours sont traitées selon les règles de cycle de vie qui restent à préciser dans OPEN-027.
+- **Conséquences :**
+  - Le contrôle de doublon doit s'appuyer sur le couple compte étudiant–logement et empêcher deux demandes actives de ce même étudiant pour le même logement.
+  - Le modèle doit permettre plusieurs demandes d'un étudiant vers des logements différents et plusieurs demandes d'étudiants différents vers un même logement.
+  - La création d'une demande ne modifie pas à elle seule la disponibilité de l'annonce et n'effectue aucune réservation ou mise en attente du logement.
+  - Les demandes concurrentes doivent être suivies individuellement ; la décision finale pour chaque candidature reste celle du bailleur, conformément à DEC-024, dans le respect des règles applicables.
+  - Le contrôle de disponibilité doit être répété avant la préparation de la location afin d'éviter de poursuivre sur un logement devenu indisponible.
+- **Points restant à préciser :** Les statuts permettant de déterminer techniquement qu'une demande est active ou terminale, les effets d'une indisponibilité sur les demandes déjà déposées, ainsi que les conditions d'une éventuelle réservation après décision favorable restent à préciser dans OPEN-027 et OPEN-029.
+## DEC-026 — Statuts et transitions du cycle de vie d'une demande de location
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — cycle de vie et principes de transition
+- **Décideur :** Porteur du projet
+- **Contexte :** Les statuts, transitions, issues de traitement, retraits, clôtures et possibilités de réexamen d'une demande de location restaient à définir dans OPEN-027. Cette décision complète DEC-025 en établissant quels statuts représentent une demande active ou terminale.
+- **Décision — statuts :** Une demande de location utilise les statuts suivants :
+  1. **Soumise** : la demande a été enregistrée et possède une référence.
+  2. **En vérification ZEYNA** : l'équipe ZEYNA contrôle le dossier et la disponibilité du logement.
+  3. **En attente de complément** : l'étudiant doit transmettre des informations ou justificatifs complémentaires à ZEYNA.
+  4. **En examen par le bailleur** : ZEYNA a transmis le dossier recevable et le bailleur doit examiner la candidature.
+  5. **Acceptée — préparation** : le bailleur a accepté la candidature et la préparation de la location est en cours.
+  6. **Non recevable** : ZEYNA a décidé de ne pas transmettre le dossier en raison d'une non-conformité ou d'un problème de recevabilité.
+  7. **Refusée** : le bailleur a refusé la candidature après examen.
+  8. **Retirée** : l'étudiant a demandé le retrait de sa candidature avant la conclusion du contrat.
+  9. **Clôturée — logement indisponible** : le logement est devenu indisponible et la demande ne peut plus aboutir.
+  10. **Clôturée — location préparée** : le traitement de la demande est terminé et le dossier est transmis au processus distinct de préparation/conclusion du contrat. Ce statut ne signifie pas, à lui seul, que le contrat est signé.
+- **Décision — demandes actives et terminales :** les statuts Soumise, En vérification ZEYNA, En attente de complément, En examen par le bailleur et Acceptée — préparation sont des statuts actifs. Les statuts Non recevable, Refusée, Retirée, Clôturée — logement indisponible et Clôturée — location préparée sont des statuts terminaux du traitement de la demande. Cette définition précise la règle d'unicité par couple étudiant–logement de DEC-025. Une demande rouverte à la suite d'un réexamen redevient active.
+- **Décision — transitions ordinaires :**
+  - Soumise → En vérification ZEYNA.
+  - En vérification ZEYNA → En attente de complément, En examen par le bailleur, Non recevable ou Clôturée — logement indisponible.
+  - En attente de complément → En vérification ZEYNA ou Retirée ; elle peut également être clôturée si le logement devient indisponible.
+  - En examen par le bailleur → En attente de complément, Acceptée — préparation, Refusée, Retirée ou Clôturée — logement indisponible.
+  - Acceptée — préparation → Retirée, Clôturée — logement indisponible ou Clôturée — location préparée.
+  - Les statuts terminaux ne disposent pas de transition ordinaire vers un autre statut ; une réouverture exceptionnelle est possible uniquement selon la règle de réexamen ci-dessous.
+- **Décision — compléments, refus et retrait :** les demandes de complément indiquent les informations ou pièces attendues ainsi que le motif ; l'étudiant transmet les éléments à ZEYNA, qui les vérifie et les relaie au bailleur si nécessaire. Le dossier conserve sa référence initiale. La non-recevabilité décidée par ZEYNA est distincte du refus décidé par le bailleur ; chaque décision est motivée lorsque cela est applicable et communiquée à l'étudiant par ZEYNA. L'étudiant peut demander le retrait tant que le contrat n'est pas conclu.
+- **Décision — indisponibilité :** si le logement devient indisponible avant la conclusion du contrat et que la demande ne peut plus aboutir, ZEYNA clôture la demande avec le statut Clôturée — logement indisponible et en informe l'étudiant. Les modalités détaillées de traitement collectif des candidatures concurrentes restent à spécifier.
+- **Décision — clôture et passage au processus contractuel :** le statut Clôturée — location préparée met fin au cycle de la demande dans SPEC-LOC-001 et marque le transfert vers le processus contractuel distinct. Il ne préjuge ni de la signature du contrat, ni de l'entrée dans les lieux, ni de l'exécution des paiements.
+- **Décision — historique et traçabilité :** chaque transition conserve au minimum l'ancien statut, le nouveau statut, la date et l'heure, l'auteur de l'action et le motif lorsqu'il est applicable. Les commentaires internes de ZEYNA sont séparés des messages destinés à l'étudiant. L'historique des décisions et transitions est append-only et ne peut pas être effacé ou réécrit par une mise à jour de statut.
+- **Décision — réexamen :** l'étudiant peut solliciter un réexamen lorsqu'il identifie une erreur manifeste ou dispose d'une information nouvelle. ZEYNA examine la demande de réexamen avant toute nouvelle transmission au bailleur. Si le réexamen est admis, le même dossier et la même référence peuvent être rouverts dans un nouveau cycle de vérification ZEYNA ; la décision initiale et son historique sont conservés. Si le réexamen n'est pas admis, le statut terminal et la décision initiale sont conservés. Un réexamen ne crée pas automatiquement une nouvelle demande de location.
+- **Conséquences :**
+  - Le processus doit appliquer des transitions autorisées et refuser toute transition non prévue.
+  - Les statuts actifs et terminaux doivent être identifiables par le modèle et les règles d'unicité définies dans DEC-025.
+  - La demande conserve sa référence lors des compléments et d'un éventuel réexamen ; une nouvelle référence n'est créée que pour une nouvelle demande.
+  - Les changements de statut, décisions, motifs et réexamens doivent être retraçables et consultables par les rôles habilités.
+  - L'étudiant reçoit une information claire lorsque son dossier change d'état, notamment en cas de complément, de refus, de retrait ou d'indisponibilité du logement.
+- **Points restant à préciser :** Les listes normalisées de motifs, les critères détaillés de non-recevabilité, les conditions et délais du réexamen, les règles exactes de clôture en cas de demandes concurrentes et les habilitations de consultation de l'historique seront détaillés dans OPEN-028 et les spécifications opérationnelles associées.
