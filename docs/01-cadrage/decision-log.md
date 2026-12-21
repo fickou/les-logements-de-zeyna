@@ -1203,3 +1203,37 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - L'arbitrage reste distinct des confirmations de la composition finale, des décisions individuelles du bailleur et du transfert contractuel.
 - **Évolution :** Cette décision complète DEC-044 et DEC-045 en fixant les critères de choix et l'habilitation fonctionnelle du décideur.
 - **Points non tranchés :** Les délais détaillés de consultation et de décision, les canaux et modalités de notification, les voies de contestation ou de réexamen, les pièces et contrôles de chaque signataire, les engagements et la répartition financière, ainsi que les changements de colocataires avant ou après la signature restent à préciser dans OPEN-032. Toute clause de solidarité demeure soumise à validation juridique.
+
+## DEC-047 — Délais et modalités de notification des décisions d'arbitrage ZEYNA
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-044 à DEC-046 définissent la responsabilité de l'arbitrage ZEYNA, ses trois issues, les critères de choix et l'habilitation du décideur. Les délais et modalités de communication de la décision aux personnes concernées devaient être fixés.
+- **Décision — délai de notification :**
+  - Après validation de l'arbitrage par le responsable habilité des opérations locatives, ZEYNA notifie la décision au bailleur et aux étudiants concernés dans un délai maximal de **24 heures ouvrables**.
+  - Le délai court à compter de la validation de la décision, et non de la fin de la seconde période de réponse ni du début des consultations.
+- **Décision — contenu selon l'issue :**
+  - **Maintien temporaire en attente (MaintienEnAttente) :** la notification précise le motif du maintien, le responsable chargé du suivi et la prochaine date de réexamen. Cette date est fixée au plus tard à **cinq jours ouvrables** après la décision. Le réexamen ne provoque aucune clôture, reconduction ou poursuite automatique ; le transfert contractuel reste bloqué.
+  - **Nouvelle composition proposée (NouvelleCompositionProposée) :** ZEYNA transmet la composition candidate au bailleur et à chacun des étudiants concernés dans le délai maximal de 24 heures ouvrables. Chaque destinataire reçoit sa notification individuelle et dispose des délais prévus par DEC-042 et DEC-043 : une première période de 48 heures à compter de l'horodatage de sa notification, une relance après cette période sans réponse, puis une seconde période de 48 heures à compter de l'envoi de la relance. La proposition ne devient pas effective par sa seule notification.
+  - **Clôture du projet collectif (ClôtureGroupe) :** ZEYNA informe les étudiants et le bailleur concernés dans le délai maximal de 24 heures ouvrables, en indiquant le motif et la portée de la clôture. La notification précise que la clôture concerne le projet collectif et ne constitue pas, à elle seule, un refus ou une clôture des demandes individuelles.
+- **Décision — canaux de notification :**
+  - La notification dans l'espace personnel de la plateforme ZEYNA (notification dans l'application) constitue le canal principal.
+  - Un e-mail est adressé à l'adresse enregistrée du destinataire.
+  - Un SMS peut être utilisé en complément ou comme canal de secours lorsque cela est nécessaire.
+  - Ces canaux sont utilisés par ZEYNA pour notifier les parties et ne créent aucun canal d'échange direct entre étudiant et bailleur, conformément à DEC-002.
+- **Décision — traçabilité et échec de transmission :**
+  - Pour chaque destinataire et chaque canal utilisé, ZEYNA conserve au minimum le destinataire, le contenu communiqué, le canal, l'horodatage d'envoi et le résultat de transmission.
+  - Une confirmation de lecture est conservée lorsqu'elle est disponible auprès du canal utilisé ; son absence ne vaut ni accord ni refus.
+  - Tout échec de transmission est signalé au gestionnaire du dossier afin qu'il engage une nouvelle notification par un canal disponible.
+- **Garde-fous :**
+  - Le silence d'un destinataire ne constitue jamais un consentement, un refus ou un retrait.
+  - Une notification, sa remise ou sa lecture ne remplace jamais la confirmation explicite exigée du bailleur et de chaque étudiant composant la composition finale.
+  - Le transfert contractuel demeure bloqué tant que toutes les confirmations explicites requises ne sont pas enregistrées.
+  - L'arbitrage et ses notifications ne modifient pas automatiquement les statuts ni les historiques des demandes individuelles.
+- **Conséquences :**
+  - La plateforme doit gérer les notifications par destinataire et canal, enregistrer les résultats de transmission et permettre au gestionnaire de repérer les échecs.
+  - Les notifications des trois issues doivent présenter une information adaptée à leur portée et à leurs conséquences.
+  - Le modèle métier doit distinguer l'événement d'arbitrage des notifications individuelles qui en découlent.
+- **Évolution :** Cette décision complète DEC-044 à DEC-046 en fixant le délai de notification après validation, les canaux, les contenus attendus selon l'issue et la traçabilité des envois.
+- **Points non tranchés :** Le calendrier exact des heures et jours ouvrables, les délais de consultation et d'instruction avant validation de l'arbitrage, les règles de relance et l'effet d'un échec technique sur le décompte des périodes de réponse, les voies de contestation ou de réexamen, les pièces et contrôles de chaque signataire, les engagements et la répartition financière ainsi que les changements de colocataires avant ou après la signature restent à préciser dans OPEN-032. Toute clause de solidarité demeure soumise à validation juridique.
