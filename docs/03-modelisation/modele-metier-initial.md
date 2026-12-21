@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 1.1  
+**Version :** 1.5  
 **Date :** 21 décembre 2026  
-**Statut :** Gestion du retrait/refus d'un membre, des deux périodes de reconfirmation de 48 heures, de l'arbitrage ZEYNA et de ses trois issues possibles (DEC-041 à DEC-045), dépôts individuels et regroupement ZEYNA (DEC-040), pluralité de locataires signataires (DEC-039), regroupement EnsembleImmobilier–Bâtiment (DEC-038), distinction Bâtiment–Logement (DEC-037) et règle Logement–Annonce (DEC-036) validés ; autres relations et cardinalités en cours d'examen  
+**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; MCD-001 v0.1 produit sur les seules relations établies ; relations restantes et cardinalités non tranchées explicitement reportées
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -81,7 +81,9 @@ La démarche est la suivante :
 | GroupeCandidatureColocation | Regroupement ZEYNA de plusieurs demandes individuelles d'étudiants souhaitant louer ensemble le même logement. | Ne remplace pas les demandes individuelles ; sa composition active peut évoluer après retrait ou refus d'un membre, avec reconfirmation par le bailleur et tous les étudiants restants (DEC-041). |
 | ParticipantGroupeCandidature (association candidate) | Trace l'appartenance d'une demande individuelle à un groupe de colocation, son statut de participation et ses dates d'entrée/sortie. | Préserve l'historique des membres sortis ou refusés sans les inclure dans la composition active (DEC-041). |
 | ReconfirmationCompositionGroupe (événement candidat) | Trace la demande de reconfirmation d'une composition modifiée adressée à un étudiant restant ou au bailleur, ainsi que sa réponse et les relances. | Un événement est propre à un destinataire et à une composition proposée ; il conserve l'envoi initial, la première échéance à +48 heures, la relance, la seconde échéance à +48 heures après relance et la réponse éventuelle (DEC-042 et DEC-043). |
-| ArbitrageGroupeColocation (événement candidat) | Trace la décision explicite et motivée prise par ZEYNA sur la suite opérationnelle d'un groupe après expiration de la seconde période sans réponse. | Conserve le responsable ZEYNA, la date, le motif, les consultations et observations des étudiants et du bailleur, les tentatives de contact et la décision rendue ; ne remplace pas les confirmations explicites requises pour le transfert contractuel (DEC-044). |
+| ArbitrageGroupeColocation (événement candidat) | Trace la décision explicite et motivée prise par ZEYNA sur la suite opérationnelle d'un groupe après expiration de la seconde période sans réponse. | Conserve le gestionnaire instructeur, le responsable habilité ayant validé l'arbitrage, la date, le motif, les consultations, observations et tentatives de contact ainsi que l'issue rendue ; ne remplace pas les confirmations explicites requises pour le transfert contractuel (DEC-044 à DEC-046). |
+| NotificationArbitrageGroupe (événement candidat) | Trace chaque notification individuelle émise à la suite d'un arbitrage de colocation. | Associe l'arbitrage à un destinataire et à chaque canal utilisé ; conserve le contenu communiqué, l'horodatage d'envoi, le résultat de transmission et, lorsqu'elle est disponible, la confirmation de lecture. Les échecs doivent être identifiables pour permettre une nouvelle notification (DEC-047). |
+| DemandeReexamenArbitrageGroupe (événement candidat) | Trace la contestation interne d'un arbitrage par un bailleur, un étudiant ou un participant directement concerné, ainsi que son instruction et son résultat. | Conserve le contestataire, l'arbitrage visé, la date de réception, les motifs, les pièces/observations, l'accusé de réception, le responsable habilité du réexamen, la décision motivée, son résultat (DecisionConfirmée, DecisionModifiée ou DecisionAnnulée) et les notifications ; la décision initiale reste historisée (DEC-048). |
 | HistoriqueStatutDemande | Trace les transitions des dix statuts définis par DEC-026. | Historique immuable ou append-only à préserver. |
 | DecisionBailleur | Décision motivée d'acceptation ou de refus de la candidature. | À distinguer du contrôle de recevabilité réalisé par ZEYNA. |
 | DemandeComplement | Demande ciblée d'informations ou de pièces supplémentaires. | Peut exister à plusieurs étapes et être historisée. |
@@ -165,7 +167,8 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | GroupeCandidatureColocation — participants | Un groupe actif comprend 2..N ParticipantGroupeCandidature ; chaque participant est rattaché à exactement 1 groupe. | Seuls les membres actifs confirmés composent le groupe courant ; un retrait ou refus met fin à la participation active sans effacer l'historique (DEC-041). Si un seul membre reste, le groupe est dissous et sa demande peut suivre le parcours individuel après confirmation. |
 | GroupeCandidatureColocation — reconfirmations de composition | Un groupe possède 0..N événements ReconfirmationCompositionGroupe ; chaque événement appartient à exactement 1 groupe. | Chaque événement référence une composition proposée et un destinataire unique (étudiant restant ou bailleur) ; l'envoi initial et son échéance à +48 heures, l'horodatage de relance, la seconde échéance à +48 heures après relance et la réponse éventuelle sont historisés (DEC-042 et DEC-043). |
 | ReconfirmationCompositionGroupe — destinataire | Chaque événement concerne exactement 1 destinataire ; un destinataire peut recevoir 0..N événements au fil des changements de composition. | La réponse est individuelle. Après le premier délai de 48 heures, ZEYNA relance le destinataire et lui accorde 48 heures supplémentaires. Si cette seconde période expire sans réponse, ZEYNA consulte les parties et arbitre la suite opérationnelle du groupe ; le silence ne vaut ni accord ni refus (DEC-042 à DEC-044). |
-| GroupeCandidatureColocation — arbitrages | Un groupe peut donner lieu à 0..N événements ArbitrageGroupeColocation ; chaque événement concerne exactement 1 groupe. | L'événement conserve l'issue (MaintienEnAttente, NouvelleCompositionProposée ou ClôtureGroupe), le motif, la date, le responsable ZEYNA et les consultations effectuées. Il trace, selon l'issue, la date de réexamen, la composition candidate et ses confirmations, ou la clôture du projet collectif. Il ne modifie pas automatiquement les demandes individuelles et ne remplace pas les confirmations explicites requises avant tout transfert contractuel (DEC-044 et DEC-045). |
+| GroupeCandidatureColocation — arbitrages | Un groupe peut donner lieu à 0..N événements ArbitrageGroupeColocation ; chaque événement concerne exactement 1 groupe. | L'événement conserve l'issue (MaintienEnAttente, NouvelleCompositionProposée ou ClôtureGroupe), le motif, la date, le gestionnaire ayant instruit le dossier, le responsable habilité ayant validé la décision et les consultations effectuées. Il trace, selon l'issue, la date de réexamen, les éléments objectifs de non-viabilité, la composition candidate et ses confirmations, ou la clôture du projet collectif. Il ne modifie pas automatiquement les demandes individuelles et ne remplace pas les confirmations explicites requises avant tout transfert contractuel (DEC-044 à DEC-046). |
+| ArbitrageGroupeColocation — demandes de réexamen | Un arbitrage peut donner lieu à 0..N DemandeReexamenArbitrageGroupe ; chaque demande de réexamen porte sur exactement 1 arbitrage. | La demande conserve l'identité d'un contestataire directement concerné, sa date de réception, ses motifs, les éléments examinés, l'accusé de réception, le responsable habilité et le résultat. Une demande est instruite dans les délais de DEC-048 ; le réexamen ne modifie pas automatiquement les demandes individuelles et peut suspendre l'exécution de l'issue contestée lorsque nécessaire. |
 | ParticipantGroupeCandidature — demande individuelle | Chaque participant référence exactement 1 DemandeLocation ; une demande appartient à 0..1 participation de groupe. | La demande garde son identité et son historique propres. Les membres sortis restent conservés dans l'historique du groupe avec leur motif et leur date de sortie (DEC-041). |
 | GroupeCandidatureColocation — dossier contractuel | Un groupe actif et reconfirmé produit 0..1 DossierContractuel commun ; chaque dossier contractuel issu d'une colocation est rattaché à exactement 1 groupe. | Le dossier porte sur la composition finale confirmée et les demandes des membres retenus ; les refus/retraits antérieurs restent dans l'historique du groupe et ne créent pas de droit à signer (DEC-041). |
 | Dossier contractuel — versions du projet | Un dossier possède 0..N versions de projet ; chaque version appartient à 1 dossier. | Les corrections créent une nouvelle version. |
@@ -189,34 +192,38 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | Notification — destinataire | Une notification vise 1 destinataire ; un compte/contact peut en recevoir 0..N. | Les demandes de visite sans compte exigent une destination de contact. |
 | Journal d'audit — acteur/objet | Un événement peut être déclenché par 0..1 acteur humain ou système et porte sur 1 objet métier/technique. | Le lien polymorphe et les règles d'accès sont à définir techniquement. |
 
-## 6. Points à valider avant le premier MCD
+## 6. Points restant à arbitrer et volontairement reportés
 
-1. **Résolu — DEC-037 et DEC-038 :** le modèle distingue l'ensemble immobilier facultatif, le bâtiment physique et l'unité locative. Un ensemble regroupe au moins deux bâtiments ; un bâtiment appartient à zéro ou un ensemble et regroupe une ou plusieurs unités, chacune rattachée à un seul bâtiment.
-2. **Résolu — DEC-036 :** un logement peut avoir plusieurs annonces successives, mais une seule au maximum peut être publiée à la fois. Les brouillons et annonces non publiées ne sont pas interdits par cette règle.
-3. Le profil bailleur peut-il gérer une annonce avec un autre bailleur ou un autre mandataire en co-gestion ?
-4. Un mandat peut-il couvrir plusieurs logements et plusieurs représentants ; comment gérer les périodes qui se chevauchent ?
-5. Une demande de visite peut-elle concerner plusieurs visiteurs, ou un seul demandeur principal ?
-6. Une demande peut-elle comporter plusieurs rendez-vous confirmés successifs, et quel événement prouve la visite réalisée ?
-7. Le lien entre demande de visite et demande de location est-il un simple rattachement facultatif à une visite de référence ou une relation plus large ?
-8. Une demande de location produit-elle toujours un seul dossier contractuel, y compris après interruption et reprise ?
-9. Les renouvellements et avenants sont-ils des contrats distincts dans une même location ?
-10. **Résolu — DEC-039 à DEC-045 :** chaque étudiant dépose individuellement sa demande ; ZEYNA regroupe les demandes du même logement et peut examiner la poursuite du groupe après retrait/refus d'un participant. Les destinataires disposent de deux périodes successives de 48 heures, séparées par une relance ; après la seconde échéance sans réponse, ZEYNA consulte les parties et choisit entre maintien temporaire en attente, proposition d'une nouvelle composition ou clôture du projet collectif. Le silence ne vaut ni accord ni refus ; aucune participation ou demande individuelle n'est modifiée automatiquement et le transfert contractuel exige toujours les confirmations explicites de la composition finale. Si un seul étudiant reste, le parcours individuel demeure soumis à DEC-041. Restent à préciser les critères de choix, l'habilitation interne, les délais et voies de réexamen, ainsi que la répartition financière, les obligations de chacun et les changements de colocataires (OPEN-032).
-11. Les paiements partiels et groupés doivent-ils être permis dès la première version ?
-12. Une réclamation doit-elle obligatoirement être liée à une visite ou une location, ou un ticket général doit-il aussi exister ?
+Les relations ci-dessous ne bloquent pas la production du MCD partiel MCD-001 v0.1, car elles sont explicitement exclues de son périmètre. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
+
+1. La co-gestion éventuelle d'une annonce par plusieurs bailleurs ou mandataires.
+2. La portée d'un mandat, le nombre de logements et de représentants concernés et les chevauchements de périodes.
+3. Le nombre de visiteurs pouvant figurer dans une demande de visite.
+4. La possibilité de plusieurs rendez-vous confirmés successifs et l'événement prouvant la visite réalisée.
+5. Le lien exact entre demande de visite et demande de location.
+6. Le nombre de dossiers contractuels susceptibles de découler d'une demande après interruption et reprise.
+7. La représentation des renouvellements, avenants et contrats successifs.
+8. L'autorisation des paiements partiels et groupés et leurs relations avec échéances, reçus et reversements.
+9. Le rattachement des réclamations à une visite/location ou à un ticket général.
+10. La répartition des obligations financières et les effets d'un départ ou remplacement de colocataire.
+
+Les délais et modalités de contestation/réexamen des arbitrages sont désormais définis par DEC-047 et DEC-048. Le calendrier technique, les recours externes et les autres points financiers et contractuels restent ouverts dans OPEN-032.
 
 ## 7. État et prochaine étape
 
-- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039), regroupement des demandes individuelles par ZEYNA (DEC-040) et poursuite possible après refus/retrait d'un membre sous réserve de reconfirmation, avec deux périodes de 48 heures, une relance puis un arbitrage explicite par ZEYNA après consultation, pouvant conduire à un maintien en attente, une proposition de nouvelle composition ou la clôture du projet collectif (DEC-041 à DEC-045).
-- **En cours de validation :** relations, cardinalités, optionalités et règles d'unicité (OPEN-031).
-- **Non commencé :** MCD validé, MLD, MPD, tables physiques, clés et types techniques.
+- **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; règles Logement–Annonce, Bâtiment–Logement et EnsembleImmobilier–Bâtiment (DEC-036 à DEC-038) ; colocation et locataires signataires (DEC-039) ; regroupement des demandes individuelles (DEC-040) ; traitement des refus/retraits, reconfirmations, arbitrage, critères, habilitation, notifications et réexamen interne (DEC-041 à DEC-048).
+- **MCD de travail produit :** MCD-001 v0.1 représente les seules relations déjà établies. Il n'est pas encore validé comme modèle exhaustif.
+- **Reporté :** les relations, cardinalités et règles d'unicité non tranchées restent dans OPEN-031 et OPEN-032 ; elles ne sont pas transformées en décisions implicites.
+- **Prochaine étape :** revue du MCD-001 v0.1, puis correction et validation de son périmètre avant l'élaboration du MLD.
 
-Le diagramme conceptuel ne sera produit qu'après validation des relations structurantes et résolution ou report explicite des cas d'exception.
+
 
 ## 8. Références internes
 
 - Analyse fonctionnelle
 - Journal des décisions
 - Points à arbitrer
+- [MCD initial de travail](./mcd-initial.md)
 - Processus de demande de visite
 - Processus de publication d'une annonce
 - Processus de demande de location

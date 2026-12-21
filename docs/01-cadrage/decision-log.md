@@ -1158,7 +1158,7 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le dossier doit permettre de tracer l'échéance de la seconde période, les consultations menées, les avis ou réponses recueillis, les éléments examinés, le responsable ZEYNA, la motivation, la date et la décision d'arbitrage.
   - La décision opérationnelle de ZEYNA et les confirmations des parties demeurent deux événements distincts.
   - Toute composition finale destinée à être transmise au processus contractuel doit être confirmée explicitement par le bailleur et tous les étudiants qui en font partie ; aucun transfert n'est autorisé sur le seul fondement de l'arbitrage.
-- **Points non tranchés :** Les critères de décision, les suites possibles, le niveau d'habilitation interne chargé de signer l'arbitrage, le délai de consultation et de décision, les modalités de notification ainsi que les voies de contestation ou de réexamen restent à préciser dans OPEN-032.
+- **Points non tranchés :** Les critères de décision, les suites possibles et l'habilitation interne sont précisés par DEC-045 et DEC-046. Les délais de consultation et de décision, les modalités de notification ainsi que les voies de contestation ou de réexamen restent à préciser dans OPEN-032.
 
 ## DEC-045 — Issues possibles de l'arbitrage ZEYNA après la seconde échéance
 
@@ -1180,4 +1180,97 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - En cas de clôture, le motif et la date de clôture du projet collectif sont conservés séparément des statuts et historiques des demandes individuelles.
   - Le système distingue l'événement d'arbitrage de ZEYNA, les éventuels retraits/refus explicites des participants et les confirmations de la composition finale.
 - **Évolution :** Cette décision définit les trois issues opérationnelles possibles de l'arbitrage confié à ZEYNA par DEC-044.
-- **Points non tranchés :** Les critères détaillés permettant de choisir entre les trois issues, le niveau d'habilitation interne autorisé à rendre l'arbitrage, le délai maximal de consultation et de décision, les modalités de notification ainsi que les voies de contestation ou de réexamen restent à préciser dans OPEN-032. Les règles financières, les changements de colocataires avant signature et les départs/remplacements en cours de bail restent également ouverts.
+- **Points non tranchés :** Les critères de choix et l'habilitation fonctionnelle sont précisés par DEC-046. Les délais de consultation et de décision, les modalités de notification, les voies de contestation ou de réexamen, les règles financières, les changements de colocataires avant signature et les départs/remplacements en cours de bail restent à préciser dans OPEN-032.
+
+## DEC-046 — Critères de choix et habilitation de l'arbitrage ZEYNA
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-045 définit les trois issues possibles de l'arbitrage ZEYNA après expiration de la seconde période de réponse. Il fallait fixer les critères opérationnels de choix et distinguer la préparation du dossier de la responsabilité de rendre l'arbitrage au nom de ZEYNA.
+- **Décision — critères de choix :**
+  1. **Maintien temporaire en attente :** cette issue est retenue lorsque le logement est toujours disponible, que la situation du groupe peut encore raisonnablement être clarifiée ou résolue et qu'une consultation ou vérification complémentaire peut utilement faire avancer le dossier. La décision indique le motif, le responsable du suivi et une date de réexamen. Le maintien n'autorise aucun transfert et ne peut pas être reconduit ou clôturé automatiquement à l'échéance de réexamen.
+  2. **Proposition d'une nouvelle composition :** cette issue peut être retenue lorsqu'au moins deux étudiants ont explicitement exprimé leur volonté de poursuivre ensemble et qu'une composition commune réaliste peut être proposée au bailleur. Tout retrait ou refus servant à établir la nouvelle composition doit être explicite et enregistré. Un participant qui n'a pas répondu ne peut pas être considéré comme retiré ou refusé et ne peut pas être exclu sur le seul fondement de son silence. La composition candidate est soumise à la confirmation explicite du bailleur et de chacun des étudiants qui la composent ; elle ne devient effective qu'après ces confirmations.
+  3. **Clôture du projet de colocation :** cette issue est retenue lorsqu'aucune composition commune viable ne peut être poursuivie, notamment en cas de refus explicite du bailleur, d'indisponibilité confirmée du logement ou de retraits/refus explicites laissant moins de deux étudiants souhaitant poursuivre ensemble. Si un seul étudiant reste, son éventuel parcours individuel demeure soumis à DEC-041 et nécessite la confirmation explicite de cet étudiant et du bailleur. La clôture du groupe ne modifie pas automatiquement les demandes individuelles.
+- **Règle de prudence :** le silence d'un étudiant ou du bailleur ne constitue jamais, à lui seul, un critère suffisant de retrait, de refus ou de clôture. Lorsque la viabilité ne peut pas être établie à partir d'éléments explicites ou objectifs et que le dossier peut encore être clarifié, ZEYNA privilégie le maintien temporaire en attente prévu par DEC-045.
+- **Décision — habilitation et séparation des responsabilités :**
+  - Le **gestionnaire du dossier de colocation** recueille les faits et les éléments justificatifs, conduit et trace les consultations, consigne les réponses et prépare une recommandation motivée. Il ne valide pas seul l'arbitrage final au titre de cette fonction.
+  - Le **responsable habilité des opérations locatives** examine le dossier et rend la décision finale d'arbitrage au nom de ZEYNA. Il en assume la motivation, la date et la validation.
+  - Cette habilitation doit être attribuée explicitement dans la future matrice des rôles et permissions (RBAC). La plateforme doit conserver l'identité du responsable habilité ayant rendu l'arbitrage ainsi que les éléments de préparation et de validation.
+- **Conséquences :**
+  - L'issue retenue doit être justifiée par les critères ci-dessus et liée aux faits, réponses ou pièces examinés.
+  - Le système distingue le gestionnaire ayant instruit le dossier du responsable habilité ayant validé l'arbitrage.
+  - L'arbitrage reste distinct des confirmations de la composition finale, des décisions individuelles du bailleur et du transfert contractuel.
+- **Évolution :** Cette décision complète DEC-044 et DEC-045 en fixant les critères de choix et l'habilitation fonctionnelle du décideur.
+- **Points non tranchés :** Les délais détaillés de consultation et de décision, les canaux et modalités de notification, les voies de contestation ou de réexamen, les pièces et contrôles de chaque signataire, les engagements et la répartition financière, ainsi que les changements de colocataires avant ou après la signature restent à préciser dans OPEN-032. Toute clause de solidarité demeure soumise à validation juridique.
+
+## DEC-047 — Délais et modalités de notification des décisions d'arbitrage ZEYNA
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-044 à DEC-046 définissent la responsabilité de l'arbitrage ZEYNA, ses trois issues, les critères de choix et l'habilitation du décideur. Les délais et modalités de communication de la décision aux personnes concernées devaient être fixés.
+- **Décision — délai de notification :**
+  - Après validation de l'arbitrage par le responsable habilité des opérations locatives, ZEYNA notifie la décision au bailleur et aux étudiants concernés dans un délai maximal de **24 heures ouvrables**.
+  - Le délai court à compter de la validation de la décision, et non de la fin de la seconde période de réponse ni du début des consultations.
+- **Décision — contenu selon l'issue :**
+  - **Maintien temporaire en attente (MaintienEnAttente) :** la notification précise le motif du maintien, le responsable chargé du suivi et la prochaine date de réexamen. Cette date est fixée au plus tard à **cinq jours ouvrables** après la décision. Le réexamen ne provoque aucune clôture, reconduction ou poursuite automatique ; le transfert contractuel reste bloqué.
+  - **Nouvelle composition proposée (NouvelleCompositionProposée) :** ZEYNA transmet la composition candidate au bailleur et à chacun des étudiants concernés dans le délai maximal de 24 heures ouvrables. Chaque destinataire reçoit sa notification individuelle et dispose des délais prévus par DEC-042 et DEC-043 : une première période de 48 heures à compter de l'horodatage de sa notification, une relance après cette période sans réponse, puis une seconde période de 48 heures à compter de l'envoi de la relance. La proposition ne devient pas effective par sa seule notification.
+  - **Clôture du projet collectif (ClôtureGroupe) :** ZEYNA informe les étudiants et le bailleur concernés dans le délai maximal de 24 heures ouvrables, en indiquant le motif et la portée de la clôture. La notification précise que la clôture concerne le projet collectif et ne constitue pas, à elle seule, un refus ou une clôture des demandes individuelles.
+- **Décision — canaux de notification :**
+  - La notification dans l'espace personnel de la plateforme ZEYNA (notification dans l'application) constitue le canal principal.
+  - Un e-mail est adressé à l'adresse enregistrée du destinataire.
+  - Un SMS peut être utilisé en complément ou comme canal de secours lorsque cela est nécessaire.
+  - Ces canaux sont utilisés par ZEYNA pour notifier les parties et ne créent aucun canal d'échange direct entre étudiant et bailleur, conformément à DEC-002.
+- **Décision — traçabilité et échec de transmission :**
+  - Pour chaque destinataire et chaque canal utilisé, ZEYNA conserve au minimum le destinataire, le contenu communiqué, le canal, l'horodatage d'envoi et le résultat de transmission.
+  - Une confirmation de lecture est conservée lorsqu'elle est disponible auprès du canal utilisé ; son absence ne vaut ni accord ni refus.
+  - Tout échec de transmission est signalé au gestionnaire du dossier afin qu'il engage une nouvelle notification par un canal disponible.
+- **Garde-fous :**
+  - Le silence d'un destinataire ne constitue jamais un consentement, un refus ou un retrait.
+  - Une notification, sa remise ou sa lecture ne remplace jamais la confirmation explicite exigée du bailleur et de chaque étudiant composant la composition finale.
+  - Le transfert contractuel demeure bloqué tant que toutes les confirmations explicites requises ne sont pas enregistrées.
+  - L'arbitrage et ses notifications ne modifient pas automatiquement les statuts ni les historiques des demandes individuelles.
+- **Conséquences :**
+  - La plateforme doit gérer les notifications par destinataire et canal, enregistrer les résultats de transmission et permettre au gestionnaire de repérer les échecs.
+  - Les notifications des trois issues doivent présenter une information adaptée à leur portée et à leurs conséquences.
+  - Le modèle métier doit distinguer l'événement d'arbitrage des notifications individuelles qui en découlent.
+- **Évolution :** Cette décision complète DEC-044 à DEC-046 en fixant le délai de notification après validation, les canaux, les contenus attendus selon l'issue et la traçabilité des envois.
+- **Évolution :** Les voies internes de contestation et de réexamen, encore ouvertes à la date de cette décision, sont désormais définies par DEC-048.
+- **Points non tranchés :** Le calendrier exact des heures et jours ouvrables, les délais de consultation et d'instruction avant validation de l'arbitrage, les règles de relance et l'effet d'un échec technique sur le décompte des périodes de réponse, les voies de recours externes, les pièces et contrôles de chaque signataire, les engagements et la répartition financière ainsi que les changements de colocataires avant ou après la signature restent à préciser dans OPEN-032. Toute clause de solidarité demeure soumise à validation juridique.
+
+## DEC-048 — Voies de contestation et de réexamen d'un arbitrage ZEYNA
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-044 à DEC-047 définissent l'arbitrage de colocation, ses issues, les critères de décision et la notification aux parties. Une voie interne de contestation et de réexamen doit permettre de corriger une erreur ou de tenir compte d'éléments pertinents omis ou nouveaux, sans confondre ce mécanisme avec les demandes individuelles ni bloquer indéfiniment le parcours.
+- **Décision — personnes habilitées à demander un réexamen :**
+  - Le bailleur concerné, chacun des étudiants concernés et tout participant directement affecté par la composition proposée ou la clôture du groupe peuvent demander le réexamen de l'arbitrage.
+  - La demande est adressée à ZEYNA, conformément au principe d'intermédiation de DEC-002 ; elle identifie la décision contestée et expose les motifs. Un désaccord simple peut être présenté, à condition d'être expliqué.
+- **Décision — délai et instruction :**
+  - La demande doit être déposée dans les **trois jours ouvrables** suivant la notification individuelle de l'arbitrage au contestataire.
+  - ZEYNA accuse réception dans un délai maximal d'**un jour ouvrable** à compter de la réception de la demande.
+  - Le dossier de réexamen est instruit à partir de la décision initiale, des éléments déjà recueillis, des motifs de contestation et des pièces ou informations complémentaires recevables.
+  - Le réexamen aboutit à une décision motivée dans un délai maximal de **trois jours ouvrables** à compter de la réception de la contestation.
+- **Décision — motifs pouvant être examinés :** erreur factuelle ayant influencé l'arbitrage ; absence de prise en compte d'une réponse ou pièce pertinente ; irrégularité de consultation ou de procédure ; mauvaise application des critères de DEC-045 et DEC-046 ; élément nouveau susceptible de modifier l'issue. Cette liste n'exclut pas la présentation d'un désaccord motivé.
+- **Décision — autorité de réexamen :**
+  - Le gestionnaire du dossier recueille la demande, les éléments complémentaires et les observations nécessaires, puis assure la traçabilité de l'instruction.
+  - Le réexamen est réalisé par un responsable ZEYNA habilité. Lorsque cela est possible, ce responsable est distinct de l'auteur de la décision initiale afin de favoriser un nouvel examen indépendant.
+  - Le responsable habilité confirme, modifie ou annule l'arbitrage initial par une décision motivée et datée.
+- **Décision — effets pendant le réexamen :**
+  - L'exécution de l'issue contestée est suspendue pendant le réexamen dans la mesure nécessaire pour préserver l'utilité de celui-ci.
+  - Aucun transfert contractuel ne peut intervenir tant que le réexamen susceptible d'affecter ce transfert n'est pas terminé, ni avant réception des confirmations explicites requises par les décisions précédentes.
+  - La contestation ne modifie pas automatiquement le statut des demandes individuelles et ne les suspend ni ne les clôt à elle seule.
+  - Une contestation, son absence ou le silence d'une partie ne vaut ni consentement, ni refus, ni retrait, ni confirmation de composition.
+- **Décision — issues du réexamen :**
+  - **DecisionConfirmée :** l'arbitrage initial est maintenu.
+  - **DecisionModifiée :** une nouvelle issue est formellement décidée et remplace l'issue initiale pour la suite du traitement.
+  - **DecisionAnnulée :** l'arbitrage initial est annulé et le dossier revient à l'étape opérationnelle appropriée, sans refus ni clôture automatique des demandes individuelles.
+- **Décision — notification et traçabilité :** la décision de réexamen est notifiée aux personnes concernées selon les canaux, délais de notification et exigences de traçabilité de DEC-047. L'historique conserve le contestataire, la date de réception, les motifs, les pièces et observations, l'accusé de réception, le responsable du réexamen, la décision motivée, son résultat et les notifications envoyées.
+- **Garanties :** le réexamen interne ne supprime ni ne limite les voies de recours éventuellement ouvertes par la législation applicable.
+- **Conséquences :**
+  - Le système doit gérer le délai de dépôt, l'accusé de réception, le délai d'instruction, l'identité et l'habilitation du responsable de réexamen et le résultat rendu.
+  - La décision initiale est conservée dans l'historique même lorsqu'elle est modifiée ou annulée ; la décision de réexamen constitue un nouvel événement traçable.
+  - Le blocage du transfert est appliqué lorsqu'un réexamen en cours est susceptible d'en modifier les conditions ou l'issue.
+- **Points non tranchés :** Le calendrier technique de référence des heures et jours ouvrables, les délais de consultation et d'instruction précédant l'arbitrage initial, les conséquences détaillées des échecs techniques de notification, ainsi que les voies de recours externes et leur articulation juridique restent à préciser ou à valider dans OPEN-032.
