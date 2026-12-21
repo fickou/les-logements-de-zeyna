@@ -1,14 +1,14 @@
 # MCD initial — Les Logements de ZEYNA
 
 **Référence :** MCD-001  
-**Version :** 0.8 — précision des participants, compositions et reconfirmations de colocation  
+**Version :** 0.9 — précision de l'arbitrage et du réexamen des décisions de colocation  
 **Date :** 21 décembre 2026  
 **Statut :** Base conceptuelle relue ; cette version précise la traçabilité des participations, des photographies de composition et des reconfirmations, et relie chaque arbitrage à la composition concernée, sans ajouter de décision métier.  
 **Source :** MOD-MET-001, DEC-001 à DEC-048 et spécifications métier associées
 
 ## 1. Objectif et limites
 
-Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.6.
+Ce modèle conceptuel représente les entités et relations métier dont le sens et les cardinalités sont établis par les décisions validées. Il constitue la base conceptuelle du MLD-001 v0.7.
 
 Cette révision ne crée pas de nouvelle règle métier. Elle explicite les liens de traçabilité nécessaires à l'application des décisions et spécifications existantes. Elle maintient notamment :
 - l'historique append-only des statuts de demande (DEC-026) ;
@@ -75,6 +75,7 @@ erDiagram
     ARBITRAGE_GROUPE_COLOCATION ||--o{ NOTIFICATION_ARBITRAGE_GROUPE : notifie
     ARBITRAGE_GROUPE_COLOCATION ||--o{ DEMANDE_REEXAMEN_ARBITRAGE_GROUPE : peut_etre_conteste
     DEMANDE_REEXAMEN_ARBITRAGE_GROUPE ||--o{ NOTIFICATION_ARBITRAGE_GROUPE : notifie_le_resultat
+    DEMANDE_REEXAMEN_ARBITRAGE_GROUPE ||--o{ ELEMENT_REEXAMEN_ARBITRAGE : documente
 
     DEMANDE_LOCATION o|--o| DOSSIER_CONTRACTUEL : origine_individuelle
     GROUPE_CANDIDATURE_COLOCATION o|--o| DOSSIER_CONTRACTUEL : origine_colocation
@@ -139,11 +140,15 @@ erDiagram
 
 ### 3.5 Arbitrage, notification et réexamen
 
-- Un groupe peut faire l'objet de plusieurs arbitrages historisés ; chaque arbitrage porte sur un seul groupe et référence la proposition de composition précise qui est soumise à arbitrage. La proposition doit appartenir au groupe arbitré.
-- Les consultations effectuées avant l'arbitrage sont conservées individuellement avec leur destinataire, leur date, le canal, les observations et la réponse éventuelle.
-- Chaque notification est liée à l'arbitrage concerné. Lorsqu'elle communique le résultat d'un réexamen, elle référence également la demande de réexamen correspondante (DEC-047 et DEC-048).
-- Chaque demande de réexamen porte sur un seul arbitrage. Un arbitrage peut ne faire l'objet d'aucune contestation ou en recevoir plusieurs.
-- Le silence ne constitue jamais un accord, un refus ou un retrait. Les arbitrages et réexamens ne modifient pas automatiquement les demandes individuelles.
+- Un groupe peut faire l'objet de plusieurs arbitrages historisés ; chaque arbitrage porte sur un seul groupe et référence la proposition de composition précise qui est soumise à arbitrage. La proposition doit appartenir au groupe arbitré. L'arbitrage conserve le fait déclencheur, son motif, l'issue, la motivation, la date de validation, l'échéance de notification et les responsables de l'instruction, de la décision et, si nécessaire, du suivi (DEC-043 à DEC-047).
+- Le gestionnaire instruit le dossier, mène les consultations et prépare une recommandation ; le responsable habilité des opérations locatives valide l'arbitrage. Ces responsabilités sont distinctes et les habilitations seront définies dans le RBAC (DEC-046).
+- Les consultations effectuées avant l'arbitrage sont historisées individuellement avec leur destinataire, leur initiateur ZEYNA, leur date, leur canal, leur objet, le résultat du contact, les observations et la réponse éventuelle. Plusieurs tentatives peuvent être conservées pour une même personne.
+- Chaque notification d'arbitrage ou de réexamen est individualisée par destinataire, type, canal et tentative, avec son contenu, son horodatage, son résultat de transmission et sa lecture disponible (DEC-047 et DEC-048).
+- Chaque demande de réexamen porte sur un seul arbitrage. Elle référence la notification individuelle précise qui déclenche le délai de contestation, et cette notification doit appartenir au même arbitrage. Le destinataire de cette notification doit correspondre au contestataire ; cette correspondance est contrôlée par le service métier tant que l'identité n'est pas unifiée.
+- Les délais décidés sont conservés : dépôt dans les trois jours ouvrables suivant la notification individuelle, accusé de réception sous un jour ouvrable après réception et décision motivée sous trois jours ouvrables après réception de la contestation (DEC-048).
+- Un réexamen conserve ses observations, pièces et informations complémentaires dans des éléments rattachés à la contestation. La décision initiale demeure historisée ; le résultat du réexamen est DecisionConfirmée, DecisionModifiée ou DecisionAnnulée. Une modification conserve la nouvelle issue opérationnelle, sans écraser l'arbitrage initial.
+- L'exécution de l'issue contestée peut être suspendue dans la mesure nécessaire. La portée et les dates de suspension sont tracées ; le transfert contractuel est bloqué lorsque le réexamen peut l'affecter. Le réexamen ne modifie pas automatiquement les demandes individuelles (DEC-048).
+- Le calendrier technique de référence des jours ouvrables, les délais de consultation avant l'arbitrage initial, et la définition de l'événement qui fait foi parmi les canaux de notification restent à préciser dans OPEN-032.
 
 ### 3.6 Dossier contractuel et contrat
 
@@ -173,9 +178,9 @@ Les points ci-dessus restent suivis dans OPEN-031, OPEN-032 et les points contra
 
 ## 5. Validation de périmètre et prochaine étape
 
-Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.8 précise les participants et compositions de colocation, les états de reconfirmation et le lien entre arbitrage et proposition concernée, conformément à DEC-040 à DEC-046, sans ajouter de règle métier.
+Le MCD-001 a été accepté comme base de travail pour le MLD. La version 0.9 précise les traces de consultation, les responsabilités de validation, les échéances de notification et de réexamen, les éléments complémentaires et les effets ciblés d'une contestation, conformément à DEC-044 à DEC-048, sans ajouter de règle métier.
 
-Le MLD-001 v0.6 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
+Le MLD-001 v0.7 traduit les entités et relations de ce MCD en tables logiques, clés primaires, clés étrangères et contraintes déductibles. Les types physiques, index concrets et mécanismes de mise en œuvre seront réservés au MPD.
 
 ## 6. Références
 
