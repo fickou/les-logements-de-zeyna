@@ -312,3 +312,35 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Aucune annonce ne peut être refusée sur le seul fondement d'un écart statistique de loyer.
   - Le contrôle de la caution doit être isolé du contrôle statistique du loyer et respecter le régime juridique applicable au bail concerné.
 - **Points restant à préciser :** La méthode opérationnelle de collecte et de dédoublonnage des données, la gouvernance et la fréquence de mise à jour du référentiel, les critères de comparabilité pondérés, les règles de traitement d'un loyer anormalement bas et la validation juridique détaillée des régimes de caution, notamment au-delà de 500 000 FCFA.
+
+
+## DEC-015 — Versionnement des annonces, corrections et refus
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée — règles de cycle de vie et de versionnement
+- **Décideur :** Porteur du projet
+- **Contexte :** Le processus de modération devait distinguer une annonce qui peut être corrigée d'une annonce refusée, tout en conservant la traçabilité des informations soumises et des décisions de ZEYNA. Le sujet était suivi dans OPEN-020.
+- **Décision — correction et nouvelle soumission :**
+  - Lorsqu'une correction est demandée, l'annonce conserve son identifiant métier initial.
+  - L'annonce passe à l'état **« À corriger »** et reste hors du catalogue public jusqu'à une nouvelle soumission et une décision favorable de ZEYNA.
+  - Le bailleur modifie l'annonce existante. Chaque nouvelle soumission crée une **nouvelle version immuable** du dossier, rattachée au même identifiant d'annonce.
+  - Les versions précédentes ne sont pas écrasées. La nouvelle vérification porte sur la version resoumise et sur les éléments concernés ; les contrôles obligatoires doivent néanmoins être satisfaits avant toute publication.
+  - Le nombre maximal de cycles de correction n'est pas fixé par cette décision. Les dossiers qui n'aboutissent pas peuvent être examinés au cas par cas par ZEYNA.
+- **Décision — refus :**
+  - Le refus clôt le dossier de l'annonce concernée. Son état devient **« Refusée »** et cette annonce ne peut pas être réactivée directement ni republiée sous son identifiant initial.
+  - Le bailleur reçoit le motif du refus et, le cas échéant, les explications complémentaires.
+  - Le bailleur qui souhaite proposer à nouveau le logement doit créer une **nouvelle annonce avec un nouvel identifiant**, qui suit l'intégralité du processus de vérification.
+  - Une fonction de duplication peut faciliter la saisie en reprenant certaines informations non sensibles de l'annonce refusée. Elle crée obligatoirement un nouveau brouillon et un nouvel identifiant ; elle ne reprend ni la décision de modération, ni les validations, ni les justificatifs personnels comme éléments réputés encore valides. Toutes les vérifications sont recommencées.
+- **Décision — historique et traçabilité :**
+  - Toutes les versions soumises et les événements associés doivent être conservés dans l'historique de l'annonce, sans écrasement silencieux.
+  - L'historique comprend notamment les données de chaque version soumise, les photos et justificatifs rattachés à cette version, les demandes de correction et leurs commentaires, les refus et leurs motifs, les décisions de publication, les auteurs et dates, ainsi que les notifications et leurs traces d'envoi.
+  - Les notes internes de ZEYNA doivent être séparées des commentaires et motifs communiqués au bailleur.
+  - Les pièces et photos doivent rester rattachées à la version à laquelle elles ont été soumises afin de pouvoir reconstituer le dossier examiné lors de chaque décision.
+  - Les droits d'accès à l'historique doivent respecter les rôles autorisés et le principe du besoin d'en connaître.
+- **Conséquences :**
+  - Le modèle métier doit distinguer l'identifiant stable de l'annonce, ses versions successives et les décisions de modération portant sur une version déterminée.
+  - L'état « Refusée » est un état final du dossier correspondant ; une nouvelle proposition crée un nouvel objet annonce.
+  - Le back-office doit permettre de consulter les versions précédentes et de comparer les modifications sans les altérer.
+  - Une duplication éventuelle doit être explicitement identifiée comme une nouvelle annonce et relancer tous les contrôles.
+  - Les événements de correction, de resoumission, de refus, de publication et de notification doivent être horodatés et attribués à leur auteur.
+- **Points restant à préciser :** La durée de conservation des versions, justificatifs, photos, décisions et journaux associés ; les rôles habilités à consulter chaque catégorie d'historique ; les modalités d'archivage, d'effacement et d'exercice des droits des personnes doivent être définis dans la politique transversale de conservation et de protection des données avant production.
