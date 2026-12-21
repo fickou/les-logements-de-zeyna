@@ -146,7 +146,6 @@ Les points suivants restent ouverts dans le registre transversal :
 
 | Référence | Sujet restant à préciser |
 |---|---|
-
 | OPEN-023 | Quelles informations, coordonnées et préférences l'étudiant doit-il fournir dans le formulaire ? |
 | OPEN-024 | Quels justificatifs sont nécessaires, à quel moment sont-ils demandés et comment sont-ils vérifiés et conservés ? |
 | OPEN-025 | Qui prend la décision finale d'acceptation : le bailleur, ZEYNA ou une combinaison de décision du bailleur et de contrôles ZEYNA ? |
