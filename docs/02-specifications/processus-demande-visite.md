@@ -1,10 +1,10 @@
 # Processus métier — Demande et organisation d'une visite
 
 **Référence :** SPEC-VIS-001  
-**Version :** 0.1  
-**Statut :** Brouillon de spécification — à valider par le porteur du projet  
+**Version :** 0.2  
+**Statut :** Brouillon de spécification — règle d'accès sans compte validée ; autres règles à valider  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002 et DEC-003
+**Décisions applicables :** DEC-001, DEC-002, DEC-003 et DEC-004
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
 
@@ -31,7 +31,7 @@ Ce processus ne définit pas le contrat de location, la demande de location, le 
 
 | Acteur | Responsabilités dans le processus |
 |---|---|
-| Visiteur | Peut consulter les logements publics et, sous réserve de validation du parcours d'identification, initier une demande de visite. |
+| Visiteur | Peut consulter les logements publics et soumettre une demande de visite sans créer préalablement de compte étudiant. Il reçoit une référence de suivi. |
 | Étudiant | Soumet une demande, répond aux propositions de créneaux, informe ZEYNA d'un changement ou d'une annulation et peut transmettre un retour après la visite. |
 | Équipe ZEYNA | Reçoit et contrôle les demandes, contacte le bailleur, relaie les informations dans les deux sens, confirme le rendez-vous, suit les retards et conserve l'historique. |
 | Bailleur | Reçoit de ZEYNA les demandes concernant ses logements, indique ses disponibilités ou son impossibilité, puis confirme ou refuse un créneau auprès de ZEYNA. |
@@ -57,6 +57,8 @@ Avant qu'une demande puisse être transmise au bailleur, les conditions suivante
 3. La demande identifie le logement concerné.
 4. ZEYNA dispose d'un moyen de recontacter le demandeur.
 5. Le bailleur associé au logement dispose d'un compte ou d'un dossier exploitable par l'équipe ZEYNA.
+6. Le demandeur peut être non connecté au moment de la soumission ; la création préalable d'un compte étudiant n'est pas exigée (DEC-004).
+7. Si le demandeur crée ensuite un compte étudiant, la demande ne lui est rattachée qu'après vérification de son identité. La méthode de cette vérification reste à spécifier.
 
 Les règles de refus automatique, de doublon et de nombre maximal de demandes actives ne sont pas encore décidées.
 
@@ -72,22 +74,24 @@ Les règles de refus automatique, de doublon et de nombre maximal de demandes ac
 | Message / précision | Facultatif selon la maquette | Précisions utiles à l'équipe ZEYNA. |
 | Créneaux souhaités | À arbitrer | La maquette montre une proposition de créneau après le retour du bailleur ; la saisie de préférences dès la demande n'est pas établie. |
 | Date de création | Obligatoire | Horodatage système. |
-| Compte étudiant lié | À confirmer | La maquette montre un rattachement de la demande à l'inscription. |
+| Compte étudiant lié | Non requis à la soumission | Si le visiteur crée ensuite un compte étudiant, la demande est automatiquement rattachée après vérification de son identité (DEC-004). |
+| Vérification d'identité | Requise avant rattachement | Le mécanisme, les justificatifs et le traitement des échecs restent à spécifier. |
 
 ## 4. Parcours nominal proposé
 
-Le parcours ci-dessous est une proposition de spécification cohérente avec Figma et DEC-002. Les points non confirmés sont signalés en section 8.
+Le parcours ci-dessous combine les règles validées et les propositions de fonctionnement cohérentes avec Figma. La possibilité de soumettre une demande sans compte et son rattachement ultérieur après vérification d'identité sont validés par DEC-004 ; les autres points non confirmés sont signalés en section 8.
 
 ### Étape 1 — Soumission de la demande
 
-1. Le visiteur consulte une fiche logement.
+1. Le visiteur consulte une fiche logement, sans être obligé de se connecter.
 2. Il déclenche l'action de demande de visite.
 3. Il renseigne les informations demandées par le formulaire.
 4. La plateforme vérifie les champs obligatoires et crée une demande avec une référence unique.
 5. La demande est visible par l'équipe ZEYNA dans le back-office.
-6. Une confirmation de réception est affichée au demandeur.
+6. Une confirmation de réception est affichée au demandeur et contient la référence de suivi.
+7. Si le visiteur crée ultérieurement un compte étudiant, la plateforme rattache automatiquement la demande à ce compte après vérification de son identité. Il n'a pas à soumettre une seconde fois la même demande.
 
-**Résultat attendu :** la demande est enregistrée et adressée à ZEYNA, jamais directement au bailleur.
+**Résultat attendu :** la demande est enregistrée et adressée à ZEYNA, jamais directement au bailleur. Un compte étudiant n'est pas une précondition à la soumission ; le rattachement ultérieur est conditionné à la vérification d'identité (DEC-004).
 
 ### Étape 2 — Contrôle initial par ZEYNA
 
@@ -214,9 +218,15 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 
 ## 8. Arbitrages nécessaires avant validation
 
+### 8.1 Règle déjà arbitrée
+
+- **VIS-OPEN-01 — Décidée par DEC-004 :** un visiteur non connecté peut soumettre une demande de visite, reçoit une référence de suivi, puis sa demande est automatiquement rattachée à son compte étudiant après création de celui-ci et vérification de son identité.
+
+### 8.2 Questions restant ouvertes
+
 | ID proposé | Question | Pourquoi c'est nécessaire |
 |---|---|---|
-| VIS-OPEN-01 | Un visiteur non connecté peut-il soumettre une demande complète, puis rattacher cette demande à son compte étudiant lors de l'inscription, comme le suggère le prototype ? | Détermine le parcours public, l'identification et le rattachement sécurisé. |
+| VIS-OPEN-11 | Quelle méthode et quelles preuves permettent de vérifier l'identité du visiteur avant le rattachement de sa demande à son compte étudiant ? Comment traiter un échec de vérification ou des coordonnées modifiées ? | Sécurise le rattachement et évite qu'un compte accède à la demande d'une autre personne. |
 | VIS-OPEN-02 | La demande doit-elle inclure une ou plusieurs préférences de créneaux dès le départ, ou les créneaux sont-ils proposés uniquement après la réponse du bailleur ? | Détermine les informations de départ et les étapes de médiation. |
 | VIS-OPEN-03 | Le bailleur peut-il refuser une demande de visite sans proposer de créneau ? Quels motifs peuvent être communiqués à l'étudiant ? | Nécessaire pour les issues du processus et les notifications. |
 | VIS-OPEN-04 | Qui confirme qu'une visite a réellement eu lieu : l'étudiant, le bailleur, ZEYNA, ou une combinaison ? | Conditionne l'état « Visite effectuée » et les réclamations possibles. |
@@ -231,7 +241,8 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 
 Le processus de visite sera prêt pour validation lorsque :
 
-- chaque demande est adressée à ZEYNA et possède une référence ;
+- chaque demande peut être soumise sans compte étudiant préalable, est adressée à ZEYNA et possède une référence ;
+- après création d'un compte étudiant et vérification de l'identité, la demande préexistante est automatiquement rattachée à ce compte conformément à DEC-004 ;
 - aucun message ou échange direct entre étudiant et bailleur n'est possible ;
 - chaque relais de ZEYNA est traçable ;
 - la réponse du bailleur passe par ZEYNA avant d'être montrée à l'étudiant ;
