@@ -1,0 +1,77 @@
+@startuml
+title ZEYNA V1.0 — Demande et activation d'un compte bailleur
+
+hide empty description
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F6F1E8
+  BorderColor #1F3A5F
+  FontColor #1C1A17
+}
+
+[*] --> DemandeRecue : soumettre le formulaire\n« devenir bailleur »
+
+state "Demande reçue" as DemandeRecue
+state "En examen par ZEYNA" as EnExamen
+state "En attente de complément\n[proposition à arbitrer]" as AttenteComplement <<Proposition>>
+state "Demande acceptée" as Acceptee
+state "Activation en attente\n(définition du mot de passe)" as ActivationEnAttente
+state "Compte bailleur actif" as Actif
+state "Demande refusée\n[proposition à arbitrer]" as Refusee <<Proposition>>
+state "Compte suspendu\n[proposition à arbitrer]" as Suspendu <<Proposition>>
+
+DemandeRecue --> EnExamen : prise en charge manuelle
+EnExamen --> AttenteComplement : demander des précisions\n[statut à confirmer]
+AttenteComplement --> EnExamen : complément reçu
+EnExamen --> Acceptee : dossier et droit à proposer validés
+EnExamen --> Refusee : décision négative motivée\n[transition à arbitrer]
+Acceptee --> ActivationEnAttente : autoriser l'ouverture de l'espace
+ActivationEnAttente --> Actif : bailleur définit son mot de passe\net active son accès
+
+Actif --> Suspendu : suspendre le compte\n[transition à arbitrer]
+Suspendu --> Actif : réactiver le compte\n[transition à arbitrer]
+
+Refusee --> [*]
+
+note right of EnExamen
+  Le contrôle est réalisé manuellement
+  par ZEYNA. Le droit à proposer le logement
+  doit être vérifié avant toute publication
+  d'annonce (DEC-011).
+
+  En V1.0, l'application conserve le résultat
+  du contrôle ; les justificatifs sensibles
+  ne sont pas déposés ni stockés dans l'app.
+end note
+
+note right of ActivationEnAttente
+  Le parcours Figma prévoit l'activation
+  de l'espace après acceptation, par la
+  définition d'un mot de passe.
+end note
+
+note bottom of Refusee
+  Le refus, son caractère définitif, une
+  éventuelle nouvelle demande ou une voie
+  de réexamen ne sont pas définis.
+  Ne pas implémenter ces règles sans arbitrage.
+end note
+
+note bottom of Suspendu
+  La suspension et la réactivation sont
+  des propositions de modélisation.
+  Les motifs, habilitations, notifications
+  et effets sur les annonces restent à décider.
+end note
+
+note bottom
+  Distinction importante :
+  - la demande de devenir bailleur est instruite ;
+  - le compte n'est actif qu'après acceptation
+    et activation de l'accès.
+
+  Les états de complément, refus et suspension
+  sont indiqués comme propositions, pas comme
+  décisions métier validées.
+end note
+@enduml
