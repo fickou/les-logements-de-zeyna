@@ -1,0 +1,377 @@
+# MLD initial — Les Logements de ZEYNA
+
+**Référence :** MLD-001  
+**Version :** 0.1 — traduction logique du MCD-001 v0.3  
+**Date :** 21 décembre 2026  
+**Statut :** Brouillon de travail — tables, clés primaires, clés étrangères et contraintes déductibles identifiées ; attributs métier complémentaires et types physiques à finaliser  
+**Référence conceptuelle :** [MCD-001 v0.3](./mcd-initial.md)
+
+## 1. Objectif et périmètre
+
+Ce document traduit le MCD-001 v0.3 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
+
+Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
+
+Les attributs descriptifs non nécessaires à la compréhension des relations (adresse détaillée, équipements, descriptions, médias, etc.) ne sont pas exhaustivement inventoriés dans cette version. Ils seront complétés à partir des spécifications fonctionnelles.
+
+## 2. Conventions
+
+- **PK** : clé primaire.
+- **FK** : clé étrangère vers la clé primaire de la table indiquée.
+- **UQ** : unicité.
+- **NN** : valeur obligatoire (non nulle).
+- **NULL** : valeur facultative.
+- **UQ conditionnelle** : unicité appliquée uniquement aux lignes satisfaisant une condition métier.
+- Les identifiants sont logiques ; le choix UUID/entier et les types précis restent à décider au MPD.
+- Les références type_acteur + ref_acteur ou type_destinataire + ref_destinataire sont des références polymorphes temporaires : elles ne sont pas des FK relationnelles tant que les acteurs et profils concernés ne sont pas unifiés dans le modèle d'identité.
+
+## 3. Relations et tables logiques
+
+### 3.1 Immobilier et annonces
+
+**ENSEMBLE_IMMOBILIER**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_ensemble | PK, NN | Identifiant de l'ensemble immobilier |
+
+**BATIMENT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_batiment | PK, NN | Identifiant du bâtiment |
+| id_ensemble | FK → ENSEMBLE_IMMOBILIER.id_ensemble, NULL | Ensemble auquel le bâtiment appartient, le cas échéant |
+
+**LOGEMENT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_logement | PK, NN | Identifiant de l'unité locative |
+| id_batiment | FK → BATIMENT.id_batiment, NN | Bâtiment qui contient le logement |
+
+**ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_annonce | PK, NN | Identifiant de l'annonce |
+| id_logement | FK → LOGEMENT.id_logement, NN | Logement présenté |
+| statut_annonce | Code, NN | État courant de l'annonce, selon le cycle d'annonce |
+| date_creation | DateHeure, NN | Date de création |
+
+**VERSION_ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_version_annonce | PK, NN | Identifiant de la version |
+| id_annonce | FK → ANNONCE.id_annonce, NN | Annonce versionnée |
+| numero_version | Code, NN | Numéro ou référence de version |
+| statut_version | Code, NN | État de la version |
+| date_creation | DateHeure, NN | Date de création de la version |
+
+**PHOTO_ANNONCE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_photo | PK, NN | Identifiant de la photo |
+| id_version_annonce | FK → VERSION_ANNONCE.id_version_annonce, NN | Version à laquelle la photo est rattachée |
+| reference_media | Texte, NN | Référence du média stocké |
+| ordre_affichage | Entier logique, NULL | Ordre de présentation, si applicable |
+
+### 3.2 Étudiants, demandes et historique
+
+**PROFIL_ETUDIANT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_profil_etudiant | PK, NN | Identifiant du profil étudiant |
+
+Le lien entre PROFIL_ETUDIANT et COMPTE_UTILISATEUR n'est pas encore inclus dans le MCD de base ; il devra être ajouté lorsque la relation d'identité et le modèle RBAC seront finalisés.
+
+**DEMANDE_LOCATION**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_demande | PK, NN | Identifiant de la demande |
+| reference_demande | Code, NN, UQ | Référence de suivi |
+| id_profil_etudiant | FK → PROFIL_ETUDIANT.id_profil_etudiant, NN | Étudiant demandeur |
+| id_logement | FK → LOGEMENT.id_logement, NN | Logement demandé |
+| statut_demande | Code, NN | Statut courant parmi les dix statuts de DEC-026 |
+| date_soumission | DateHeure, NN | Date et heure de dépôt |
+
+**HISTORIQUE_STATUT_DEMANDE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_historique_statut | PK, NN | Identifiant de l'événement |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NN | Demande concernée |
+| ancien_statut | Code, NULL | Statut précédent ; nul pour l'événement initial |
+| nouveau_statut | Code, NN | Statut obtenu |
+| date_changement | DateHeure, NN | Horodatage de la transition |
+| type_auteur | Code, NN | Type d'acteur ayant réalisé la transition |
+| ref_auteur | ID logique, NN | Référence de l'acteur ; FK à définir avec le modèle d'identité |
+| motif | Texte, NULL | Motif lorsque nécessaire |
+
+L'historique est append-only : une transition enregistrée ne doit pas être écrasée ni supprimée par une mise à jour ultérieure du statut courant (DEC-026).
+
+### 3.3 Groupes de colocation, participants et compositions proposées
+
+**GROUPE_CANDIDATURE_COLOCATION**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_groupe | PK, NN | Identifiant du groupe |
+| id_logement | FK → LOGEMENT.id_logement, NN | Logement unique concerné par le groupe |
+| date_creation | DateHeure, NN | Date de constitution du groupe |
+
+Aucune unicité n'est placée sur id_logement : le nombre de groupes pouvant coexister pour un même logement n'est pas plafonné par DEC-040. Le traitement de plusieurs groupes concurrents sur le même logement reste à préciser.
+
+**PARTICIPANT_GROUPE_CANDIDATURE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_participation | PK, NN | Identifiant de la participation historique |
+| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NN | Groupe concerné |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NN, UQ | Demande individuelle du participant |
+| statut_participation | Code, NN | État de la participation (valeurs à normaliser) |
+| date_entree | DateHeure, NN | Début de participation |
+| date_sortie | DateHeure, NULL | Fin de participation, le cas échéant |
+| motif_sortie | Texte, NULL | Motif du retrait/refus ou de la fin de participation |
+
+L'unicité de id_demande traduit la règle DEC-040 : une demande individuelle appartient à zéro ou un groupe. Le groupe actif doit compter au moins deux étudiants participants ; ce contrôle porte sur les participants actifs et doit être fait au niveau métier/transactionnel.
+
+**PROPOSITION_COMPOSITION_GROUPE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_proposition | PK, NN | Identifiant de la proposition de composition |
+| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NN | Groupe concerné |
+| date_proposition | DateHeure, NN | Date de création de la proposition |
+| type_auteur | Code, NN | Type de l'auteur de la proposition |
+| ref_auteur | ID logique, NN | Référence de l'auteur ; FK à définir avec le modèle d'identité |
+
+Cette table conserve une photographie stable de chaque composition soumise à confirmation ; une proposition antérieure ne doit pas être réécrite lorsque le groupe évolue.
+
+**PROPOSITION_COMPOSITION_MEMBRE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_proposition | PK, FK → PROPOSITION_COMPOSITION_GROUPE.id_proposition, NN | Proposition concernée |
+| id_demande | PK, FK → DEMANDE_LOCATION.id_demande, NN | Demande individuelle incluse dans la composition proposée |
+
+La clé primaire composée (id_proposition, id_demande) empêche de dupliquer un même étudiant/dossier dans une même photographie de composition. Une même demande peut apparaître dans plusieurs propositions historiques successives.
+
+**RECONFIRMATION_COMPOSITION_GROUPE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_reconfirmation | PK, NN | Identifiant de l'événement individuel |
+| id_proposition | FK → PROPOSITION_COMPOSITION_GROUPE.id_proposition, NN | Composition précise soumise à confirmation |
+| type_destinataire | Code, NN | Étudiant ou bailleur |
+| ref_destinataire | ID logique, NN | Référence du destinataire ; FK à définir avec le modèle d'identité |
+| date_notification | DateHeure, NN | Envoi initial |
+| date_limite_initiale | DateHeure, NN | Échéance de la première période de 48 heures |
+| date_relance | DateHeure, NULL | Horodatage de la relance éventuelle |
+| date_limite_seconde | DateHeure, NULL | Échéance de la seconde période de 48 heures |
+| reponse | Code, NULL | Réponse explicite reçue |
+| date_reponse | DateHeure, NULL | Date/heure de la réponse |
+
+Chaque destinataire dispose de son propre événement, de ses échéances et de son résultat (DEC-042 et DEC-043). Le destinataire polymorphe sera raccordé au modèle de parties/comptes lorsque celui-ci sera arrêté.
+
+### 3.4 Arbitrage, consultations, notifications et réexamen
+
+**ARBITRAGE_GROUPE_COLOCATION**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_arbitrage | PK, NN | Identifiant de l'arbitrage |
+| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NN | Groupe arbitré |
+| issue | Code, NN | MaintienEnAttente, NouvelleCompositionProposée ou ClôtureGroupe |
+| motif_decision | Texte, NN | Motivation |
+| date_decision | DateHeure, NN | Date de validation |
+| type_gestionnaire | Code, NN | Type de l'acteur ayant instruit |
+| ref_gestionnaire | ID logique, NN | Référence de l'instructeur |
+| type_responsable_validation | Code, NN | Type du responsable habilité |
+| ref_responsable_validation | ID logique, NN | Référence du décideur habilité |
+| date_reexamen_prevue | DateHeure, NULL | Date prévue si l'issue est MaintienEnAttente |
+
+Les références des acteurs seront raccordées à l'annuaire et à la matrice RBAC ; elles ne constituent pas encore des FK vers une table d'utilisateur finalisée.
+
+**CONSULTATION_ARBITRAGE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_consultation | PK, NN | Identifiant de la consultation |
+| id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage concerné |
+| type_destinataire | Code, NN | Type de la personne consultée |
+| ref_destinataire | ID logique, NN | Référence du destinataire |
+| date_contact | DateHeure, NN | Date de la tentative/consultation |
+| canal | Code, NN | Canal utilisé |
+| observation | Texte, NULL | Observation recueillie |
+| reponse | Texte, NULL | Réponse recueillie |
+| date_reponse | DateHeure, NULL | Date de réponse |
+
+Cette table de détail permet de conserver plusieurs tentatives, consultations et réponses distinctes pour un même arbitrage (DEC-044).
+
+**DEMANDE_REEXAMEN_ARBITRAGE_GROUPE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_demande_reexamen | PK, NN | Identifiant de la contestation |
+| id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage contesté |
+| type_contestataire | Code, NN | Étudiant, bailleur ou participant concerné |
+| ref_contestataire | ID logique, NN | Référence du contestataire |
+| date_reception | DateHeure, NN | Réception de la demande |
+| motifs | Texte, NN | Motifs exposés |
+| date_accuse_reception | DateHeure, NULL | Date d'accusé de réception |
+| type_responsable_reexamen | Code, NN | Type du responsable habilité |
+| ref_responsable_reexamen | ID logique, NN | Responsable du nouvel examen |
+| date_decision | DateHeure, NULL | Date de la décision de réexamen |
+| resultat | Code, NULL | DecisionConfirmée, DecisionModifiée ou DecisionAnnulée |
+| motivation_decision | Texte, NULL | Motivation de l'issue |
+
+Le délai de dépôt, l'accusé de réception et le délai de décision suivent DEC-048. La décision initiale reste conservée.
+
+**NOTIFICATION_ARBITRAGE_GROUPE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_notification | PK, NN | Identifiant de la notification |
+| id_arbitrage | FK → ARBITRAGE_GROUPE_COLOCATION.id_arbitrage, NN | Arbitrage concerné |
+| id_demande_reexamen | FK → DEMANDE_REEXAMEN_ARBITRAGE_GROUPE.id_demande_reexamen, NULL | Réexamen dont le résultat est notifié, le cas échéant |
+| type_destinataire | Code, NN | Type du destinataire |
+| ref_destinataire | ID logique, NN | Référence du destinataire |
+| canal | Code, NN | Canal utilisé |
+| contenu | Texte, NN | Contenu transmis |
+| date_envoi | DateHeure, NN | Horodatage d'envoi |
+| resultat_transmission | Code, NN | Résultat de transmission |
+| date_lecture | DateHeure, NULL | Lecture lorsqu'elle est disponible |
+
+Une ligne représente un destinataire et un canal d'envoi. Les relances ou nouveaux envois doivent conserver leurs propres traces. Les notifications d'un réexamen conservent à la fois la référence de l'arbitrage d'origine et celle du réexamen concerné.
+
+### 3.5 Dossier contractuel, modèle, projet et signatures
+
+**DOSSIER_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_dossier | PK, NN | Identifiant du dossier contractuel |
+| id_demande | FK → DEMANDE_LOCATION.id_demande, NULL, UQ | Origine individuelle, si location individuelle |
+| id_groupe | FK → GROUPE_CANDIDATURE_COLOCATION.id_groupe, NULL, UQ | Origine colocation, si location collective |
+| date_ouverture | DateHeure, NN | Ouverture du dossier |
+| statut_dossier | Code, NN | État du dossier contractuel, valeurs à normaliser |
+
+Contrainte logique obligatoire : une et une seule des deux références d'origine est renseignée (id_demande XOR id_groupe). Les deux champs sont uniques lorsqu'ils sont renseignés : une demande individuelle et un groupe produisent chacun au plus un dossier contractuel dans le périmètre de MOD-MET-001.
+
+**MODELE_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_modele | PK, NN | Identifiant du modèle centralisé |
+| code_modele | Code, NN, UQ | Référence du modèle |
+| nom_modele | Texte, NN | Intitulé du modèle |
+
+**VERSION_MODELE_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_version_modele | PK, NN | Identifiant de version du modèle |
+| id_modele | FK → MODELE_CONTRAT.id_modele, NN | Modèle parent |
+| numero_version | Code, NN | Numéro de version |
+| date_effet | Date, NN | Date d'effet de la version |
+| statut_validation_juridique | Code, NN | État de validation juridique |
+| autorite_validation | Texte ou référence d'acteur, NULL | Autorité/personne ayant validé |
+| date_validation | DateHeure, NULL | Date de validation |
+
+La contrainte d'unicité du numéro de version à l'intérieur d'un modèle est attendue. Une version non validée juridiquement ne doit pas être utilisée pour générer un contrat (DEC-031).
+
+**VERSION_PROJET_CONTRAT**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_version_projet | PK, NN | Identifiant de la version du projet |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier concerné |
+| id_version_modele | FK → VERSION_MODELE_CONTRAT.id_version_modele, NN | Version exacte du modèle utilisée |
+| numero_version_projet | Code, NN | Référence de version du projet |
+| date_creation | DateHeure, NN | Date de génération ou de création |
+| statut_version_projet | Code, NN | État de la version du projet |
+| reference_document | Texte, NN | Référence du document conservé |
+
+Chaque correction crée une nouvelle version ; les versions antérieures ne sont pas écrasées. Chaque version de projet conserve exactement la version du modèle qui l'a générée (DEC-030 et DEC-031).
+
+**CONTRAT_BAIL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_contrat | PK, NN | Identifiant du contrat conclu |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN, UQ | Dossier d'origine ; au plus un contrat signé par dossier dans le modèle de base |
+| date_conclusion | DateHeure, NULL | Date de conclusion effective |
+| reference_contrat | Code, NN, UQ | Référence du contrat signé |
+| reference_document_signe | Texte, NN | Référence du fichier contractuel signé |
+
+La méthode de signature et les exigences de preuve restent à valider juridiquement avant activation.
+
+**PARTIE_CONTRACTANTE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_partie_contractante | PK, NN | Identifiant de la partie au contrat |
+| nature_partie | Code, NN | Nature juridique de la partie ; valeurs à préciser |
+| identite_partie | Texte, NN | Identité de la partie selon les justificatifs validés |
+
+Cette entité juridique est distincte du compte utilisateur et du profil opérationnel (MOD-MET-001).
+
+**SIGNATURE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_signature | PK, NN | Identifiant de la signature |
+| id_contrat | FK → CONTRAT_BAIL.id_contrat, NN | Contrat signé |
+| id_partie_contractante | FK → PARTIE_CONTRACTANTE.id_partie_contractante, NN | Signataire |
+| date_signature | DateHeure, NN | Horodatage de signature |
+| methode_signature | Code, NULL | Méthode, à valider juridiquement |
+| reference_preuve | Texte, NULL | Référence de la preuve de signature |
+
+Le contrat doit comporter la signature du bailleur et celle d'au moins un étudiant locataire. Pour une colocation, chaque locataire désigné signe individuellement le même contrat (DEC-039). Le contrôle de complétude des signatures s'effectue avant de marquer le dossier comme signé.
+
+## 4. Contraintes logiques dérivées des décisions
+
+1. **Unicité des demandes actives — DEC-025 et DEC-026 :** unicité conditionnelle du couple (id_profil_etudiant, id_logement) lorsque statut_demande appartient à l'ensemble des statuts actifs : Soumise, En vérification ZEYNA, En attente de complément, En examen par le bailleur, Acceptée — préparation. Une demande rouverte redevient active et doit respecter la même règle.
+2. **Publication unique par logement — DEC-036 :** unicité conditionnelle de ANNONCE.id_logement lorsque statut_annonce = Publiée. Les brouillons et versions non publiées peuvent coexister.
+3. **Appartenance à un seul groupe — DEC-040 :** PARTICIPANT_GROUPE_CANDIDATURE.id_demande est unique. Une demande ne peut être rattachée à plus d'un groupe.
+4. **Groupe lié à un seul logement — DEC-040 :** GROUPE_CANDIDATURE_COLOCATION.id_logement est obligatoire. Chaque demande membre du groupe doit concerner le même logement que le groupe ; cette cohérence entre tables doit être contrôlée à la constitution et à chaque changement de composition.
+5. **Minimum de participants — DEC-040 et DEC-041 :** un groupe nouvellement constitué regroupe au moins deux demandes d'étudiants distincts. Une nouvelle composition active doit conserver au moins deux étudiants pour demeurer une colocation ; le cas d'un seul étudiant suit le parcours individuel prévu par DEC-041.
+6. **Historique de statut — DEC-026 :** les événements d'historique sont append-only ; la transition et son auteur/motif ne sont pas modifiables par une simple mise à jour du statut courant.
+7. **Origine du dossier — MOD-MET-001 et DEC-040 :** un dossier contractuel référence exactement une demande individuelle ou un groupe de colocation, jamais les deux ; chaque demande et chaque groupe produit au plus un dossier dans le périmètre actuel.
+8. **Contrat par dossier — MOD-MET-001 :** un dossier produit zéro ou un contrat signé ; chaque contrat appartient à exactement un dossier.
+9. **Signature complète — DEC-039 :** la finalisation vérifie la présence d'une signature du bailleur et d'au moins un étudiant locataire ; chaque colocataire désigné doit signer individuellement.
+10. **Versionnement — DEC-030 et DEC-031 :** aucune version de projet ou du modèle n'est écrasée ; le projet conserve la référence exacte du modèle utilisé.
+11. **Notifications et destinataires — DEC-047 et DEC-048 :** chaque destinataire et chaque canal possèdent leur propre trace ; les références d'acteurs restent polymorphes tant que l'entité commune d'identité n'est pas définie.
+
+Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
+
+## 5. Éléments non inclus dans MLD-001 v0.1
+
+Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
+- gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
+- demandes de visite, propositions de créneau, rendez-vous et retour de visite ;
+- pièces justificatives et vérifications documentaires ;
+- réservations temporaires et leur lien exact avec demande/logement ;
+- Location opérationnelle et participants locataires après signature, notamment les effets d'un départ/remplacement ;
+- échéances, paiements, reçus, affectations, reversements, cautions et mouvements de caution ;
+- réclamations et leur lien obligatoire ou non avec une visite/location ;
+- éventuelle gestion multi-dossiers, réouverture contractuelle, renouvellements et avenants au-delà du périmètre de base.
+
+Les omissions sont des reports de périmètre ; elles ne valent pas décision métier.
+
+## 6. Étape suivante
+
+Après revue du MLD-001 v0.1 et validation de ses relations, la prochaine étape sera de compléter les attributs fonctionnels manquants puis d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+
+## 7. Références
+
+- [MCD-001 v0.3](./mcd-initial.md)
+- [Modèle métier initial](./modele-metier-initial.md)
+- [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
+- [Journal des décisions](../01-cadrage/decision-log.md)
+- [Processus de demande de location](../02-specifications/processus-demande-location.md)
+- [Processus contractuel](../02-specifications/processus-contractuel-location.md)
