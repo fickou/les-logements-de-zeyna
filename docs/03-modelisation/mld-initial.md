@@ -90,7 +90,7 @@ Les deux références de version doivent appartenir à la même annonce. La vers
 | adresse_precise | Texte, NN | Adresse ou indication permettant de localiser l'unité |
 | distance_ugb_minutes_a_pied | Entier logique, NULL | Distance annoncée en minutes à pied de l'UGB, lorsqu'elle est renseignée |
 | loyer_mensuel_demande_bailleur | MontantFCFA, NN | Loyer mensuel demandé par le bailleur, avant marge ZEYNA |
-| montant_marge_zeyna | MontantFCFA, NN | Marge fixée par ZEYNA ; zéro lorsque aucune marge n'est appliquée |
+| montant_marge_zeyna | MontantFCFA, NN | Montant de marge fixé par ZEYNA, conservé dans l'espace de gestion interne ; zéro lorsque aucune marge n'est appliquée |
 | loyer_mensuel_affiche_etudiant | MontantFCFA, NN | Montant mensuel présenté à l'étudiant |
 | montant_caution | MontantFCFA, NN | Montant de caution demandé et contrôlé séparément du loyer |
 | date_disponibilite | Date, NN | Date à partir de laquelle le logement est annoncé disponible |
@@ -117,7 +117,7 @@ Contraintes : unicité de (id_annonce, numero_version) et de (id_annonce, id_ver
 | ordre_affichage | Entier logique, NN | Position dans la galerie ; la position 1 constitue la photo principale |
 | date_ajout | DateHeure, NN | Date d'ajout à la version |
 
-Contraintes : unicité de (id_version_annonce, ordre_affichage) et de (id_version_annonce, id_photo) pour permettre les contrôles composites. Une version soumise comporte de 3 à 15 photos ; les formats autorisés, la limite de 8 Mo et les dimensions minimales sont vérifiés côté serveur conformément à DEC-013.
+Contraintes : unicité de (id_version_annonce, ordre_affichage) et de (id_version_annonce, id_photo) pour permettre les contrôles composites. Une version soumise comporte de 3 à 15 photos ; chaque fichier source est au format JPEG/JPG ou PNG, pèse au maximum 8 Mo et présente au minimum 1 000 pixels sur son grand côté et 700 pixels sur son petit côté. Ces contrôles sont effectués côté serveur conformément à DEC-013. Les captures d'écran, collages, photos floues, trop sombres, trompeuses ou sans rapport avec le logement sont non conformes.
 
 **VARIANTE_PHOTO_ANNONCE**
 
@@ -517,15 +517,15 @@ Le contrat doit comporter la signature du bailleur et celle d'au moins un étudi
 17. **Historique des annonces — DEC-015 et DEC-016 :** chaque correction, soumission, décision, publication, retrait, suspension et autre changement pertinent est conservé avec sa date, son auteur et son motif lorsqu'il est applicable ; les notifications sont tracées par destinataire et canal.
 18. **Contrôles des annonces — SPEC-ANN-001 :** les contrôles de chaque version et les pièces/photos correspondantes sont historisés ; aucune version n'est publiée sans les contrôles obligatoires validés et au moins trois photos conformes.
 19. **Reconfirmations — DEC-042 et DEC-043 :** une seule reconfirmation est créée par destinataire et par proposition ; les envois et relances par canal sont conservés dans une table de détail.
-20. **Attributs de publication — SPEC-ANN-001 :** une version soumise comporte de 3 à 15 photos, avec les limites de format, poids et dimensions prévues par DEC-013 ; la photo d'ordre 1 est la photo principale.
+20. **Attributs de publication — SPEC-ANN-001 :** une version soumise comporte de 3 à 15 photos, chaque fichier source est au format JPEG/JPG ou PNG, pèse au maximum 8 Mo et respecte les dimensions minimales de 1 000 pixels sur le grand côté et 700 pixels sur le petit côté ; la photo d'ordre 1 est la photo principale.
 21. **Variantes de médias — DEC-013 :** chaque variante d'une photo est identifiée par son type d'usage et demeure rattachée à sa photo source.
 22. **Contrôle des prix — DEC-014 :** le contrôle conserve les références/statistiques et critères disponibles, le niveau d'alerte et la décision humaine ; les modalités d'alimentation du référentiel restent ouvertes dans OPEN-019.
 23. **Contenu versionné — DEC-015 et DEC-016 :** les informations publiques et commerciales de la version sont conservées ensemble ; une correction ou modification soumise ne réécrit pas la version antérieure.
-20. **Pointeurs de version d'annonce — DEC-016 :** la dernière version publique validée et la version candidate doivent appartenir à la même annonce et être deux versions distinctes ; l'appartenance à la même annonce est garantie par des clés étrangères composites.
-21. **Contrôles de version d'annonce — SPEC-ANN-001 :** un contrôle vise au plus une cible précise, soit une photo, soit une pièce justificative ; cette cible doit appartenir à la version contrôlée, ce qui est assuré par les clés étrangères composites. Si aucune cible n'est renseignée, le contrôle porte sur la version entière.
-22. **Historique d'annonce — DEC-015 et DEC-016 :** un événement lié à une version doit concerner une version de la même annonce que celle référencée par l'événement ; cette cohérence est garantie par une clé étrangère composite. Les événements et contrôles sont append-only.
-23. **Composition et dossier — DEC-041 à DEC-043 :** lorsqu'une proposition est référencée par un dossier, elle doit appartenir au groupe d'origine de ce dossier ; cette cohérence est garantie par une clé étrangère composite.
-24. **Projet signé — DEC-030 et DEC-031 :** la version de projet référencée par un contrat signé doit appartenir au même dossier contractuel que ce contrat ; cette cohérence est garantie par une clé étrangère composite.
+24. **Pointeurs de version d'annonce — DEC-016 :** la dernière version publique validée et la version candidate doivent appartenir à la même annonce et être deux versions distinctes ; l'appartenance à la même annonce est garantie par des clés étrangères composites.
+25. **Contrôles de version d'annonce — SPEC-ANN-001 :** un contrôle vise au plus une cible précise, soit une photo, soit une pièce justificative ; cette cible doit appartenir à la version contrôlée, ce qui est assuré par les clés étrangères composites. Si aucune cible n'est renseignée, le contrôle porte sur la version entière.
+26. **Historique d'annonce — DEC-015 et DEC-016 :** un événement lié à une version doit concerner une version de la même annonce que celle référencée par l'événement ; cette cohérence est garantie par une clé étrangère composite. Les événements et contrôles sont append-only.
+27. **Composition et dossier — DEC-041 à DEC-043 :** lorsqu'une proposition est référencée par un dossier, elle doit appartenir au groupe d'origine de ce dossier ; cette cohérence est garantie par une clé étrangère composite.
+28. **Projet signé — DEC-030 et DEC-031 :** la version de projet référencée par un contrat signé doit appartenir au même dossier contractuel que ce contrat ; cette cohérence est garantie par une clé étrangère composite.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
