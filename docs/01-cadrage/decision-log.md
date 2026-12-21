@@ -190,3 +190,24 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les journaux doivent être protégés contre les accès non autorisés et ne contenir que les identifiants techniques pseudonymisés nécessaires.
   - Une politique de purge automatique doit supprimer les journaux à l'échéance, sauf conservation légalement requise et dûment encadrée.
 - **Points non tranchés :** Les critères précis du comportement suspect persistant, les rôles ZEYNA autorisés à consulter les journaux et les obligations légales/réglementaires applicables au délai de conservation doivent être confirmés avant production.
+
+
+## DEC-011 — Vérification du droit du bailleur à proposer un logement
+
+- **Date :** 21 décembre 2026
+- **Statut :** Principe accepté — justificatifs et contrôle juridique à préciser
+- **Décideur :** Porteur du projet
+- **Contexte :** Le processus de publication doit éviter qu'une personne propose un logement sans être propriétaire, sans détenir un droit permettant sa mise en location ou sans être autorisée par la personne qui détient ce droit. Le point était suivi dans OPEN-016.
+- **Décision :**
+  - Avant la publication d'une annonce, ZEYNA vérifie que le bailleur est dans l'une des situations suivantes : **propriétaire du logement** ; **titulaire d'un droit dont la portée permet de proposer le logement à la location** ; ou **représentant du propriétaire ou du titulaire de ce droit, muni d'un mandat écrit et vérifiable**.
+  - Le contrôle documentaire est adapté à la situation déclarée. Aucun document pris isolément n'est réputé suffisant dans tous les cas.
+  - Pour un propriétaire, ZEYNA demande une pièce d'identité et un document officiel permettant d'établir le droit de propriété sur le bien. Lorsque cela est pertinent et disponible, un état des droits réels récent peut servir à vérifier l'identité du titulaire inscrit, la désignation du bien et les charges éventuelles.
+  - Pour le titulaire d'un autre droit, ZEYNA demande une pièce d'identité et le document établissant ce droit (par exemple, selon le cas, un bail, un droit de superficie ou une autorisation d'occuper). ZEYNA doit vérifier que la portée de ce droit autorise effectivement la mise en location ; la seule présence d'un titre d'occupation ne vaut pas automatiquement autorisation de louer ou de sous-louer.
+  - Pour un représentant, ZEYNA demande sa pièce d'identité, la preuve du droit détenu par la personne qu'il représente et un mandat écrit, signé et vérifiable. Le mandat doit identifier les parties et le logement, préciser sa durée et autoriser explicitement les actes nécessaires à la proposition du logement (notamment sa publicité, l'organisation des visites et la mise en location).
+  - Si le dossier est incomplet, ZEYNA peut demander des pièces complémentaires. Si le droit ou le mandat ne peut pas être vérifié, ou ne permet pas de proposer le logement à la location, l'annonce ne peut pas être publiée. Les situations complexes ou contradictoires (notamment indivision, succession ou désaccord entre ayants droit) sont soumises à un examen humain renforcé.
+- **Conséquences :**
+  - La vérification du droit à proposer le logement devient un contrôle obligatoire du dossier avant publication.
+  - Le résultat du contrôle, la catégorie de justificatif examinée, la date et l'auteur de la vérification doivent être traçables dans le dossier d'annonce.
+  - Les écrans et les règles de publication doivent distinguer le propriétaire, le titulaire d'un autre droit et le représentant mandaté.
+  - Les pièces exactes acceptées, les modalités de vérification auprès des autorités ou émetteurs, les règles applicables aux cas particuliers et la durée de conservation des documents doivent être confirmées dans le cadre d'une revue juridique et de protection des données avant la mise en production.
+- **Points restant à préciser :** La liste exhaustive des justificatifs recevables selon chaque situation, les conditions de validité et d'actualité des pièces, les contrôles applicables aux indivisions et successions, ainsi que les obligations de conservation et de protection des documents.
