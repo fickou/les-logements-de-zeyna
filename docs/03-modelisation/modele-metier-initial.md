@@ -1,9 +1,9 @@
 # Modèle métier initial — Les Logements de ZEYNA
 
 **Référence :** MOD-MET-001  
-**Version :** 2.4  
+**Version :** 2.5  
 **Date :** 21 décembre 2026  
-**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; le noyau contractuel est précisé pour les parties, conditions confirmées, versions de modèle et de projet, retours, signataires et signatures ; MCD-001 v1.0 et MLD-001 v0.8 alignés ; les justificatifs détaillés et les prérequis de conformité restent ouverts dans OPEN-030
+**Statut :** Inventaire métier et décisions de colocation DEC-041 à DEC-048 intégrés ; noyau contractuel et cycle documentaire des justificatifs précisés ; MCD-001 v1.1 et MLD-001 v0.9 alignés ; les catégories exhaustives, durées définitives, habilitations et prérequis de conformité restent ouverts dans OPEN-030 et OPEN-031
 **Périmètre :** Inventaire des concepts métier avant le MCD, le MLD et le MPD
 
 > Ce document organise les concepts métier observés dans Figma et précisés par les décisions et spécifications. Il ne constitue ni un schéma de base de données, ni un MCD définitif. Les termes « entité candidate » et « relation proposée » signalent des éléments encore à confirmer.
@@ -121,10 +121,16 @@ La démarche est la suivante :
 | ContratBail | Document contractuel conclu entre les parties. | À distinguer du modèle, des conditions confirmées et du projet ; il référence la version précise du projet effectivement signée. |
 | SignataireContrat | Personne physique appelée à apposer une signature pour une partie contractante. | Permet de distinguer une personne morale de son représentant signataire ; chaque locataire appelé à signer dispose de son propre enregistrement. |
 | Signature | Acte de signature et preuve associée à un signataire précis. | Une signature ne vaut que pour ce signataire et le contrat/version concernés. La méthode et sa valeur probante restent à valider juridiquement. |
-| DossierDocumentaire | Regroupe les justificatifs demandés ou reçus dans le cadre d'une démarche précise. | Le contexte peut être l'activation bailleur, une annonce ou le dossier contractuel ; la réutilisation entre finalités n'est pas automatique. La modélisation détaillée reste soumise à OPEN-030. |
-| Justificatif | Document fourni pour établir une identité, un statut, une ressource ou un droit. | Collecte progressive, limitée à une finalité et à une personne concernée. |
-| VerificationJustificatif | Contrôle d'un justificatif, son résultat, sa date et son auteur. | Un document peut faire l'objet de plusieurs contrôles humains et de vérifications externes autorisées. |
-| HistoriqueDocument | Remplacement, changement de version, conservation ou suppression d'une pièce. | Historique append-only ou versionné ; les durées et formalités restent soumises à OPEN-030. |
+| DossierDocumentaire | Regroupement fonctionnel des exigences et pièces associées à une démarche déterminée. | Ce concept ne crée pas une autorisation de réutiliser le même fichier pour une autre finalité. Pour le contrat, le regroupement est porté par les exigences et justificatifs rattachés au dossier contractuel. |
+| ExigenceJustificatifContractuel | Demande documentaire ciblée créée dans un dossier contractuel. | Précise la cible, le type de pièce, la finalité, le caractère nécessaire ou conditionnel, le stade de collecte, l'applicabilité, les conséquences de l'absence et les catégories de destinataires autorisés (DEC-032). |
+| JustificatifContractuel | Version d'un fichier ou document transmis pour répondre à une exigence précise. | Conserve le fichier source, ses métadonnées utiles, son statut de vérification et le lien vers la version antérieure lorsqu'il est remplacé. Les sept statuts de DEC-033 sont distincts de l'état du contenu stocké. |
+| ControleJustificatifContractuel | Opération de contrôle effectuée sur une version documentaire précise. | Conserve le contrôleur, la date, le résultat, le motif et, si nécessaire, la source externe et le canal utilisé. Une décision de validation ou de non-validation doit être confirmée par un membre ZEYNA habilité ; les outils automatiques restent des aides (DEC-033). |
+| ResultatCritereControleJustificatif | Résultat détaillé d'un critère examiné pendant un contrôle. | Permet de distinguer lisibilité, complétude, intégrité apparente, cohérence, validité/actualité, origine/authenticité et critères ciblés sans créer un résultat global automatique. |
+| HistoriqueStatutJustificatif | Historique append-only des changements de statut d'une version documentaire. | Le statut courant, les transitions et leurs auteurs/motifs restent distincts ; le remplacement ne supprime pas l'ancienne version. |
+| TraceAccesJustificatifContractuel | Journal d'une consultation, d'un téléchargement, d'une transmission, d'un export ou d'une purge. | Conserve acteur, date, finalité, résultat et destinataire/canal lorsque nécessaire, sans recopier le contenu du fichier. L'accès est restreint au besoin d'en connaître. |
+| RegleConservationDocumentaire | Règle de conservation applicable à une catégorie de fichier ou de trace. | Distingue fichiers originaux, copies d'identité, résultats de contrôle et journaux d'accès ; sépare les durées proposées des durées validées et l'événement déclencheur de la fin de conservation. |
+
+Les concepts documentaires ci-dessus sont rattachés au dossier contractuel et restent isolés des justificatifs d'annonce ou d'autres démarches. Les catégories de pièces, durées, canaux externes et règles d'habilitation qui ne sont pas encore validés demeurent ouverts dans OPEN-030 et OPEN-031. Aucun document conditionnel non applicable n'est traité comme manquant ; aucune collecte ne commence au dépôt initial d'une demande de location.
 
 ### 3.6 Locations, finances et exploitation
 
@@ -203,8 +209,12 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 | Version projet — version du modèle | Une version de projet utilise exactement 1 version du modèle ; une version de modèle peut générer 0..N projets. | Référence précise obligatoire pour l'audit (DEC-031). |
 | Dossier contractuel — contrat signé | Un dossier produit 0..1 contrat signé ; un contrat appartient à 1 dossier. | Les avenants, renouvellements et contrats successifs restent à définir. |
 | Contrat signé — signatures | Un contrat comporte la signature du bailleur et celle d'au moins un locataire ; il peut comporter les signatures de plusieurs locataires co-signataires. Chaque signature se rapporte à 1 contrat et à 1 signataire identifié. | DEC-039 autorise plusieurs étudiants locataires à signer le même contrat. Les pouvoirs de représentation et le nombre éventuel de co-bailleurs restent à traiter séparément. |
-| DossierDocumentaire — justificatifs | Un dossier documentaire reçoit 0..N justificatifs ; chaque justificatif appartient à 1 contexte de collecte. | Le contexte peut être activation bailleur, annonce ou contrat ; ne pas réutiliser librement un fichier entre finalités. |
-| Justificatif — vérifications | Un justificatif possède 0..N vérifications ; chaque vérification concerne 1 version de justificatif. | Les contrôles successifs et remplacements sont traçables. |
+| Dossier contractuel — exigences documentaires | Un dossier contractuel comporte 0..N exigences ; chaque exigence appartient à exactement 1 dossier. | Une exigence cible une partie, le logement, le dossier ou, de manière provisoire et polymorphe, un garant ou un représentant. Elle précise la finalité et le caractère nécessaire ou conditionnel. |
+| Exigence documentaire — versions de justificatif | Une exigence reçoit 0..N versions de justificatif ; chaque version répond à exactement 1 exigence. | Le remplacement crée une nouvelle version et préserve la précédente ; les pièces conditionnelles non applicables ne sont pas des pièces manquantes. |
+| Justificatif — contrôles et critères | Un justificatif possède 0..N contrôles ; chaque contrôle porte sur 1 version précise et comporte 0..N résultats de critères. | Les contrôles communs, ciblés et externes sont historisés. Les résultats assistés par logiciel ne remplacent jamais une décision humaine habilitée. |
+| Justificatif — historique de statut | Un justificatif possède 1..N événements de statut ; chaque événement concerne 1 version précise. | Historique append-only des sept statuts de DEC-033 ; un remplacement ne supprime pas les statuts et contrôles antérieurs. |
+| Justificatif — traces d'accès | Un justificatif peut être concerné par 0..N traces d'accès/opérations ; chaque trace porte sur 1 version. | Consultation, téléchargement, transmission, export et purge sont tracés avec acteur, date, finalité, résultat et destinataire/canal si applicable. |
+| Règle de conservation — exigence documentaire | Une règle peut s'appliquer à 0..N exigences ; une exigence référence 0..1 règle validée. | La durée est différenciée selon le type de donnée, la finalité et l'événement déclencheur. Les durées proposées ne deviennent pas des règles actives sans validation juridique et conformité CDP (DEC-034). |
 | Demande individuelle ou groupe de colocation — location | Une location sans colocation peut provenir d'une demande individuelle ; une location en colocation provient d'un GroupeCandidatureColocation. | Dans les deux cas, la Location concerne un seul Logement. Le groupe conserve les demandes individuelles sans les fusionner (DEC-040). |
 | Logement — location | Un logement peut être concerné par 0..N locations successives ; chaque Location concerne exactement 1 logement. | Une même Location peut réunir plusieurs étudiants locataires en colocation (DEC-039) ; la gestion de deux locations actives simultanées sur une même unité reste à examiner si nécessaire. |
 | Location — participants locataires | Une Location possède 1..N ParticipantLocation ; chaque ParticipantLocation est rattaché à exactement 1 Location. | Un participant représente un locataire individuel ; une location individuelle comporte un participant et une colocation plusieurs. |
@@ -222,7 +232,7 @@ Les cardinalités ci-dessous sont des hypothèses de travail, non des décisions
 
 ## 6. Points restant à arbitrer et volontairement reportés
 
-Les relations ci-dessous restent explicitement hors du périmètre de base du MCD-001 v1.0 ; leur absence ne bloque pas la modélisation des relations déjà établies. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
+Les relations ci-dessous restent explicitement hors du périmètre de base du MCD-001 v1.1 ; leur absence ne bloque pas la modélisation des relations déjà établies. Elles restent ouvertes dans OPEN-031 ou OPEN-032 :
 
 1. La co-gestion éventuelle d'une annonce par plusieurs bailleurs ou mandataires.
 2. La portée d'un mandat, le nombre de logements et de représentants concernés et les chevauchements de périodes.
@@ -240,10 +250,10 @@ Les délais et modalités de contestation/réexamen des arbitrages sont désorma
 ## 7. État et prochaine étape
 
 - **Décidé :** six domaines métier et inventaire initial des concepts candidats (DEC-035) ; annonces successives avec au plus une annonce publiée par logement à un instant donné (DEC-036) ; distinction Bâtiment–Logement (DEC-037), regroupement optionnel de plusieurs Bâtiments en EnsembleImmobilier (DEC-038), colocation avec plusieurs locataires signataires d'un même contrat (DEC-039), regroupement des demandes individuelles (DEC-040) et règles de refus/retrait, reconfirmation, arbitrage, notification et réexamen (DEC-041 à DEC-048).
-- **MCD de travail :** MCD-001 v1.0, relations des demandes individuelles, groupes, arbitrages et réexamens, et noyau du dossier contractuel, des parties, conditions, projets, signataires et signatures.
-- **MLD de travail :** MLD-001 v0.8 ; 42 tables logiques couvrant les annonces, demandes, colocation, arbitrage et noyau contractuel. Les justificatifs détaillés, la vérification documentaire, les accès et les durées de conservation restent à préciser dans OPEN-030 ; les points d'identité et financiers restent ouverts dans OPEN-031/032.
+- **MCD de travail :** MCD-001 v1.1, relations des demandes individuelles, groupes, arbitrages, réexamens, dossier contractuel et cycle documentaire des justificatifs.
+- **MLD de travail :** MLD-001 v0.9 ; 49 tables logiques et 71 contraintes numérotées couvrant les annonces, demandes, colocation, arbitrage, contrat et justificatifs contractuels. Les types de pièces exhaustifs, durées définitives, formalités CDP, canaux externes et habilitations détaillées restent ouverts dans OPEN-030/031 ; les points financiers restent ouverts dans OPEN-032.
 - **Reporté :** les associations non résolues restent dans OPEN-031 et OPEN-032 ; elles ne sont pas transformées en décisions implicites.
-- **Prochaine étape :** compléter progressivement les attributs fonctionnels à partir des spécifications, puis préparer le MPD PostgreSQL sans figer les points métier encore ouverts.
+- **Prochaine étape :** compléter les domaines opérationnels restants, puis préparer le MPD PostgreSQL et les choix de stockage, d'accès, de purge et de journalisation sans figer les points métier encore ouverts.
 
 ## 8. Références internes
 
