@@ -1,12 +1,12 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 0.3  
-**Statut :** Brouillon de spécification — structure générale et responsabilités validées ; règles détaillées à arbitrer  
+**Version :** 0.4  
+**Statut :** Brouillon de spécification — structure générale, responsabilités et structure du formulaire validées ; règles détaillées à arbitrer  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020 et DEC-021
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021 et DEC-022
 
-> Cette première version formalise la structure générale du processus approuvée par le porteur du projet. Elle ne constitue pas encore une validation complète des règles métier : les conditions de dépôt, les données, les justificatifs, les décisions, les délais et les modalités contractuelles restent à préciser.
+> Cette version formalise la structure générale du processus ainsi que la structure du formulaire de dépôt. Elle ne constitue pas encore une validation complète des règles métier : les justificatifs, les décisions, les délais, les statuts et les modalités contractuelles restent à préciser.
 
 ---
 
@@ -57,6 +57,32 @@ La décision de confier au bailleur l'examen de la candidature ne crée donc pas
 
 Une réponse favorable à la demande ne signifie pas à elle seule que le contrat est conclu, signé ou que les paiements ont été réalisés. Les conditions de passage de la demande acceptée à la préparation du contrat et à la location effective devront être décrites dans les spécifications correspondantes.
 
+### 2.6 Structure du formulaire de demande — DEC-022
+
+Le formulaire de dépôt est organisé en trois parties :
+
+**A. Informations de l'étudiant**
+- Nom et prénoms préremplis à partir du compte étudiant ; l'étudiant peut les corriger dans les informations de sa demande si nécessaire.
+- Adresse e-mail préremplie à partir du compte étudiant.
+- Numéro de téléphone obligatoire, à renseigner ou confirmer par l'étudiant avant l'envoi.
+
+**B. Projet de location**
+- Le logement concerné est repris automatiquement depuis l'annonce.
+- Le loyer et la caution sont affichés à titre informatif et restent non modifiables dans le formulaire.
+- La date d'entrée souhaitée est obligatoire.
+- La durée de location envisagée est facultative.
+- Un message ou une précision libre peut être ajouté de manière facultative.
+
+**C. Récapitulatif et confirmation**
+- Un récapitulatif est présenté avant la soumission.
+- L'étudiant confirme l'exactitude des informations transmises.
+- Le formulaire indique clairement que ZEYNA relaie au bailleur les informations nécessaires à l'examen de la demande.
+- Le formulaire précise que la soumission ne constitue pas un contrat de location et ne conclut pas, à elle seule, la location.
+
+Aucun document d'identité, carte d'étudiant, justificatif de revenus ou document relatif à un garant n'est exigé à ce stade initial. Les justificatifs éventuels, leur moment de collecte et leurs règles de vérification restent à arbitrer dans OPEN-024.
+
+Le mécanisme technique de confirmation du numéro de téléphone, ses contrôles de format et les règles détaillées de conservation des données ne sont pas fixés par cette décision ; ils seront précisés lors de la conception détaillée.
+
 ## 3. Acteurs et responsabilités — structure validée
 
 | Acteur | Responsabilités retenues dans la structure |
@@ -80,7 +106,7 @@ La demande doit être soumise depuis une session authentifiée conformément à 
 
 L'étudiant connecté renseigne le formulaire et transmet les informations demandées. Au moment de la soumission, la plateforme vérifie l'authentification ainsi que le statut publié et disponible du logement. Elle rattache ensuite la demande au compte étudiant connecté, crée une référence unique et confirme la réception. Une demande de visite antérieure n'est pas requise.
 
-L'obligation d'un compte étudiant connecté est décidée par DEC-020. L'absence d'obligation de visite préalable et la condition de disponibilité du logement sont décidées par DEC-021. Les informations à recueillir et les justificatifs éventuels restent à définir (OPEN-023 et OPEN-024).
+L'obligation d'un compte étudiant connecté est décidée par DEC-020. L'absence d'obligation de visite préalable et la condition de disponibilité du logement sont décidées par DEC-021. La structure des informations à recueillir dans le formulaire est définie par DEC-022 ; les justificatifs éventuels restent à arbitrer dans OPEN-024.
 
 ### Étape 3 — Vérification initiale par ZEYNA
 
@@ -146,7 +172,7 @@ Les points suivants restent ouverts dans le registre transversal :
 
 | Référence | Sujet restant à préciser |
 |---|---|
-| OPEN-023 | Quelles informations, coordonnées et préférences l'étudiant doit-il fournir dans le formulaire ? |
+| OPEN-023 | La structure du formulaire est définie par DEC-022 ; les précisions techniques restantes sont suivies dans le registre transversal. |
 | OPEN-024 | Quels justificatifs sont nécessaires, à quel moment sont-ils demandés et comment sont-ils vérifiés et conservés ? |
 | OPEN-025 | Qui prend la décision finale d'acceptation : le bailleur, ZEYNA ou une combinaison de décision du bailleur et de contrôles ZEYNA ? |
 | OPEN-026 | Une demande peut-elle être déposée pour plusieurs logements ou auprès de plusieurs bailleurs simultanément ? Quelles limites s'appliquent au même logement ? |
@@ -161,7 +187,7 @@ Les règles relatives aux paiements et à la caution restent également liées �
 La spécification pourra être proposée à validation complète lorsque :
 
 - les conditions d'éligibilité et de dépôt seront définies ;
-- le formulaire et les justificatifs attendus seront connus ;
+- la structure du formulaire et les informations demandées au dépôt seront définies ; les justificatifs éventuels et leur moment de collecte seront arbitrés ;
 - les responsabilités de ZEYNA et du bailleur dans l'examen et la décision seront explicites ;
 - les issues, statuts et transitions seront normalisés ;
 - les délais, notifications, compléments et possibilités de retrait seront décidés ;
@@ -171,7 +197,7 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020 et DEC-021.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021 et DEC-022.
 - [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
