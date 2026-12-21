@@ -1237,3 +1237,39 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le modèle métier doit distinguer l'événement d'arbitrage des notifications individuelles qui en découlent.
 - **Évolution :** Cette décision complète DEC-044 à DEC-046 en fixant le délai de notification après validation, les canaux, les contenus attendus selon l'issue et la traçabilité des envois.
 - **Points non tranchés :** Le calendrier exact des heures et jours ouvrables, les délais de consultation et d'instruction avant validation de l'arbitrage, les règles de relance et l'effet d'un échec technique sur le décompte des périodes de réponse, les voies de contestation ou de réexamen, les pièces et contrôles de chaque signataire, les engagements et la répartition financière ainsi que les changements de colocataires avant ou après la signature restent à préciser dans OPEN-032. Toute clause de solidarité demeure soumise à validation juridique.
+
+## DEC-048 — Voies de contestation et de réexamen d'un arbitrage ZEYNA
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-044 à DEC-047 définissent l'arbitrage de colocation, ses issues, les critères de décision et la notification aux parties. Une voie interne de contestation et de réexamen doit permettre de corriger une erreur ou de tenir compte d'éléments pertinents omis ou nouveaux, sans confondre ce mécanisme avec les demandes individuelles ni bloquer indéfiniment le parcours.
+- **Décision — personnes habilitées à demander un réexamen :**
+  - Le bailleur concerné, chacun des étudiants concernés et tout participant directement affecté par la composition proposée ou la clôture du groupe peuvent demander le réexamen de l'arbitrage.
+  - La demande est adressée à ZEYNA, conformément au principe d'intermédiation de DEC-002 ; elle identifie la décision contestée et expose les motifs. Un désaccord simple peut être présenté, à condition d'être expliqué.
+- **Décision — délai et instruction :**
+  - La demande doit être déposée dans les **trois jours ouvrables** suivant la notification individuelle de l'arbitrage au contestataire.
+  - ZEYNA accuse réception dans un délai maximal d'**un jour ouvrable** à compter de la réception de la demande.
+  - Le dossier de réexamen est instruit à partir de la décision initiale, des éléments déjà recueillis, des motifs de contestation et des pièces ou informations complémentaires recevables.
+  - Le réexamen aboutit à une décision motivée dans un délai maximal de **trois jours ouvrables** à compter de la réception de la contestation.
+- **Décision — motifs pouvant être examinés :** erreur factuelle ayant influencé l'arbitrage ; absence de prise en compte d'une réponse ou pièce pertinente ; irrégularité de consultation ou de procédure ; mauvaise application des critères de DEC-045 et DEC-046 ; élément nouveau susceptible de modifier l'issue. Cette liste n'exclut pas la présentation d'un désaccord motivé.
+- **Décision — autorité de réexamen :**
+  - Le gestionnaire du dossier recueille la demande, les éléments complémentaires et les observations nécessaires, puis assure la traçabilité de l'instruction.
+  - Le réexamen est réalisé par un responsable ZEYNA habilité. Lorsque cela est possible, ce responsable est distinct de l'auteur de la décision initiale afin de favoriser un nouvel examen indépendant.
+  - Le responsable habilité confirme, modifie ou annule l'arbitrage initial par une décision motivée et datée.
+- **Décision — effets pendant le réexamen :**
+  - L'exécution de l'issue contestée est suspendue pendant le réexamen dans la mesure nécessaire pour préserver l'utilité de celui-ci.
+  - Aucun transfert contractuel ne peut intervenir tant que le réexamen susceptible d'affecter ce transfert n'est pas terminé, ni avant réception des confirmations explicites requises par les décisions précédentes.
+  - La contestation ne modifie pas automatiquement le statut des demandes individuelles et ne les suspend ni ne les clôt à elle seule.
+  - Une contestation, son absence ou le silence d'une partie ne vaut ni consentement, ni refus, ni retrait, ni confirmation de composition.
+- **Décision — issues du réexamen :**
+  - **DecisionConfirmée :** l'arbitrage initial est maintenu.
+  - **DecisionModifiée :** une nouvelle issue est formellement décidée et remplace l'issue initiale pour la suite du traitement.
+  - **DecisionAnnulée :** l'arbitrage initial est annulé et le dossier revient à l'étape opérationnelle appropriée, sans refus ni clôture automatique des demandes individuelles.
+- **Décision — notification et traçabilité :** la décision de réexamen est notifiée aux personnes concernées selon les canaux, délais de notification et exigences de traçabilité de DEC-047. L'historique conserve le contestataire, la date de réception, les motifs, les pièces et observations, l'accusé de réception, le responsable du réexamen, la décision motivée, son résultat et les notifications envoyées.
+- **Garanties :** le réexamen interne ne supprime ni ne limite les voies de recours éventuellement ouvertes par la législation applicable.
+- **Conséquences :**
+  - Le système doit gérer le délai de dépôt, l'accusé de réception, le délai d'instruction, l'identité et l'habilitation du responsable de réexamen et le résultat rendu.
+  - La décision initiale est conservée dans l'historique même lorsqu'elle est modifiée ou annulée ; la décision de réexamen constitue un nouvel événement traçable.
+  - Le blocage du transfert est appliqué lorsqu'un réexamen en cours est susceptible d'en modifier les conditions ou l'issue.
+- **Points non tranchés :** Le calendrier technique de référence des heures et jours ouvrables, les délais de consultation et d'instruction précédant l'arbitrage initial, les conséquences détaillées des échecs techniques de notification, ainsi que les voies de recours externes et leur articulation juridique restent à préciser ou à valider dans OPEN-032.
