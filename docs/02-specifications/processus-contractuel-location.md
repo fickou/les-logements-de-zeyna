@@ -1,8 +1,8 @@
 # Processus métier — Préparation et signature du contrat de location
 
 **Référence :** SPEC-CON-001  
-**Version :** 1.5  
-**Statut :** Brouillon de spécification — organisation générale, modèle, justificatifs, colocation, reconfirmation et arbitrage ZEYNA définis par DEC-030 à DEC-046 ; notification des arbitrages définie par DEC-047 et réexamen interne par DEC-048 ; pièces détaillées, calendrier de référence des heures et jours ouvrables, délais de consultation et d'instruction avant arbitrage, effet des échecs techniques, articulation des recours externes, engagements financiers, formalités CDP et modalités de signature à préciser avant mise en production.
+**Version :** 1.6  
+**Statut :** Brouillon de spécification — organisation générale, modèle, justificatifs, colocation, reconfirmation, arbitrage et réexamen définis par DEC-030 à DEC-048 ; MCD-001 v1.0 et MLD-001 v0.8 précisent le dossier, les parties, les conditions versionnées, le projet, les retours, les signataires et les signatures ; rédaction finale, méthode et preuve de signature, pièces détaillées, calendrier de référence, délais d'examen, effets des échecs techniques, articulation des recours externes, engagements financiers et formalités CDP restent à préciser avant mise en production.
 **Date :** 21 décembre 2026  
 **Décisions applicables :** DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046, DEC-047 et DEC-048
 
@@ -317,6 +317,8 @@ La spécification pourra être proposée à validation complète lorsque :
 ## 7. Documents liés
 
 - [Journal des décisions](../01-cadrage/decision-log.md) — DEC-002, DEC-003, DEC-023, DEC-028, DEC-029, DEC-030, DEC-031, DEC-032, DEC-033, DEC-034, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-046, DEC-047 et DEC-048.
+- [MCD initial](../03-modelisation/mcd-initial.md) — MCD-001 v1.0, relations du dossier et des parties contractantes.
+- [MLD initial](../03-modelisation/mld-initial.md) — MLD-001 v0.8, relations logiques, versions, retours, signataires et preuves de signature.
 - [Points à arbitrer](./points-a-arbitrer.md) — notamment OPEN-005, OPEN-006, OPEN-014, OPEN-030 et OPEN-032.
 - [Processus de demande de location](./processus-demande-location.md) — SPEC-LOC-001, qui transmet un dossier préparé au processus contractuel.
 - [Méthode de travail](../CONTRIBUTING.md).
