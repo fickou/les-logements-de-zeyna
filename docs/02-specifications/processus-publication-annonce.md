@@ -1,12 +1,12 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 0.7  
-**Statut :** Brouillon de spécification — principes de modération, versionnement et maintien de visibilité des annonces publiées acceptés ; précisions opérationnelles, de gouvernance et juridiques restantes  
+**Version :** 0.8  
+**Statut :** Spécification métier validée — les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015 et DEC-016
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016 et DEC-017
 
-> Ce document décrit le dépôt d'une annonce par un bailleur, son contrôle par ZEYNA, les issues de correction ou de refus et sa publication dans le catalogue public. Il distingue les comportements explicitement représentés dans Figma des règles proposées qui nécessitent encore un arbitrage.
+> Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
 ---
 
@@ -202,7 +202,7 @@ La marge est définie par ZEYNA. L'interface précise que seule ZEYNA peut la vo
 
 Les modalités détaillées de calcul, de ventilation et de justification de la marge restent à traiter dans OPEN-005 et OPEN-014.
 
-### 4.5 Contrôle du loyer et de la caution — DEC-014
+#### Contrôle du loyer et de la caution — DEC-014
 
 **Référentiel de comparaison des loyers**
 
@@ -330,7 +330,7 @@ Les motifs présentés sont :
 |---|---|
 | Informations insuffisantes | Description, surface ou disponibilité manquantes |
 | Photos non conformes | Moins de 3 photos, photos floues ou hors sujet |
-| Prix incohérent | Loyer ou caution très éloignés du marché du quartier |
+| Prix incohérent | Loyer ou caution présentant une incohérence établie après examen humain |
 | Adresse non vérifiable | ZEYNA n'a pas pu confirmer l'emplacement |
 | Logement indisponible | Logement déjà loué ou retiré par le bailleur |
 | Annonce en double | Le logement est déjà publié |
@@ -338,6 +338,8 @@ Les motifs présentés sont :
 | Autre motif | Motif à préciser dans un message obligatoire |
 
 Le formulaire prévoit également un message complémentaire facultatif pour expliciter le refus, sauf pour le motif « Autre », qui doit être précisé.
+
+Le motif « Prix incohérent » ne peut pas être retenu sur la seule base d'un écart statistique. Conformément à DEC-014, un écart de loyer déclenche un examen humain des caractéristiques du logement et des justifications éventuelles ; la caution est contrôlée séparément au regard du régime juridique applicable. Une alerte, même renforcée, ne suffit pas à motiver automatiquement un refus.
 
 **Règle acceptée — DEC-015 :** l'annonce refusée reçoit l'état final « Refusée », n'est pas publiée et ne peut pas être réactivée directement sous son identifiant initial. Le bailleur reçoit le motif et les explications éventuelles. S'il souhaite proposer à nouveau le logement, il crée une nouvelle annonce avec un nouvel identifiant, soumise à l'intégralité du processus de vérification.
 
@@ -441,7 +443,7 @@ Les notes internes de ZEYNA doivent être stockées et présentées séparément
 
 L'accès aux versions, aux justificatifs et aux notes doit être limité aux rôles autorisés, selon le principe du besoin d'en connaître. Les versions précédentes ne doivent pas être modifiables depuis les opérations ordinaires du bailleur ou des agents.
 
-**Conservation :** toutes les versions et les événements sont conservés dans l'historique métier ; la durée de conservation, les règles d'archivage et d'effacement, ainsi que les habilitations détaillées doivent être définies dans la politique transversale de conservation et de protection des données avant production.
+**Conservation :** les versions et les événements sont historisés selon la politique de conservation applicable. La durée de conservation, les règles d'archivage et d'effacement, ainsi que les habilitations détaillées doivent être définies dans la politique transversale de conservation et de protection des données avant production.
 
 ## 9. Points de vigilance et règles de sécurité
 
@@ -458,7 +460,7 @@ L'accès aux versions, aux justificatifs et aux notes doit être limité aux rô
 - Un dépassement des délais de modération ne doit jamais entraîner une publication automatique.
 - Une annonce publiée dont la version candidate est en vérification doit exposer uniquement la version précédemment validée, sauf retrait immédiat ou suspension volontaire selon DEC-016.
 
-## 10. Questions à arbitrer avant validation du processus
+## 10. Précisions restant à définir avant la mise en production
 
 Les points suivants sont enregistrés dans le registre global :
 
@@ -471,11 +473,11 @@ Les points suivants sont enregistrés dans le registre global :
 
 ## 11. Critères d'acceptation du processus
 
-Le processus de publication sera prêt pour validation lorsque :
+La mise en œuvre du processus métier validé devra respecter les critères d'acceptation suivants :
 
 - le bailleur peut créer, enregistrer et reprendre un brouillon ;
 - le formulaire permet de renseigner les informations des quatre étapes ;
-- les limites de 3 à 15 photos, les formats JPEG/JPG et PNG, le poids maximal de 8 Mo et les dimensions minimales de 1 000 × 700 pixels sont contrôlés côté serveur ;
+- les limites de 3 à 15 photos, les formats JPEG/JPG et PNG, le poids maximal de 8 Mo et les dimensions minimales — grand côté d'au moins 1 000 pixels et petit côté d'au moins 700 pixels — sont contrôlées côté serveur ;
 - les photos sont optimisées et leurs métadonnées personnelles supprimées sans altérer artificiellement le logement ;
 - au moins trois photos jugées conformes sont obligatoires avant publication ;
 - la soumission envoie l'annonce dans la file de vérification ZEYNA sans la publier ;
@@ -506,4 +508,4 @@ Le processus de publication sera prêt pour validation lorsque :
 - Sujets ouverts : [Points à arbitrer](./points-a-arbitrer.md).
 - Contexte global : [Analyse fonctionnelle](../01-cadrage/analyse-fonctionnelle.md).
 
-Après arbitrage de ce processus, spécifier le processus de demande de location et les processus liés aux paiements et à la caution. Le MCD sera engagé lorsque les processus métier structurants auront été suffisamment stabilisés.
+Après consolidation des précisions restantes de ce processus, spécifier le processus de demande de location et les processus liés aux paiements et à la caution. Le MCD sera engagé lorsque les processus métier structurants auront été suffisamment stabilisés.
