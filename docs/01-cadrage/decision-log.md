@@ -1236,7 +1236,8 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Les notifications des trois issues doivent présenter une information adaptée à leur portée et à leurs conséquences.
   - Le modèle métier doit distinguer l'événement d'arbitrage des notifications individuelles qui en découlent.
 - **Évolution :** Cette décision complète DEC-044 à DEC-046 en fixant le délai de notification après validation, les canaux, les contenus attendus selon l'issue et la traçabilité des envois.
-- **Points non tranchés :** Le calendrier exact des heures et jours ouvrables, les délais de consultation et d'instruction avant validation de l'arbitrage, les règles de relance et l'effet d'un échec technique sur le décompte des périodes de réponse, les voies de contestation ou de réexamen, les pièces et contrôles de chaque signataire, les engagements et la répartition financière ainsi que les changements de colocataires avant ou après la signature restent à préciser dans OPEN-032. Toute clause de solidarité demeure soumise à validation juridique.
+- **Évolution :** Les voies internes de contestation et de réexamen, encore ouvertes à la date de cette décision, sont désormais définies par DEC-048.
+- **Points non tranchés :** Le calendrier exact des heures et jours ouvrables, les délais de consultation et d'instruction avant validation de l'arbitrage, les règles de relance et l'effet d'un échec technique sur le décompte des périodes de réponse, les voies de recours externes, les pièces et contrôles de chaque signataire, les engagements et la répartition financière ainsi que les changements de colocataires avant ou après la signature restent à préciser dans OPEN-032. Toute clause de solidarité demeure soumise à validation juridique.
 
 ## DEC-048 — Voies de contestation et de réexamen d'un arbitrage ZEYNA
 
