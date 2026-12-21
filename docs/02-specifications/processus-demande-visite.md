@@ -1,10 +1,10 @@
 # Processus métier — Demande et organisation d'une visite
 
 **Référence :** SPEC-VIS-001  
-**Version :** 0.2  
-**Statut :** Brouillon de spécification — règle d'accès sans compte validée ; autres règles à valider  
+**Version :** 0.3  
+**Statut :** Brouillon de spécification — soumission sans compte et rattachement par code e-mail validés ; autres règles à valider  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-003 et DEC-004
+**Décisions applicables :** DEC-001, DEC-002, DEC-003, DEC-004 et DEC-005
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
 
@@ -58,7 +58,7 @@ Avant qu'une demande puisse être transmise au bailleur, les conditions suivante
 4. ZEYNA dispose d'un moyen de recontacter le demandeur.
 5. Le bailleur associé au logement dispose d'un compte ou d'un dossier exploitable par l'équipe ZEYNA.
 6. Le demandeur peut être non connecté au moment de la soumission ; la création préalable d'un compte étudiant n'est pas exigée (DEC-004).
-7. Si le demandeur crée ensuite un compte étudiant, la demande ne lui est rattachée qu'après vérification de son identité. La méthode de cette vérification reste à spécifier.
+7. Si le demandeur crée ensuite un compte étudiant, il doit utiliser la même adresse e-mail que celle fournie dans la demande. La plateforme envoie un code à cette adresse ; le rattachement n'est effectué qu'après validation du code (DEC-005). Cette vérification confirme le contrôle de l'adresse e-mail, pas l'identité civile du demandeur.
 
 Les règles de refus automatique, de doublon et de nombre maximal de demandes actives ne sont pas encore décidées.
 
@@ -70,16 +70,16 @@ Les règles de refus automatique, de doublon et de nombre maximal de demandes ac
 | Logement concerné | Obligatoire | Référence vers le logement demandé. |
 | Nom du demandeur | À confirmer | Le formulaire public observé demande un nom. |
 | Téléphone | Obligatoire en pratique, à confirmer | Moyen de contact opérationnel pour ZEYNA. |
-| Adresse e-mail | À confirmer | Présente dans le parcours de compte, pas explicitement obligatoire dans le formulaire public observé. |
+| Adresse e-mail | Obligatoire | Adresse utilisée pour envoyer le code de vérification avant le rattachement ultérieur au compte étudiant (DEC-005). |
 | Message / précision | Facultatif selon la maquette | Précisions utiles à l'équipe ZEYNA. |
 | Créneaux souhaités | À arbitrer | La maquette montre une proposition de créneau après le retour du bailleur ; la saisie de préférences dès la demande n'est pas établie. |
 | Date de création | Obligatoire | Horodatage système. |
 | Compte étudiant lié | Non requis à la soumission | Si le visiteur crée ensuite un compte étudiant, la demande est automatiquement rattachée après vérification de son identité (DEC-004). |
-| Vérification d'identité | Requise avant rattachement | Le mécanisme, les justificatifs et le traitement des échecs restent à spécifier. |
+| Vérification de l'adresse e-mail | Requise avant rattachement | Un code envoyé à l'adresse enregistrée dans la demande doit être validé. Cela prouve le contrôle de cette adresse, pas l'identité civile. Les paramètres du code et les cas d'échec restent à spécifier (DEC-005). |
 
 ## 4. Parcours nominal proposé
 
-Le parcours ci-dessous combine les règles validées et les propositions de fonctionnement cohérentes avec Figma. La possibilité de soumettre une demande sans compte et son rattachement ultérieur après vérification d'identité sont validés par DEC-004 ; les autres points non confirmés sont signalés en section 8.
+Le parcours ci-dessous combine les règles validées et les propositions de fonctionnement cohérentes avec Figma. La soumission sans compte est validée par DEC-004 ; le rattachement ultérieur après validation d'un code envoyé à l'adresse e-mail de la demande est fixé par DEC-005. Les autres points non confirmés sont signalés en section 8.
 
 ### Étape 1 — Soumission de la demande
 
@@ -89,9 +89,11 @@ Le parcours ci-dessous combine les règles validées et les propositions de fonc
 4. La plateforme vérifie les champs obligatoires et crée une demande avec une référence unique.
 5. La demande est visible par l'équipe ZEYNA dans le back-office.
 6. Une confirmation de réception est affichée au demandeur et contient la référence de suivi.
-7. Si le visiteur crée ultérieurement un compte étudiant, la plateforme rattache automatiquement la demande à ce compte après vérification de son identité. Il n'a pas à soumettre une seconde fois la même demande.
+7. Si le visiteur crée ultérieurement un compte étudiant avec la même adresse e-mail que celle indiquée dans la demande, la plateforme envoie un code de vérification à cette adresse.
+8. Le visiteur saisit le code reçu. Après validation correcte, la plateforme rattache automatiquement la demande concernée à son compte étudiant ; il n'a pas à soumettre une seconde fois la même demande.
+9. Si l'adresse e-mail du compte diffère de celle de la demande ou si le code n'est pas validé, aucun rattachement automatique n'est effectué.
 
-**Résultat attendu :** la demande est enregistrée et adressée à ZEYNA, jamais directement au bailleur. Un compte étudiant n'est pas une précondition à la soumission ; le rattachement ultérieur est conditionné à la vérification d'identité (DEC-004).
+**Résultat attendu :** la demande est enregistrée et adressée à ZEYNA, jamais directement au bailleur. Un compte étudiant n'est pas une précondition à la soumission. Le rattachement ultérieur exige la validation du code envoyé à l'adresse e-mail enregistrée sur la demande (DEC-004 et DEC-005).
 
 ### Étape 2 — Contrôle initial par ZEYNA
 
@@ -163,6 +165,8 @@ La réponse et son auteur doivent être enregistrés. Les réponses reçues par 
 |---|---|---|
 | Logement déjà indisponible lors du contrôle | ZEYNA ne transmet pas la demande et informe l'étudiant. | Indisponible |
 | Informations du demandeur insuffisantes | ZEYNA demande un complément à l'étudiant ; le dossier reste en attente. | À compléter (état à confirmer) |
+| Code e-mail incorrect ou expiré | Le rattachement est refusé. Le demandeur peut solliciter un nouveau code ou une nouvelle tentative selon des limites de sécurité à définir. | Demande non rattachée |
+| Adresse e-mail du compte différente de celle de la demande | Aucun rattachement automatique n'est effectué. Une procédure de correction ou de vérification alternative reste à définir. | Demande non rattachée |
 | Bailleur ne répond pas | ZEYNA relance le bailleur ; le délai et le nombre de relances restent à définir. | En attente du bailleur |
 | Bailleur refuse la visite | ZEYNA informe l'étudiant du refus et du motif communicable. | Refusée (état à confirmer) |
 | Bailleur déclare le logement indisponible | ZEYNA informe l'étudiant et vérifie la mise à jour du catalogue. | Logement indisponible |
@@ -220,13 +224,14 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 
 ### 8.1 Règle déjà arbitrée
 
-- **VIS-OPEN-01 — Décidée par DEC-004 :** un visiteur non connecté peut soumettre une demande de visite, reçoit une référence de suivi, puis sa demande est automatiquement rattachée à son compte étudiant après création de celui-ci et vérification de son identité.
+- **VIS-OPEN-01 — Décidée par DEC-004 :** un visiteur non connecté peut soumettre une demande de visite et reçoit une référence de suivi ; sa demande peut ensuite être rattachée à son compte étudiant.
+- **VIS-OPEN-11 — Principe décidé par DEC-005 :** le rattachement automatique exige la validation d'un code envoyé à l'adresse e-mail enregistrée sur la demande. Cette vérification confirme le contrôle de l'adresse e-mail, pas l'identité civile.
 
 ### 8.2 Questions restant ouvertes
 
 | ID proposé | Question | Pourquoi c'est nécessaire |
 |---|---|---|
-| VIS-OPEN-11 | Quelle méthode et quelles preuves permettent de vérifier l'identité du visiteur avant le rattachement de sa demande à son compte étudiant ? Comment traiter un échec de vérification ou des coordonnées modifiées ? | Sécurise le rattachement et évite qu'un compte accède à la demande d'une autre personne. |
+| VIS-OPEN-11 | Quelle durée de validité appliquer au code e-mail, combien de tentatives autoriser, quelles règles de renvoi et de limitation prévoir, et comment traiter une adresse inaccessible ou modifiée ainsi que plusieurs demandes liées à la même adresse ? | Sécurise le rattachement et couvre les cas d'échec sans assimiler la vérification de l'e-mail à une vérification d'identité civile. |
 | VIS-OPEN-02 | La demande doit-elle inclure une ou plusieurs préférences de créneaux dès le départ, ou les créneaux sont-ils proposés uniquement après la réponse du bailleur ? | Détermine les informations de départ et les étapes de médiation. |
 | VIS-OPEN-03 | Le bailleur peut-il refuser une demande de visite sans proposer de créneau ? Quels motifs peuvent être communiqués à l'étudiant ? | Nécessaire pour les issues du processus et les notifications. |
 | VIS-OPEN-04 | Qui confirme qu'une visite a réellement eu lieu : l'étudiant, le bailleur, ZEYNA, ou une combinaison ? | Conditionne l'état « Visite effectuée » et les réclamations possibles. |
@@ -242,7 +247,7 @@ L'historique des échanges ne doit pas être confondu avec le seul statut couran
 Le processus de visite sera prêt pour validation lorsque :
 
 - chaque demande peut être soumise sans compte étudiant préalable, est adressée à ZEYNA et possède une référence ;
-- après création d'un compte étudiant et vérification de l'identité, la demande préexistante est automatiquement rattachée à ce compte conformément à DEC-004 ;
+- après création d'un compte étudiant utilisant la même adresse e-mail que la demande et validation du code envoyé à cette adresse, la demande préexistante est automatiquement rattachée conformément à DEC-004 et DEC-005 ;
 - aucun message ou échange direct entre étudiant et bailleur n'est possible ;
 - chaque relais de ZEYNA est traçable ;
 - la réponse du bailleur passe par ZEYNA avant d'être montrée à l'étudiant ;
