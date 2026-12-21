@@ -1137,4 +1137,25 @@ Ce document conserve les décisions métier et architecturales qui influencent l
   - Le suivi de chaque reconfirmation doit conserver l'envoi initial, l'échéance initiale à +48 heures, l'envoi et l'horodatage de la relance, la seconde échéance à +48 heures après la relance, ainsi que la réponse éventuelle.
   - L'état du groupe doit permettre d'identifier une confirmation en attente, une première relance envoyée et une seconde échéance expirée sans réponse.
   - Les décisions ultérieures sur la poursuite ou l'arrêt du groupe doivent être explicites, attribuées à un acteur habilité et historisées ; elles ne sont pas déduites d'un traitement automatique du délai.
-- **Points non tranchés :** Les critères, l'acteur habilité et la procédure d'arbitrage après expiration de la seconde période, les modalités de notification, ainsi que les éventuelles voies de résolution avec les parties restent à définir dans OPEN-032. Les engagements financiers, les changements après signature et les remplacements en cours de bail restent également ouverts.
+- **Évolution :** La responsabilité de l'arbitrage par ZEYNA après consultation des parties est fixée par DEC-044.
+- **Points non tranchés :** Les critères, les issues possibles, l'habilitation interne précise, les délais et la procédure détaillée de cet arbitrage, les modalités de notification ainsi que les éventuelles voies de résolution restent à définir dans OPEN-032. Les engagements financiers, les changements après signature et les remplacements en cours de bail restent également ouverts.
+
+
+## DEC-044 — Arbitrage de ZEYNA après absence de réponse à la seconde échéance
+
+- **Date :** 21 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-042 et DEC-043 prévoient deux périodes successives de 48 heures, séparées par une relance, puis le maintien du blocage du transfert si un destinataire ne répond toujours pas. Il fallait désigner l'acteur chargé de décider de la suite du projet de colocation après cette seconde échéance.
+- **Décision :**
+  - Lorsque la seconde période de 48 heures expire sans réponse explicite d'un étudiant concerné ou du bailleur, **ZEYNA est l'acteur responsable de l'arbitrage sur la suite opérationnelle du groupe de colocation**.
+  - Avant de rendre sa décision, ZEYNA consulte le bailleur et les étudiants concernés, en utilisant les canaux de médiation prévus par DEC-002. Les tentatives de contact, les réponses reçues, les observations des parties et les éventuelles absences de réponse sont tracées.
+  - À l'issue de cette consultation, ZEYNA rend une décision explicite, motivée, datée et enregistrée sur la suite à donner au dossier de colocation.
+  - L'absence de réponse d'une partie reste un silence : elle ne vaut ni accord ni refus et ne peut pas être présentée comme une confirmation de sa volonté de participer.
+  - L'arbitrage de ZEYNA ne vaut pas signature d'un contrat et ne dispense pas des confirmations explicites du bailleur et de chacun des étudiants qui composent la composition finale proposée. Le transfert contractuel reste bloqué tant que ces confirmations requises ne sont pas réunies.
+  - La décision de ZEYNA ne modifie pas automatiquement le statut des demandes individuelles. Celles-ci conservent leur identité et leur historique propres, conformément aux décisions antérieures.
+- **Conséquences :**
+  - Le dossier doit permettre de tracer l'échéance de la seconde période, les consultations menées, les avis ou réponses recueillis, les éléments examinés, le responsable ZEYNA, la motivation, la date et la décision d'arbitrage.
+  - La décision opérationnelle de ZEYNA et les confirmations des parties demeurent deux événements distincts.
+  - Toute composition finale destinée à être transmise au processus contractuel doit être confirmée explicitement par le bailleur et tous les étudiants qui en font partie ; aucun transfert n'est autorisé sur le seul fondement de l'arbitrage.
+- **Points non tranchés :** Les critères de décision, les suites possibles, le niveau d'habilitation interne chargé de signer l'arbitrage, le délai de consultation et de décision, les modalités de notification ainsi que les voies de contestation ou de réexamen restent à préciser dans OPEN-032.
