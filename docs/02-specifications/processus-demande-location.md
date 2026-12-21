@@ -1,10 +1,10 @@
 # Processus métier — Demande de location
 
 **Référence :** SPEC-LOC-001  
-**Version :** 1.2  
+**Version :** 1.3  
 **Statut :** Brouillon de spécification — structure générale, responsabilités, formulaire, justificatifs, pouvoir de décision, demandes simultanées, cycle de vie, délais, relances, notifications, passage vers le processus contractuel et réservation temporaire validés ; motifs normalisés, réexamen détaillé et modalités contractuelles opérationnelles à préciser  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029 et DEC-030
+**Décisions applicables :** DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030 et DEC-039
 
 > Cette version formalise la structure générale du processus, le formulaire de dépôt, les principes de collecte progressive des justificatifs, la répartition du contrôle initial et du pouvoir de décision, les règles de demandes simultanées, le cycle de vie général, les règles métier de délais, relances et notifications, le passage vers le processus contractuel et les règles de réservation temporaire. Les motifs normalisés, les critères détaillés de non-recevabilité, les modalités de réexamen et les modalités opérationnelles du processus contractuel restent à préciser.
 
@@ -117,6 +117,11 @@ Les durées précises de conservation, les pièces acceptables et leurs critère
 - Si une demande pour ce couple étudiant–logement est déjà en cours, la plateforme empêche la création d'un doublon et renvoie l'étudiant vers son dossier existant.
 - Une nouvelle demande pour ce même logement devient possible lorsque la précédente est clôturée, retirée ou refusée.
 - Une candidature acceptée qui est encore en cours de préparation de la location reste une demande en cours ; elle ne permet pas de déposer une seconde demande pour le même logement.
+
+**Portée de la colocation — DEC-039**
+- Un même logement peut finalement être loué à plusieurs étudiants dans le cadre d'une colocation, et le même contrat peut être signé par chacun des colocataires.
+- Cette possibilité ne transforme pas automatiquement le formulaire actuel en demande collective : la demande déposée reste rattachée à l'étudiant qui l'a soumise, conformément aux règles du formulaire et à DEC-020/DEC-022.
+- Le mécanisme permettant de réunir plusieurs candidatures ou d'ajouter d'autres colocataires au dossier contractuel n'est pas encore décidé ; il est suivi dans OPEN-032.
 
 **Absence de priorité automatique et contrôle de disponibilité**
 - L'ordre de dépôt ne crée aucune priorité automatique entre les candidats.
@@ -377,7 +382,8 @@ Les points suivants restent ouverts dans le registre transversal :
 | OPEN-027 | Les statuts, transitions générales, règles de complément, de retrait, de clôture, d'historisation et le principe de réexamen sont définis par DEC-026. Les motifs normalisés, les critères détaillés de non-recevabilité et les modalités précises du réexamen restent à préciser. |
 | OPEN-028 | Les délais cibles, relances, règles de suspension des décomptes, événements, destinataires et canaux de notification sont définis par DEC-027 ; les paramètres techniques du calendrier et des prestataires restent à préciser. |
 | OPEN-029 | DEC-028 définit le passage de la candidature acceptée à la préparation contractuelle ; DEC-029 encadre la réservation temporaire par un accord explicite des deux parties, une durée limitée, une prolongation unique et la mise en attente des candidatures concurrentes. Restent à préciser la matérialisation juridique de la réservation, le délai de confirmation de l'étudiant et l'articulation opérationnelle avec le processus contractuel et les paiements. |
-| OPEN-030 | L'organisation générale du processus contractuel est définie par DEC-030 et SPEC-CON-001 : ouverture du dossier, vérifications, confirmation des conditions, projet, examen/versionnement, signature des deux parties, remise et archivage. Les clauses, pièces, délais, méthode et preuve de signature, conservation et prise d'effet restent à préciser. |
+| OPEN-030 | L'organisation générale du processus contractuel est définie par DEC-030 et SPEC-CON-001 : ouverture du dossier, vérifications, confirmation des conditions, projet, examen/versionnement, signature des parties, remise et archivage. Les clauses, pièces, délais, méthode et preuve de signature, conservation et prise d'effet restent à préciser. |
+| OPEN-032 | Le principe de colocation et de plusieurs locataires signataires est validé par DEC-039 ; restent à définir le dépôt ou regroupement des demandes, l'ajout et le contrôle des colocataires, les consentements, les engagements et la répartition financière, ainsi que les changements de colocataires. |
 
 Les règles relatives aux paiements et à la caution restent également liées à OPEN-005, OPEN-006 et OPEN-014. Le processus général de préparation, de validation, de signature et d'archivage du contrat est défini dans `SPEC-CON-001` (DEC-030) ; ses détails juridiques et opérationnels restent suivis dans OPEN-030. La réservation temporaire est définie par DEC-029, sous réserve de sa matérialisation juridique. Les règles de conservation des données et des justificatifs devront être articulées avec les exigences transversales de protection des données. Les statuts actifs et terminaux sont définis par DEC-026. Les critères précis de réexamen et le traitement opérationnel des demandes concurrentes lorsque le logement devient indisponible restent à détailler dans OPEN-027 et OPEN-028 ; une éventuelle réservation après acceptation reste liée à OPEN-029.
 
@@ -396,8 +402,8 @@ La spécification pourra être proposée à validation complète lorsque :
 
 ## 9. Documents liés
 
-- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029 et DEC-030.
-- [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-029 et points financiers transversaux.
+- [Journal des décisions](../01-cadrage/decision-log.md) — notamment DEC-002, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, DEC-029, DEC-030 et DEC-039.
+- [Points à arbitrer](./points-a-arbitrer.md) — sujets OPEN-023 à OPEN-032 et points financiers transversaux.
 - [Processus de demande et d'organisation d'une visite](./processus-demande-visite.md).
 - [Processus de préparation et de signature du contrat](./processus-contractuel-location.md) — SPEC-CON-001, déclenché après le transfert depuis SPEC-LOC-001.
 - [Processus de dépôt, vérification et publication d'une annonce](./processus-publication-annonce.md).
