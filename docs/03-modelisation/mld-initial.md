@@ -1,18 +1,18 @@
 # MLD initial — Les Logements de ZEYNA
 
 **Référence :** MLD-001  
-**Version :** 0.8 — complétion du dossier contractuel, des parties et des signatures  
+**Version :** 0.9 — modélisation des justificatifs contractuels, contrôles, accès et conservation  
 **Date :** 21 décembre 2026  
 **Statut :** Brouillon de travail relu — relations, clés, contraintes logiques et traçabilité des annonces, demandes, compositions, arbitrages, consultations, notifications, réexamens et contrats structurées ; attributs métier complémentaires et types physiques à finaliser  
-**Référence conceptuelle :** [MCD-001 v1.0](./mcd-initial.md)
+**Référence conceptuelle :** [MCD-001 v1.1](./mcd-initial.md)
 
 ## 1. Objectif et périmètre
 
-Ce document traduit le MCD-001 v1.0 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
+Ce document traduit le MCD-001 v1.1 en relations logiques. Il identifie les tables, leurs identifiants, les clés étrangères et les contraintes déjà déductibles des décisions validées.
 
 Ce n'est pas encore un MPD ni un script SQL exécutable. Les types ci-dessous sont des types logiques (ID, Code, Texte, DateHeure, Date, Booléen, Montant) ; leur traduction en types PostgreSQL, tailles, précision, index et contraintes physiques sera faite au MPD.
 
-Les attributs fonctionnels du domaine immobilier/annonces, des demandes étudiantes et du suivi des groupes de colocation ont été complétés à partir des décisions et spécifications applicables. Les attributs et structures des autres domaines, notamment les justificatifs étudiants, les visites, les réservations et la location après signature, seront ajoutés progressivement. Les associations et règles encore en attente de décision restent inscrites dans OPEN-024, OPEN-031 et OPEN-032 ; elles ne sont pas ajoutées comme contraintes au présent MLD.
+Les attributs fonctionnels du domaine immobilier/annonces, des demandes étudiantes, du suivi des groupes de colocation, du noyau contractuel et du cycle documentaire des justificatifs contractuels ont été complétés à partir des décisions et spécifications applicables. Les listes exhaustives de pièces, les règles juridiques finales de validité, les durées de conservation, les formalités CDP et la matrice détaillée d'habilitation restent ouvertes dans OPEN-030 et OPEN-031 ; elles ne sont pas transformées en règles définitives dans le présent MLD.
 
 ## 2. Conventions
 
@@ -748,6 +748,157 @@ Clés candidates : unicité de (id_dossier, id_signataire) et de (id_contrat, id
 Une ligne représente la signature recueillie pour un signataire précis. Le contrat ne peut être considéré comme entièrement signé que lorsque la signature du bailleur et celle de chacun des étudiants désignés comme locataires signataires sont présentes. Les tentatives et incidents techniques intermédiaires relèvent du journal opérationnel à définir ; une signature enregistrée n'est jamais réutilisée pour une autre version du contrat.
 
 
+
+**EXIGENCE_JUSTIFICATIF_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_exigence_justificatif | PK, NN | Identifiant de l'exigence documentaire créée pour le dossier |
+| id_dossier | FK → DOSSIER_CONTRACTUEL.id_dossier, NN | Dossier contractuel concerné |
+| type_cible | Code, NN | Cible de la pièce : ParticipantDossier, Logement, Dossier, Garant ou Representant |
+| id_participant_dossier | FK composite (id_dossier, id_participant_dossier) → PARTICIPANT_DOSSIER_CONTRACTUEL(id_dossier, id_participant_dossier), NULL | Partie du dossier concernée lorsque la cible est un participant contractuel |
+| ref_cible | ID logique, NULL | Référence polymorphe d'un garant ou d'un représentant non représenté comme participant du dossier ; FK à finaliser avec le modèle d'identité |
+| type_justificatif | Code, NN | Catégorie fonctionnelle de la pièce attendue ; nomenclature détaillée extensible et non exhaustive à ce stade |
+| description_attendue | Texte, NN | Description concrète du document ou de l'information attendue |
+| finalite_collecte | Texte, NN | Finalité précise et proportionnée de la collecte |
+| caractere_exigence | Code, NN | Nécessaire ou Conditionnelle selon la situation |
+| condition_applicabilite | Texte, NULL | Condition factuelle qui rend la demande applicable |
+| est_applicable | Booléen, NN | Indique si une pièce conditionnelle est applicable au dossier |
+| motif_non_applicabilite | Texte, NULL | Justification de la non-applicabilité d'une pièce conditionnelle |
+| stade_collecte | Code, NN | Étape du parcours à laquelle la pièce est demandée |
+| consequence_absence | Texte, NN | Conséquence expliquée en cas d'absence ou de non-transmission |
+| categories_destinataires_autorises | Texte, NN | Catégories de destinataires auxquelles la pièce ou son résultat peut être communiqué |
+| id_regle_conservation | FK → REGLE_CONSERVATION_DOCUMENTAIRE.id_regle_conservation, NULL | Règle de conservation applicable lorsqu'elle est définie et validée |
+| date_creation | DateHeure, NN | Date de création de l'exigence |
+| date_demande | DateHeure, NULL | Date à laquelle ZEYNA demande effectivement la pièce |
+| type_demandeur | Code, NN | Type de l'acteur ZEYNA ayant défini ou demandé la pièce |
+| ref_demandeur | ID logique, NN | Référence de l'acteur demandeur ; FK à finaliser avec le modèle d'identité |
+
+Clés candidates : unicité de (id_dossier, id_exigence_justificatif). Si type_cible = ParticipantDossier, id_participant_dossier est obligatoire, appartient au même dossier et ref_cible est nul. Pour Logement ou Dossier, la cible est déterminée par le dossier et les références de personne sont nulles. Pour Garant ou Representant, ref_cible conserve provisoirement une référence polymorphe ; sa résolution dépend du modèle d'identité, de la représentation et des mandats (OPEN-031). Une pièce conditionnelle non applicable est conservée comme exigence qualifiée mais n'est pas traitée comme une pièce manquante. La création d'une exigence ne déclenche jamais une collecte au dépôt initial de la demande de location (DEC-022, DEC-023 et DEC-032).
+
+**JUSTIFICATIF_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_justificatif | PK, NN | Identifiant logique du justificatif transmis |
+| id_dossier | NN ; FK composite (id_dossier, id_exigence_justificatif) → EXIGENCE_JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif), NN | Dossier et exigence documentaire de rattachement |
+| id_exigence_justificatif | FK composite avec id_dossier, NN | Exigence précise à laquelle répond le document |
+| numero_version | Entier logique, NN | Numéro séquentiel de la version transmise pour cette exigence |
+| id_justificatif_precedent | FK composite (id_dossier, id_exigence_justificatif, id_justificatif_precedent) → JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif, id_justificatif), NULL | Version antérieure remplacée, si applicable |
+| reference_fichier_securise | Texte, NULL | Référence interne du fichier original dans le stockage sécurisé ; devient nulle après purge du contenu |
+| nom_fichier_original | Texte, NULL | Nom d'origine conservé uniquement s'il est nécessaire au traitement |
+| format_source | Code, NN | Format réellement reçu du fichier original |
+| taille_octets | Entier logique, NN | Taille du fichier reçu |
+| empreinte_contenu | Texte, NN | Empreinte de contrôle d'intégrité du contenu reçu |
+| date_depot | DateHeure, NN | Date et heure de réception |
+| type_deposant | Code, NN | Type de la personne ou du service ayant transmis le document |
+| ref_deposant | ID logique, NN | Référence du déposant ; FK à finaliser avec le modèle d'identité |
+| emetteur_document | Texte, NULL | Émetteur indiqué sur le document, lorsqu'il est utile |
+| date_emission_document | Date, NULL | Date d'émission inscrite sur le document |
+| date_expiration_document | Date, NULL | Date d'expiration lorsque le document en comporte une |
+| statut_verification_courant | Code, NN | Statut courant parmi les sept statuts de DEC-033 |
+| etat_contenu | Code, NN | État du fichier stocké : Disponible, Purge ou Anonymisé |
+| date_purge_contenu | DateHeure, NULL | Date de purge du fichier original, distincte de la conservation des traces nécessaires |
+| motif_purge_contenu | Texte, NULL | Motif ou règle ayant déclenché la purge |
+
+Clés candidates : unicité de (id_dossier, id_exigence_justificatif, numero_version) et de (id_dossier, id_exigence_justificatif, id_justificatif). La version précédente doit relever de la même exigence et du même dossier. Une nouvelle transmission crée une nouvelle version ; elle ne remplace pas physiquement l'ancienne ligne. Les statuts de vérification sont Reçu, En vérification, Complément demandé, Vérification externe, Validé, Non validé et Remplacé (DEC-033). L'état du contenu stocké est distinct du statut de vérification, afin de pouvoir purger un fichier sans effacer l'historique nécessaire. Le fichier original, notamment s'il contient une signature électronique ou un QR code de vérification, est conservé dans son format reçu tant que sa conservation est autorisée (DEC-034).
+
+**CONTROLE_JUSTIFICATIF_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_controle_justificatif | PK, NN | Identifiant du contrôle documentaire |
+| id_dossier | NN ; FK composite (id_dossier, id_exigence_justificatif, id_justificatif) → JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif, id_justificatif), NN | Dossier, exigence et version exacte contrôlée |
+| id_exigence_justificatif | FK composite avec dossier et justificatif, NN | Exigence documentaire contrôlée |
+| id_justificatif | FK composite avec dossier et exigence, NN | Version exacte du justificatif examinée |
+| type_controle | Code, NN | Contrôle commun, contrôle ciblé, vérification externe, second regard ou autre contrôle normalisé |
+| resultat_controle | Code, NN | Résultat de cette opération de contrôle, distinct du statut courant du document |
+| date_controle | DateHeure, NN | Date et heure de l'opération |
+| type_controleur | Code, NN | Type de l'acteur ayant réalisé ou supervisé le contrôle |
+| ref_controleur | ID logique, NN | Référence du contrôleur ; FK à finaliser avec le modèle d'identité |
+| aide_automatisee_utilisee | Booléen, NN | Indique si un outil automatique a assisté l'examen |
+| decision_humaine_confirmee | Booléen, NN | Indique qu'un membre habilité a confirmé la décision lorsque le contrôle modifie le statut de vérification |
+| source_externe | Texte, NULL | Organisme ou source externe consulté, si applicable |
+| canal_verification_externe | Code, NULL | Canal autorisé de confirmation externe, si applicable |
+| reference_verification_externe | Texte, NULL | Référence utile de la vérification auprès de la source, sans identifiants ou données non nécessaires |
+| date_reponse_externe | DateHeure, NULL | Date de réponse de la source externe, si applicable |
+| motif_ou_observation | Texte, NULL | Motif, anomalie, réserve ou synthèse utile à l'audit |
+
+Clé candidate : (id_dossier, id_exigence_justificatif, id_justificatif, id_controle_justificatif). Un justificatif peut subir plusieurs contrôles. Les contrôles externes sont conservés avec leur source et leur canal autorisé lorsqu'ils sont pertinents. Les outils automatiques ne prennent jamais seuls la décision de validation ou de non-validation ; tout changement vers un statut décisionnel exige la confirmation humaine d'un membre ZEYNA habilité (DEC-033).
+
+**RESULTAT_CRITERE_CONTROLE_JUSTIFICATIF**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_controle_justificatif | FK → CONTROLE_JUSTIFICATIF_CONTRACTUEL.id_controle_justificatif, NN | Contrôle auquel le résultat détaillé se rapporte |
+| critere_controle | Code, NN | Critère examiné : lisibilité, complétude, intégrité apparente, cohérence, validité/actualité, origine/authenticité ou critère ciblé |
+| resultat_critere | Code, NN | Résultat du critère : conforme, non conforme, non applicable, à confirmer ou autre valeur normalisée |
+| observation | Texte, NULL | Observation strictement utile à la compréhension du résultat |
+
+PK : (id_controle_justificatif, critere_controle). Plusieurs critères peuvent être enregistrés pour un contrôle. La liste reste extensible par catégorie de justificatif ; un résultat automatisé constitue une aide et ne se substitue pas à la décision humaine.
+
+**HISTORIQUE_STATUT_JUSTIFICATIF**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_historique_statut_justificatif | PK, NN | Identifiant de l'événement de statut |
+| id_dossier | NN ; FK composite (id_dossier, id_exigence_justificatif, id_justificatif) → JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif, id_justificatif), NN | Dossier et version documentaire concernée |
+| id_exigence_justificatif | FK composite avec dossier et justificatif, NN | Exigence documentaire concernée |
+| id_justificatif | FK composite avec dossier et exigence, NN | Version du justificatif dont le statut évolue |
+| ancien_statut | Code, NULL | Statut précédent, nul lors de la réception initiale |
+| nouveau_statut | Code, NN | Nouveau statut parmi les sept statuts de DEC-033 |
+| date_evenement | DateHeure, NN | Date et heure du changement |
+| type_auteur | Code, NN | Type de l'acteur ou du service à l'origine de l'événement |
+| ref_auteur | ID logique, NN | Référence de l'auteur ; FK à finaliser avec le modèle d'identité |
+| id_controle_justificatif | FK composite (id_dossier, id_exigence_justificatif, id_justificatif, id_controle_justificatif) → CONTROLE_JUSTIFICATIF_CONTRACTUEL, NULL | Contrôle qui motive le changement, lorsque le statut résulte d'un contrôle |
+| motif | Texte, NULL | Motif du changement ou précision utile |
+
+Clé candidate : (id_dossier, id_exigence_justificatif, id_justificatif, id_historique_statut_justificatif). L'historique est append-only ; un remplacement ou une non-validation ne supprime ni le document antérieur ni ses contrôles. La cohérence entre le statut courant et le dernier événement est maintenue par le service métier et les transactions.
+
+**TRACE_ACCES_JUSTIFICATIF_CONTRACTUEL**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_trace_acces_justificatif | PK, NN | Identifiant de l'événement d'accès ou d'opération |
+| id_dossier | NN ; FK composite (id_dossier, id_exigence_justificatif, id_justificatif) → JUSTIFICATIF_CONTRACTUEL(id_dossier, id_exigence_justificatif, id_justificatif), NN | Dossier et version documentaire faisant l'objet de l'opération |
+| id_exigence_justificatif | FK composite avec dossier et justificatif, NN | Exigence correspondante |
+| id_justificatif | FK composite avec dossier et exigence, NN | Justificatif concerné |
+| type_acteur | Code, NN | Type de l'acteur ayant effectué l'opération |
+| ref_acteur | ID logique, NN | Référence de l'acteur ; FK à finaliser avec le modèle d'identité |
+| operation | Code, NN | Consultation, téléchargement, transmission, export, purge ou autre opération sensible normalisée |
+| finalite_acces | Texte, NN | Motif ou finalité opérationnelle de l'accès |
+| date_operation | DateHeure, NN | Date et heure de l'opération |
+| resultat_operation | Code, NN | Résultat : autorisée, refusée, échouée ou autre état normalisé |
+| type_destinataire | Code, NULL | Type du destinataire lors d'une transmission |
+| ref_destinataire | ID logique, NULL | Référence du destinataire lors d'une transmission ; FK à finaliser |
+| canal_transmission | Code, NULL | Canal utilisé lors d'une transmission |
+
+Clé candidate : (id_dossier, id_exigence_justificatif, id_justificatif, id_trace_acces_justificatif). Les événements sont append-only et ne recopient pas le contenu du fichier. Une transmission au bailleur ne porte que sur les informations ou pièces strictement nécessaires à sa décision ou à la formalisation du contrat ; elle ne lui ouvre pas le dossier documentaire complet. Les règles d'autorisation détaillées restent alignées sur le RBAC à finaliser dans OPEN-031.
+
+**REGLE_CONSERVATION_DOCUMENTAIRE**
+
+| Attribut | Clé / nullabilité | Rôle |
+|---|---|---|
+| id_regle_conservation | PK, NN | Identifiant de la règle de conservation |
+| portee_donnee | Code, NN | Catégorie de donnée : fichier original, copie d'identité, résultat de contrôle, journal d'accès ou autre catégorie distincte |
+| type_justificatif | Code, NULL | Catégorie documentaire concernée lorsque la règle vise une pièce précise |
+| finalite | Texte, NN | Finalité justifiant la durée et le traitement de conservation |
+| evenement_declencheur | Code, NN | Événement à partir duquel le délai de conservation est calculé |
+| duree_proposee | Entier logique, NULL | Durée indicative ou hypothèse de conception, non validée juridiquement |
+| unite_duree_proposee | Code, NULL | Unité de la durée proposée |
+| duree_validee | Entier logique, NULL | Durée définitivement validée, obligatoire uniquement après validation juridique |
+| unite_duree_validee | Code, NULL | Unité de la durée validée |
+| mode_fin_conservation | Code, NN | Suppression, anonymisation ou archivage restreint selon la règle retenue |
+| statut_validation_juridique | Code, NN | À valider, Validée ou Suspendue |
+| date_validation | DateHeure, NULL | Date de validation juridique |
+| type_validateur | Code, NULL | Type du validateur juridique |
+| ref_validateur | ID logique, NULL | Référence du validateur ; FK à finaliser |
+| reference_validation | Texte, NULL | Référence de l'avis ou de l'acte de validation |
+| date_effet | Date, NULL | Date d'entrée en vigueur de la règle |
+
+Les durées proposées par DEC-034 peuvent être conservées comme paramètres de travail mais ne sont pas des durées définitives. Les règles applicables aux fichiers originaux, aux résultats de contrôle et aux journaux d'accès sont séparées. Une exigence ne peut être activée pour une collecte en production sans règle de conservation validée correspondant à sa finalité et à sa catégorie de donnée. La suppression du fichier original peut intervenir sans effacer les traces minimales qui doivent légalement ou opérationnellement subsister ; celles-ci disposent de leur propre règle de conservation.
+
+
 ## 4. Contraintes logiques dérivées des décisions
 
 1. **Unicité des demandes actives — DEC-025 et DEC-026 :** unicité conditionnelle du couple (id_profil_etudiant, id_logement) lorsque statut_demande appartient à l'ensemble des statuts actifs : Soumise, En vérification ZEYNA, En attente de complément, En examen par le bailleur, Acceptée — préparation. Une demande rouverte redevient active et doit respecter la même règle.
@@ -813,31 +964,50 @@ Une ligne représente la signature recueillie pour un signataire précis. Le con
 59. **Contrat et preuve — DEC-030 et DEC-031 :** le contrat conclu référence une seule version de projet du même dossier. Le fichier final signé, son format, son empreinte et la référence des preuves individuelles sont conservés. La méthode et la valeur probante de chaque signature restent à valider juridiquement.
 60. **Finalisation du dossier — DEC-030 et DEC-039 :** le dossier ne passe à l'état Signé qu'après réception des signatures requises de toutes les parties signataires prévues. La signature du contrat, la remise d'un exemplaire à chaque partie, l'archivage, la remise des clés et l'entrée dans les lieux restent des événements distincts.
 61. **Absence de solidarité implicite — DEC-003 et DEC-039 :** le modèle conserve les parties signataires et les conditions portées au contrat sans définir de ventilation du loyer, des charges ou de la caution entre colocataires ni présumer une solidarité financière. Toute répartition ou clause de solidarité relève d'une décision et d'une validation juridique distinctes (OPEN-032).
-62. **Justificatifs et conformité documentaire — DEC-032 à DEC-034 :** la modélisation détaillée des pièces, vérifications, historiques documentaires, accès et suppressions reste subordonnée à OPEN-030, à la finalisation des durées et formalités CDP et à la validation des canaux de vérification. Les règles fonctionnelles de collecte, de contrôle humain et de format restent applicables ; aucune collecte documentaire ne doit être activée en production avant résolution des prérequis décidés.
+62. **Structure documentaire contractuelle — DEC-032 à DEC-034 :** les exigences de collecte, les versions de fichiers, les contrôles et critères, l'historique des sept statuts, les traces d'accès et les règles de conservation sont représentés par des relations distinctes. Les types de pièces exhaustifs, les critères propres à chaque catégorie, les durées définitives, les canaux externes et les formalités CDP restent à valider dans OPEN-030 ; aucun dépôt documentaire ne peut être activé en production avant cette validation.
+
+63. **Collecte progressive et proportionnée — DEC-022, DEC-023 et DEC-032 :** aucune exigence documentaire n'est créée comme pièce à fournir au dépôt initial de la demande de location. Les exigences sont définies dans le dossier contractuel au stade où leur nécessité apparaît ; les pièces conditionnelles non applicables ne constituent pas des pièces manquantes.
+
+64. **Ciblage et périmètre documentaire — DEC-032 :** chaque exigence est rattachée à un seul dossier et identifie une cible, une finalité, son caractère nécessaire ou conditionnel, le stade de collecte, les conséquences de l'absence et les catégories de destinataires autorisés. Une cible participant appartient au même dossier ; les références de garant ou de représentant restent polymorphes jusqu'à la finalisation du modèle d'identité.
+
+65. **Versionnement des justificatifs — DEC-033 :** chaque transmission crée une version documentaire distincte rattachée à une exigence précise. Le remplacement conserve la version antérieure et la référence de la nouvelle version ; les fichiers originaux ne sont pas écrasés. Les sept statuts de vérification sont suivis indépendamment de l'état physique du contenu stocké.
+
+66. **Contrôles et critères — DEC-033 :** chaque contrôle porte sur une version et une exigence du même dossier ; ses critères communs ou ciblés sont enregistrés séparément. Les résultats de l'OCR, de l'extraction ou d'autres outils automatiques restent des aides. Un passage vers Validé ou Non validé exige une décision humaine d'un membre ZEYNA habilité et motivée.
+
+67. **Formats et intégrité des fichiers — DEC-034 :** les formats de base acceptés sont PDF, JPG/JPEG et PNG et la limite initiale est de 10 Mo par fichier ; cette limite est configurable. Le format original est préservé lorsqu'il contient une signature électronique ou un mécanisme de vérification. Ces paramètres ne dispensent pas de valider les formats et contrôles spécifiques de chaque catégorie.
+
+68. **Accès et transmissions — DEC-032 à DEC-034 :** les consultations, téléchargements, transmissions, exports et purges sont journalisés avec acteur, date, finalité, résultat et destinataire/canal lorsqu'applicable. Les traces n'enregistrent pas le contenu documentaire. Le bailleur ne reçoit que les éléments nécessaires et ne dispose pas d'un accès général au dossier de l'étudiant.
+
+69. **Conservation différenciée — DEC-033 et DEC-034 :** les règles de conservation distinguent les fichiers, les copies d'identité, les résultats de contrôle et les journaux d'accès. Les durées proposées restent séparées des durées validées ; la règle applicable dépend de la finalité, de la catégorie et de l'événement déclencheur. Toute purge de contenu conserve uniquement les traces dont la conservation est elle-même justifiée.
+
+70. **Pièce nécessaire ou conditionnelle — DEC-032 et DEC-033 :** une exigence nécessaire non validée bloque la préparation finale du contrat jusqu'à régularisation ou décision humaine motivée. Une exigence conditionnelle non applicable ne bloque pas le dossier. Aucun signal automatique ne provoque un rejet global du dossier ou d'une candidature.
+
+71. **Activation du dépôt documentaire — DEC-034 :** aucune collecte documentaire ne peut être activée en production avant validation des formalités CDP effectivement applicables, des durées de conservation, de l'hébergement et des éventuels transferts, ainsi que des canaux de vérification externe et des contrôles juridiques requis.
 
 Certaines contraintes sont inter-tables ou temporelles (minimum de deux participants actifs, cohérence logement–groupe–demande, présence complète des signatures, unicité conditionnelle). Elles ne se réduisent pas toutes à une FK ou à une contrainte de ligne ; leur implémentation devra être conçue au MPD et dans les transactions métier.
 
-## 5. Éléments non inclus dans MLD-001 v0.8
+## 5. Éléments non inclus dans MLD-001 v0.9
 
 Les entités et relations suivantes sont volontairement reportées jusqu'à clarification des règles correspondantes :
 - gestion des comptes, profil bailleur, co-gestion, mandats et détail des habilitations RBAC ;
 - demandes de visite, propositions de créneau, rendez-vous et retour de visite ;
-- gestion détaillée des pièces justificatives autres que celles rattachées aux versions d'annonce, et contrôles documentaires propres aux dossiers contractuels ;
+- inventaire exhaustif des types de justificatifs recevables, critères de validité et de fraîcheur par catégorie, canaux précis de vérification externe et règles détaillées de second regard ;
+- matrice fine des droits d'accès, délégations de consultation/transmission et articulation avec les permissions RBAC ;
 - réservations temporaires et leur lien exact avec demande/logement ;
 - Location opérationnelle et participants locataires après signature, notamment les effets d'un départ/remplacement ;
 - échéances, paiements, reçus, affectations, reversements, cautions et mouvements de caution ;
 - réclamations et leur lien obligatoire ou non avec une visite/location ;
 - éventuelle gestion multi-dossiers, réouverture contractuelle, renouvellements et avenants au-delà du périmètre de base.
 
-Les omissions sont des reports de périmètre ; elles ne valent pas décision métier.
+Les relations documentaires, les versions de justificatifs, les vérifications, les historiques de statuts, les journaux d'accès et les règles configurables de conservation sont désormais représentés. Leur paramétrage opérationnel demeure subordonné aux arbitrages de conformité d'OPEN-030. Les autres omissions sont des reports de périmètre ; elles ne valent pas décision métier.
 
 ## 6. Étape suivante
 
-Après revue du MLD-001 v0.8 et validation du noyau contractuel, la prochaine étape sera de traiter séparément la modélisation détaillée des justificatifs et vérifications sous réserve des prérequis OPEN-030, puis de compléter les domaines opérationnels et d'établir le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations et règles de conservation. Les points non décidés pourront être intégrés progressivement sans bloquer le modèle de base.
+Le MLD-001 v0.9 complète le cycle documentaire contractuel. La prochaine étape consistera à poursuivre les domaines opérationnels encore reportés, puis à préparer le MPD PostgreSQL : types précis, contraintes physiques, index, stratégies d'intégrité transactionnelle, migrations, mécanismes de stockage sécurisé, purge et journalisation. Les points non décidés d'OPEN-030, OPEN-031 et OPEN-032 devront être arbitrés avant les fonctions qu'ils conditionnent ; ils ne sont pas transformés en décisions implicites.
 
 ## 7. Références
 
-- [MCD-001 v1.0](./mcd-initial.md)
+- [MCD-001 v1.1](./mcd-initial.md)
 - [Modèle métier initial](./modele-metier-initial.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
 - [Journal des décisions](../01-cadrage/decision-log.md)
