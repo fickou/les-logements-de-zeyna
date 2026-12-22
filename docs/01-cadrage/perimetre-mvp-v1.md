@@ -7,7 +7,7 @@
 **Décision de référence :** DEC-049  
 **Branche de travail :** `docs/visit-request-workflow`
 
-> Ce document fixe le périmètre de la première version livrable. Il ne remplace pas la vision globale de ZEYNA, le modèle métier général ni les décisions déjà prises. Il sert de filtre obligatoire pour les prochaines spécifications, la modélisation, l'architecture et le développement.
+> Ce document fixe le périmètre de la première version livrable. Il sert de filtre obligatoire pour les spécifications, la modélisation, l'architecture et le développement du MVP. Les fonctions reportées sont citées uniquement pour marquer les limites de la V1.0 ; leurs processus et modèles détaillés ne sont pas conservés dans ce dépôt.
 
 ---
 
@@ -32,7 +32,7 @@ La V1.0 ne réalise pas encore une location. Elle s'arrête au parcours de déco
 - **Un MVP exploitable :** les opérations que la plateforme ne doit pas automatiser au lancement restent effectuées manuellement par l'équipe ZEYNA, avec une trace minimale dans le système.
 - **Pas d'automatisation prématurée :** pas d'intégration de calendrier externe, de moteur de décision automatique, de rapprochement de paiements ou de contrôles externes automatisés.
 - **Pas de régression des décisions :** les règles métier déjà validées restent applicables, même lorsque leur mise en œuvre opérationnelle est manuelle.
-- **Périmètre distinct de la vision :** les domaines reportés sont conservés dans le backlog global, mais ne doivent pas être ajoutés au produit V1.0 sans décision explicite de changement de périmètre.
+- **Périmètre distinct :** les fonctions exclues sont listées de manière synthétique à la section 5 ; aucune spécification détaillée ne leur est consacrée dans le dépôt MVP.
 - **Conception proportionnée :** aucune nouvelle entité ou table ne doit être ajoutée au modèle V1.0 sans démontrer qu'elle est nécessaire au parcours approuvé.
 
 ## 3. Fonctionnalités incluses en V1.0
@@ -139,24 +139,19 @@ La version ne sera considérée comme prête que si les deux parcours complets s
 9. ZEYNA transmet la confirmation aux deux parties et conserve la trace des échanges.
 10. Si le compte étudiant est créé ultérieurement avec la même adresse, la demande est rattachée après vérification de l'adresse.
 
-## 5. Hors périmètre V1.0 — versions ultérieures
+## 5. Hors périmètre V1.0
 
-Les éléments ci-dessous ne doivent pas être développés dans le MVP, sauf décision ultérieure explicite.
+Les fonctions suivantes ne sont pas réalisées ni spécifiées dans ce dépôt MVP :
 
-| Domaine | Fonctionnalités reportées | Cible indicative |
-|---|---|---|
-| Demande de location | Candidature individuelle, contrôle de recevabilité, décision finale du bailleur et cycle de statut | V1.1 |
-| Réservation | Blocage temporaire du logement et prolongation | V1.1 ou ultérieure |
-| Justificatifs étudiants | Collecte et vérification documentaire des futurs locataires | V1.1 / V1.2 |
-| Colocation | Groupes, participants, compositions, reconfirmations et arbitrages | V1.2 |
-| Contrat | Dossier contractuel, génération, versions du projet, signature et archivage | V1.2 |
-| Location opérationnelle | Prise d'effet, remise des clés, locataires actifs, occupation, départ et remplacement | V1.3 |
-| Finances | Encaissement du loyer, marge, reversement, paiements, reçus et rapprochement | V1.3 |
-| Caution | Encaissement, détention, restitution, retenue et litiges | V1.3 |
-| Exploitation avancée | Réclamations, incidents, renouvellements, avenants et reporting avancé | V1.3 ou ultérieure |
-| Automatisation | Synchronisation de calendriers, messagerie temps réel, WhatsApp/SMS, contrôle automatique auprès de registres et automatisations avancées | Après V1.0 |
+- candidature à la location, réservation et constitution de dossier locataire ;
+- contrat, signature et gestion locative ;
+- encaissement ou reversement de loyers et gestion opérationnelle des cautions ;
+- colocation ;
+- réclamations, incidents et fonctions avancées de support ;
+- suivi post-visite et avis après visite ;
+- automatisations et intégrations externes avancées non requises par Figma.
 
-Les cibles sont indicatives ; elles ne constituent pas un engagement de calendrier ni une décision de réalisation.
+Toute extension à ces fonctions exige une décision explicite de changement de périmètre.
 
 ## 6. Décisions et précisions nécessaires avant le développement
 
@@ -226,14 +221,12 @@ La V1.0 peut être livrée lorsque :
 
 ## 10. Documents de référence
 
-- [Matrice des cas d'utilisation V1.0](./matrice-cas-utilisation-v1.md) — CU-MVP-001, acteurs, cas inclus, relations, scénarios prioritaires et points à arbitrer.
-- [Diagrammes UML V1.0](../03-modelisation/uml/README.md) — vue globale et diagrammes ciblés de publication et de visite.
-- [Analyse fonctionnelle](./analyse-fonctionnelle.md)
-- [Journal des décisions](./decision-log.md) — DEC-049
+- [Matrice des cas d'utilisation V1.0](./matrice-cas-utilisation-v1.md)
+- [Analyse fonctionnelle issue de Figma](./analyse-fonctionnelle.md)
+- [Journal des décisions du MVP](./decision-log.md)
 - [Processus de publication d'une annonce](../02-specifications/processus-publication-annonce.md)
 - [Processus de demande et d'organisation d'une visite](../02-specifications/processus-demande-visite.md)
-- [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
-- [MCD initial](../03-modelisation/mcd-initial.md)
-- [MLD initial](../03-modelisation/mld-initial.md)
+- [Points à arbitrer du MVP](../02-specifications/points-a-arbitrer.md)
+- [Diagrammes UML V1.0](../03-modelisation/uml/README.md)
 
-Le MCD et le MLD actuels représentent une vision métier plus large. Ils ne signifient pas que toutes leurs entités doivent être construites en V1.0. Un sous-ensemble V1.0 sera identifié à partir du périmètre approuvé avant toute conception physique ou implémentation.
+Ces documents sont les références actives du MVP. Le modèle de données V1.0 sera construit uniquement à partir de ces parcours, après validation des éléments nécessaires.

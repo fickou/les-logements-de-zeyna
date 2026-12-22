@@ -95,7 +95,7 @@ Les cas marqués **Inclus V1.0** appartiennent au périmètre approuvé. Les men
 | UC-OPS-05 | Accepter ou refuser une demande de bailleur | Membre ZEYNA habilité | Décision motivée enregistrée ; activation possible après acceptation | ADM-04 | Inclus V1.0 |
 | UC-OPS-06 | Activer ou suspendre un compte bailleur | Membre ZEYNA habilité | Compte opérationnel activé ou accès suspendu selon une décision autorisée | ADM-04 | Inclus V1.0 |
 | UC-OPS-07 | Examiner une annonce et ses photos | Membre ZEYNA habilité | Vérification de la complétude, des informations, du droit à proposer, des photos et des conditions affichées | ADM-01, ADM-02 | Inclus V1.0 |
-| UC-OPS-08 | Enregistrer le contrôle du prix et la marge destinée à l'annonce | Membre ZEYNA habilité | Contrôle du loyer/caution et, lorsque nécessaire, détermination de la marge pour établir le prix affiché | ADM-02, processus annonce, DEC-003/014 | Inclus pour la publication |
+| UC-OPS-08 | Enregistrer le contrôle du prix et la marge destinée à l'annonce | Membre ZEYNA habilité | Contrôle du loyer/caution et, lorsque nécessaire, détermination de la marge pour établir le prix affiché | ADM-02, processus annonce, DEC-014 | Inclus pour la publication |
 | UC-OPS-09 | Demander une correction d'annonce | Membre ZEYNA habilité | Motif et éléments à corriger transmis au bailleur ; annonce non publiée ou version publiée protégée selon DEC-016 | ADM-02 — correction | Inclus V1.0 |
 | UC-OPS-10 | Refuser une annonce | Membre ZEYNA habilité | Refus motivé enregistré et communiqué au bailleur | ADM-02 — refus | Inclus V1.0 |
 | UC-OPS-11 | Publier une annonce vérifiée | Membre ZEYNA habilité | Annonce visible au catalogue après confirmation de publication et respect de l'unicité par logement | ADM-02 — confirmation | Inclus V1.0 |
@@ -109,7 +109,6 @@ Les cas marqués **Inclus V1.0** appartiennent au périmètre approuvé. Les men
 | UC-VIS-09 | Confirmer le rendez-vous et informer séparément les parties | Membre ZEYNA habilité | Rendez-vous confirmé après retour du bailleur ; notifications adressées séparément à l'étudiant et au bailleur | LOC-02, ADM-06 | Inclus V1.0 |
 | UC-VIS-10 | Traiter un refus, une indisponibilité ou une annulation | Membre ZEYNA habilité | Demande mise à jour, partie concernée informée et historique conservé | LOC-02, ADM-05, ADM-06 | Inclus V1.0 |
 | UC-NOT-01 | Déclencher et suivre une notification transactionnelle | Système, membre ZEYNA habilité | E-mail essentiel envoyé ; résultat de transmission consultable ou traçable | ADM-07 — résultat d'envoi | Inclus minimal |
-| UC-NOT-02 | Gérer les modèles de notification | Membre ZEYNA habilité | Modification du contenu et de la configuration des modèles | ADM-07 — modèles | À confirmer ; édition avancée non requise par défaut |
 
 ### 3.5 Services automatisés transversaux
 
@@ -172,11 +171,11 @@ Les relations ci-dessous seront représentées dans les diagrammes UML. Le mot �
 6. Le rendez-vous n'est confirmé qu'après validation du retour du bailleur et communication distincte de la confirmation aux deux parties.
 7. Les communications manuelles doivent être consignées dans la plateforme avec auteur, date, canal et résultat.
 
-### 5.4 Séparation entre visite et location
+### 5.4 Limite du parcours de visite
 
-Une demande de visite ne crée jamais automatiquement une demande de location. La demande de location, le contrat, la gestion locative, les mouvements de loyer et le traitement opérationnel de la caution sont hors périmètre V1.0 conformément à DEC-018 et DEC-049.
+Le parcours V1.0 se termine à la confirmation du rendez-vous. Aucune démarche de location ni opération post-visite n'est déclenchée automatiquement (DEC-018 et DEC-049).
 
-**Précision prix / finance :** le contrôle du loyer et de la caution déclarés, ainsi que l'établissement du prix affiché et de la marge éventuelle nécessaire à la publication, restent inclus dans le contrôle d'annonce décrit par PER-MVP-001 et DEC-003/DEC-014. En revanche, l'encaissement, le paiement, le reversement, le rapprochement et la restitution de caution ne sont pas des cas d'utilisation de la V1.0.
+**Précision prix / finance :** le contrôle du loyer et de la caution déclarés, ainsi que l'établissement du prix affiché et de la marge éventuelle nécessaire à la publication, restent inclus dans le contrôle d'annonce décrit par PER-MVP-001 et DEC-014. En revanche, l'encaissement, le paiement, le reversement, le rapprochement et la restitution de caution ne sont pas des cas d'utilisation de la V1.0.
 
 ## 6. Scénarios principaux à détailler ensuite
 
@@ -260,23 +259,9 @@ Les scénarios ci-dessous sont les candidats prioritaires pour les fiches détai
 
 **Variantes :** dossier incomplet, droit non vérifiable, situation nécessitant un examen renforcé ou refus motivé.
 
-## 7. Cas exclus ou reportés
+## 7. Limite de la matrice
 
-| Domaine / cas | Décision | Motif |
-|---|---|---|
-| Déposer une demande de location | Reporté | La V1.0 s'arrête à l'organisation des visites (DEC-049). |
-| Réserver temporairement un logement | Reporté | Processus distinct à construire après le MVP. |
-| Déposer et vérifier les justificatifs d'un futur locataire | Reporté | Lié à la demande de location et au contrat ; prérequis de conformité à finaliser. |
-| Constituer, générer et signer un contrat | Reporté | Processus contractuel hors MVP. |
-| Gérer une location en cours | Reporté | Entrée, échéances, suivi et sortie locative hors MVP. |
-| Encaisser ou reverser des loyers | Reporté | Le contrôle du prix de publication ne constitue pas un flux de paiement. |
-| Encaisser, retenir ou restituer une caution | Reporté | Le circuit financier opérationnel est hors MVP. |
-| Traiter une réclamation ou un incident | Reporté | Module de support et d'exploitation ultérieur. |
-| Recueillir des avis et évaluations post-visite | Reporté | Variante LOC-02 à arbitrer et non nécessaire au parcours de demande/confirmation. |
-| Gérer les groupes de colocation et arbitrages | Reporté | Domaine de version ultérieure. |
-| Modifier les modèles de notification dans un centre dédié | À confirmer | L'envoi des notifications transactionnelles est inclus ; l'outil avancé de gestion des modèles ne doit pas être supposé obligatoire. |
-| Utiliser les intégrations WhatsApp, SMS ou calendrier | Reporté / non présumé | Le MVP privilégie le traitement manuel par ZEYNA et les notifications e-mail essentielles. |
-| Administrer un journal d'audit avancé, les paramètres et les rôles détaillés | Reporté | Les permissions et traces minimales sont obligatoires, le centre d'administration avancé ne l'est pas. |
+Cette matrice ne contient que les cas d'utilisation du MVP V1.0. Les fonctions non incluses ne sont pas détaillées ici ; la limite normative est définie dans [PER-MVP-001, section 5](./perimetre-mvp-v1.md).
 
 ## 8. Points à arbitrer avant les spécifications détaillées
 
@@ -310,9 +295,8 @@ Un point est bloquant uniquement pour le cas d'utilisation qu'il concerne. Les �
 | Back-office annonces et comptes | ADM-00 à ADM-04 | Processus de publication d'annonce ; DEC-011 à DEC-017 |
 | Back-office visites | ADM-05 et ADM-06 | SPEC-VIS-001 ; DEC-002 |
 | Notifications essentielles | Une partie de ADM-07 | PER-MVP-001 ; contenu avancé et gestion de modèles à confirmer |
-| Paiements, locations et réclamations | ADM-09 à ADM-14 et écrans associés | Hors périmètre V1.0 conformément à DEC-049 |
 
-Les codes d'écran indiquent les références de conception ; les déclinaisons Desktop, Tablette et Mobile doivent être conservées. Ils ne signifient pas que chaque variante de Figma est déjà reliée au prototype ou que ses règles d'interaction sont finalisées.
+Les codes d'écran indiquent les références de conception ; les déclinaisons Desktop, Tablette et Mobile doivent être conservées. Les écrans hors MVP ne deviennent pas des cas d'utilisation de la V1.0.
 
 ## 10. Critères de validation de la matrice
 
