@@ -642,3 +642,27 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le point d'entrée dans l'interface et les états de confirmation doivent être conçus et sont suivis dans OPEN-046 / DATA-OPEN-08.
 - **Limites :** DEC-058 ne décide pas d'un parcours de changement inverse du profil bailleur vers étudiant ; ce cas nécessitera une décision distincte s'il devient nécessaire.
 - **Livrables concernés :** MCD-MVP-002, diagramme PlantUML, état du compte bailleur, matrice des cas d'utilisation, analyse fonctionnelle et points à arbitrer.
+
+
+## DEC-059 — Application d'une marge ZEYNA à la caution
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** L'écran ADM-02 de composition du prix présente une ligne de caution distincte du loyer, avec une colonne de marge ZEYNA et un champ de saisie dédié. La mention « caution hors marge » pour la restitution indique que la marge n'est pas comprise dans le montant restitué à l'étudiant. L'ambiguïté de FIN-OPEN-01 est levée par la confirmation du porteur de projet.
+- **Décision :**
+  - Une **marge ZEYNA est appliquée à la caution**, en plus de la marge mensuelle qui peut être appliquée au loyer.
+  - La caution comporte trois montants distincts dans la tarification de l'annonce : le montant de caution demandé par le bailleur, la marge propre à la caution définie par ZEYNA, et le montant total de caution affiché/demandé à l'étudiant.
+  - La formule de présentation est : **caution affichée = caution demandée par le bailleur + marge ZEYNA sur la caution**.
+  - La marge sur caution est un montant distinct, exprimé en FCFA et appliqué une seule fois à la caution ; le pourcentage affiché éventuellement dans ADM-02 reste indicatif et ne constitue pas une seconde valeur à stocker.
+  - ZEYNA encaisse les montants exigibles selon le régime et l'échéancier applicables, en distinguant la caution de base et la marge ZEYNA. Les reversements au bailleur portent sur la part de caution de base qui lui revient et suivent l'échéancier applicable ; le total affiché n'implique pas que tout soit exigible à l'entrée.
+  - À la sortie, la marge ZEYNA sur la caution n'est pas incluse dans le montant restitué à l'étudiant. La restitution porte sur la caution de base revenant au locataire, diminuée uniquement des retenues validées et des ajustements légalement confirmés. Le bailleur remet à ZEYNA le montant net à restituer, puis ZEYNA le remet à l'étudiant.
+  - La marge de caution et la marge de loyer restent deux composantes distinctes ; elles ne doivent jamais être confondues, calculées deux fois ou traitées comme la même ligne de revenu.
+  - Le contrôle juridique de la caution reste distinct du contrôle statistique du loyer. L'assiette réglementaire, la qualification juridique de la marge et son éventuelle prise en compte dans le plafond de caution doivent être validées avant toute collecte réelle, selon OPEN-019 et OPEN-045.
+- **Conséquences :**
+  - VERSION_ANNONCE conserve le montant de caution demandé par le bailleur, la marge ZEYNA sur caution et le montant total affiché.
+  - CAUTION_LOCATION conserve séparément la caution de base, la marge de caution, le montant total encaissé, la part reversée au bailleur et le montant susceptible d'être restitué.
+  - MOUVEMENT_FINANCIER permet de distinguer la marge de loyer et la marge sur caution et de reconstituer chaque encaissement, reversement, remise et restitution.
+  - FIN-OPEN-01 est résolu ; les autres points de conformité financière restent suivis dans OPEN-019, OPEN-045 et FIN-OPEN-02.
+- **Limites :** Cette décision fixe la règle métier de marge et de restitution. Elle ne constitue pas une validation juridique de la marge sur caution, de son assiette réglementaire ou de la manière de présenter cette somme au locataire. Aucune collecte réelle ne doit être activée avant les validations requises.
+- **Livrables concernés :** MCD-MVP-002, diagramme PlantUML, SPEC-ANN-001, SPEC-FIN-001, ADM-02, ADM-12, ADM-13 et ADM-14.
