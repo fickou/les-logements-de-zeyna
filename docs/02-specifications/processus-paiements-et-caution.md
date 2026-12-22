@@ -114,7 +114,7 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 - Les cautions ne peuvent jamais être traitées comme un loyer ou comme une marge de loyer.
 - La marge de caution est distincte de la marge de loyer ; les deux montants doivent être enregistrés et suivis séparément.
 - La marge sur caution est conservée par ZEYNA et n'est pas incluse dans la restitution à l'étudiant, selon DEC-059.
-- Les parcours financiers sont prévus dans le périmètre V1.0, mais la phrase de DEC-014 sur l'absence d'encaissement/reversement dans le MVP doit être clarifiée via FIN-OPEN-02 ; aucune collecte réelle n'est activée avant OPEN-045.
+- Selon DEC-076, les parcours financiers restent inclus dans la V1.0 ; aucune collecte, détention, transfert, reversement ou restitution réelle de fonds n'est activable en production avant les validations d'OPEN-045. Les essais préalables sont limités à un environnement hors production et à des données fictives.
 - La restitution ne peut être finalisée avant la décision sur les retenues et la réception de la remise du bailleur.
 - Les mouvements corrigés ou annulés restent traçables ; aucune écriture historique n'est écrasée sans piste d'audit.
 - Les accès à la saisie, à la validation et à la consultation doivent être limités selon les responsabilités internes.
