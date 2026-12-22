@@ -28,7 +28,7 @@ La marge est distincte du loyer de base demandé par le bailleur. Les règles de
 - La caution passe toujours par ZEYNA, quelle que soit la marge appliquée au loyer.
 - La tarification distingue le montant de caution demandé par le bailleur, la marge ZEYNA sur caution et le montant total payé par l'étudiant : **caution affichée = caution de base + marge sur caution** (DEC-059).
 - La marge sur caution est un montant distinct, appliqué une seule fois à la caution. Un pourcentage éventuel dans ADM-02 est indicatif ; le montant en FCFA est la valeur conservée.
-- À l'entrée, ZEYNA encaisse le total, distingue la caution de base et sa marge, puis reverse au bailleur la part de caution de base qui lui revient. La marge de caution reste à ZEYNA.
+- ZEYNA encaisse les sommes exigibles selon le régime et l'échéancier applicables, en distinguant la caution de base et sa marge. Le total affiché ne signifie pas que la totalité doit être payée à l'entrée. Les reversements au bailleur portent sur la part de caution de base qui lui revient selon l'échéancier applicable ; la marge de caution reste à ZEYNA.
 - À la sortie, le bailleur peut proposer des retenues motivées et justifiées. ZEYNA les examine et décide de les valider ou de les refuser.
 - La marge de caution conservée par ZEYNA n'est pas restituée à l'étudiant. Le bailleur remet à ZEYNA la caution de base nette des retenues acceptées ; ZEYNA la remet ensuite à l'étudiant.
 - La qualification juridique de la marge, son assiette réglementaire et son articulation avec les plafonds et l'échéancier légaux doivent être validées avant toute collecte réelle (OPEN-019 / OPEN-045).
@@ -87,10 +87,10 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 ## 6. Caution dans ADM-12, ADM-13 et ADM-14
 
 ### Entrée dans les lieux
-1. La caution due est reçue par ZEYNA.
-2. Le paiement est enregistré et son statut évolue.
-3. Au moment de la confirmation de l'entrée, la caution est reversée au bailleur selon la règle montrée.
-4. Les montants et dates sont conservés dans la fiche et le registre.
+1. ZEYNA reçoit les montants de caution exigibles selon le régime et l'échéancier applicables, en distinguant caution de base et marge ZEYNA.
+2. Chaque règlement est enregistré et son statut évolue.
+3. À l'entrée dans les lieux et aux échéances applicables, ZEYNA reverse au bailleur la part de caution de base qui lui revient.
+4. Les montants, composantes et dates sont conservés dans la fiche et le registre.
 
 ### Sortie et retenue
 1. La sortie du locataire est constatée.
