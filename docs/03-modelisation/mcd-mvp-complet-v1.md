@@ -662,10 +662,11 @@ Attributs proposés :
 - location concernée ;
 - montant de caution de base convenu avec le bailleur ;
 - marge ZEYNA sur caution ;
-- montant total perçu de l'étudiant (base + marge) ;
-- montant dû au bailleur à l'entrée ;
+- montant total à régler par l'étudiant (base + marge) ;
+- montant exigible à l'entrée selon le régime applicable ;
 - montant restant échelonné, si applicable ;
-- montant transféré au bailleur ;
+- montant cumulé effectivement perçu par ZEYNA ;
+- montant de caution de base transféré au bailleur ;
 - montant de marge de caution conservé par ZEYNA ;
 - montant de caution de base restant à restituer ;
 - régime juridique appliqué ;
