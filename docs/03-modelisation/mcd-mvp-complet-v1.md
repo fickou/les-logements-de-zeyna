@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.9 — clôture du MCD pour passage au MLD  
+**Version :** 3.0 — références métier et contreparties financières (DEC-063 à DEC-065)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 clôturé et validé comme base de passage au MLD. Les points explicitement reportés restent hors des choix structurels non validés ; aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. Les références métier et contreparties sont précisées par DEC-063 à DEC-065 ; les autres points explicitement reportés restent hors des choix structurels non validés. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -491,7 +491,13 @@ Conserve un échange ou un relais effectué par ZEYNA dans un dossier métier.
 
 Attributs proposés :
 - identifiant ;
-- contexte unique (demande bailleur, annonce, demande de visite, demande de location, location ou réclamation) ;
+- référence facultative vers DEMANDE_BAILLEUR ;
+- référence facultative vers ANNONCE ;
+- référence facultative vers DEMANDE_VISITE ;
+- référence facultative vers DEMANDE_LOCATION ;
+- référence facultative vers LOCATION ;
+- référence facultative vers RECLAMATION ;
+- exactement une des six références de dossier est renseignée (DEC-063) ;
 - compte ZEYNA auteur du relais, le cas échéant ;
 - personne externe qui a émis l'information, le cas échéant ;
 - rôle au moment de l'échange ;
@@ -675,7 +681,7 @@ Entité provisoire destinée à tracer le paiement d'une échéance réglée dir
 Attributs proposés :
 - identifiant ;
 - échéance de loyer ;
-- personne déclarant ;
+- PERSONNE déclarante ;
 - date de paiement déclarée ;
 - montant déclaré ;
 - mode déclaré ;
@@ -736,7 +742,10 @@ Attributs proposés :
 - location concernée ;
 - objet financier unique : échéance de loyer, échéance de caution, cycle global de caution ou processus de sortie de location ;
 - type : encaissement de loyer, reversement de loyer, encaissement de caution, reversement de caution, remise de caution par le bailleur, restitution à l'étudiant ;
-- partie source et partie destinataire ;
+- nature de la partie source : ZEYNA ou PERSONNE ;
+- PERSONNE source, obligatoire lorsque la nature de la partie source est PERSONNE, nulle lorsque la nature est ZEYNA ;
+- nature de la partie destinataire : ZEYNA ou PERSONNE ;
+- PERSONNE destinataire, obligatoire lorsque la nature de la partie destinataire est PERSONNE, nulle lorsque la nature est ZEYNA ;
 - compte ayant enregistré le mouvement ;
 - montant brut ;
 - montant de marge de loyer, lorsqu'applicable ;
@@ -945,7 +954,13 @@ Conserve les opérations et transitions nécessaires aux historiques affichés d
 
 Attributs proposés :
 - identifiant ;
-- type d'objet métier et identifiant de l'objet concerné ;
+- référence facultative vers DEMANDE_BAILLEUR ;
+- référence facultative vers ANNONCE ;
+- référence facultative vers DEMANDE_VISITE ;
+- référence facultative vers DEMANDE_LOCATION ;
+- référence facultative vers LOCATION ;
+- référence facultative vers RECLAMATION ;
+- exactement une des six références de dossier est renseignée (DEC-063) ;
 - type d'événement ;
 - compte/personne auteur ;
 - état avant et état après lorsque pertinent ;
@@ -953,7 +968,7 @@ Attributs proposés :
 - date/heure ;
 - métadonnées d'audit non sensibles.
 
-Cette entité est un journal transversal. Son lien vers les objets métier est conceptuellement polymorphe ; la conception du MLD devra garantir l'intégrité de ces références par un mécanisme explicite (relations typées ou tables d'historique spécialisées), et non par une simple chaîne non contrôlée.
+Cette entité est un journal transversal rattaché à l'un des six dossiers métier racines listés ci-dessus (DEC-063). Lorsqu'un événement concerne un objet enfant du dossier (créneau, version, contrat, échéance, mouvement ou autre élément), il est rattaché au dossier racine correspondant. Les six références typées garantissent l'intégrité par clés étrangères. Aucun dossier métier commun ni historique spécialisé n'est ajouté.
 
 **Séparation obligatoire :** une entrée d'historique, une note interne et une notification envoyée sont trois données différentes. Les notes internes des dossiers (visite, réclamation, sortie) ne sont jamais transformées en messages destinés à l'étudiant ou au bailleur. Tout échange entre ces deux parties continue de passer par ZEYNA (DEC-002).
 
@@ -1032,7 +1047,12 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | DEMANDE_VISITE — NOTE_INTERNE_VISITE | Demande 0..N notes ; note 1 demande | Les notes ADM-06 sont conservées séparément des messages relayés. |
 | COMPTE Administrateur — NOTE_INTERNE_VISITE | Compte 0..N notes ; note 1 auteur | L'auteur et la date de chaque note sont tracés ; le contenu reste interne. |
 | PERSONNE — MESSAGE_CONTACT | Personne 0..N messages ; message 1 expéditeur | Le contact général est distinct d'une réclamation. |
-| DEMANDE_BAILLEUR / ANNONCE / DEMANDE_VISITE / DEMANDE_LOCATION / LOCATION / RECLAMATION — ECHANGE_MEDIATION | Chaque dossier 0..N échanges ; un échange 1 seul dossier | Les échanges sont rattachés au contexte métier exact (DEC-002). Le compte opérateur ou la personne externe à l'origine de l'échange est également identifiable. |
+| DEMANDE_BAILLEUR — ECHANGE_MEDIATION | Demande bailleur 0..N échanges ; échange 0..1 demande bailleur | Référence typée facultative ; exactement une cible de dossier est renseignée parmi les six contextes (DEC-063). |
+| ANNONCE — ECHANGE_MEDIATION | Annonce 0..N échanges ; échange 0..1 annonce | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| DEMANDE_VISITE — ECHANGE_MEDIATION | Demande de visite 0..N échanges ; échange 0..1 demande de visite | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| DEMANDE_LOCATION — ECHANGE_MEDIATION | Demande de location 0..N échanges ; échange 0..1 demande de location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| LOCATION — ECHANGE_MEDIATION | Location 0..N échanges ; échange 0..1 location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| RECLAMATION — ECHANGE_MEDIATION | Réclamation 0..N échanges ; échange 0..1 réclamation | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 
 ### 4.5 Demande de location, location et contrat
 
@@ -1059,12 +1079,13 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | Relation | Cardinalité | Règle |
 |---|---|---|
 | ECHEANCE_LOYER — DECLARATION_PAIEMENT_DIRECT | Échéance 0..N déclarations ; déclaration 1 échéance | Seulement pour les paiements directs au bailleur si ce suivi est confirmé. |
-| PERSONNE/COMPTE — DECLARATION_PAIEMENT_DIRECT | Personne/compte 0..N déclarations | L'auteur de la déclaration est identifiable. |
+| PERSONNE — DECLARATION_PAIEMENT_DIRECT | Personne 0..N déclarations ; déclaration 1 personne | Le déclarant est une PERSONNE ; aucun rattachement direct à COMPTE n'est ajouté (DEC-065). |
 | LOCATION — CAUTION_LOCATION | Location 0..1 caution ; caution 1 location | Un dossier de caution par location dans le modèle initial. |
 | CAUTION_LOCATION — ECHEANCE_CAUTION | Caution 1..N échéances selon le régime ; échéance 1 caution | Permet le paiement échelonné lorsqu'il s'applique. |
 | LOCATION — MOUVEMENT_FINANCIER | Location 0..N mouvements ; mouvement 1 location | Tous les mouvements suivis par ZEYNA sont rattachés à la location. |
 | COMPTE — MOUVEMENT_FINANCIER | Compte 0..N mouvements enregistrés | L'opérateur qui a saisi le mouvement est historisé. |
-| PERSONNE — MOUVEMENT_FINANCIER | Personne 0..N mouvements comme source/destinataire | Les parties externes au mouvement doivent être identifiées ; la partie ZEYNA est représentée par le contexte opérateur/organisation à préciser au MLD. |
+| PERSONNE — MOUVEMENT_FINANCIER (source) | Personne 0..N mouvements comme source ; mouvement 0..1 personne source | Si la nature de la source est PERSONNE, la FK vers PERSONNE est renseignée ; si la nature est ZEYNA, elle est nulle (DEC-064). |
+| PERSONNE — MOUVEMENT_FINANCIER (destinataire) | Personne 0..N mouvements comme destinataire ; mouvement 0..1 personne destinataire | Si la nature du destinataire est PERSONNE, la FK vers PERSONNE est renseignée ; si la nature est ZEYNA, elle est nulle (DEC-064). |
 | ECHEANCE_LOYER — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | L'échéance planifie le dû ; les encaissements et reversements sont des mouvements distincts avec leurs propres dates, statuts et preuves. Les paiements partiels et corrections restent à arbitrer (OPEN-029/030). |
 | ECHEANCE_CAUTION — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | Paiement d'une échéance de caution. |
 | CAUTION_LOCATION — MOUVEMENT_FINANCIER | Caution 0..N mouvements | Mouvement de reversement/remise/restitution. |
@@ -1077,7 +1098,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | SORTIE_LOCATION — NOTE_INTERNE_SORTIE | Sortie 0..N notes ; note 1 sortie | Les notes d'ADM-13 restent internes à ZEYNA. |
 | COMPTE — NOTE_INTERNE_SORTIE | Compte Administrateur 0..N notes ; note 1 auteur | L'auteur et la date de chaque note sont tracés. |
 
-**Règle de rattachement :** chaque MOUVEMENT_FINANCIER porte sur un seul objet financier (échéance de loyer, échéance de caution, cycle global de caution ou processus de sortie de location). Les relations vers ces objets sont mutuellement exclusives selon le type de mouvement. Pour la sortie, le mouvement de remise par le bailleur et le mouvement de restitution par ZEYNA sont liés par la relation de mouvement d'origine, sans être fusionnés. Cette contrainte devra être traduite et testée au MLD.
+**Règle de rattachement :** chaque MOUVEMENT_FINANCIER porte sur un seul objet financier (échéance de loyer, échéance de caution, cycle global de caution ou processus de sortie de location). Les relations vers ces objets sont mutuellement exclusives selon le type de mouvement. Pour la sortie, le mouvement de remise par le bailleur et le mouvement de restitution par ZEYNA sont liés par la relation de mouvement d'origine, sans être fusionnés. Chaque mouvement possède une source et un destinataire, chacun étant soit ZEYNA, soit une PERSONNE (DEC-064). L'opérateur qui enregistre le mouvement est distinct de ses contreparties.
 
 ### 4.7 Réclamations, notifications et historique
 
@@ -1100,7 +1121,12 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | VERSION_MODELE_NOTIFICATION — NOTIFICATION | Version 0..N notifications | La version exacte utilisée reste identifiable. |
 | EVENEMENT_METIER — NOTIFICATION | Événement 0..N notifications | Un événement peut déclencher plusieurs notifications, notamment pour plusieurs destinataires. |
 | NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Chaque tentative correspond à un canal et possède son propre résultat et son historique. |
-| Agrégat métier — EVENEMENT_METIER | Agrégat 0..N événements | Historique transversal ; intégrité de la cible à garantir au MLD. |
+| DEMANDE_BAILLEUR — EVENEMENT_METIER | Demande bailleur 0..N événements ; événement 0..1 demande bailleur | Référence typée facultative ; exactement une cible de dossier est renseignée parmi les six contextes (DEC-063). |
+| ANNONCE — EVENEMENT_METIER | Annonce 0..N événements ; événement 0..1 annonce | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| DEMANDE_VISITE — EVENEMENT_METIER | Demande de visite 0..N événements ; événement 0..1 demande de visite | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| DEMANDE_LOCATION — EVENEMENT_METIER | Demande de location 0..N événements ; événement 0..1 demande de location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| LOCATION — EVENEMENT_METIER | Location 0..N événements ; événement 0..1 location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| RECLAMATION — EVENEMENT_METIER | Réclamation 0..N événements ; événement 0..1 réclamation | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 
 ### 4.8 Tableau de bord et navigation administrateur
 
@@ -1224,6 +1250,8 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer certaines cardinalités, attributs ou règles :
 
+**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
+
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
 | DATA-OPEN-01 | E-mail obligatoire par DEC-005 absent du formulaire PUB-03 | L'attribut e-mail de DEMANDE_VISITE est requis métier ; l'écran doit être aligné. |
@@ -1279,7 +1307,8 @@ Avant validation, vérifier que :
 - chaque retenue proposée est liée à une décision ZEYNA et à ses justificatifs ;
 - les notes internes de visite sont séparées des échanges médiatisés, rattachées à une demande et à un auteur Administrateur ; elles ne sont jamais transmises aux parties externes ;
 - les échanges médiatisés restent soumis à DEC-002 et ne créent aucun canal direct étudiant–bailleur ;
-- les références polymorphes EVENEMENT_METIER et ECHANGE_MEDIATION reçoivent une solution d'intégrité référentielle au MLD ;
+- ECHANGE_MEDIATION et EVENEMENT_METIER sont rattachés par six FK typées mutuellement exclusives, selon DEC-063 ;
+- les contreparties de MOUVEMENT_FINANCIER sont chacune représentées par ZEYNA ou une PERSONNE, selon DEC-064 ;
 - une PERSONNE ne possède pas plus d'un COMPTE et un COMPTE appartient à une seule PERSONNE (DEC-055) ;
 - les événements de sécurité restent enregistrables sans compte grâce à l'identifiant de session pseudonymisé ;
 - les cardinalités concurrentes (plusieurs demandes de location, versions et annonces successives) respectent les règles de DEC-015/016/036.
