@@ -3,9 +3,9 @@
 **Référence :** PROP-MCD-001  
 **Version :** 1.2  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition simplifiée après DEC-062 — les autres arbitrages restent ouverts  
+**Statut :** Note d'analyse historique ; MCD-OPEN-02 et MCD-OPEN-08 sont résolus par DEC-063 et DEC-064  
 **Branche de travail :** `docs/visit-request-workflow`  
-**MCD de référence :** MCD-MVP-002, version 2.8
+**MCD de référence :** MCD-MVP-002, version 3.0
 
 ## 1. Objet de la note
 
@@ -171,3 +171,14 @@ La forme exacte de PARTIE et de ses sous-types dépend donc de l'arbitrage MCD-O
 | MCD-OPEN-08 — contreparties financières | Ouvert ; dépend de la représentation des PARTIE |
 
 **Le périmètre du titulaire du droit est fixé par DEC-060, la séparation demande/contrôle par DEC-061 et le niveau minimal de modélisation par DEC-062.** Le MCD 2.8 et son diagramme UML conservent uniquement les informations nécessaires au contrôle manuel. MCD-OPEN-01/02/08 et DATA-OPEN-02/06 restent ouverts ; OPEN-016/045 portent les précisions juridiques et opérationnelles.
+
+
+## 8. Arbitrages validés après revue du MLD — DEC-063 à DEC-065
+
+Les options décrites aux sections 4 et 5 sont désormais arbitrées pour le MVP V1.0. Les décisions suivantes remplacent les propositions encore ouvertes de cette note :
+
+- **MCD-OPEN-02 — DEC-063 :** ECHANGE_MEDIATION et EVENEMENT_METIER utilisent chacun six références étrangères typées vers DEMANDE_BAILLEUR, ANNONCE, DEMANDE_VISITE, DEMANDE_LOCATION, LOCATION et RECLAMATION. Une seule référence est renseignée par enregistrement. Les événements d'objets enfants sont rattachés au dossier racine. Aucun DOSSIER_METIER commun et aucune table d'historique spécialisée ne sont ajoutés.
+- **MCD-OPEN-08 — DEC-064 :** la source et le destinataire de MOUVEMENT_FINANCIER sont chacun de nature ZEYNA ou PERSONNE. Une FK vers PERSONNE est renseignée uniquement pour la nature PERSONNE. ZEYNA est représentée par une valeur contrôlée ; aucun supertype PARTIE, aucune PERSONNE fictive et aucune entité ORGANISATION/COLLECTIF ne sont ajoutés.
+- **Déclarant du paiement direct — DEC-065 :** la déclaration est rattachée à une PERSONNE. Aucun rattachement direct à COMPTE n'est ajouté.
+
+Ces arbitrages ne créent aucune entité, aucun écran et aucun parcours supplémentaire. FIN-OPEN-02 et OPEN-045 restent distincts et continuent de conditionner toute collecte réelle de fonds.
