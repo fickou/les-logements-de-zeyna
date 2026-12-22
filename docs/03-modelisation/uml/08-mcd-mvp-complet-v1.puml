@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.1 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -49,6 +49,7 @@ entity "CODE VERIFICATION EMAIL" as CODE_VERIFICATION_EMAIL {
   * id_code : identifiant
   --
   email_cible : attribut
+  finalite : attribut
   hash_code : attribut
   expire_at : attribut
   tentatives : attribut
@@ -57,6 +58,7 @@ entity "CODE VERIFICATION EMAIL" as CODE_VERIFICATION_EMAIL {
 entity "EVENEMENT SECURITE" as EVENEMENT_SECURITE {
   * id_evenement_securite : identifiant
   --
+  id_session_pseudonymisee : attribut
   type_evenement : attribut
   horodatage : attribut
   resultat : attribut
@@ -447,7 +449,7 @@ COMPTE ||--o| PROFIL_COMPTE : profil opérationnel
 COMPTE ||--o{ AFFECTATION_ROLE_INTERNE : reçoit
 ROLE_INTERNE ||--o{ AFFECTATION_ROLE_INTERNE : est attribué
 COMPTE ||--o{ CODE_VERIFICATION_EMAIL : reçoit
-COMPTE ||--o{ EVENEMENT_SECURITE : événements du compte/session
+COMPTE |o--o{ EVENEMENT_SECURITE : événements du compte (compte facultatif)
 PERSONNE ||--o{ DEMANDE_BAILLEUR : dépose
 DEMANDE_BAILLEUR ||--o| COMPTE : compte après validation
 DEMANDE_BAILLEUR ||--o| REEXAMEN_DEMANDE_BAILLEUR : réexamen unique
@@ -538,10 +540,23 @@ PERSONNE ||--o{ ECHANGE_MEDIATION : personne externe
 COMPTE ||--o{ ECHANGE_MEDIATION : opérateur ZEYNA
 PERSONNE ||--o{ EVENEMENT_METIER : auteur externe
 
+note right of COMPTE
+Une PERSONNE possède au maximum
+un seul COMPTE ZEYNA (DEC-055).
+Chaque compte appartient à une personne.
+end note
+
 note right of PROFIL_COMPTE
 Un compte possède au plus un profil
 opérationnel : ETUDIANT ou BAILLEUR.
 Les rôles internes sont indépendants.
+end note
+
+note right of EVENEMENT_SECURITE
+L'association à COMPTE est facultative.
+La session est identifiée par un identifiant
+pseudonymisé pour journaliser les parcours
+anonymes et les échecs avant connexion.
 end note
 
 note right of VERSION_ANNONCE
