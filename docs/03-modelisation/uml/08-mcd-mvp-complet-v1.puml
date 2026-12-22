@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.8 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.9 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -213,25 +213,40 @@ entity "DEMANDE VISITE" as DEMANDE_VISITE {
   * id_demande_visite : identifiant
   --
   reference : attribut
+  nom_contact : attribut
+  telephone_contact : attribut
   email_contact : attribut
   message : attribut
   statut : attribut
-  date_soumission : attribut
+  date_soumission : date/heure
+  date_mise_a_jour : date/heure
 }
 entity "CRENEAU VISITE" as CRENEAU_VISITE {
   * id_creneau : identifiant
   --
-  debut : attribut
-  fin : attribut
+  debut : date/heure
+  fin : date/heure
   origine_proposition : attribut
+  destinataire_proposition : attribut
   statut : attribut
+  date_proposition : date/heure
+  date_selection_etudiant : date/heure
+  date_validation_bailleur : date/heure
+  date_confirmation_etudiant : date/heure
 }
 entity "AVIS POST VISITE" as AVIS_POST_VISITE {
   * id_avis : identifiant
   --
   interet : attribut
   commentaire : attribut
-  date_soumission : attribut
+  date_soumission : date/heure
+  statut : attribut
+}
+entity "NOTE INTERNE VISITE" as NOTE_INTERNE_VISITE {
+  * id_note_interne_visite : identifiant
+  --
+  contenu : attribut
+  date_creation : date/heure
 }
 entity "MESSAGE CONTACT" as MESSAGE_CONTACT {
   * id_message_contact : identifiant
@@ -510,10 +525,12 @@ COMPTE ||--o{ CONTROLE_CAUTION : administrateur ZEYNA
 VERSION_ANNONCE ||--o{ DEMANDE_VISITE : demandes
 PERSONNE ||--o{ DEMANDE_VISITE : demandeur
 COMPTE ||--o{ DEMANDE_VISITE : rattachement après vérification
-DEMANDE_VISITE ||--o{ CRENEAU_VISITE : propositions
+DEMANDE_VISITE ||--o{ CRENEAU_VISITE : propositions historiques
 COMPTE ||--o{ CRENEAU_VISITE : auteur/relais
-DEMANDE_VISITE ||--o| AVIS_POST_VISITE : avis
+DEMANDE_VISITE ||--o| AVIS_POST_VISITE : avis après visite effectuée
 COMPTE ||--o{ AVIS_POST_VISITE : étudiant auteur
+DEMANDE_VISITE ||--o{ NOTE_INTERNE_VISITE : notes internes
+COMPTE ||--o{ NOTE_INTERNE_VISITE : administrateur auteur
 PERSONNE ||--o{ MESSAGE_CONTACT : expéditeur
 DEMANDE_BAILLEUR ||--o{ ECHANGE_MEDIATION : échanges
 ANNONCE ||--o{ ECHANGE_MEDIATION : échanges
@@ -690,6 +707,13 @@ dossier métier. Aucun échange direct
 étudiant-bailleur n'est autorisé (DEC-002).
 La relation vers les six contextes
 est exclusive : une seule est renseignée.
+end note
+
+note right of NOTE_INTERNE_VISITE
+Une note est rattachée à une demande
+et à son auteur Administrateur. Elle
+reste interne et n'est jamais transmise
+au bailleur ni à l'étudiant.
 end note
 
 note right of RECLAMATION
