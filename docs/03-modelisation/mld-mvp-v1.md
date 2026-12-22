@@ -1,9 +1,9 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.3 — arbitrages relationnels DEC-063 à DEC-065 intégrés  
+**Version :** 0.3 — arbitrages relationnels DEC-063 à DEC-065 intégrés, revue finale effectuée  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition de travail alignée sur les décisions DEC-063 à DEC-065 ; validation finale requise avant schéma SQL, Prisma ou migration.  
+**Statut :** MLD validé pour le MVP V1.0 comme base du modèle physique. Cette validation ne lève pas les points explicitement ouverts en section 5, n'active pas les éléments provisoires et n'autorise aucun mouvement financier réel.  
 **Source :** [MCD-MVP-002 v3.0](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
@@ -568,12 +568,18 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 - Aucune entité, aucun écran, aucun parcours et aucune règle métier nouvelle n'est introduit.
 - Aucun type SQL, schéma Prisma, script SQL ou migration n'est livré dans cette version.
 
-## 7. Validation requise avant le modèle physique
+## 7. Validation finale du MLD
 
-La revue de cette version doit porter sur :
-- la correspondance des relations et des FK avec le MCD 3.0 ;
-- les contraintes d'unicité et les relations 1–1 ;
-- la cohérence des FK typées, des contreparties ZEYNA/PERSONNE et du déclarant PERSONNE conformément à DEC-063 à DEC-065 ;
-- le maintien hors activation des éléments encore provisoires.
+La revue finale de la version 0.3 est effectuée sur la branche de travail. Les contrôles donnent les résultats suivants :
 
-**Le modèle physique PostgreSQL, les migrations et Prisma ne commencent qu'après validation explicite de ce MLD.**
+- Correspondance exacte entre les 52 entités du MCD 3.0 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
+- 52 clés primaires déclarées, soit une par relation.
+- 118 références de clés étrangères ; chacune cible une relation existante dans le MLD.
+- DEC-063 est appliquée : les six références typées et exclusives sont présentes dans ECHANGE_MEDIATION et EVENEMENT_METIER.
+- DEC-064 est appliquée : les natures ZEYNA/PERSONNE et les références conditionnelles vers PERSONNE sont présentes pour la source et le destinataire de MOUVEMENT_FINANCIER.
+- DEC-065 est appliquée : DECLARATION_PAIEMENT_DIRECT référence PERSONNE, sans lien direct supplémentaire vers COMPTE.
+- Les contraintes d'unicité, les relations 1–1 et les contrôles d'intégrité décrits en section 4 sont conservés.
+- Les points non résolus et les éléments provisoires de la section 5 restent explicitement signalés ; cette validation ne vaut pas arbitrage de ces sujets.
+- Aucun élément du modèle physique n'est créé dans ce document : pas de SQL PostgreSQL, de schéma Prisma ni de migration.
+
+**Le MLD-MVP-001 version 0.3 est validé comme base du modèle physique du MVP V1.0.**
