@@ -1,9 +1,9 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.8 — modélisation minimale du contrôle du droit (DEC-062)  
+**Version :** 2.9 — clôture du MCD pour passage au MLD  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition simplifiée à examiner et valider ; aucun MLD n'est autorisé à ce stade
+**Statut :** Référentiel conceptuel V1.0 clôturé et validé comme base de passage au MLD. Les points explicitement reportés restent hors des choix structurels non validés ; aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -73,7 +73,7 @@ Attributs proposés :
 - adresse e-mail de contact ;
 - dates de création et de mise à jour.
 
-Une même personne peut être à l'origine d'une demande de visite, d'une demande bailleur, d'une demande de location ou être concernée par une réclamation. La règle de rapprochement de deux fiches personne (homonymie, changement de téléphone/e-mail, adresse partagée) reste à confirmer : DATA-OPEN-06 et MCD-OPEN-01.
+Une même personne peut être à l'origine d'une demande de visite, d'une demande bailleur, d'une demande de location ou être concernée par une réclamation. Pour la V1.0, aucun mécanisme de détection, de rapprochement ou de fusion de fiches PERSONNE n'est prévu. Les éventuels doublons sont tolérés et ne déclenchent ni procédure manuelle ni fonctionnalité dédiée. MCD-OPEN-01 est donc clôturé par exclusion du périmètre MVP.
 
 #### 2. COMPTE
 
@@ -1303,16 +1303,8 @@ Ce document ne constitue pas une validation :
 
 Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doivent être dérivés de ce document avant sa validation et la résolution des points bloquants associés.
 
-## 10. Étape suivante
+## 10. Clôture du MCD et passage au MLD
 
-La revue de cohérence transversale et la hiérarchisation des points ouverts sont consignées dans [REV-MCD-001 — Revue transversale du MCD et des points ouverts](../02-specifications/revue-transversale-mcd-et-points-ouverts.md). Le MCD reste une proposition tant que les questions touchant les clés, les cardinalités, les références et le périmètre financier ne sont pas arbitrées.
+Le MCD-MVP-002 version 2.9 constitue le référentiel conceptuel de départ pour le MLD. Les décisions déjà validées sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
-## 10. Étape suivante
-
-1. Examiner le modèle par domaine et corriger les entités ou cardinalités inutiles/manquantes.
-2. Résoudre les points qui modifient la structure du modèle, notamment identité de personne, dossier locatif, contrat/signature et suivi des flux financiers.
-3. Valider formellement le MCD complet.
-4. Produire ensuite le MLD avec clés, contraintes d'unicité, clés étrangères et règles de suppression.
-5. Après validation du MLD, traduire le modèle en schéma PostgreSQL/Prisma et contrats OpenAPI.
-
-Le MCD doit couvrir tous les écrans Figma, mais ne doit pas anticiper des fonctionnalités qui ne sont pas représentées ni nécessaires au fonctionnement de ces écrans.
+La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.
