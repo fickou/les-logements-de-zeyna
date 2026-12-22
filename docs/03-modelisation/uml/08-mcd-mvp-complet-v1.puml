@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.5 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.7 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -94,7 +94,8 @@ entity "REEXAMEN DEMANDE BAILLEUR" as REEXAMEN_DEMANDE_BAILLEUR {
 entity "CONTROLE DROIT PROPOSITION" as CONTROLE_DROIT_PROPOSITION {
   * id_controle_droit : identifiant
   --
-  qualite_examinee : attribut
+  qualite_proposant : enum (PROPRIETAIRE / TITULAIRE_AUTRE_DROIT / REPRESENTANT_MANDATE)
+  nature_droit_titulaire : enum (PROPRIETE / AUTRE_DROIT)
   resultat : attribut
   date_controle : attribut
   motif : attribut
@@ -108,7 +109,12 @@ entity "JUSTIFICATIF DROIT PROPOSITION" as JUSTIFICATIF_DROIT_PROPOSITION {
   categorie : attribut
   type_document : attribut
   emetteur : attribut
-  dates_validite : attribut
+  reference_document : attribut facultatif
+  date_emission : date facultative
+  date_signature : date facultative
+  date_debut_validite : date facultative
+  date_fin_validite : date facultative
+  actes_autorises : attribut facultatif
   resultat : attribut
   note : aucune copie ou pièce jointe sensible en V1.0
 }
@@ -704,21 +710,45 @@ applicables au logement précis (DEC-011).
 end note
 
 note right of CONTROLE_DROIT_PROPOSITION
-Le contrôle vise le logement précis via
-VERSION_ANNONCE → ANNONCE → LOGEMENT.
-La personne qui propose et le titulaire
-du droit / mandant sont identifiés séparément.
-Ils peuvent être une seule et même personne.
-Une décision favorable est exigée avant
-la publication de chaque annonce (DEC-011).
+Le contrôle vise une version et un logement
+précis via VERSION_ANNONCE → ANNONCE → LOGEMENT.
+qualite_proposant décrit la personne qui propose ;
+nature_droit_titulaire décrit le droit du titulaire.
+Le proposant et le titulaire sont des personnes
+physiques dans le parcours standard (DEC-060).
+Ils sont identifiés séparément et peuvent être
+la même personne (DEC-061).
+Pour un mandat, les métadonnées sont portées par
+JUSTIFICATIF_DROIT_PROPOSITION dans ce contrôle :
+référence, signature, validité et actes autorisés.
+Aucune copie de pièce n'est stockée en V1.0.
+Les personnes morales, indivisions et successions
+relèvent d'un examen manuel, sans PERSONNE fictive.
+Une décision favorable est exigée avant publication.
 end note
 
 note right of DEMANDE_BAILLEUR
+qualite_declaree décrit la qualité générale
+déclarée par le candidat : PROPRIETAIRE,
+TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE.
+Cette déclaration ne désigne pas un titulaire unique
+pour tous les logements envisagés et ne vaut pas
+validation du droit (DEC-061).
 Un étudiant peut demander le changement
 vers BAILLEUR. Après acceptation, l'ancien
 profil est clôturé et le nouveau est activé
 sur le même compte. En cas de refus, le
 profil étudiant reste actif (DEC-058).
+end note
+
+note right of JUSTIFICATIF_DROIT_PROPOSITION
+Pour un mandat : référence, date de signature,
+dates de validité et actes autorisés sont des
+métadonnées du contrôle concerné.
+L'identification du ou des signataires, les
+pièces recevables et les règles de conservation
+restent soumises à OPEN-016.
+Aucun fichier sensible n'est stocké en V1.0.
 end note
 
 note right of EVENEMENT_SECURITE

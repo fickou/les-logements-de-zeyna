@@ -666,3 +666,51 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - FIN-OPEN-01 est résolu ; les autres points de conformité financière restent suivis dans OPEN-019, OPEN-045 et FIN-OPEN-02.
 - **Limites :** Cette décision fixe la règle métier de marge et de restitution. Elle ne constitue pas une validation juridique de la marge sur caution, de son assiette réglementaire ou de la manière de présenter cette somme au locataire. Aucune collecte réelle ne doit être activée avant les validations requises.
 - **Livrables concernés :** MCD-MVP-002, diagramme PlantUML, SPEC-ANN-001, SPEC-FIN-001, ADM-02, ADM-12, ADM-13 et ADM-14.
+
+
+## DEC-060 — Périmètre V1.0 des titulaires du droit sur un logement
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** MCD-OPEN-09 devait déterminer si le MCD V1.0 devait représenter les personnes morales et les situations collectives (notamment indivision et succession) comme titulaires du droit sur un logement. Le choix retenu limite le parcours standard sans empêcher l'équipe ZEYNA d'examiner les dossiers particuliers.
+- **Décision :**
+  - Dans le parcours standard de la V1.0, le titulaire du droit à proposer un logement est une **personne physique**, représentée par l'entité PERSONNE.
+  - Le titulaire peut être propriétaire ou titulaire d'un autre droit dont la portée permet effectivement la mise en location, conformément à DEC-011.
+  - Le proposant et le titulaire du droit peuvent être deux personnes physiques différentes. Si le proposant agit comme représentant, le représentant est une personne physique et le titulaire représenté dans le parcours standard est également une personne physique ; le mandat écrit et vérifiable reste soumis au contrôle prévu par DEC-011.
+  - Les personnes morales (société, association ou autre organisation), les indivisions et les successions ne sont pas prises en charge dans le parcours standard automatisé de la V1.0. Ces situations sont orientées vers un **examen manuel au cas par cas par l'équipe ZEYNA**, avant toute décision de publication.
+  - Aucun de ces cas particuliers ne peut être validé ou publié automatiquement sur la seule base du parcours standard. En l'absence d'une vérification humaine favorable et des éléments suffisants, l'annonce ne peut pas être publiée.
+  - Le MCD V1.0 n'ajoute pas d'entité ORGANISATION, COLLECTIF ou PARTIE pour représenter ces titulaires particuliers ; il ne faut pas créer une PERSONNE fictive pour représenter une société, une indivision ou une succession.
+- **Conséquences :**
+  - MCD-OPEN-09 est résolu pour le périmètre V1.0 : PERSONNE représente uniquement les personnes physiques dans CONTROLE_DROIT_PROPOSITION.
+  - La relation entre le proposant et le titulaire du droit reste distincte dans le MCD, même lorsque ces rôles sont occupés par la même personne.
+  - DATA-OPEN-07 reste à traiter pour préciser les champs et la distinction des rôles dans PRO-01 ; OPEN-016 reste ouvert pour les pièces recevables, leur vérification, la conservation et le traitement opérationnel des cas exceptionnels.
+  - La manière de tracer dans l'application un cas particulier qui aurait fait l'objet d'un examen humain favorable n'est pas définie par cette décision et ne doit pas être inventée dans le MLD.
+  - Cette décision ne tranche pas MCD-OPEN-08 sur la représentation des contreparties financières, notamment ZEYNA.
+- **Limites :** Cette limitation concerne le parcours standard et le modèle de données de la V1.0. Elle ne constitue pas un avis juridique sur les droits des personnes morales, indivisions ou successions et ne préjuge pas de leur prise en charge dans une version ultérieure.
+- **Livrables concernés :** MCD-MVP-002, diagramme PlantUML, processus de publication d'annonce, PRO-01, points à arbitrer et revue transversale.
+
+ 
+## DEC-061 — Séparation entre la demande générale bailleur et le contrôle du droit par logement
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DATA-OPEN-07 devait préciser comment PRO-01 recueille la qualité du candidat et comment ZEYNA identifie le titulaire du droit ainsi que le mandat lorsqu'un candidat représente une autre personne. Un même candidat peut proposer plusieurs logements et intervenir pour des titulaires différents ; la demande générale ne doit donc pas désigner un titulaire unique pour tout son parc.
+- **Décision :**
+  - PRO-01 recueille la qualité générale déclarée par le candidat parmi les trois situations de DEC-011 : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE.
+  - Cette déclaration décrit le candidat et ne vaut ni preuve du droit ni autorisation générale de proposer les logements envisagés.
+  - Pour chaque logement et chaque VERSION_ANNONCE soumise à publication, ZEYNA identifie séparément la personne proposante et la personne physique titulaire du droit. Les deux rôles peuvent être occupés par la même PERSONNE ou par deux PERSONNE distinctes.
+  - Lorsque le candidat agit comme représentant, l'identité du titulaire représenté et les informations du mandat sont recueillies et contrôlées dans le dossier propre au logement concerné. Le contrôle porte notamment sur le logement couvert, la date de signature, la durée ou les dates de validité et les actes autorisés (publicité, organisation des visites et mise en location).
+  - Le MCD distingue la **qualité du proposant** (`qualite_proposant`) et la **nature du droit détenu par le titulaire** (`nature_droit_titulaire`). La première décrit la position de la personne qui propose ; la seconde précise si le droit du titulaire est une propriété ou un autre droit dont la portée permet effectivement la mise en location.
+  - Les métadonnées du mandat sont rattachées au justificatif examiné dans le contrôle du logement. Aucun fichier, scan ou copie de pièce sensible n'est collecté ou stocké tant que les règles d'OPEN-016 ne l'autorisent pas.
+  - Aucun titulaire unique n'est rattaché à DEMANDE_BAILLEUR pour l'ensemble des logements futurs du candidat. Un même candidat peut ainsi être propriétaire d'un logement et mandataire pour un autre.
+  - Les personnes morales, indivisions et successions continuent de relever du traitement manuel prévu par DEC-060 ; elles ne sont pas représentées par une PERSONNE fictive.
+- **Conséquences :**
+  - DATA-OPEN-07 est résolu pour la V1.0 sur la séparation PRO-01 / contrôle par logement et sur la distinction conceptuelle des deux qualités.
+  - SPEC-PRO-001 est mise à jour pour devenir la spécification de référence de ce parcours.
+  - Le MCD et le diagramme UML passent en version 2.7 ; aucune nouvelle entité n'est ajoutée et aucune entité MANDAT autonome n'est créée à ce stade.
+  - OPEN-016 reste ouvert pour les pièces exactes recevables, la vérification auprès des émetteurs, la preuve et l'identification des signataires, les données de contact éventuellement nécessaires, les règles de conservation et le traitement traçable des cas exceptionnels.
+  - Le MLD, les tables, le schéma SQL, les modèles Prisma et les contrats OpenAPI ne sont pas autorisés par cette décision.
+- **Limites :** Cette décision fixe la séparation des responsabilités et les informations conceptuelles du contrôle. Elle ne constitue pas une validation juridique de la forme du mandat ni de la recevabilité d'une catégorie de document. Les modalités détaillées restent soumises à OPEN-016 et OPEN-045 lorsque des questions juridiques ou réglementaires sont en jeu.
+- **Livrables concernés :** PRO-01, DEMANDE_BAILLEUR, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION, SPEC-PRO-001, SPEC-ANN-001, MCD-MVP-002, diagramme PlantUML et points à arbitrer.
