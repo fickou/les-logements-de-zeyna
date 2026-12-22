@@ -1153,6 +1153,8 @@ Ce document ne constitue pas une validation :
 - des détails du mécanisme de notification et de son fournisseur ;
 - des permissions internes définitives ;
 - des types et états définitifs de réclamation.
+- de l'éventuelle marge sur la caution et de son traitement lors de la restitution (FIN-OPEN-01) ;
+- de l'articulation entre les opérations financières incluses dans le périmètre V1.0 et la phrase de DEC-014 qui semble les exclure du MVP (FIN-OPEN-02).
 
 Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doivent être dérivés de ce document avant sa validation et la résolution des points bloquants associés.
 
