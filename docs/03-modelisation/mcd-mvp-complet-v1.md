@@ -437,7 +437,7 @@ Attributs proposés :
 - statut courant ;
 - dates de soumission et de mise à jour.
 
-L'e-mail est obligatoire selon DEC-005 même si le champ n'est pas visible dans PUB-03 ; cet écart est suivi dans DATA-OPEN-01. Une demande ne peut être rattachée au compte qu'après vérification.
+L'e-mail est obligatoire selon DEC-005 et doit être renseigné dès le dépôt. Une demande créée sans compte ne peut être rattachée au compte qu'après vérification. La règle métier et sa représentation dans DEMANDE_VISITE sont résolues ; l'absence du champ dans PUB-03 reste un ajustement d'interface à transmettre au responsable frontend.
 
 #### 23. CRENEAU_VISITE
 
@@ -1254,7 +1254,7 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
-| DATA-OPEN-01 | E-mail obligatoire par DEC-005 absent du formulaire PUB-03 | L'attribut e-mail de DEMANDE_VISITE est requis métier ; l'écran doit être aligné. |
+| DATA-OPEN-01 | E-mail obligatoire dans la demande de visite | **Règle métier résolue par DEC-005 :** l'e-mail est obligatoire au dépôt et conservé dans DEMANDE_VISITE. L'absence du champ dans PUB-03 est un écart d'interface à corriger par le responsable frontend dans les variantes Desktop, Tablette et Mobile. |
 | DATA-OPEN-02 | Identifiant de connexion du compte | **Résolu par DEC-066 :** l'identifiant est choisi par l'utilisateur, obligatoire et unique parmi tous les comptes ; il est indépendant de l'e-mail et du téléphone de contact. Le champ doit être ajouté au formulaire AUTH-02, qui ne l'affiche pas encore. |
 | DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | Attributs facultatifs de VERSION_ANNONCE jusqu'à décision. |
 | DATA-OPEN-04 | Identification du bâtiment et de l'unité dans BAI-04 | Les étapes actuelles de BAI-04 ne montrent ni sélection/création d'un BATIMENT, ni rattachement facultatif à un ENSEMBLE_IMMOBILIER, ni repère distinct du LOGEMENT. Définir comment réutiliser un bâtiment existant et identifier chaque unité de façon unique avant de figer le MLD. |
