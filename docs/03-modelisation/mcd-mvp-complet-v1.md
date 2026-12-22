@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.4 — administrateurs multiples et changement de profil étudiant vers bailleur, MCD toujours à valider  
+**Version :** 1.5 — distinction du candidat bailleur et du titulaire du droit, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -210,14 +210,17 @@ Représente le contrôle par ZEYNA du droit du bailleur à proposer un logement 
 Attributs proposés :
 - identifiant ;
 - version d'annonce concernée ;
-- personne/profil dont le droit est examiné ;
-- qualité examinée : propriétaire, titulaire d'un autre droit ou représentant ;
+- personne proposant le logement (candidat bailleur ou représentant) ;
+- personne titulaire du droit sur le logement (propriétaire ou titulaire du droit), qui peut être la même personne que celle qui propose ;
+- qualité examinée : propriétaire, titulaire d'un autre droit ou représentant mandaté ;
 - résultat du contrôle ;
 - motif et réserve ;
-- compte du vérificateur ;
+- compte de l'administrateur ZEYNA vérificateur ;
 - date de vérification.
 
-Le contrôle est réalisé pour l'unité locative précise et doit établir que le droit ou le mandat couvre la proposition de location (DEC-011).
+Le contrôle est réalisé pour l'unité locative précise. Il identifie séparément la personne qui propose le logement et la personne qui détient le droit lorsque le candidat agit comme représentant. Dans ce dernier cas, le contrôle porte également sur l'identité du mandant et sur un mandat écrit, signé et vérifiable qui couvre le logement et les actes nécessaires à sa mise en location (DEC-011).
+
+**Distinction obligatoire :** l'acceptation de la DEMANDE_BAILLEUR autorise l'accès au profil bailleur ; elle ne confère aucun droit général sur tous les logements. Chaque version d'annonce doit disposer d'un contrôle de droit favorable portant sur le logement précis avant sa publication.
 
 #### 11. JUSTIFICATIF_DROIT_PROPOSITION
 
@@ -897,8 +900,9 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | PERSONNE — DEMANDE_BAILLEUR | Personne 0..N demandes ; demande 1 personne | Permet les demandes successives (DEC-051). |
 | DEMANDE_BAILLEUR — REEXAMEN_DEMANDE_BAILLEUR | Demande 0..1 réexamen ; réexamen 1 demande refusée | Au plus un réexamen pour un refus donné (DEC-052). |
 | COMPTE — REEXAMEN_DEMANDE_BAILLEUR | Administrateur 0..N réexamens ; réexamen 1 compte réviseur | Le réviseur est un autre compte Administrateur que l'auteur du refus lorsque cela est possible. |
-| VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles | Le droit est contrôlé pour l'unité et le dossier précis. |
-| PERSONNE — CONTROLE_DROIT_PROPOSITION | Personne 0..N contrôles | Le droit examiné appartient à une personne ou est détenu par le mandant. |
+| VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles ; contrôle 1 version | Le contrôle est rattaché à la version et au logement précis ; un résultat favorable est obligatoire avant publication (DEC-011). |
+| PERSONNE — CONTROLE_DROIT_PROPOSITION (personne proposant) | Personne 0..N contrôles ; contrôle 1 personne proposant | Identifie le candidat bailleur ou le représentant qui propose le logement. |
+| PERSONNE — CONTROLE_DROIT_PROPOSITION (titulaire du droit / mandant) | Personne 0..N contrôles ; contrôle 1 titulaire du droit | Identifie le propriétaire ou le titulaire du droit ; peut être la même personne que la personne proposant. Pour un représentant, il s'agit du mandant (DEC-011). |
 | CONTROLE_DROIT_PROPOSITION — JUSTIFICATIF_DROIT_PROPOSITION | Contrôle 0..N justificatifs | Plusieurs preuves peuvent être nécessaires. |
 
 ### 4.3 Offre immobilière et publication
@@ -1092,6 +1096,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE et de DEMANDE_VISITE. |
 | OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Relations et statuts de notification à compléter. |
 | OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
+| MCD-OPEN-09 | Nature du titulaire du droit sur le logement | Le titulaire du droit doit-il toujours être une personne physique, ou faut-il représenter aussi une personne morale (société, association) ou une situation collective (indivision, succession) ? Définir la représentation de son identité et du mandataire sans réduire ces cas à une PERSONNE physique. | PERSONNE, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION | Modèle du titulaire du droit et mandat |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
 
 ### 7.1 Entités provisoires à ne pas figer sans arbitrage
@@ -1108,8 +1113,10 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 Avant validation, vérifier que :
 
 - chaque écran fonctionnel du référentiel FIGMA-INV-001 est relié à au moins une entité ou à un comportement sans persistance ;
-- chaque relation a une justification dans DEC-001 à DEC-056, une règle métier ou un écran Figma ;
+- chaque relation a une justification dans DEC-001 à DEC-058, une règle métier ou un écran Figma ;
 - les justificatifs du droit à proposer sont tracés sans dépôt de copie ou fichier sensible dans la V1.0 (OPEN-016) ;
+- chaque contrôle identifie la personne qui propose le logement et le titulaire du droit / mandant, même lorsque ces deux rôles sont occupés par la même personne ;
+- l'acceptation d'une candidature bailleur ne remplace jamais le contrôle favorable du droit sur chaque logement annoncé (DEC-011) ;
 - les profils successifs et les affectations administrateur sont historisés ; aucun compte ne cumule un profil opérationnel actif et le rôle Administrateur actif ;
 - une demande de location, une location, un contrat, une échéance et un mouvement financier ne sont jamais confondus ;
 - un encaissement et un reversement restent deux mouvements distincts ;
