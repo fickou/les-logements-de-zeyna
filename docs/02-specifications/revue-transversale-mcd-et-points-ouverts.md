@@ -158,3 +158,15 @@ La note [PROP-MCD-001 — Identité, parties et références métier](./proposit
 ## 11. Proposition de spécification de PRO-01 — SPEC-PRO-001
 
 La note [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./processus-demande-bailleur-et-controle-du-droit.md) compare PRO-01 sur Desktop, Tablette et Mobile et propose de distinguer la demande générale du candidat du contrôle du droit propre à chaque annonce. Elle identifie l'option manquante « Titulaire d'un autre droit », prévoit que le proposant et le titulaire sont deux rôles distincts lorsque nécessaire et décrit les informations de mandat à vérifier par logement. **DATA-OPEN-07 reste ouvert** : les champs et l'ajustement MCD doivent être validés avant toute modification du MCD/UML ou préparation du MLD.
+
+ 
+## 12. Mise à jour après DEC-061 — 22 décembre 2026
+
+La présente revue a initialement été réalisée sur le MCD 2.5. Depuis, les arbitrages suivants ont été acceptés et intégrés au référentiel courant :
+
+- **DEC-060** limite le titulaire du droit dans le parcours standard V1.0 aux personnes physiques ; personnes morales, indivisions et successions relèvent d'un examen manuel au cas par cas.
+- **DEC-061** sépare la demande générale bailleur du contrôle du droit par logement/version : PRO-01 recueille la qualité déclarée du candidat, tandis que l'identité du titulaire et les informations du mandat sont recueillies dans le contrôle propre à chaque logement.
+- **DATA-OPEN-07 est résolu pour la V1.0.** Le MCD et l'UML sont passés en version 2.7 ; le contrôle distingue désormais `qualite_proposant` et `nature_droit_titulaire`, et les métadonnées du mandat sont portées par JUSTIFICATIF_DROIT_PROPOSITION.
+- **OPEN-016 reste ouvert** pour les pièces recevables, l'identification et la vérification des signataires, les modalités de consultation, les coordonnées supplémentaires éventuellement nécessaires, la conservation et la traçabilité des cas exceptionnels.
+
+Cette mise à jour ne ferme pas les autres points structurels mentionnés dans REV-MCD-001 et ne vaut pas validation du MCD complet. Aucun MLD, SQL, schéma Prisma ni contrat OpenAPI n'est autorisé par DEC-061.
