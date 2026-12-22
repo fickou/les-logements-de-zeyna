@@ -11,7 +11,7 @@
 
 Ce document traduit le MCD-MVP-002 v3.9 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
 
-Cette version reste une proposition logique. Elle ne constitue ni le schéma physique PostgreSQL, ni un modèle Prisma, ni des migrations. Les tailles, types SQL, index physiques et stratégies de stockage seront fixés après validation du présent MLD.
+Cette version reste le modèle logique de référence ; elle ne constitue ni le schéma physique PostgreSQL, ni un schéma Drizzle implémenté, ni des migrations. Le typage PostgreSQL, les conventions physiques, les règles d'intégrité, le stockage, les transactions et les migrations sont documentés dans [MPD-MVP-001 v1.0](./mpd-mvp-v1.md). Les précisions encore ouvertes y sont signalées explicitement et ne modifient pas le MLD.
 
 Règles appliquées :
 - chaque entité du MCD devient une relation portant le même nom ;

@@ -76,7 +76,9 @@ Le détail et l'historique des décisions applicables sont dans le [journal des 
 - [Paiements, loyers et cautions](docs/02-specifications/processus-paiements-et-caution.md).
 - [Réclamations et incidents](docs/02-specifications/processus-reclamations-incidents.md).
 - [Notifications et journal d'envoi](docs/02-specifications/processus-notifications.md).
-- [MCD complet proposé V1.0](docs/03-modelisation/mcd-mvp-complet-v1.md) — proposition couvrant tous les domaines Figma, à valider avant le MLD.
+- [MCD complet proposé V1.0](docs/03-modelisation/mcd-mvp-complet-v1.md) — modèle conceptuel de référence couvrant les domaines du MVP.
+- [MLD MVP V1.0](docs/03-modelisation/mld-mvp-v1.md) — 52 relations, 52 clés primaires et 118 références de clés étrangères.
+- [MPD MVP V1.0](docs/03-modelisation/mpd-mvp-v1.md) — typage PostgreSQL, contraintes physiques, stockage, transactions, migrations et points à préciser.
 - [MCD v0.1 historique](docs/03-modelisation/mcd-mvp-v1.md) — ancienne proposition partielle, supersédée.
 - [Diagrammes UML V1.0](docs/03-modelisation/uml/README.md).
 - [Méthode de travail](docs/CONTRIBUTING.md).
