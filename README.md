@@ -1,6 +1,6 @@
 # Les Logements de ZEYNA
 
-Plateforme de découverte de logements étudiants autour de l'Université Gaston Berger (UGB) et de Saint-Louis, avec vérification des annonces et organisation des visites par ZEYNA.
+Plateforme de découverte de logements étudiants autour de l'Université Gaston Berger (UGB) et de Saint-Louis, avec annonces vérifiées, visites, demandes de location, gestion locative et financière et médiation des échanges par ZEYNA.
 
 ## État du projet
 
@@ -47,6 +47,12 @@ Le détail et l'historique des décisions applicables sont dans le [journal des 
 - [Points à arbitrer](docs/02-specifications/points-a-arbitrer.md) — questions encore nécessaires à la réalisation de la V1.0.
 - [Processus de publication d'une annonce](docs/02-specifications/processus-publication-annonce.md).
 - [Processus de demande et d'organisation d'une visite](docs/02-specifications/processus-demande-visite.md).
+- [Processus de visite effectuée et avis post-visite](docs/02-specifications/processus-avis-post-visite.md).
+- [Processus de demande de location](docs/02-specifications/processus-demande-location.md).
+- [Gestion d'une location et du contrat](docs/02-specifications/processus-gestion-location-et-contrat.md).
+- [Paiements, loyers et cautions](docs/02-specifications/processus-paiements-et-caution.md).
+- [Réclamations et incidents](docs/02-specifications/processus-reclamations-incidents.md).
+- [Notifications et journal d'envoi](docs/02-specifications/processus-notifications.md).
 - [MCD proposé V1.0](docs/03-modelisation/mcd-mvp-v1.md) — première proposition de modèle conceptuel, à valider avant le MLD.
 - [Diagrammes UML V1.0](docs/03-modelisation/uml/README.md).
 - [Méthode de travail](docs/CONTRIBUTING.md).
