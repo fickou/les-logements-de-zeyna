@@ -52,6 +52,7 @@ Les cardinalités ci-dessous sont conceptuelles. Elles ne définissent pas encor
 | Mouvements financiers | ADM-12, ADM-14 | Mouvement financier |
 | Réclamations | ADM-10, ADM-11 | Réclamation, pièce, note interne |
 | Notifications | ADM-07 et notifications des autres parcours | Modèle, version, notification, tentative d'envoi |
+| Pilotage et navigation administrateur | ADM-00, ADM-08 | Vue de synthèse sur les dossiers existants ; navigation vers les modules, sans entité propre |
 | Historique et sécurité | Historiques répartis dans les écrans | Événement métier, événement de sécurité |
 
 ## 3. Entités proposées
@@ -1095,6 +1096,28 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | EVENEMENT_METIER — NOTIFICATION | Événement 0..N notifications | Un événement peut déclencher plusieurs notifications, notamment pour plusieurs destinataires. |
 | NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Chaque tentative correspond à un canal et possède son propre résultat et son historique. |
 | Agrégat métier — EVENEMENT_METIER | Agrégat 0..N événements | Historique transversal ; intégrité de la cible à garantir au MLD. |
+
+### 4.8 Tableau de bord et navigation administrateur
+
+ADM-00 et ADM-08 ne créent pas de nouveaux objets métier. Le tableau de bord est une vue de lecture agrégée sur les entités déjà décrites ; les compteurs, listes de priorités, visites à venir et alertes sont calculés à partir de l'état des dossiers et des règles de cohérence de chaque domaine.
+
+| Vue ADM-00 | Sources conceptuelles principales | Règle de lecture |
+|---|---|---|
+| Bailleurs et comptes | DEMANDE_BAILLEUR, REEXAMEN_DEMANDE_BAILLEUR, PROFIL_COMPTE | File des demandes de bailleur à étudier ; le compteur et l'ancienneté affichés ne définissent pas encore les états inclus. |
+| Logements à vérifier | ANNONCE, VERSION_ANNONCE, DECISION_MODERATION, CONTROLE_LOYER, CONTROLE_CAUTION | File des offres à contrôler ; le cas « sans marge définie » est signalé comme bloquant pour la publication dans l'exemple. |
+| Demandes de visite | DEMANDE_VISITE, CRENEAU_VISITE, ECHANGE_MEDIATION | Le compteur de la carte et les sous-compteurs « à traiter » / « à relancer » sont distincts ; leur formule reste à définir. |
+| Locations | DEMANDE_LOCATION, DECISION_DEMANDE_LOCATION, LOCATION | La carte fait notamment ressortir les demandes à valider ; les états exacts inclus dans le nombre restent à définir. |
+| Réclamations | RECLAMATION | La carte affiche un volume et, dans l'exemple, l'ancienneté du dossier le plus ancien. |
+| Priorités du jour | Objets des cinq files ci-dessus | Liste transversale d'éléments provenant de plusieurs domaines : candidature bailleur, visite sans réponse, logement à vérifier et créneaux à relayer. Ce n'est pas une nouvelle entité « tâche ». |
+| Visites planifiées | DEMANDE_VISITE, CRENEAU_VISITE, VERSION_ANNONCE | Affiche le créneau, le logement et la référence de demande. |
+| Points d'attention | État courant de DEMANDE_VISITE, LOGEMENT, ANNONCE et objets associés | Alertes de cohérence dérivées, notamment une visite planifiée sur un logement devenu indisponible et une annonce bloquée faute de marge définie. |
+
+Le tableau de bord n'est pas une source de vérité parallèle : les actions réalisées depuis ses cartes ou lignes doivent ouvrir le dossier métier approprié, et les changements d'état sont enregistrés par le processus concerné. Une alerte n'est pas persistée séparément tant qu'un besoin d'accusé de prise en charge, d'assignation ou d'historique propre n'est pas décidé (OPEN-047).
+
+ADM-08 expose un menu de navigation structuré en groupes PILOTAGE, OPÉRATIONS, FINANCE, SUPPORT et ADMINISTRATION, avec des liens vers les modules et un panneau utilisateur (nom, rôle, déconnexion). Il ne crée ni rôle, ni permission, ni entité métier supplémentaire. Les compteurs de navigation sont des agrégats dérivés. Les destinations « Suivi financier », « Utilisateurs et rôles », « Journal d'audit » et « Paramètres » n'ont pas d'écran fonctionnel correspondant identifié dans l'inventaire Figma consulté ; ne pas inventer leur contenu dans le MCD (OPEN-048).
+
+La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depuis l'en-tête ; la navigation Desktop apparaît sous forme de menu latéral. Les écrans de tableau de bord Desktop, Tablette et Mobile portent le même contenu métier, adapté à la disposition de chaque format.
+
 
 ## 5. Invariants métier à préserver
 
