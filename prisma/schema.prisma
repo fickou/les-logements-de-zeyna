@@ -6,7 +6,7 @@
 // liste d'énumération n'est inventée ici.
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output   = "./generated/client"
 }
 
 datasource db {
