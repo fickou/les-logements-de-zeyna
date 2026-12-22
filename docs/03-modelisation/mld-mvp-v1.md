@@ -1,0 +1,551 @@
+# Modèle logique de données — MVP V1.0 de ZEYNA
+
+**Référence :** MLD-MVP-001  
+**Version :** 0.1 — première traduction relationnelle du MCD-MVP-002 v2.9  
+**Date :** 22 décembre 2026  
+**Statut :** Proposition de travail à relire et valider ; aucun schéma SQL, Prisma ou migration n'est créé à ce stade.  
+**Source :** [MCD-MVP-002 v2.9](./mcd-mvp-complet-v1.md)  
+**Branche :** `docs/visit-request-workflow`
+
+## 1. Objectif et limites
+
+Ce document traduit le MCD-MVP-002 v2.9 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
+
+Cette version reste une proposition logique. Elle ne constitue ni le schéma physique PostgreSQL, ni un modèle Prisma, ni des migrations. Les tailles, types SQL, index physiques et stratégies de stockage seront fixés après validation du présent MLD.
+
+Règles appliquées :
+- chaque entité du MCD devient une relation portant le même nom ;
+- chaque relation reçoit une clé primaire technique de forme `id_<entite>` ;
+- chaque association persistante devient une clé étrangère dans la relation du côté N ;
+- les associations 1–1 sont traduites par une FK portant une contrainte d'unicité ;
+- les relations plusieurs-à-plusieurs, si elles existent, nécessitent une relation d'association ; aucune relation de ce type n'est ajoutée sans être présente dans le MCD ;
+- les instantanés conservés par le MCD restent des attributs propres à leur relation et ne sont pas remplacés par une simple lecture de la donnée courante.
+
+## 2. Convention de lecture
+
+- **PK** : clé primaire.
+- **FK** : clé étrangère vers la relation indiquée.
+- **FK?** : clé étrangère facultative.
+- **UQ** : unicité à garantir.
+- Les autres attributs reprennent les informations du MCD sous des noms techniques en snake_case.
+- Les valeurs d'énumération mentionnées dans le MCD restent des domaines métier ; leur liste exhaustive n'est pas inventée ici.
+- « facultatif », « si applicable » et « provisoire » conservent le sens donné dans le MCD. Ils ne deviennent pas obligatoires par défaut.
+
+Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret n'est pas figé dans cette version.
+
+## 3. Relations proposées
+
+### 3.1 Identité, comptes et autorisations
+
+**PERSONNE**  
+`PERSONNE(`  
+- `id_personne` **PK**
+- `prenom`, `nom`, `telephone_principal`, `email_contact`
+- `date_creation`, `date_mise_a_jour`
+
+**COMPTE**  
+`COMPTE(`  
+- `id_compte` **PK**
+- `id_personne` **FK → PERSONNE**, **UQ**, obligatoire
+- `identifiant_connexion`, `empreinte_secret`, `etat`
+- `date_creation`, `date_activation`, `date_suspension`, `date_derniere_authentification` (facultative)
+
+**PROFIL_COMPTE**  
+`PROFIL_COMPTE(`  
+- `id_profil` **PK**
+- `id_compte` **FK → COMPTE**, obligatoire
+- `type_profil`, `etat_profil`, `date_debut_activation`, `date_fin` (facultative)
+
+**ROLE_INTERNE**  
+`ROLE_INTERNE(`  
+- `id_role` **PK**
+- `code_role` **UQ**, `libelle`, `description`, `est_actif`
+
+**AFFECTATION_ROLE_INTERNE**  
+`AFFECTATION_ROLE_INTERNE(`  
+- `id_affectation_role` **PK**
+- `id_compte` **FK → COMPTE**, obligatoire
+- `id_role` **FK → ROLE_INTERNE**, obligatoire
+- `id_compte_attribuant` **FK → COMPTE**, obligatoire
+- `date_debut_validite`, `date_fin_validite` (facultative)
+
+**CODE_VERIFICATION_EMAIL**  
+`CODE_VERIFICATION_EMAIL(`  
+- `id_code_verification` **PK**
+- `id_compte` **FK → COMPTE**, obligatoire
+- `email_cible`, `finalite`, `empreinte_code`
+- `date_emission`, `date_expiration`, `nombre_tentatives`, `etat`
+- `date_validation`, `date_invalidation` (facultatives)
+
+**EVENEMENT_SECURITE**  
+`EVENEMENT_SECURITE(`  
+- `id_evenement_securite` **PK**
+- `id_compte` **FK? → COMPTE**
+- `id_session_pseudonymise` (identifiant pseudonymisé, sans FK vers une table SESSION)
+- `type_evenement`, `horodatage`, `empreinte_origine_technique`, `resultat`, `date_purge_prevue`
+
+### 3.2 Candidature et validation du bailleur
+
+**DEMANDE_BAILLEUR**  
+`DEMANDE_BAILLEUR(`  
+- `id_demande_bailleur` **PK**, `reference_demande` **UQ**
+- `id_personne_candidate` **FK → PERSONNE**, obligatoire
+- `id_compte_concerne` **FK? → COMPTE**
+- `nature_demande`, `qualite_generale_declaree`, `nombre_logements_envisages`
+- `quartier_principal`, `message`, `consentement_recontact`, `statut`
+- `date_depot`, `date_prise_en_charge`, `date_decision`
+- `id_compte_decision_initiale` **FK? → COMPTE**
+- `motif_interne`, `motif_communicable`
+
+**REEXAMEN_DEMANDE_BAILLEUR**  
+`REEXAMEN_DEMANDE_BAILLEUR(`  
+- `id_reexamen` **PK**
+- `id_demande_bailleur` **FK → DEMANDE_BAILLEUR**, **UQ**, obligatoire
+- `id_personne_origine` **FK → PERSONNE**, obligatoire
+- `motivation`, `statut`, `date_depot`, `date_decision`
+- `id_compte_reviseur` **FK → COMPTE**, obligatoire
+- `decision`, `motif_decision`
+
+**CONTROLE_DROIT_PROPOSITION**  
+`CONTROLE_DROIT_PROPOSITION(`  
+- `id_controle_droit` **PK**
+- `id_version_annonce` **FK → VERSION_ANNONCE**, obligatoire
+- `id_personne_proposante` **FK → PERSONNE**, obligatoire
+- `id_personne_titulaire_droit` **FK → PERSONNE**, obligatoire
+- `qualite_examinee`, `resultat_controle`, `motif`, `reserve`
+- `id_compte_verificateur` **FK → COMPTE**, obligatoire
+- `date_verification`
+
+**JUSTIFICATIF_DROIT_PROPOSITION**  
+`JUSTIFICATIF_DROIT_PROPOSITION(`  
+- `id_justificatif_droit` **PK**
+- `id_controle_droit` **FK → CONTROLE_DROIT_PROPOSITION**, obligatoire
+- `categorie`, `type_document`, `emetteur`, `dates_utiles` (facultatives)
+- `resultat_verification`, `commentaire_interne`
+
+### 3.3 Bâtiments, logements et annonces
+
+**ENSEMBLE_IMMOBILIER**  
+`ENSEMBLE_IMMOBILIER(`  
+- `id_ensemble_immobilier` **PK**
+- `nom_ou_designation`, `informations_communes` (si précisées)
+
+**BATIMENT**  
+`BATIMENT(`  
+- `id_batiment` **PK**
+- `id_ensemble_immobilier` **FK? → ENSEMBLE_IMMOBILIER**
+- `designation`, `adresse_reference`, `quartier_zone`, `coordonnees_ou_repere`
+
+**LOGEMENT**  
+`LOGEMENT(`  
+- `id_logement` **PK**
+- `id_batiment` **FK → BATIMENT**, obligatoire
+- `designation_unite`, `identifiant_local`, `type_categorie_unite`
+- `surface`, `nombre_pieces`, `est_meuble`, `equipements_privatifs` (si nécessaire)
+
+**ANNONCE**  
+`ANNONCE(`  
+- `id_annonce` **PK**
+- `id_logement` **FK → LOGEMENT**, obligatoire
+- `id_profil_bailleur_deposant` **FK → PROFIL_COMPTE**, obligatoire
+- `statut_courant`, `date_creation`
+- `id_version_publiee` **FK? → VERSION_ANNONCE**
+- `id_version_candidate` **FK? → VERSION_ANNONCE**
+
+**VERSION_ANNONCE**  
+`VERSION_ANNONCE(`  
+- `id_version_annonce` **PK**
+- `id_annonce` **FK → ANNONCE**, obligatoire
+- `numero_version`
+- `id_logement` **FK → LOGEMENT**, obligatoire
+- `id_batiment` **FK → BATIMENT**, obligatoire
+- `titre`, `type_logement_instantane`, `est_meuble_instantane`
+- `surface_instantanee`, `nombre_pieces_instantane`, `description`
+- `equipements_caracteristiques`, `quartier_public`, `adresse_repere_public`
+- `distance_ugb`, `disponible_a_partir_du`
+- `loyer_mensuel_bailleur`, `marge_mensuelle_zeyna`, `loyer_mensuel_affiche`
+- `caution_bailleur`, `marge_zeyna_caution`, `caution_totale_affichee`
+- `charges`, `duree_minimale` (facultatives tant que DATA-OPEN-03 n'est pas résolu)
+- `etat_traitement`, `date_creation`, `date_soumission`, `date_decision`
+
+**PHOTO_ANNONCE**  
+`PHOTO_ANNONCE(`  
+- `id_photo_annonce` **PK**
+- `id_version_annonce` **FK → VERSION_ANNONCE**, obligatoire
+- `reference_stockage`, `format_reel`, `poids`, `largeur`, `hauteur`
+- `ordre_presentation`, `est_photo_principale`, `etat_conformite`
+
+**DECISION_MODERATION**  
+`DECISION_MODERATION(`  
+- `id_decision_moderation` **PK**
+- `id_version_annonce` **FK → VERSION_ANNONCE**, obligatoire
+- `id_compte_administrateur` **FK → COMPTE**, obligatoire
+- `resultat`, `motif_interne`, `commentaire_bailleur`
+- `date_decision`, `date_prise_en_charge`, `elements_delai`
+
+**CONTROLE_LOYER**  
+`CONTROLE_LOYER(`  
+- `id_controle_loyer` **PK**
+- `id_version_annonce` **FK → VERSION_ANNONCE**, obligatoire
+- `loyer_demande`, `mediane_reference`, `nombre_references`
+- `periode_references`, `date_references`, `ecart_calcule`
+- `justification_bailleur`, `resultat_controle`, `motif`
+- `id_compte_administrateur` **FK → COMPTE**, obligatoire
+- `date_controle`
+
+**REFERENCE_COMPARAISON_LOYER**  
+`REFERENCE_COMPARAISON_LOYER(`  
+- `id_reference_loyer` **PK**
+- `id_controle_loyer` **FK → CONTROLE_LOYER**, obligatoire
+- `provenance_source`, `date_collecte`, `type_logement`, `quartier`
+- `distance_ugb`, `surface`, `est_meuble`, `caracteristiques_comparables`
+- `loyer_reference`, `etat_validite`, `motif_exclusion`
+
+**CONTROLE_CAUTION**  
+`CONTROLE_CAUTION(`  
+- `id_controle_caution` **PK**
+- `id_version_annonce` **FK → VERSION_ANNONCE**, obligatoire
+- `loyer_reference`, `caution_demandee_bailleur`, `marge_zeyna_caution`, `caution_totale_affichee`
+- `regime_juridique_examine`, `plafond_ou_regle_appliquee`
+- `alerte`, `resultat`, `motif`
+- `id_compte_verificateur` **FK → COMPTE**, obligatoire
+- `date_verification`
+
+### 3.4 Visites, médiation et avis
+
+**DEMANDE_VISITE**  
+`DEMANDE_VISITE(`  
+- `id_demande_visite` **PK**, `reference_demande` **UQ**
+- `id_version_annonce` **FK → VERSION_ANNONCE**, obligatoire
+- `id_personne_demandeuse` **FK → PERSONNE**, obligatoire
+- `id_compte_etudiant` **FK? → COMPTE**
+- `nom_contact_instantane`, `telephone_contact_instantane`, `email_contact_instantane`
+- `message`, `statut`, `date_soumission`, `date_mise_a_jour`
+
+**CRENEAU_VISITE**  
+`CRENEAU_VISITE(`  
+- `id_creneau_visite` **PK**
+- `id_demande_visite` **FK → DEMANDE_VISITE**, obligatoire
+- `debut`, `fin`, `origine_proposition`
+- `id_compte_auteur` **FK? → COMPTE**
+- `destinataire_metier`, `etat_creneau`, `decision`
+- `date_proposition`, `date_selection_etudiant`, `date_validation_bailleur`, `date_confirmation_finale`
+
+**AVIS_POST_VISITE**  
+`AVIS_POST_VISITE(`  
+- `id_avis_post_visite` **PK**
+- `id_demande_visite` **FK → DEMANDE_VISITE**, **UQ**, obligatoire
+- `id_compte_etudiant_auteur` **FK → COMPTE**, obligatoire
+- `reponse_interet`, `commentaire`, `date_soumission`, `etat_retour`
+
+**MESSAGE_CONTACT**  
+`MESSAGE_CONTACT(`  
+- `id_message_contact` **PK**
+- `id_personne_expediteur` **FK → PERSONNE**, obligatoire
+- `profil_declare`, `contenu`, `date_soumission`, `etat_transmission`
+- `informations_contact_instantanees` (si nécessaires)
+
+**ECHANGE_MEDIATION**  
+`ECHANGE_MEDIATION(`  
+- `id_echange_mediation` **PK**
+- `id_demande_bailleur` **FK? → DEMANDE_BAILLEUR**
+- `id_annonce` **FK? → ANNONCE**
+- `id_demande_visite` **FK? → DEMANDE_VISITE**
+- `id_demande_location` **FK? → DEMANDE_LOCATION**
+- `id_location` **FK? → LOCATION**
+- `id_reclamation` **FK? → RECLAMATION**
+- `id_compte_relais` **FK? → COMPTE**
+- `id_personne_externe` **FK? → PERSONNE**
+- `role_au_moment_echange`, `destinataire_metier`, `sens`, `canal`
+- `contenu_ou_resume`, `visibilite`, `date_echange`, `resultat_relais`
+
+**NOTE_INTERNE_VISITE**  
+`NOTE_INTERNE_VISITE(`  
+- `id_note_visite` **PK**
+- `id_demande_visite` **FK → DEMANDE_VISITE**, obligatoire
+- `id_compte_administrateur` **FK → COMPTE**, obligatoire
+- `contenu`, `date_creation`
+
+### 3.5 Demande de location et décision
+
+**DEMANDE_LOCATION**  
+`DEMANDE_LOCATION(`  
+- `id_demande_location` **PK**, `reference_dossier` **UQ**
+- `id_personne_etudiante` **FK → PERSONNE**, obligatoire
+- `id_logement` **FK → LOGEMENT**, obligatoire
+- `id_version_annonce` **FK? → VERSION_ANNONCE**
+- `id_demande_visite_origine` **FK? → DEMANDE_VISITE**
+- `date_entree_souhaitee`, `loyer_instantane`, `caution_instantanee`
+- `statut`, `date_depot`, `date_mise_a_jour`
+
+**PIECE_DEMANDE_LOCATION** *(entité provisoire : collecte à ne pas activer avant OPEN-023)*  
+`PIECE_DEMANDE_LOCATION(`  
+- `id_piece_demande_location` **PK**
+- `id_demande_location` **FK → DEMANDE_LOCATION**, obligatoire
+- `categorie_piece`, `reference_fichier`, `date_depot`, `etat_verification`
+- `resultat_controle`, `commentaire`
+
+**DECISION_DEMANDE_LOCATION**  
+`DECISION_DEMANDE_LOCATION(`  
+- `id_decision_demande_location` **PK**
+- `id_demande_location` **FK → DEMANDE_LOCATION**, obligatoire
+- `id_compte_administrateur` **FK → COMPTE**, obligatoire
+- `type_action`, `issue`, `motif_interne`, `message_etudiant`
+- `position_bailleur_relayee`, `date_decision`
+
+### 3.6 Location, contrat et échéances
+
+**LOCATION**  
+`LOCATION(`  
+- `id_location` **PK**, `reference_location` **UQ**
+- `id_demande_location` **FK → DEMANDE_LOCATION**, **UQ**, obligatoire
+- `id_logement` **FK → LOGEMENT**, obligatoire
+- `id_personne_locataire` **FK → PERSONNE**, obligatoire
+- `id_compte_locataire` **FK? → COMPTE**
+- `id_profil_bailleur` **FK → PROFIL_COMPTE**, obligatoire
+- `date_debut_convenue`, `date_fin_prevue`, `date_entree_effective`, `date_sortie_effective`
+- `loyer_base_bailleur`, `marge_zeyna_loyer`, `loyer_mensuel_etudiant`
+- `caution_base_bailleur`, `marge_zeyna_caution`, `caution_totale_convenue`
+- `statut`
+
+**CONTRAT_LOCATION**  
+`CONTRAT_LOCATION(`  
+- `id_contrat_location` **PK**
+- `id_location` **FK → LOCATION**, **UQ**, obligatoire
+- `reference_contrat`, `statut`, `date_generation`, `date_validation_finale`
+- `id_version_finale` **FK? → VERSION_CONTRAT**
+
+**VERSION_CONTRAT**  
+`VERSION_CONTRAT(`  
+- `id_version_contrat` **PK**
+- `id_contrat_location` **FK → CONTRAT_LOCATION**, obligatoire
+- `numero_version`, `reference_pdf`, `date_generation`, `empreinte_integrite`
+- `etat`, `date_finalisation`
+
+**SIGNATURE_CONTRAT**  
+`SIGNATURE_CONTRAT(`  
+- `id_signature_contrat` **PK**
+- `id_version_contrat` **FK → VERSION_CONTRAT**, obligatoire
+- `id_personne_signataire` **FK → PERSONNE**, obligatoire
+- `qualite_signataire`, `methode_signature`, `etat_signature`
+- `date_signature`, `reference_preuve`
+
+**ECHEANCE_LOYER**  
+`ECHEANCE_LOYER(`  
+- `id_echeance_loyer` **PK**
+- `id_location` **FK → LOCATION**, obligatoire
+- `debut_periode`, `fin_periode`, `date_echeance`
+- `montant_total_du`, `montant_bailleur`, `marge_zeyna`
+- `circuit_paiement`, `statut_suivi`, `date_reglement_constatee`
+- `mode_preuve`, `reference_preuve`
+
+**DECLARATION_PAIEMENT_DIRECT** *(entité provisoire : suivi à confirmer selon OPEN-031)*  
+`DECLARATION_PAIEMENT_DIRECT(`  
+- `id_declaration_paiement_direct` **PK**
+- `id_echeance_loyer` **FK → ECHEANCE_LOYER**, obligatoire
+- `id_personne_declarant` **FK → PERSONNE**, obligatoire
+- `date_paiement_declaree`, `montant_declare`, `mode_declare`
+- `reference_preuve`, `date_verification_zeyna`, `etat_declaration`
+
+### 3.7 Caution et mouvements financiers
+
+**CAUTION_LOCATION**  
+`CAUTION_LOCATION(`  
+- `id_caution_location` **PK**
+- `id_location` **FK → LOCATION**, **UQ**, obligatoire
+- `montant_caution_base`, `marge_zeyna_caution`, `montant_total_etudiant`
+- `montant_exigible_entree`, `montant_restant_echelonne`
+- `montant_percu_zeyna`, `montant_base_transfere_bailleur`
+- `montant_marge_conservee_zeyna`, `montant_base_a_restituer`
+- `regime_juridique`, `statut`
+
+**ECHEANCE_CAUTION**  
+`ECHEANCE_CAUTION(`  
+- `id_echeance_caution` **PK**
+- `id_caution_location` **FK → CAUTION_LOCATION**, obligatoire
+- `numero_echeance`, `date_prevue`, `montant_prevu`, `statut`, `date_reglement`
+
+**MOUVEMENT_FINANCIER**  
+`MOUVEMENT_FINANCIER(`  
+- `id_mouvement_financier` **PK**, `reference_mouvement` **UQ**
+- `id_location` **FK → LOCATION**, obligatoire
+- `id_echeance_loyer` **FK? → ECHEANCE_LOYER**
+- `id_echeance_caution` **FK? → ECHEANCE_CAUTION**
+- `id_caution_location` **FK? → CAUTION_LOCATION**
+- `id_sortie_location` **FK? → SORTIE_LOCATION**
+- `type_mouvement`, `partie_source`, `partie_destinataire`
+- `id_compte_enregistreur` **FK → COMPTE**, obligatoire
+- `montant_brut`, `montant_marge_loyer`, `montant_marge_caution`, `montant_net`
+- `mode`, `date_prevue`, `date_effective`, `reference_transaction`, `statut`
+- `id_mouvement_origine` **FK? → MOUVEMENT_FINANCIER**
+- `reference_preuve`
+
+**RETENUE_CAUTION**  
+`RETENUE_CAUTION(`  
+- `id_retenue_caution` **PK**
+- `id_sortie_location` **FK → SORTIE_LOCATION**, obligatoire
+- `id_profil_bailleur_proposant` **FK → PROFIL_COMPTE**, obligatoire
+- `montant_initial_propose`, `motif`, `date_proposition`, `etat`
+- `id_compte_administrateur_decision` **FK? → COMPTE**
+- `decision`, `motif_decision`, `date_decision`, `montant_final_retenu`
+
+**JUSTIFICATIF_RETENUE**  
+`JUSTIFICATIF_RETENUE(`  
+- `id_justificatif_retenue` **PK**
+- `id_retenue_caution` **FK → RETENUE_CAUTION**, obligatoire
+- `reference_fichier`, `type_preuve`, `description`, `date_depot`
+
+**SORTIE_LOCATION**  
+`SORTIE_LOCATION(`  
+- `id_sortie_location` **PK**
+- `id_location` **FK → LOCATION**, **UQ**, obligatoire
+- `date_sortie_constatee`, `id_compte_acteur` **FK? → COMPTE**
+- `etat_sortie`, `remarques`, `date_validation`
+
+### 3.8 Réclamations et incidents
+
+**RECLAMATION**  
+`RECLAMATION(`  
+- `id_reclamation` **PK**, `reference_reclamation` **UQ**
+- `id_personne_concernee` **FK → PERSONNE**, obligatoire
+- `id_demande_visite` **FK? → DEMANDE_VISITE**
+- `id_annonce` **FK? → ANNONCE**
+- `id_location` **FK? → LOCATION**
+- `type_reclamation`, `description_origine`, `verbatim_initial`, `canal_entree`
+- `statut`, `date_reception`
+- `id_compte_createur` **FK → COMPTE**, obligatoire
+- `id_compte_responsable` **FK? → COMPTE**
+- `date_prise_en_charge`, `decision_issue`, `motif_decision_cloture`
+- `date_resolution`, `date_cloture`
+
+**PIECE_RECLAMATION**  
+`PIECE_RECLAMATION(`  
+- `id_piece_reclamation` **PK**
+- `id_reclamation` **FK → RECLAMATION**, obligatoire
+- `reference_fichier`, `type_piece`, `description`, `auteur_source_depot`, `date_depot`
+
+**NOTE_INTERNE_RECLAMATION**  
+`NOTE_INTERNE_RECLAMATION(`  
+- `id_note_reclamation` **PK**
+- `id_reclamation` **FK → RECLAMATION**, obligatoire
+- `id_compte_auteur` **FK → COMPTE**, obligatoire
+- `contenu`, `date_creation`, `visibilite_interne`
+
+### 3.9 Notifications et historique
+
+**MODELE_NOTIFICATION**  
+`MODELE_NOTIFICATION(`  
+- `id_modele_notification` **PK**
+- `code_evenement_declencheur`, `libelle`, `regle_ciblage_destinataires`
+- `etat`, `date_creation`, `date_derniere_modification`
+
+**VERSION_MODELE_NOTIFICATION**  
+`VERSION_MODELE_NOTIFICATION(`  
+- `id_version_modele_notification` **PK**
+- `id_modele_notification` **FK → MODELE_NOTIFICATION**, obligatoire
+- `numero_version`
+- `id_compte_auteur` **FK → COMPTE**, obligatoire
+- `date_creation`, `etat_version`
+
+**CONTENU_MODELE_NOTIFICATION**  
+`CONTENU_MODELE_NOTIFICATION(`  
+- `id_contenu_modele_notification` **PK**
+- `id_version_modele_notification` **FK → VERSION_MODELE_NOTIFICATION**, obligatoire
+- `canal`, `objet_email`, `corps_message`, `variables_autorisees`, `est_actif`
+
+**EVENEMENT_METIER**  
+`EVENEMENT_METIER(`  
+- `id_evenement_metier` **PK**
+- `type_objet`, `id_objet` *(référence polymorphe sans FK dans cette version)*
+- `type_evenement`
+- `id_compte_auteur` **FK? → COMPTE**
+- `id_personne_auteur` **FK? → PERSONNE**
+- `etat_avant`, `etat_apres`, `motif_interne`, `message_communicable`
+- `date_evenement`, `metadonnees_audit`
+
+**NOTIFICATION**  
+`NOTIFICATION(`  
+- `id_notification` **PK**
+- `id_evenement_metier` **FK → EVENEMENT_METIER**, obligatoire
+- `id_modele_notification` **FK → MODELE_NOTIFICATION**, obligatoire
+- `id_version_modele_notification` **FK → VERSION_MODELE_NOTIFICATION**, obligatoire
+- `id_personne_destinataire` **FK → PERSONNE**, obligatoire
+- `id_compte_destinataire` **FK? → COMPTE**
+- `categorie_profil_destinataire`, `destination_utilisee`, `reference_metier_affichable`
+- `objet_instantane`, `contenu_final_instantane`
+- `date_creation`, `etat_global`
+
+**TENTATIVE_ENVOI_NOTIFICATION**  
+`TENTATIVE_ENVOI_NOTIFICATION(`  
+- `id_tentative_envoi` **PK**
+- `id_notification` **FK → NOTIFICATION**, obligatoire
+- `canal`, `numero_tentative`, `fournisseur`, `reference_externe`
+- `date_tentative`, `resultat_fournisseur`, `statut_normalise`
+- `code_erreur`, `message_erreur`, `date_remise`, `date_lecture`
+- `date_mise_a_jour_resultat`
+
+**NOTE_INTERNE_SORTIE**  
+`NOTE_INTERNE_SORTIE(`  
+- `id_note_sortie` **PK**
+- `id_sortie_location` **FK → SORTIE_LOCATION**, obligatoire
+- `id_compte_administrateur` **FK → COMPTE**, obligatoire
+- `contenu`, `date_creation`
+
+## 4. Contraintes relationnelles à préserver
+
+Les contraintes suivantes découlent directement du MCD et des décisions citées. Leur traduction physique (index uniques partiels, contraintes différées, triggers ou transactions) sera définie seulement après validation du MLD.
+
+| Contrainte | Traduction logique |
+|---|---|
+| Une PERSONNE possède au maximum un COMPTE (DEC-055). | Unicité de COMPTE.id_personne. |
+| Un compte n'a qu'un seul profil actif à la fois. | Unicité conditionnelle de PROFIL_COMPTE.id_compte pour les profils actifs. |
+| Une affectation ADMINISTRATEUR active par compte au maximum. | Unicité conditionnelle de AFFECTATION_ROLE_INTERNE.id_compte pour les affectations actives ; l'exclusivité avec un profil opérationnel actif implique aussi un contrôle transversal. |
+| Un seul réexamen par demande refusée (DEC-052). | Unicité de REEXAMEN_DEMANDE_BAILLEUR.id_demande_bailleur. |
+| Un identifiant local de logement est unique dans son bâtiment (DEC-037). | Unicité composée de LOGEMENT(id_batiment, identifiant_local). |
+| Un logement ne peut avoir qu'une annonce publiée simultanément (DEC-036). | Unicité conditionnelle de ANNONCE.id_logement sur les annonces publiées. |
+| Le numéro d'une version est propre à son annonce. | Unicité composée de VERSION_ANNONCE(id_annonce, numero_version). |
+| Un avis au maximum par demande de visite. | Unicité de AVIS_POST_VISITE.id_demande_visite. |
+| Une demande de location acceptée produit au plus une LOCATION. | Unicité de LOCATION.id_demande_location. |
+| Un contrat logique au maximum par location dans le modèle initial. | Unicité de CONTRAT_LOCATION.id_location. |
+| Une caution au maximum par location dans le modèle initial. | Unicité de CAUTION_LOCATION.id_location. |
+| Une sortie au maximum par location. | Unicité de SORTIE_LOCATION.id_location. |
+| Une réclamation peut viser zéro ou un seul contexte parmi visite, annonce et location. | Au plus une des trois FK de RECLAMATION est renseignée. |
+| Un mouvement est rattaché à un seul objet financier. | Une et une seule FK parmi ECHEANCE_LOYER, ECHEANCE_CAUTION, CAUTION_LOCATION et SORTIE_LOCATION est renseignée. |
+| Les tentatives d'une notification sont ordonnées. | Unicité composée de TENTATIVE_ENVOI_NOTIFICATION(id_notification, numero_tentative). |
+| Une version de modèle appartient à un modèle ; un contenu appartient à une version. | FK obligatoires ; unicité composée de VERSION_MODELE_NOTIFICATION(id_modele_notification, numero_version) et de CONTENU_MODELE_NOTIFICATION(id_version_modele_notification, canal). |
+
+Les cardinalités minimales et les règles de publication (ex. contrôle favorable du droit, photos conformes et contrôles de prix) restent des contrôles métier transactionnels lorsque leur vérification ne peut pas être exprimée par une simple FK ou contrainte d'unicité.
+
+## 5. Points qui restent explicitement ouverts
+
+Cette première traduction ne tranche pas les arbitrages non validés du référentiel :
+
+1. **MCD-OPEN-02 — références génériques.** Pour ECHANGE_MEDIATION, les six FK contextuelles listées ci-dessus constituent une option relationnelle proposée : exactement une serait renseignée. Cette option doit être revue avant de figer la contrainte. Pour EVENEMENT_METIER, la paire type_objet/id_objet reste polymorphe et ne garantit pas l'intégrité de la cible par FK ; aucune entité générique supplémentaire n'est créée.
+2. **MCD-OPEN-08 — contreparties financières.** Les parties source et destinataire de MOUVEMENT_FINANCIER sont conservées comme éléments métier, mais leur représentation relationnelle contrôlée n'est pas tranchée ici. Aucune entité ZEYNA/PARTIE n'est ajoutée.
+3. **DATA-OPEN-02.** L'identifiant de connexion reste à fixer ; aucune hypothèse n'est imposée sur e-mail, téléphone ou pseudonyme.
+4. **DATA-OPEN-03 / DATA-OPEN-04.** Les charges, durée minimale et modalités fines d'identification du bâtiment/logement restent conditionnelles aux décisions correspondantes.
+5. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
+6. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
+7. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
+8. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
+
+Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 2.9, mais elles restent provisoires et ne doivent pas déclencher une collecte ou un traitement avant les arbitrages cités. PIECE_RECLAMATION reste également soumise à OPEN-037.
+
+## 6. Vérifications de cohérence de cette version
+
+- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v2.9.
+- Chaque relation possède une PK.
+- Les clés étrangères listées correspondent aux relations décrites dans le MCD ; les références polymorphes ouvertes sont explicitement signalées.
+- Les instantanés métier sont conservés dans les relations concernées.
+- Aucune entité, aucun écran, aucun parcours et aucune règle métier nouvelle n'est introduit.
+- Aucun type SQL, schéma Prisma, script SQL ou migration n'est livré dans cette version.
+
+## 7. Validation requise avant le modèle physique
+
+La revue de cette version doit porter sur :
+- la correspondance des relations et des FK avec le MCD 2.9 ;
+- les contraintes d'unicité et les relations 1–1 ;
+- le traitement des deux points MCD-OPEN-02 et MCD-OPEN-08 ;
+- le maintien hors activation des éléments encore provisoires.
+
+**Le modèle physique PostgreSQL, les migrations et Prisma ne commencent qu'après validation explicite de ce MLD.**
