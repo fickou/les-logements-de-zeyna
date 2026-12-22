@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.1 — location, contrat et échéancier précisés, MCD toujours à valider  
+**Version :** 2.2 — sortie, retenues et restitution de caution précisées, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -56,7 +56,7 @@ Les cardinalités ci-dessous sont conceptuelles. Elles ne définissent pas encor
 
 ## 3. Entités proposées
 
-Le modèle comporte **51 entités proposées**, regroupées ci-dessous. Ce nombre est une base de discussion, pas une décision d'implémenter 50 tables sans examen. Certaines entités sont nécessaires à la traçabilité ou à la séparation des processus ; d'autres restent conditionnées par les arbitrages expressément indiqués.
+Le modèle comporte **52 entités proposées**, regroupées ci-dessous. Ce nombre est une base de discussion, pas une décision d'implémenter 50 tables sans examen. Certaines entités sont nécessaires à la traçabilité ou à la séparation des processus ; d'autres restent conditionnées par les arbitrages expressément indiqués.
 
 ### 3.1 Identité, compte et autorisations
 
@@ -700,7 +700,11 @@ Attributs proposés :
 - régime juridique appliqué ;
 - statut courant.
 
-La caution passe toujours par ZEYNA. Le total payé par l'étudiant comprend la caution de base et la marge ZEYNA sur caution (DEC-059). La marge est distincte, conservée par ZEYNA et exclue du montant restituable à l'étudiant. La qualification et l'assiette juridiques de la marge doivent être validées avant toute collecte réelle (OPEN-019 / OPEN-045).
+La caution passe toujours par ZEYNA, depuis son encaissement initial jusqu'à sa remise éventuelle par le bailleur et à sa restitution à l'étudiant. Le total payé par l'étudiant comprend la caution de base et la marge ZEYNA sur caution (DEC-059). La marge est distincte, conservée par ZEYNA et exclue du montant restituable à l'étudiant.
+
+Le montant net à restituer est calculé sur la caution de base transférée au bailleur, après déduction des seules retenues validées par ZEYNA. La marge ZEYNA n'entre jamais dans la base de calcul de la restitution. Exemple illustratif ADM-13 : 25 000 FCFA de caution payée, 0 FCFA de marge, 3 000 FCFA de retenue validée, soit 22 000 FCFA à remettre par le bailleur à ZEYNA puis à restituer par ZEYNA à l'étudiant. Cet exemple ne fixe pas un montant réglementaire.
+
+La qualification et l'assiette juridiques de la marge doivent être validées avant toute collecte réelle (OPEN-019 / OPEN-045).
 
 #### 38. ECHEANCE_CAUTION
 
@@ -724,7 +728,7 @@ Représente un mouvement financier effectivement suivi par ZEYNA.
 Attributs proposés :
 - identifiant et référence du mouvement ;
 - location concernée ;
-- objet financier : échéance de loyer, échéance de caution ou cycle global de caution ;
+- objet financier unique : échéance de loyer, échéance de caution, cycle global de caution ou processus de sortie de location ;
 - type : encaissement de loyer, reversement de loyer, encaissement de caution, reversement de caution, remise de caution par le bailleur, restitution à l'étudiant ;
 - partie source et partie destinataire ;
 - compte ayant enregistré le mouvement ;
@@ -739,7 +743,7 @@ Attributs proposés :
 - mouvement d'origine associé, lorsqu'un mouvement en déclenche un autre ;
 - justificatif/référence de preuve.
 
-Un mouvement est une opération distincte. Un encaissement et le reversement correspondant ne sont pas un seul mouvement. Les loyers à marge nulle payés directement au bailleur ne sont pas créés comme encaissements ZEYNA. Les règles de preuve, correction et annulation restent à préciser (OPEN-029 à OPEN-034).
+Un mouvement est une opération distincte. Un encaissement et le reversement correspondant ne sont pas un seul mouvement. Pour la sortie, la remise de la caution par le bailleur à ZEYNA et la restitution à l'étudiant par ZEYNA sont deux mouvements distincts, liés par la relation de mouvement d'origine. Le mouvement de restitution ne peut être enregistré comme réalisé avant la réception effective de la remise du bailleur. Les loyers à marge nulle payés directement au bailleur ne sont pas créés comme encaissements ZEYNA. Les règles de preuve, correction et annulation restent à préciser (OPEN-029 à OPEN-034).
 
 #### 40. RETENUE_CAUTION
 
@@ -747,17 +751,18 @@ Représente une retenue proposée par le bailleur sur la caution à restituer.
 
 Attributs proposés :
 - identifiant ;
-- caution concernée ;
+- sortie de location concernée ;
 - profil bailleur proposant ;
-- montant proposé ;
-- motif ;
+- montant initial proposé ;
+- motif de la retenue ;
 - date de proposition ;
-- état : proposée, acceptée, refusée ou contestée ;
-- compte ZEYNA ayant décidé ;
-- décision, motif et date ;
-- montant finalement retenu.
+- état : proposée, validée ou refusée ;
+- compte Administrateur ZEYNA ayant décidé ;
+- décision et motif de décision ;
+- date de décision ;
+- montant finalement retenu après éventuelle modification par ZEYNA.
 
-Une retenue proposée n'est pas déduite automatiquement : ZEYNA doit la valider ou la refuser, conformément à ADM-13.
+Le montant initial proposé et le montant finalement retenu sont conservés séparément afin de garder la trace d'une modification. Une retenue proposée n'est jamais déduite automatiquement : ZEYNA peut valider le montant, le modifier avant validation ou refuser la retenue. Une éventuelle contestation par une partie et ses délais restent à arbitrer dans OPEN-033 ; le lien visible « Ouvrir une réclamation » ne suffit pas à définir un statut de contestation propre à la retenue.
 
 #### 41. JUSTIFICATIF_RETENUE
 
@@ -785,7 +790,7 @@ Attributs proposés :
 - état de la sortie ;
 - remarques et date de validation.
 
-Une location possède au plus une sortie finale dans le périmètre de la première version, sauf décision future sur une réouverture/rectification.
+Une location possède au plus une sortie finale dans le périmètre de la première version, sauf décision future sur une réouverture/rectification. La maquette montre une sortie déjà constatée, sans décrire le préavis, l'état des lieux, la remise des clés ni l'identité de l'acteur qui constate la sortie. Ces éléments ne sont pas inventés et restent dans OPEN-034 / OPEN-045.
 
 ### 3.8 Réclamations et incidents
 
@@ -926,6 +931,21 @@ Attributs proposés :
 
 Cette entité est un journal transversal. Son lien vers les objets métier est conceptuellement polymorphe ; la conception du MLD devra garantir l'intégrité de ces références par un mécanisme explicite (relations typées ou tables d'historique spécialisées), et non par une simple chaîne non contrôlée.
 
+### 3.10 Notes internes liées à la sortie
+
+#### 52. NOTE_INTERNE_SORTIE
+
+Conserve les notes visibles uniquement par l'équipe ZEYNA dans le panneau « Note interne » d'ADM-13.
+
+Attributs proposés :
+- identifiant ;
+- sortie de location concernée ;
+- compte Administrateur auteur ;
+- contenu de la note ;
+- date de création.
+
+Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à l'équipe ZEYNA, ne constituent pas un échange médiatisé et ne sont jamais transmises automatiquement à l'étudiant ou au bailleur.
+
 ## 4. Relations et cardinalités proposées
 
 ### 4.1 Identité et accès
@@ -1021,12 +1041,15 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | ECHEANCE_CAUTION — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | Paiement d'une échéance de caution. |
 | CAUTION_LOCATION — MOUVEMENT_FINANCIER | Caution 0..N mouvements | Mouvement de reversement/remise/restitution. |
 | MOUVEMENT_FINANCIER — MOUVEMENT_FINANCIER | Mouvement source 0..N mouvements dérivés | Relie un encaissement au reversement ou à la restitution correspondante. |
-| CAUTION_LOCATION — RETENUE_CAUTION | Caution 0..N retenues proposées ; retenue 1 caution | Une retenue n'est pas automatiquement appliquée. |
+| SORTIE_LOCATION — RETENUE_CAUTION | Sortie 0..N retenues proposées ; retenue 1 sortie | La retenue est proposée au moment de la sortie et porte sur la caution de cette location. Elle n'est déduite qu'après validation par ZEYNA. |
 | RETENUE_CAUTION — JUSTIFICATIF_RETENUE | Retenue 0..N justificatifs ; justificatif 1 retenue | Preuves à l'appui de la retenue. |
 | LOCATION — SORTIE_LOCATION | Location 0..1 sortie ; sortie 1 location | Déclenche le processus de fin et restitution. |
 | COMPTE — SORTIE_LOCATION | Compte 0..N sorties constatées/validées | L'acteur de la constatation est conservé. |
+| SORTIE_LOCATION — MOUVEMENT_FINANCIER | Sortie 0..N mouvements de remise/restitution ; mouvement 0..1 sortie | La remise du montant net par le bailleur à ZEYNA et la restitution par ZEYNA à l'étudiant sont deux mouvements distincts rattachés à la sortie. |
+| SORTIE_LOCATION — NOTE_INTERNE_SORTIE | Sortie 0..N notes ; note 1 sortie | Les notes d'ADM-13 restent internes à ZEYNA. |
+| COMPTE — NOTE_INTERNE_SORTIE | Compte Administrateur 0..N notes ; note 1 auteur | L'auteur et la date de chaque note sont tracés. |
 
-**Règle de rattachement :** chaque MOUVEMENT_FINANCIER porte sur un seul objet financier (échéance de loyer, échéance de caution ou cycle global de caution). Les relations vers ces objets sont mutuellement exclusives selon le type de mouvement. Cette contrainte devra être traduite et testée au MLD.
+**Règle de rattachement :** chaque MOUVEMENT_FINANCIER porte sur un seul objet financier (échéance de loyer, échéance de caution, cycle global de caution ou processus de sortie de location). Les relations vers ces objets sont mutuellement exclusives selon le type de mouvement. Pour la sortie, le mouvement de remise par le bailleur et le mouvement de restitution par ZEYNA sont liés par la relation de mouvement d'origine, sans être fusionnés. Cette contrainte devra être traduite et testée au MLD.
 
 ### 4.7 Réclamations, notifications et historique
 
