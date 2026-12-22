@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.5 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.6 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -706,11 +706,15 @@ end note
 note right of CONTROLE_DROIT_PROPOSITION
 Le contrôle vise le logement précis via
 VERSION_ANNONCE → ANNONCE → LOGEMENT.
-La personne qui propose et le titulaire
-du droit / mandant sont identifiés séparément.
-Ils peuvent être une seule et même personne.
-Une décision favorable est exigée avant
-la publication de chaque annonce (DEC-011).
+Le proposant et le titulaire sont des
+personnes physiques dans le parcours standard.
+Ils sont identifiés séparément et peuvent être
+la même personne. Une personne morale, une
+indivision ou une succession relève d'un examen
+manuel ZEYNA, hors validation automatique.
+Aucune PERSONNE fictive ne les représente
+(DEC-011 / DEC-060). Une décision favorable
+est exigée avant publication.
 end note
 
 note right of DEMANDE_BAILLEUR
