@@ -1248,7 +1248,7 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 ## 7. Points à arbitrer avant validation définitive du MCD
 
-Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer certaines cardinalités, attributs ou règles :
+Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
 
 **Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
 
@@ -1334,6 +1334,6 @@ Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doive
 
 ## 10. Clôture du MCD et passage au MLD
 
-Le MCD-MVP-002 version 2.9 constitue le référentiel conceptuel de départ pour le MLD. Les décisions déjà validées sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
+Le MCD-MVP-002 version 3.0 constitue le référentiel conceptuel de départ pour le MLD. Les décisions déjà validées sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
 La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.
