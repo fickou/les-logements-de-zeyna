@@ -54,9 +54,9 @@ Ces points doivent être clarifiés, ou faire l'objet d'une décision explicite 
 
 ### 3.3 Logements, visites et demande de location
 
-- **DATA-OPEN-04 : bâtiment et unité.** Le MCD distingue déjà Bâtiment et Logement, mais le dépôt BAI-04 ne montre pas la création/réutilisation d'un bâtiment ni l'identifiant local d'une unité. Il faut préciser le repère qui distingue deux logements d'un même bâtiment et la règle d'unicité correspondante.
+- **DATA-OPEN-04 : bâtiment et unité — résolu par DEC-068.** BAI-04 doit permettre de sélectionner ou créer un bâtiment, avec rattachement facultatif à un ensemble immobilier, et recueillir un repère d'unité obligatoire et unique dans le bâtiment. L'alignement des variantes Desktop, Tablette et Mobile reste à réaliser par le responsable frontend.
 - **DATA-OPEN-01 : e-mail de demande de visite.** Le champ est obligatoire par DEC-005, mais absent du formulaire PUB-03 observé. Le modèle et le parcours doivent être alignés ; la règle de sécurité ne doit pas être affaiblie pour refléter une omission de maquette.
-- **DATA-OPEN-05 / VIS-OPEN-02 : séquence de créneaux.** ADM-06, BAI-03 et LOC-02 ne décrivent pas le même ordre de propositions et de sélections. Le cycle de CRENEAU_VISITE, les statuts et les confirmations ne doivent pas être figés avant clarification. Ces deux références décrivent un même sujet et doivent être traitées ensemble.
+- **DATA-OPEN-05 / VIS-OPEN-02 : séquence de créneaux — résolu par DEC-069.** ZEYNA prépare trois créneaux initiaux pour le bailleur ; le bailleur en accepte un ou propose d'autres disponibilités ; ZEYNA relaie les créneaux acceptés à l'étudiant ; celui-ci en confirme un. Toute demande d'autre moment repasse par ZEYNA. La confirmation finale exige l'accord des deux parties sur le même créneau. Les écrans concernés restent à aligner par le responsable frontend.
 - **OPEN-022 à OPEN-025 : demande de location.** Le parcours étudiant de dépôt manque dans Figma, alors que ADM-09 représente le traitement interne. Les champs minimaux, le compte requis, la référence, les pièces éventuelles, les demandes concurrentes, les décisions et les transitions doivent être définis avant de figer les contraintes et le cycle de DEMANDE_LOCATION.
 - **OPEN-023 / MCD-OPEN-03 : pièces de candidature.** PIECE_DEMANDE_LOCATION reste conditionnelle. Ne pas créer une collecte obligatoire ou un catalogue de justificatifs sans définition explicite des documents, des étapes, des accès et des durées.
 
@@ -109,7 +109,7 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 
 ## 6. Doublons et croisements à maintenir lisibles
 
-- **DATA-OPEN-05 et VIS-OPEN-02** décrivent le même désaccord sur la séquence des créneaux. Conserver une référence principale et faire pointer l'autre vers elle plutôt que d'ouvrir deux arbitrages indépendants.
+- **DATA-OPEN-05 et VIS-OPEN-02** désignaient le même arbitrage et sont résolus ensemble par DEC-069 ; aucune question métier distincte ne subsiste sur l'ordre des créneaux.
 - **DATA-OPEN-07, OPEN-016 et MCD-OPEN-09** concernent le droit à proposer : les catégories sont décidées par DEC-011 ; la représentation du titulaire de droit et la collecte des données dans PRO-01 restent à clarifier.
 - **MCD-OPEN-01 et DATA-OPEN-06** portent tous deux sur le rapprochement des personnes. DEC-055 fixe l'unicité du compte, pas la fusion des fiches PERSONNE.
 - **OPEN-040 / OPEN-041** couvrent la gouvernance des modèles et le résultat des envois. Ils doivent rester liés à la spécification ADM-07 et ne pas être confondus avec le journal métier EVENEMENT_METIER.
@@ -120,7 +120,7 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 1. **Clarifier le périmètre financier réel** : traiter FIN-OPEN-02 avec OPEN-045 avant toute mise en production ou automatisation des mouvements.
 2. **Figer l'identité et le droit à proposer** : résoudre MCD-OPEN-01, DATA-OPEN-02, DATA-OPEN-06 et DATA-OPEN-07 ; MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. Préciser encore les coordonnées, les justificatifs et le traitement manuel des exceptions.
 3. **Définir les références et contreparties** : étape réalisée par DEC-063 et DEC-064 ; ne bloque plus la traduction du MLD.
-4. **Stabiliser les formulaires et créneaux** : DATA-OPEN-01 (DEC-005) et DATA-OPEN-03 (DEC-067) sont désormais arbitrés ; leurs seuls écarts restants sont des alignements Figma à transmettre au responsable frontend. Traiter DATA-OPEN-04 et DATA-OPEN-05 / VIS-OPEN-02.
+4. **Aligner les écrans après arbitrage** : transmettre au responsable frontend les corrections Figma de PUB-03, AUTH-02, BAI-04, ADM-06, BAI-03 et LOC-02 liées à DEC-005 et DEC-066 à DEC-069 ; les règles métier correspondantes sont désormais fixées.
 5. **Compléter le parcours de location** : préciser OPEN-022 à OPEN-028 sans inventer les champs manquants.
 6. **Sécuriser les flux et la sortie** : préciser MCD-OPEN-04 / MCD-OPEN-05 et OPEN-029 à OPEN-034.
 7. **Compléter les réclamations et notifications** : résoudre OPEN-035 à OPEN-041, en maintenant les pièces conditionnelles tant que leur nécessité n'est pas décidée.
