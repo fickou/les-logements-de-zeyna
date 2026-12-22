@@ -110,6 +110,7 @@ entity "JUSTIFICATIF DROIT PROPOSITION" as JUSTIFICATIF_DROIT_PROPOSITION {
   type_document : attribut
   emetteur : attribut
   reference_document : attribut facultatif
+  date_emission : date facultative
   date_signature : date facultative
   date_debut_validite : date facultative
   date_fin_validite : date facultative
