@@ -1,7 +1,7 @@
 # Périmètre produit — ZEYNA V1.0 (MVP)
 
 **Référence :** PER-MVP-001  
-**Version :** 2.1 — couverture Figma avec principe de simplicité du MVP  
+**Version :** 2.2 — clarification du périmètre financier et de son activation (DEC-076)  
 **Date :** 22 décembre 2026  
 **Statut :** Périmètre élargi accepté conformément à DEC-054  
 **Décisions de référence :** DEC-049 (cadrage initial, remplacé sur le périmètre) / DEC-054  
@@ -93,7 +93,7 @@ Les règles ci-dessous doivent être spécifiées sans les remplacer par un circ
 6. **Moyens de paiement :** mobile money et espèces sont présentés dans Figma. Le paiement mobile money peut porter une référence de transaction.
 7. **Traçabilité :** chaque mouvement enregistré indique la location liée, le type, le montant, la date, le mode, le statut et, lorsqu'applicable, la marge et les montants à reverser.
 
-Ces règles constituent le comportement fonctionnel cible dessiné. Leur légalité, la ségrégation des fonds, les obligations comptables/fiscales, les modalités d'encaissement et de reversement ainsi que les règles de caution doivent faire l'objet d'une validation professionnelle avant toute mise en production ou collecte de fonds.
+Ces règles constituent le comportement fonctionnel cible dessiné et restent incluses dans la V1.0. **Conformément à DEC-076, aucun mouvement réel de fonds (collecte, détention, transfert, reversement ou remboursement de loyer/caution) ne peut être activé en production avant validation juridique, comptable, fiscale et réglementaire d'OPEN-045.** Avant cette validation, les essais sont limités à un environnement hors production et à des données fictives, sans mouvement réel. Le régime juridique de la caution et l'assiette de sa marge restent suivis dans OPEN-019 ; la preuve du paiement direct du loyer à marge nulle reste suivie dans OPEN-031.
 
 ### 3.7 Contrat de location
 
@@ -121,8 +121,8 @@ La V1.0 couvre au minimum les parcours liés aux écrans suivants :
 7. Initier explicitement une demande de location après visite ; faire examiner la demande par ZEYNA et gérer les issues représentées.
 8. Confirmer l'entrée dans les lieux et ouvrir la fiche de location.
 9. Générer, faire signer, conserver et permettre le téléchargement du contrat selon un processus juridiquement validé.
-10. Suivre les loyers et les échéances ; enregistrer les paiements que ZEYNA encaisse ; suivre les reversements correspondants.
-11. Encaisser et reverser la caution à l'entrée ; gérer la sortie, les retenues, la remise et la restitution.
+10. Spécifier et suivre les loyers et échéances, ainsi que le parcours cible d'encaissement et de reversement ; les mouvements réels restent désactivés en production avant OPEN-045.
+11. Spécifier le parcours cible de caution, de sortie, de retenues, de remise et de restitution ; tout mouvement réel reste désactivé en production avant OPEN-045.
 12. Recevoir/saisir, instruire, suivre et clôturer les réclamations/incidents reliés à une visite, une annonce ou une location.
 13. Gérer les modèles et le journal d'envoi des notifications représentées.
 14. Gérer les erreurs, listes vides, chargements, confirmations et états de chaque écran.
@@ -170,7 +170,7 @@ Le MVP peut être livré lorsque :
 - tous les écrans et états listés dans FIGMA-INV-001 sont couverts ;
 - chaque parcours présent dans Figma est spécifié et testable ;
 - chaque lacune de conception a été résolue dans les spécifications ou fait l'objet d'une tâche de conception clairement assignée avant l'implémentation du parcours ;
-- les flux financier et de caution respectent les règles approuvées et les validations juridiques ;
+- les parcours financiers sont spécifiés conformément aux règles approuvées ; toute activation de mouvements réels en production est bloquée tant que les validations juridiques, comptables, fiscales et réglementaires d'OPEN-045 ne sont pas obtenues (DEC-076) ;
 - les documents et preuves contractuelles sont gérés de façon validée ;
 - les réclamations et avis post-visite suivent des règles claires ;
 - les tests couvrent les rôles, statuts, variantes d'erreur, responsive et transitions ;
