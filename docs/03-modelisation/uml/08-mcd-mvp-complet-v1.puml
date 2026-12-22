@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.1 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.2 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -391,21 +391,33 @@ entity "MOUVEMENT FINANCIER" as MOUVEMENT_FINANCIER {
   --
   reference : attribut
   type_mouvement : attribut
-  montant_brut : attribut
+  objet_financier : attribut
+  partie_source : attribut
+  partie_destinataire : attribut
+  compte_enregistreur : attribut
+  montant_brut : montant FCFA
   marge_loyer : montant FCFA
   marge_caution : montant FCFA
   montant_net : montant FCFA
   mode : attribut
+  date_prevue : attribut
   date_effective : attribut
+  reference_transaction : attribut
   statut : attribut
+  mouvement_origine : identifiant
+  reference_preuve : attribut
 }
 entity "RETENUE CAUTION" as RETENUE_CAUTION {
   * id_retenue : identifiant
   --
-  montant_propose : attribut
-  motif : attribut
+  montant_initial_propose : montant FCFA
+  motif_proposition : attribut
+  date_proposition : attribut
   statut : attribut
-  montant_retenu : attribut
+  compte_decisionnaire : identifiant
+  decision : attribut
+  motif_decision : attribut
+  montant_finalement_retenu : montant FCFA
   date_decision : attribut
 }
 entity "JUSTIFICATIF RETENUE" as JUSTIFICATIF_RETENUE {
@@ -418,9 +430,17 @@ entity "JUSTIFICATIF RETENUE" as JUSTIFICATIF_RETENUE {
 entity "SORTIE LOCATION" as SORTIE_LOCATION {
   * id_sortie : identifiant
   --
-  date_sortie : attribut
+  date_sortie_constatee : attribut
+  compte_constatant : identifiant
   statut : attribut
+  remarques : attribut
   date_validation : attribut
+}
+entity "NOTE INTERNE SORTIE" as NOTE_INTERNE_SORTIE {
+  * id_note_interne_sortie : identifiant
+  --
+  contenu : attribut
+  date_creation : attribut
 }
 }
 
@@ -576,11 +596,14 @@ ECHEANCE_LOYER |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 ECHEANCE_CAUTION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 CAUTION_LOCATION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 MOUVEMENT_FINANCIER |o--o{ MOUVEMENT_FINANCIER : mouvement dérivé
-CAUTION_LOCATION ||--o{ RETENUE_CAUTION : retenues
+SORTIE_LOCATION ||--o{ RETENUE_CAUTION : retenues proposées à la sortie
 PROFIL_COMPTE ||--o{ RETENUE_CAUTION : bailleur proposant
 COMPTE ||--o{ RETENUE_CAUTION : ZEYNA décide
 RETENUE_CAUTION ||--o{ JUSTIFICATIF_RETENUE : preuves
 LOCATION ||--o| SORTIE_LOCATION : sortie
+SORTIE_LOCATION ||--o{ MOUVEMENT_FINANCIER : remise et restitution
+SORTIE_LOCATION ||--o{ NOTE_INTERNE_SORTIE : notes internes
+COMPTE ||--o{ NOTE_INTERNE_SORTIE : auteur
 COMPTE ||--o{ SORTIE_LOCATION : acteur
 PERSONNE ||--o{ RECLAMATION : personne concernée
 COMPTE ||--o{ RECLAMATION : saisie/traitement
@@ -712,9 +735,9 @@ end note
 note right of MOUVEMENT_FINANCIER
 Un mouvement porte sur un seul objet
 financier : échéance de loyer, échéance
-de caution ou cycle de caution.
-Un encaissement et son reversement
-sont deux mouvements distincts.
+de caution, cycle de caution ou sortie.
+La remise du bailleur et la restitution
+à l'étudiant sont des mouvements liés.
 end note
 
 note right of ECHANGE_MEDIATION
@@ -730,6 +753,12 @@ Une note est rattachée à une demande
 et à son auteur Administrateur. Elle
 reste interne et n'est jamais transmise
 au bailleur ni à l'étudiant.
+end note
+
+note right of NOTE_INTERNE_SORTIE
+Une note est rattachée à la sortie et à
+son auteur Administrateur. Elle reste
+visible uniquement par l'équipe ZEYNA.
 end note
 
 note right of RECLAMATION
