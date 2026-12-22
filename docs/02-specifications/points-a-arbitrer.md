@@ -54,7 +54,7 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 | Référence | Écrans | Question à résoudre | Impact | État |
 |---|---|---|---|---|
 | DATA-OPEN-01 | PUB-03 / AUTH-02 | DEC-005 exige l'e-mail pour rattacher une demande de visite, mais PUB-03 affiche nom, téléphone et message sans champ e-mail. Faut-il ajouter le champ à Figma ? | Demande visite, rattachement | À résoudre avant MLD |
-| DATA-OPEN-02 | PRO-01 / PRO-02 | L'e-mail du candidat bailleur est facultatif, tandis que PRO-02 demande un « identifiant » sans préciser s'il s'agit de l'e-mail, du téléphone ou d'un nom d'utilisateur. | Compte bailleur, activation, unicité | À résoudre avant MLD |
+| DATA-OPEN-02 | AUTH-01 / AUTH-02 / PRO-02 | **Résolu par DEC-066 :** chaque utilisateur choisit son identifiant lors de la création/activation du compte ; il est obligatoire, unique parmi tous les comptes et indépendant de l'e-mail et du téléphone. AUTH-02 doit être aligné car le formulaire d'inscription étudiant ne présente pas encore ce champ. | COMPTE, inscription, activation et connexion | Règle métier résolue ; alignement de la maquette AUTH-02 à transmettre au responsable frontend |
 | DATA-OPEN-03 | PUB-03 / BAI-04 | La fiche publique affiche les charges et la durée minimale, mais les quatre étapes de dépôt BAI-04 ne montrent pas de champs correspondants. | Version d'annonce, formulaire de dépôt | À résoudre avant de modéliser ces champs |
 | DATA-OPEN-04 | BAI-04 — étapes 1 et 2 | Les écrans actuels ne montrent ni sélection/création et réutilisation d'un bâtiment, ni rattachement facultatif à un ensemble immobilier, ni identifiant local de l'unité. Définir les champs et interactions permettant de réutiliser un même bâtiment pour plusieurs logements et de distinguer sans ambiguïté chaque unité (numéro, étage, porte, chambre ou « maison entière »). | Ensemble immobilier, bâtiment, logement, annonce | À résoudre avant MLD et adaptation du formulaire |
 | DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans ne décrivent pas une séquence cohérente : ADM-06 envoie trois créneaux au bailleur qui en choisit un ; BAI-03 montre l'acceptation d'un créneau déjà choisi ou une contre-proposition ; LOC-02 montre l'étudiant sélectionnant parmi plusieurs créneaux. Déterminer l'origine des créneaux, l'ordre des choix, les confirmations nécessaires et les statuts. | CRENEAU_VISITE, DEMANDE_VISITE | À arbitrer avant MLD |
@@ -157,7 +157,7 @@ Ces points ne remettent pas en cause les règles déjà établies : la marge de 
 La revue transversale du MCD complet confirme que les domaines Figma sont représentés au niveau conceptuel. Les arbitrages structurels MCD-OPEN-02 et MCD-OPEN-08 sont désormais intégrés par DEC-063 et DEC-064 ; les autres questions distinctes sont conservées dans le registre selon leur portée (MLD, parcours, conformité ou production).
 
 **Sujets prioritaires avant le gel du MLD :**
-- identité et titulaire du droit : DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016 ; MCD-OPEN-01 est clôturé hors périmètre V1.0 et MCD-OPEN-09 est résolu par DEC-060 ;
+- identité et titulaire du droit : DATA-OPEN-06 est clos hors périmètre V1.0, DATA-OPEN-07 est résolu par DEC-061/062, et OPEN-016 reste ouvert pour les justificatifs et vérifications ; DATA-OPEN-02 est résolu par DEC-066 ; MCD-OPEN-09 est résolu par DEC-060 ;
 - intégrité des références et des contreparties : traitée et résolue par DEC-063 et DEC-064 ; elle ne bloque plus le MLD.
 - logement et visites : DATA-OPEN-01, DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 ;
 - demande de location et contrat : OPEN-022 à OPEN-028 ;
@@ -166,7 +166,7 @@ La revue transversale du MCD complet confirme que les domaines Figma sont repré
 
 **Conditions distinctes avant mise en production :** OPEN-019, OPEN-020 et OPEN-045 doivent être traités avec FIN-OPEN-02. Les points responsive, navigation, liens de prototype et tableau de bord (OPEN-043, OPEN-044, OPEN-047, OPEN-048) ne justifient pas automatiquement de nouvelles entités MCD.
 
-**Points résolus ou clôturés à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-01 par exclusion du périmètre V1.0 ; MCD-OPEN-02 par DEC-063 ; MCD-OPEN-06 et MCD-OPEN-07 ; MCD-OPEN-08 par DEC-064 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059 ; l'ambiguïté du déclarant par DEC-065. DEC-054 remplace les exclusions initiales de DEC-049.
+**Points résolus ou clôturés à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-01 par exclusion du périmètre V1.0 ; MCD-OPEN-02 par DEC-063 ; MCD-OPEN-06 et MCD-OPEN-07 ; MCD-OPEN-08 par DEC-064 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059 ; l'ambiguïté du déclarant par DEC-065 et DATA-OPEN-02 par DEC-066. DEC-054 remplace les exclusions initiales de DEC-049.
 
 DATA-OPEN-05 et VIS-OPEN-02 sont deux références au même problème de séquence des créneaux. MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. DATA-OPEN-07 et OPEN-016 restent liés pour distinguer dans PRO-01 le proposant, le titulaire personne physique et le représentant, ainsi que pour définir les justificatifs et le traitement manuel des cas exceptionnels.
 
@@ -179,13 +179,13 @@ La revue détaillée, les dépendances et l'ordre recommandé de résolution son
 
 La note [PROP-MCD-001](./proposition-arbitrages-structurels-identite-et-parties.md) détaille les options et impacts MLD pour :
 - DATA-OPEN-06 : demandes successives d'une même personne ; le rapprochement ou la fusion des fiches PERSONNE reste hors périmètre V1.0 (MCD-OPEN-01 clôturé) ;
-- DATA-OPEN-02 : identifiant de connexion, à distinguer des coordonnées de contact ;
+- DATA-OPEN-02 : résolu par DEC-066 ; identifiant de connexion obligatoire et unique, indépendant des coordonnées de contact ;
 - DATA-OPEN-07 (résolu par DEC-061) et OPEN-016 (toujours ouvert) : distinction entre proposant et titulaire, informations du mandat, justificatifs et traitement manuel des cas exceptionnels ;
 - MCD-OPEN-09 : résolu pour la V1.0 par DEC-060 ;
 - MCD-OPEN-02 : résolu par DEC-063 ; références typées et exclusives pour ECHANGE_MEDIATION et EVENEMENT_METIER ;
 - MCD-OPEN-08 : résolu par DEC-064 ; parties source et destinataire de MOUVEMENT_FINANCIER représentées par ZEYNA ou PERSONNE.
 
-Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-02 est résolu par DEC-063, MCD-OPEN-08 par DEC-064, MCD-OPEN-09 par DEC-060 et DATA-OPEN-07 par DEC-061/062** ; DATA-OPEN-02/06 et OPEN-016 restent à examiner selon leur portée. MCD-OPEN-01 est clôturé hors périmètre V1.0. Les options non retenues ne sont pas réputées acceptées.
+Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-02 est résolu par DEC-063, MCD-OPEN-08 par DEC-064, MCD-OPEN-09 par DEC-060, DATA-OPEN-07 par DEC-061/062 et DATA-OPEN-02 par DEC-066** ; DATA-OPEN-06 est clos hors périmètre V1.0 et OPEN-016 reste ouvert selon sa portée. MCD-OPEN-01 est clôturé hors périmètre V1.0. Les options non retenues ne sont pas réputées acceptées.
 
 ## 11. Arbitrage de DATA-OPEN-07 — SPEC-PRO-001 / DEC-061
 
