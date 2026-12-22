@@ -243,6 +243,8 @@ une nouvelle tentative renvoie vers le dossier actif. Un nouveau dossier est pos
 après annulation, refus ou clôture si la version reste publiée et disponible.
 Un dossier représente un demandeur principal ; aucun accompagnant n'est modélisé.
 La règle cible le même identifiant PERSONNE et ne rapproche pas les fiches distinctes.
+L'accès au dossier suit le rattachement sécurisé par e-mail (DEC-004 à DEC-010) ;
+la seule référence ne donne aucun accès.
 end note
 entity "CRENEAU VISITE" as CRENEAU_VISITE {
   * id_creneau : identifiant
