@@ -399,8 +399,8 @@ Ce journal conserve uniquement les décisions applicables au MVP V1.0. Les ident
   - Une nouvelle offre distincte après clôture d'une annonce précédente utilise un nouvel identifiant et repasse par le processus complet de vérification, conformément à DEC-015.
 - **Conséquences :**
   - Le lien Logement–Annonce est de type un-à-plusieurs dans l'historique, avec une contrainte métier temporelle : au plus une annonce publiée par logement à tout instant.
-  - SPEC-ANN-001 décrit le contrôle d'unicité au moment de la publication ; MOD-MET-001 met à jour la cardinalité proposée.
-  - Le futur MCD/MLD devra préserver l'historique des annonces successives et représenter ou garantir la contrainte d'unicité de publication par logement.
+  - SPEC-ANN-001 décrit le contrôle d'unicité au moment de la publication. Le modèle de données V1.0 devra garantir cette règle sans reprendre un modèle global hors périmètre.
+  - Le modèle de données V1.0 devra préserver l'historique des annonces successives et garantir la contrainte d'unicité de publication par logement.
 - **Limites :**
   - La décision ne définit pas encore la totalité des états finaux d'une annonce ni la règle de réactivation d'une ancienne annonce ; ces comportements restent soumis aux états et transitions de SPEC-ANN-001 et aux arbitrages restants.
   - La notion de logement s'applique à l'unité identifiée dans l'annonce. La V1.0 retient la distinction Bâtiment–Logement et le regroupement immobilier facultatif définis par DEC-037 et DEC-038.
