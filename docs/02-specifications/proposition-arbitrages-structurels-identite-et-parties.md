@@ -1,11 +1,11 @@
 # Proposition d'arbitrages structurels — identité, parties et références métier
 
 **Référence :** PROP-MCD-001  
-**Version :** 1.0  
+**Version :** 1.1  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition de modélisation mise à jour après DEC-060 — les autres arbitrages restent ouverts  
+**Statut :** Proposition mise à jour après DEC-061 — les autres arbitrages restent ouverts  
 **Branche de travail :** `docs/visit-request-workflow`  
-**MCD de référence :** MCD-MVP-002, version 2.5
+**MCD de référence :** MCD-MVP-002, version 2.7
 
 ## 1. Objet de la note
 
@@ -13,7 +13,7 @@ Cette note prépare les arbitrages qui doivent précéder le gel des clés et de
 
 - MCD-OPEN-01 et DATA-OPEN-06 : rapprochement fiable des fiches PERSONNE ;
 - DATA-OPEN-02 : identifiant de connexion ;
-- MCD-OPEN-09, DATA-OPEN-07 et OPEN-016 : titulaire du droit, proposant et représentant ;
+- MCD-OPEN-09 (DEC-060), DATA-OPEN-07 (DEC-061) et OPEN-016 : titulaire du droit, proposant, représentant et justificatifs ;
 - MCD-OPEN-02 : intégrité des références d'ECHANGE_MEDIATION et d'EVENEMENT_METIER ;
 - MCD-OPEN-08 : parties source et destinataire d'un mouvement financier.
 
@@ -170,8 +170,9 @@ La forme exacte de PARTIE et de ses sous-types dépend donc de l'arbitrage MCD-O
 | DATA-OPEN-02 — identifiant de connexion | Ouvert ; décision distincte à prendre |
 | DATA-OPEN-06 — demandes successives d'un même candidat | Ouvert ; dépend du processus de rapprochement |
 | MCD-OPEN-09 — nature du titulaire du droit | Résolu pour la V1.0 par DEC-060 ; personne physique dans le parcours standard, cas particuliers examinés manuellement |
-| DATA-OPEN-07 / OPEN-016 — proposant, titulaire, mandat et justificatifs | Ouverts ; rôles à distinguer avant le MLD |
+| DATA-OPEN-07 — organisation du contrôle par logement | Résolu par DEC-061 ; `qualite_proposant` et `nature_droit_titulaire` distingués dans le MCD 2.7 |
+| OPEN-016 — justificatifs, signataires et conservation | Ouvert ; pièces recevables, vérification et traçabilité à préciser |
 | MCD-OPEN-02 — références des échanges et événements | Ouvert ; solution adaptée par type d'objet |
 | MCD-OPEN-08 — contreparties financières | Ouvert ; dépend de la représentation des PARTIE |
 
-**L'arbitrage de périmètre du titulaire du droit est désormais accepté et consigné dans DEC-060.** Le MCD 2.6 et son diagramme UML intègrent cette règle. Les autres points de la note restent ouverts ; PROP-MCD-001 ne vaut pas validation de leurs options.
+**Le périmètre du titulaire du droit est fixé par DEC-060 et l'organisation du contrôle par logement est fixée par DEC-061.** Le MCD 2.7 et son diagramme UML intègrent ces décisions. MCD-OPEN-01/02/08, DATA-OPEN-02/06 et OPEN-016 restent ouverts ; PROP-MCD-001 ne vaut pas validation des autres options de modélisation.
