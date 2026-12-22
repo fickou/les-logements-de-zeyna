@@ -142,7 +142,7 @@ Le modèle contractuel, les clauses, les mentions obligatoires, la langue, les a
 
 L'historique de la fiche doit permettre de reconstituer les événements structurants : validation de la location, encaissement et reversement de la caution, confirmation de l'entrée, échéances, retards, paiements, reversements et étapes de sortie.
 
-L'action « Préparer la fin de location » est visible sur les trois formats. Elle constitue un point d'entrée vers le processus de sortie, mais ADM-12 ne décrit pas à lui seul toutes les étapes de préavis, état des lieux, retenues, restitution de caution, remise des clés et clôture. Ces règles sont à traiter avec le domaine de sortie et de caution, sans les déduire de ce seul bouton.
+L'action « Préparer la fin de location » est visible sur les trois formats. Elle ouvre le parcours documenté dans [SPEC-LOC-004 — Processus de sortie de location et restitution de la caution](./processus-sortie-location-et-restitution-caution.md). ADM-12 ne décrit pas à lui seul toutes les étapes de préavis, état des lieux, retenues, restitution de caution, remise des clés et clôture ; ces éléments restent à arbitrer.
 
 ## 9. Correspondance avec le MCD
 
