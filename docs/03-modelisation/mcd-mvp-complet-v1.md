@@ -3,7 +3,7 @@
 **Référence :** MCD-MVP-002  
 **Version :** 3.9 — gouvernance, déclenchement et suivi des notifications (DEC-074/075)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-075 précisent les références métier, les contreparties financières, l'identifiant de connexion, les champs d'annonce, les règles de visite et la gouvernance des notifications. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-076 précisent les références métier, les contreparties financières, l'identifiant de connexion, les champs d'annonce, les règles de visite et la gouvernance des notifications. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -1350,12 +1350,12 @@ Ce document ne constitue pas une validation :
 - l'alignement Figma des états LOC-02 et l'action ADM-06 de confirmation de visite selon DEC-071/073 ; le modèle « Visite effectuée » demeure désactivé selon DEC-074 ;
 - des types et états définitifs de réclamation.
 
-- de l'articulation entre les opérations financières incluses dans le périmètre V1.0 et la phrase de DEC-014 qui semble les exclure du MVP (FIN-OPEN-02).
+- les validations juridiques, comptables, fiscales et réglementaires préalables à l'activation des mouvements financiers réels (OPEN-045) ; le périmètre fonctionnel est clarifié par DEC-076. OPEN-019 et OPEN-031 restent ouverts selon leur portée.
 
 Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doivent être dérivés de ce document avant sa validation et la résolution des points bloquants associés.
 
 ## 10. Clôture du MCD et passage au MLD
 
-Le MCD-MVP-002 version 3.9 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
+Le MCD-MVP-002 version 3.9 constitue le référentiel conceptuel courant pour le MLD. DEC-076 clarifie le verrou de mise en production des opérations financières sans modifier les entités, associations, attributs ou cardinalités du modèle. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
 La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.
