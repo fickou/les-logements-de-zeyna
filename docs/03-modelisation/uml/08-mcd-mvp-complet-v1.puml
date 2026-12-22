@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.2 (DEC-067)
+title ZEYNA — MCD complet du MVP V1.0, révision 3.3 (DEC-068)
 
 hide circle
 skinparam linetype ortho
@@ -132,7 +132,7 @@ entity "LOGEMENT" as LOGEMENT {
   * id_logement : identifiant
   --
   designation_unite : attribut
-  identifiant_local_unique : attribut
+  identifiant_local : obligatoire, unique dans le bâtiment (DEC-068)
   type_unite : attribut
   surface : attribut
   nombre_pieces : attribut
