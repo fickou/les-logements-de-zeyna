@@ -1,7 +1,7 @@
 # Matrice des cas d'utilisation — ZEYNA V1.0
 
 **Référence :** CU-MVP-001  
-**Version :** 2.0 — couverture exhaustive Figma  
+**Version :** 2.1 — changement de profil et administrateurs multiples  
 **Date :** 22 décembre 2026  
 **Statut :** Première matrice de travail dérivée du périmètre approuvé ; les points explicitement ouverts restent à arbitrer avant les spécifications détaillées  
 **Périmètre directeur :** [PER-MVP-001 — Périmètre du MVP V1.0](./perimetre-mvp-v1.md) / DEC-054  
@@ -23,18 +23,18 @@ Tous les écrans fonctionnels de FIGMA-INV-001 sont inclus par DEC-054. Les ment
 | Code | Acteur | Description et limites |
 |---|---|---|
 | A01 | Visiteur / demandeur non connecté | Consulte les logements publics et peut soumettre une demande de visite sans compte. Il peut ensuite créer un compte étudiant et rattacher sa demande après vérification de son adresse e-mail. |
-| A02 | Étudiant connecté | Dispose d'un compte étudiant. Il consulte ses demandes de visite, envoie un avis après visite et initie explicitement une demande de location lorsqu'il souhaite poursuivre. |
+| A02 | Étudiant connecté | Dispose d'un compte étudiant. Il consulte ses demandes de visite, envoie un avis après visite, initie une demande de location et peut demander le passage au profil bailleur ; ce changement utilise le même compte et n'intervient qu'après acceptation (DEC-058). |
 | A03 | Candidat bailleur | Personne qui soumet une demande pour proposer un logement. Sa demande est étudiée par ZEYNA ; elle ne lui donne pas immédiatement accès à un espace bailleur. |
 | A04 | Bailleur validé | Candidat dont la demande a été acceptée et dont l'espace a été activé. Il gère ses annonces, répond aux demandes relayées par ZEYNA et participe aux opérations de location et de fin de location prévues, sans échange direct avec l'étudiant. |
-| A05 | Membre ZEYNA habilité | Membre de l'équipe autorisé à valider des bailleurs, modérer des annonces, coordonner des visites, traiter les demandes de location, suivre les locations et paiements, décider des retenues de caution et instruire les réclamations selon ses permissions. |
+| A05 | Administrateur ZEYNA | Membre de l'équipe disposant de son propre compte et d'une affectation active du rôle ADMINISTRATEUR. Plusieurs membres peuvent porter ce même rôle ; ils disposent des mêmes permissions internes et toutes leurs décisions sont tracées par compte (DEC-057). |
 | A06 | Services de communication | Services externes secondaires utilisés pour les notifications WhatsApp et e-mail actives dans la maquette. Ils transportent les messages et accusés disponibles, sans prendre de décision métier ; SMS reste inactif dans le prototype. |
 | A07 | Locataire | Étudiant dont la demande de location a été acceptée et dont l'entrée dans les lieux a été confirmée. Il consulte les informations de sa location et reçoit les informations que ZEYNA lui communique. Ce contexte ne crée pas un profil bailleur supplémentaire. |
 
 ### 2.1 Principes concernant les acteurs
 
-- Un compte ne peut pas cumuler les profils opérationnels étudiant et bailleur, conformément à DEC-001.
+- Un compte ne peut pas avoir simultanément un profil étudiant et un profil bailleur actif, conformément à DEC-001. Un étudiant peut demander le passage au profil bailleur sur le même compte ; l'ancien profil est clôturé uniquement après acceptation (DEC-058).
 - Le candidat bailleur n'est pas assimilé au bailleur validé : l'accès à l'espace bailleur intervient après validation et activation par ZEYNA.
-- Le membre ZEYNA est un acteur interne ; les sous-rôles exacts et leur matrice de permissions restent à définir. La V1.0 exige des accès différenciés, mais ne nécessite pas encore un module avancé de gestion des utilisateurs et rôles.
+- Le seul rôle interne est ADMINISTRATEUR ; il peut être attribué à plusieurs membres, chacun avec son propre compte, sans cumul avec un profil opérationnel actif (DEC-057).
 - Les services de communication sont des acteurs techniques secondaires. WhatsApp et e-mail sont montrés comme canaux actifs ; SMS est « bientôt disponible ». Toute intégration réelle dépend de la disponibilité, du choix du fournisseur et des arbitrages techniques. Les relais manuels de ZEYNA doivent être traçables.
 - Le visiteur et l'étudiant connecté peuvent consulter le catalogue public. L'étudiant dispose également du suivi des visites, du retour post-visite et de l'initiation explicite d'une demande de location. Le locataire est un contexte métier porté par le compte étudiant, non un profil bailleur.
 
@@ -63,6 +63,7 @@ Tous les écrans fonctionnels de FIGMA-INV-001 sont inclus par DEC-054. Les ment
 | UC-ETU-02 | Consulter le détail d'une demande | Étudiant | Consultation du logement concerné, des échanges relayés, des créneaux et de l'historique disponible | LOC-02 | Inclus V1.0 |
 | UC-ETU-03 | Répondre à une proposition de créneau | Étudiant | Créneau accepté, autre moment demandé ou demande annulée ; réponse transmise à ZEYNA | LOC-02 | Inclus V1.0 |
 | UC-ETU-04 | Consulter et modifier les informations essentielles du profil | Étudiant | Consultation des informations de compte nécessaires au service | LOC-03 | Inclus limité |
+| UC-ETU-06 | Demander le passage du profil étudiant au profil bailleur | Étudiant connecté | Demande bailleur rattachée au compte existant ; le profil étudiant reste actif jusqu'à acceptation, puis un profil bailleur est activé sur le même compte | LOC-03 / PRO-01 — point d'entrée à concevoir | Inclus V1.0 / À préciser |
 
 **Limite importante :** le dépôt initial d'une demande ne nécessite aucun compte. Le libre-service de suivi et de réponse dans l'espace étudiant suppose que la demande soit rattachée à un compte après vérification de l'adresse e-mail. Le cas d'un demandeur qui ne crée jamais de compte doit être traité par ZEYNA via le moyen de contact fourni, tant qu'aucun mécanisme public sécurisé de suivi n'a été décidé.
 
@@ -72,7 +73,7 @@ Tous les écrans fonctionnels de FIGMA-INV-001 sont inclus par DEC-054. Les ment
 |---|---|---|---|---|---|
 | UC-BAI-01 | Soumettre une demande pour devenir bailleur | Candidat bailleur | Demande enregistrée et mise à disposition de ZEYNA pour examen | PRO-01 | Inclus V1.0 |
 | UC-BAI-02 | Consulter la confirmation de sa demande bailleur | Candidat bailleur | Référence ou confirmation de dépôt et information sur la suite | PRO-01 — envoyée | Inclus V1.0 |
-| UC-BAI-03 | Activer son espace après validation | Candidat bailleur validé par ZEYNA | Définition des moyens d'accès et activation du compte | PRO-02 | Inclus V1.0 |
+| UC-BAI-03 | Activer son espace après validation | Candidat bailleur validé par ZEYNA | Activation du compte unique après validation ; si un compte étudiant existe déjà, le profil bailleur est activé sur ce même compte sans nouvelle création | PRO-02 / DEC-058 | Inclus V1.0 |
 | UC-BAI-04 | Se connecter à l'espace bailleur | Bailleur validé | Accès aux annonces et demandes qui lui sont autorisées | Authentification du bailleur | Inclus V1.0 |
 | UC-BAI-05 | Consulter ses annonces et leurs statuts | Bailleur validé | Liste des annonces publiées, en vérification, à corriger ou en brouillon | BAI-01 | Inclus V1.0 |
 | UC-BAI-06 | Créer ou reprendre un brouillon d'annonce | Bailleur validé | Données enregistrées sans publication publique | BAI-04, étapes 1 à 4 | Inclus V1.0 |
@@ -90,26 +91,26 @@ Tous les écrans fonctionnels de FIGMA-INV-001 sont inclus par DEC-054. Les ment
 
 | ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
 |---|---|---|---|---|---|
-| UC-OPS-01 | Se connecter au back-office | Membre ZEYNA habilité | Accès sécurisé à l'espace interne selon les permissions | ADM-00 ; écran de connexion interne à préciser | Inclus V1.0 |
-| UC-OPS-02 | Consulter les priorités et listes de travail | Membre ZEYNA habilité | Vue des demandes bailleurs, annonces et visites à traiter | ADM-00 à ADM-05 | Inclus V1.0 |
-| UC-OPS-03 | Examiner une demande de bailleur | Membre ZEYNA habilité | Dossier consulté et contrôle du candidat effectué | ADM-03, ADM-04 | Inclus V1.0 |
-| UC-OPS-04 | Enregistrer le résultat du contrôle du droit à proposer un logement | Membre ZEYNA habilité | Résultat, date, auteur, motif et référence non sensible consignés | PRO-01, ADM-04, DEC-011 | Inclus V1.0 |
-| UC-OPS-05 | Accepter ou refuser une demande de bailleur | Membre ZEYNA habilité | Décision motivée enregistrée ; activation possible après acceptation | ADM-04 | Inclus V1.0 |
-| UC-OPS-06 | Activer ou suspendre un compte bailleur | Membre ZEYNA habilité | Compte opérationnel activé ou accès suspendu selon une décision autorisée | ADM-04 | Inclus V1.0 |
-| UC-OPS-07 | Examiner une annonce et ses photos | Membre ZEYNA habilité | Vérification de la complétude, des informations, du droit à proposer, des photos et des conditions affichées | ADM-01, ADM-02 | Inclus V1.0 |
-| UC-OPS-08 | Enregistrer le contrôle du prix et la marge destinée à l'annonce | Membre ZEYNA habilité | Contrôle du loyer/caution et, lorsque nécessaire, détermination de la marge pour établir le prix affiché | ADM-02, processus annonce, DEC-014 | Inclus pour la publication |
-| UC-OPS-09 | Demander une correction d'annonce | Membre ZEYNA habilité | Motif et éléments à corriger transmis au bailleur ; annonce non publiée ou version publiée protégée selon DEC-016 | ADM-02 — correction | Inclus V1.0 |
-| UC-OPS-10 | Refuser une annonce | Membre ZEYNA habilité | Refus motivé enregistré et communiqué au bailleur | ADM-02 — refus | Inclus V1.0 |
-| UC-OPS-11 | Publier une annonce vérifiée | Membre ZEYNA habilité | Annonce visible au catalogue après confirmation de publication et respect de l'unicité par logement | ADM-02 — confirmation | Inclus V1.0 |
-| UC-OPS-12 | Retirer ou suspendre une annonce | Membre ZEYNA habilité | Annonce retirée du catalogue si elle est indisponible, inexacte ou présente un risque | ADM-02, DEC-016 | Inclus V1.0 |
-| UC-VIS-03 | Examiner une nouvelle demande de visite | Membre ZEYNA habilité | Demande contrôlée, logement et disponibilité vérifiés, dossier orienté vers la suite | ADM-05, ADM-06 | Inclus V1.0 |
-| UC-VIS-04 | Relayer une demande au bailleur | Membre ZEYNA habilité | Demande transmise au bailleur avec les seules informations nécessaires ; relais tracé | ADM-05, ADM-06 | Inclus V1.0 |
-| UC-VIS-05 | Consigner la réponse ou les disponibilités du bailleur | Membre ZEYNA habilité | Réponse reçue par un canal opérationnel saisie dans le dossier | ADM-06 | Inclus V1.0 |
-| UC-VIS-06 | Proposer un ou plusieurs créneaux à l'étudiant | Membre ZEYNA habilité | Proposition communiquée à l'étudiant et enregistrée dans l'historique | ADM-06, LOC-02 | Inclus V1.0 |
-| UC-VIS-07 | Consigner la réponse de l'étudiant | Membre ZEYNA habilité | Acceptation, demande d'un autre moment ou annulation enregistrée | LOC-02, ADM-06 | Inclus V1.0 |
-| UC-VIS-08 | Soumettre le choix de l'étudiant au bailleur pour confirmation | Membre ZEYNA habilité | Choix relayé au bailleur ; réponse attendue consignée | ADM-06 | Inclus V1.0 |
-| UC-VIS-09 | Confirmer le rendez-vous et informer séparément les parties | Membre ZEYNA habilité | Rendez-vous confirmé après retour du bailleur ; notifications adressées séparément à l'étudiant et au bailleur | LOC-02, ADM-06 | Inclus V1.0 |
-| UC-VIS-10 | Traiter un refus, une indisponibilité ou une annulation | Membre ZEYNA habilité | Demande mise à jour, partie concernée informée et historique conservé | LOC-02, ADM-05, ADM-06 | Inclus V1.0 |
+| UC-OPS-01 | Se connecter au back-office | Administrateur ZEYNA | Accès sécurisé à l'espace interne selon les permissions | ADM-00 ; écran de connexion interne à préciser | Inclus V1.0 |
+| UC-OPS-02 | Consulter les priorités et listes de travail | Administrateur ZEYNA | Vue des demandes bailleurs, annonces et visites à traiter | ADM-00 à ADM-05 | Inclus V1.0 |
+| UC-OPS-03 | Examiner une demande de bailleur | Administrateur ZEYNA | Dossier consulté et contrôle du candidat effectué | ADM-03, ADM-04 | Inclus V1.0 |
+| UC-OPS-04 | Enregistrer le résultat du contrôle du droit à proposer un logement | Administrateur ZEYNA | Résultat, date, auteur, motif et référence non sensible consignés | PRO-01, ADM-04, DEC-011 | Inclus V1.0 |
+| UC-OPS-05 | Accepter ou refuser une demande de bailleur | Administrateur ZEYNA | Décision motivée enregistrée ; activation possible après acceptation | ADM-04 | Inclus V1.0 |
+| UC-OPS-06 | Activer ou suspendre un compte bailleur | Administrateur ZEYNA | Compte opérationnel activé ou accès suspendu selon une décision autorisée | ADM-04 | Inclus V1.0 |
+| UC-OPS-07 | Examiner une annonce et ses photos | Administrateur ZEYNA | Vérification de la complétude, des informations, du droit à proposer, des photos et des conditions affichées | ADM-01, ADM-02 | Inclus V1.0 |
+| UC-OPS-08 | Enregistrer le contrôle du prix et la marge destinée à l'annonce | Administrateur ZEYNA | Contrôle du loyer/caution et, lorsque nécessaire, détermination de la marge pour établir le prix affiché | ADM-02, processus annonce, DEC-014 | Inclus pour la publication |
+| UC-OPS-09 | Demander une correction d'annonce | Administrateur ZEYNA | Motif et éléments à corriger transmis au bailleur ; annonce non publiée ou version publiée protégée selon DEC-016 | ADM-02 — correction | Inclus V1.0 |
+| UC-OPS-10 | Refuser une annonce | Administrateur ZEYNA | Refus motivé enregistré et communiqué au bailleur | ADM-02 — refus | Inclus V1.0 |
+| UC-OPS-11 | Publier une annonce vérifiée | Administrateur ZEYNA | Annonce visible au catalogue après confirmation de publication et respect de l'unicité par logement | ADM-02 — confirmation | Inclus V1.0 |
+| UC-OPS-12 | Retirer ou suspendre une annonce | Administrateur ZEYNA | Annonce retirée du catalogue si elle est indisponible, inexacte ou présente un risque | ADM-02, DEC-016 | Inclus V1.0 |
+| UC-VIS-03 | Examiner une nouvelle demande de visite | Administrateur ZEYNA | Demande contrôlée, logement et disponibilité vérifiés, dossier orienté vers la suite | ADM-05, ADM-06 | Inclus V1.0 |
+| UC-VIS-04 | Relayer une demande au bailleur | Administrateur ZEYNA | Demande transmise au bailleur avec les seules informations nécessaires ; relais tracé | ADM-05, ADM-06 | Inclus V1.0 |
+| UC-VIS-05 | Consigner la réponse ou les disponibilités du bailleur | Administrateur ZEYNA | Réponse reçue par un canal opérationnel saisie dans le dossier | ADM-06 | Inclus V1.0 |
+| UC-VIS-06 | Proposer un ou plusieurs créneaux à l'étudiant | Administrateur ZEYNA | Proposition communiquée à l'étudiant et enregistrée dans l'historique | ADM-06, LOC-02 | Inclus V1.0 |
+| UC-VIS-07 | Consigner la réponse de l'étudiant | Administrateur ZEYNA | Acceptation, demande d'un autre moment ou annulation enregistrée | LOC-02, ADM-06 | Inclus V1.0 |
+| UC-VIS-08 | Soumettre le choix de l'étudiant au bailleur pour confirmation | Administrateur ZEYNA | Choix relayé au bailleur ; réponse attendue consignée | ADM-06 | Inclus V1.0 |
+| UC-VIS-09 | Confirmer le rendez-vous et informer séparément les parties | Administrateur ZEYNA | Rendez-vous confirmé après retour du bailleur ; notifications adressées séparément à l'étudiant et au bailleur | LOC-02, ADM-06 | Inclus V1.0 |
+| UC-VIS-10 | Traiter un refus, une indisponibilité ou une annulation | Administrateur ZEYNA | Demande mise à jour, partie concernée informée et historique conservé | LOC-02, ADM-05, ADM-06 | Inclus V1.0 |
 | UC-NOT-01 | Déclencher et suivre une notification transactionnelle | Système, membre ZEYNA habilité | E-mail essentiel envoyé ; résultat de transmission consultable ou traçable | ADM-07 — résultat d'envoi | Inclus minimal |
 
 ### 3.5 Services automatisés transversaux
@@ -129,19 +130,19 @@ Ces services sont des responsabilités internes du système. Ils ne représenten
 
 | ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
 |---|---|---|---|---|---|
-| UC-VIS-11 | Enregistrer une visite effectuée | Membre ZEYNA habilité | La réalisation du rendez-vous est consignée et l'écran LOC-02 passe à l'état approprié | LOC-02 — visite effectuée | Inclus V1.0 / À préciser |
+| UC-VIS-11 | Enregistrer une visite effectuée | Administrateur ZEYNA | La réalisation du rendez-vous est consignée et l'écran LOC-02 passe à l'état approprié | LOC-02 — visite effectuée | Inclus V1.0 / À préciser |
 | UC-ETU-05 | Donner un avis après une visite | Étudiant | Avis enregistré pour la visite concernée et confirmation affichée | LOC-02 — avis envoyé | Inclus V1.0 |
 | UC-LOC-01 | Initier explicitement une demande de location | Étudiant | Demande distincte créée avec une référence et liée au logement/à la visite d'origine le cas échéant | DEC-018 ; écran d'entrée à concevoir | Inclus V1.0 / Écran manquant |
-| UC-LOC-02 | Examiner une demande de location | Membre ZEYNA habilité | Complétude examinée, décision et historique enregistrés | ADM-09 | Inclus V1.0 |
-| UC-LOC-03 | Relayer une demande et recueillir la réponse du bailleur | Membre ZEYNA habilité | Réponse du bailleur reçue par ZEYNA et décision communiquée à l'étudiant | DEC-002 ; ADM-09 à compléter | Inclus V1.0 / À préciser |
+| UC-LOC-02 | Examiner une demande de location | Administrateur ZEYNA | Complétude examinée, décision et historique enregistrés | ADM-09 | Inclus V1.0 |
+| UC-LOC-03 | Relayer une demande et recueillir la réponse du bailleur | Administrateur ZEYNA | Réponse du bailleur reçue par ZEYNA et décision communiquée à l'étudiant | DEC-002 ; ADM-09 à compléter | Inclus V1.0 / À préciser |
 
 ### 3.7 Location et contrat
 
 | ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
 |---|---|---|---|---|---|
-| UC-LOC-04 | Valider une demande de location | Membre ZEYNA habilité | Dossier accepté ou refusé selon les règles spécifiées ; issue tracée | ADM-09 — valider la demande | Inclus V1.0 |
-| UC-LOC-05 | Confirmer l'entrée dans les lieux | Membre ZEYNA habilité | Date d'entrée et état de location enregistrés | ADM-09 — confirmer l'entrée | Inclus V1.0 |
-| UC-LOC-06 | Consulter la fiche de location | Membre ZEYNA habilité | Parties, logement, montants, dates, échéancier, contrat et historique consultables | ADM-12 | Inclus V1.0 |
+| UC-LOC-04 | Valider une demande de location | Administrateur ZEYNA | Dossier accepté ou refusé selon les règles spécifiées ; issue tracée | ADM-09 — valider la demande | Inclus V1.0 |
+| UC-LOC-05 | Confirmer l'entrée dans les lieux | Administrateur ZEYNA | Date d'entrée et état de location enregistrés | ADM-09 — confirmer l'entrée | Inclus V1.0 |
+| UC-LOC-06 | Consulter la fiche de location | Administrateur ZEYNA | Parties, logement, montants, dates, échéancier, contrat et historique consultables | ADM-12 | Inclus V1.0 |
 | UC-CTR-01 | Générer le contrat de location | Système / membre ZEYNA | Contrat versionné et rattaché à la location | ADM-12 | Inclus V1.0 / Signature à préciser |
 | UC-CTR-02 | Faire signer et suivre le contrat | Étudiant, bailleur, membre ZEYNA | États de signature de chaque partie et document final consultables | ADM-12 | Inclus V1.0 / Parcours à spécifier |
 | UC-CTR-03 | Télécharger le contrat final | Étudiant, bailleur, membre ZEYNA autorisé | PDF final récupérable par les parties autorisées | ADM-12 | Inclus V1.0 |
@@ -150,33 +151,33 @@ Ces services sont des responsabilités internes du système. Ils ne représenten
 
 | ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
 |---|---|---|---|---|---|
-| UC-PAY-01 | Consulter les mouvements financiers | Membre ZEYNA habilité | Liste et filtres des encaissements, reversements et cautions disponibles | ADM-14 | Inclus V1.0 |
-| UC-PAY-02 | Enregistrer un encaissement de loyer | Membre ZEYNA habilité | Paiement reçu, date, mode, montant et référence enregistrés | ADM-14 — enregistrer un paiement ; ADM-12 | Inclus V1.0 |
-| UC-PAY-03 | Suivre le reversement au bailleur | Membre ZEYNA habilité | Montant dû, statut et date du reversement tracés | ADM-12, ADM-14 | Inclus V1.0 |
-| UC-CAU-01 | Encaisser et reverser la caution à l'entrée | Membre ZEYNA habilité | Caution enregistrée, détenue puis reversée au bailleur selon le jalon d'entrée | ADM-12, ADM-14 | Inclus V1.0 |
+| UC-PAY-01 | Consulter les mouvements financiers | Administrateur ZEYNA | Liste et filtres des encaissements, reversements et cautions disponibles | ADM-14 | Inclus V1.0 |
+| UC-PAY-02 | Enregistrer un encaissement de loyer | Administrateur ZEYNA | Paiement reçu, date, mode, montant et référence enregistrés | ADM-14 — enregistrer un paiement ; ADM-12 | Inclus V1.0 |
+| UC-PAY-03 | Suivre le reversement au bailleur | Administrateur ZEYNA | Montant dû, statut et date du reversement tracés | ADM-12, ADM-14 | Inclus V1.0 |
+| UC-CAU-01 | Encaisser et reverser la caution à l'entrée | Administrateur ZEYNA | Caution enregistrée, détenue puis reversée au bailleur selon le jalon d'entrée | ADM-12, ADM-14 | Inclus V1.0 |
 | UC-CAU-02 | Proposer une retenue sur caution | Bailleur | Retenue proposée avec montant, motif et justificatifs | ADM-13 | Inclus V1.0 |
-| UC-CAU-03 | Valider ou refuser une retenue | Membre ZEYNA habilité | Décision et montant net à restituer enregistrés | ADM-13 | Inclus V1.0 |
-| UC-CAU-04 | Recevoir la remise et restituer la caution | Membre ZEYNA habilité | Remise du bailleur à ZEYNA puis restitution au locataire, avec preuve et statut | ADM-13, ADM-14 | Inclus V1.0 |
-| UC-PAY-04 | Enregistrer les modes et références de paiement | Membre ZEYNA habilité | Mobile money ou espèces, date, montant et référence éventuelle conservés | ADM-14 | Inclus V1.0 |
+| UC-CAU-03 | Valider ou refuser une retenue | Administrateur ZEYNA | Décision et montant net à restituer enregistrés | ADM-13 | Inclus V1.0 |
+| UC-CAU-04 | Recevoir la remise et restituer la caution | Administrateur ZEYNA | Remise du bailleur à ZEYNA puis restitution au locataire, avec preuve et statut | ADM-13, ADM-14 | Inclus V1.0 |
+| UC-PAY-04 | Enregistrer les modes et références de paiement | Administrateur ZEYNA | Mobile money ou espèces, date, montant et référence éventuelle conservés | ADM-14 | Inclus V1.0 |
 
 ### 3.9 Réclamations et incidents
 
 | ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
 |---|---|---|---|---|---|
-| UC-CLM-01 | Saisir manuellement une réclamation reçue par un canal externe | Membre ZEYNA habilité | Réclamation créée avec type, personne, objet lié, canal et description | ADM-10 | Inclus V1.0 |
-| UC-CLM-02 | Consulter et filtrer les réclamations | Membre ZEYNA habilité | Liste, recherche, filtres et états vide/chargement/erreur disponibles | ADM-10 | Inclus V1.0 |
-| UC-CLM-03 | Prendre en charge une réclamation | Membre ZEYNA habilité | Responsable et date de prise en charge consignés | ADM-11 | Inclus V1.0 |
-| UC-CLM-04 | Échanger avec les personnes concernées | Membre ZEYNA habilité | Contacts et relais médiatisés par ZEYNA sont tracés | ADM-11, DEC-002 | Inclus V1.0 |
-| UC-CLM-05 | Ajouter une note interne | Membre ZEYNA habilité | Note visible uniquement aux membres autorisés | ADM-11 | Inclus V1.0 |
-| UC-CLM-06 | Décider et clôturer une réclamation | Membre ZEYNA habilité | Issue, motif et date de clôture enregistrés | ADM-11 | Inclus V1.0 |
+| UC-CLM-01 | Saisir manuellement une réclamation reçue par un canal externe | Administrateur ZEYNA | Réclamation créée avec type, personne, objet lié, canal et description | ADM-10 | Inclus V1.0 |
+| UC-CLM-02 | Consulter et filtrer les réclamations | Administrateur ZEYNA | Liste, recherche, filtres et états vide/chargement/erreur disponibles | ADM-10 | Inclus V1.0 |
+| UC-CLM-03 | Prendre en charge une réclamation | Administrateur ZEYNA | Responsable et date de prise en charge consignés | ADM-11 | Inclus V1.0 |
+| UC-CLM-04 | Échanger avec les personnes concernées | Administrateur ZEYNA | Contacts et relais médiatisés par ZEYNA sont tracés | ADM-11, DEC-002 | Inclus V1.0 |
+| UC-CLM-05 | Ajouter une note interne | Administrateur ZEYNA | Note visible uniquement aux membres autorisés | ADM-11 | Inclus V1.0 |
+| UC-CLM-06 | Décider et clôturer une réclamation | Administrateur ZEYNA | Issue, motif et date de clôture enregistrés | ADM-11 | Inclus V1.0 |
 
 ### 3.10 Notifications et états d'interface
 
 | ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
 |---|---|---|---|---|---|
-| UC-NOT-02 | Consulter les modèles de notification | Membre ZEYNA habilité | Événement, destinataire, canaux et état consultables | ADM-07 | Inclus V1.0 |
-| UC-NOT-03 | Modifier un modèle de notification | Membre ZEYNA habilité | Nouveau contenu enregistré pour les prochains envois | ADM-07 — modifier un modèle | Inclus V1.0 |
-| UC-NOT-04 | Consulter le journal d'envoi | Membre ZEYNA habilité | Date, événement, destinataire, canal et résultat consultables | ADM-07 — journal d'envoi | Inclus V1.0 |
+| UC-NOT-02 | Consulter les modèles de notification | Administrateur ZEYNA | Événement, destinataire, canaux et état consultables | ADM-07 | Inclus V1.0 |
+| UC-NOT-03 | Modifier un modèle de notification | Administrateur ZEYNA | Nouveau contenu enregistré pour les prochains envois | ADM-07 — modifier un modèle | Inclus V1.0 |
+| UC-NOT-04 | Consulter le journal d'envoi | Administrateur ZEYNA | Date, événement, destinataire, canal et résultat consultables | ADM-07 — journal d'envoi | Inclus V1.0 |
 | UC-SYS-06 | Afficher les états de chargement, erreur, vide et succès | Tous les acteurs concernés | Chaque écran gère les états prévus sans perte des données métier | États de toutes les pages | Inclus V1.0 |
 
 ## 4. Relations entre cas d'utilisation
@@ -330,8 +331,9 @@ Cette matrice couvre tous les domaines et états fonctionnels de Figma conformé
 | CU-OPEN-02 | Champs du formulaire de visite | Confirmer les champs obligatoires, notamment téléphone, nom et e-mail, et le caractère facultatif du message. | UC-VIS-01 | Important avant la conception du formulaire et de l'API |
 | CU-OPEN-03 | Créneaux souhaités | Décider si le demandeur indique ses préférences dès la demande ou seulement après le retour du bailleur. | UC-VIS-05, UC-VIS-06 | Modèle et séquence métier |
 | CU-OPEN-04 | Refus d'une visite | Définir les motifs qui peuvent être saisis par le bailleur et ceux qui peuvent être communiqués à l'étudiant. | UC-BAI-13, UC-VIS-10 | États, confidentialité et notifications |
-| CU-OPEN-05 | Authentification interne | Définir le parcours de connexion des membres ZEYNA et l'écran de connexion correspondant ; Figma ne prévoit pas encore d'écran administrateur dédié. | UC-OPS-01 | Accès au back-office |
-| CU-OPEN-06 | Rôles internes | **Résolu par DEC-056 :** seul le compte Administrateur ZEYNA accède aux fonctions internes ; aucun rôle interne distinct et aucun cumul avec un profil étudiant/bailleur. Les obligations de double validation restent à examiner dans OPEN-045. | UC-OPS-01 à UC-VIS-10 | Accès interne unique |
+| CU-OPEN-05 | Authentification interne | Définir le parcours de connexion des membres ZEYNA disposant chacun de leur compte Administrateur et l'écran de connexion correspondant ; Figma ne prévoit pas encore d'écran dédié. | UC-OPS-01 | Accès au back-office |
+| CU-OPEN-06 | Rôles internes | **Résolu par DEC-057 :** un seul type de rôle ADMINISTRATEUR, attribuable à plusieurs membres avec un compte personnel chacun ; pas de cumul avec un profil opérationnel actif. Les obligations de double validation restent à examiner dans OPEN-045. | UC-OPS-01 à UC-VIS-10 | Accès interne unique en type de rôle |
+| CU-OPEN-07 | Parcours de changement de profil | Définir le point d'entrée, la confirmation et le suivi d'une demande de passage étudiant vers bailleur, sans créer de deuxième compte. | UC-ETU-06, UC-BAI-01 | Interface et continuité du parcours |
 | CU-OPEN-07 | Délais et relances des visites | Définir les délais opérationnels, relances et escalades lorsqu'un bailleur ou un étudiant ne répond pas. | UC-VIS-03 à UC-VIS-10 | Exploitation du service |
 | CU-OPEN-08 | Annulation et replanification | Fixer les règles après confirmation, y compris les conséquences d'une annulation par le bailleur ou par l'étudiant. | UC-ETU-03, UC-BAI-14, UC-VIS-10 | Transitions d'état |
 | CU-OPEN-09 | Variante de l'état « visite effectuée » | Harmoniser les deux artboards LOC-02 : état visite effectuée avec avis et variante à arbitrer ; le recueil d'un avis est inclus dans la V1.0. | UC-VIS-11, UC-ETU-05 | Cohérence des transitions et du contenu affiché |
