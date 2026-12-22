@@ -48,3 +48,17 @@
 ## 4. Règle de gestion
 
 Un point ne bloque que le parcours du MVP auquel il s'applique. Si la maquette ne prévoit pas un écran ou une action et que cette fonction n'est pas nécessaire au parcours, elle n'est pas ajoutée pour combler le vide. Les décisions validées sont conservées dans le journal des décisions ; les éléments non nécessaires au MVP sont retirés du registre actif.
+
+
+## 3. Questions de cohérence Figma–modèle de données
+
+Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils doivent être résolus avant de figer le MCD et le MLD ; ils ne justifient pas l'ajout de fonctions hors MVP.
+
+| Référence | Écrans | Question à résoudre | Impact | État |
+|---|---|---|---|---|
+| DATA-OPEN-01 | PUB-03 / AUTH-02 | DEC-005 exige l'e-mail pour rattacher une demande de visite, mais PUB-03 affiche nom, téléphone et message sans champ e-mail. Faut-il ajouter le champ à Figma ? | Demande visite, rattachement | À résoudre avant MLD |
+| DATA-OPEN-02 | PRO-01 / PRO-02 | L'e-mail du candidat bailleur est facultatif, tandis que PRO-02 demande un « identifiant » sans préciser s'il s'agit de l'e-mail, du téléphone ou d'un nom d'utilisateur. | Compte bailleur, activation, unicité | À résoudre avant MLD |
+| DATA-OPEN-03 | PUB-03 / BAI-04 | La fiche publique affiche les charges et la durée minimale, mais les quatre étapes de dépôt BAI-04 ne montrent pas de champs correspondants. | Version d'annonce, formulaire de dépôt | À résoudre avant de modéliser ces champs |
+| DATA-OPEN-04 | BAI-04 | DEC-037 distingue le bâtiment de l'unité locative, mais BAI-04 ne montre pas de référence explicite d'unité. | Logement, bâtiment, unicité | À confirmer avant MLD |
+| DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans présentent plusieurs créneaux et des actions successives côté bailleur, ZEYNA et étudiant. Quel est l'ordre exact de proposition, sélection et confirmation ? | Créneaux et statuts de visite | À confirmer avant MLD |
+
