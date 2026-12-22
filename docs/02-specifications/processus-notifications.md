@@ -97,7 +97,7 @@ Le statut global de NOTIFICATION agrège les canaux effectivement engagés :
 - **EN_ATTENTE** : aucune transmission n'a commencé ;
 - **EN_COURS** : au moins un résultat reste indéterminé ;
 - **REMIS** : tous les canaux engagés sont remis ou lus ;
-- **PARTIEL** : au moins un canal est remis/lU et un autre est en échec définitif ;
+- **PARTIEL** : au moins un canal est remis ou lu et un autre est en échec définitif ;
 - **ECHEC** : tous les canaux engagés sont en échec définitif.
 
 ## 9. Vérification, reprises et prévention des doublons
