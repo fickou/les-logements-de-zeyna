@@ -58,7 +58,16 @@ Les rôles internes détaillés et les permissions fines ne sont pas étendus au
 3. Il ouvre une fiche logement et consulte les informations et photos de l'annonce publiée.
 4. Il peut soumettre une demande de visite depuis cette fiche.
 
-### 5.2 Demander et suivre une visite
+### 5.2 Envoyer un message depuis la page Contact
+
+1. Le visiteur ouvre la page PUB-05.
+2. Il renseigne son nom, son téléphone, son profil (étudiant, bailleur ou autre) et son message ; l'adresse e-mail est facultative dans la maquette.
+3. Il envoie le formulaire.
+4. La plateforme affiche l'état de succès ou d'erreur prévu dans Figma.
+
+Ce formulaire est un canal de contact général vers ZEYNA. Il ne crée pas un module de réclamation, de gestion d'incidents ou de support avancé.
+
+### 5.3 Demander et suivre une visite
 
 1. Le visiteur renseigne les informations requises dans le formulaire Figma et envoie sa demande sans créer de compte.
 2. La plateforme enregistre la demande et fournit une référence de suivi.
@@ -71,7 +80,7 @@ Les rôles internes détaillés et les permissions fines ne sont pas étendus au
 
 Tous les échanges passent par ZEYNA. Le MVP n'exige pas de messagerie directe entre les parties ni de synchronisation automatique de calendrier.
 
-### 5.3 Créer un compte étudiant et rattacher une demande
+### 5.4 Créer un compte étudiant et rattacher une demande
 
 1. Le visiteur peut créer un compte étudiant.
 2. Lorsqu'une demande antérieure existe avec la même adresse e-mail, la plateforme vérifie le contrôle de cette adresse au moyen du code prévu par DEC-005 à DEC-010.
@@ -80,7 +89,7 @@ Tous les échanges passent par ZEYNA. Le MVP n'exige pas de messagerie directe e
 
 La seule connaissance d'une référence de demande ne permet pas d'accéder à ses données.
 
-### 5.4 Devenir bailleur et publier une annonce
+### 5.5 Devenir bailleur et publier une annonce
 
 1. Le candidat remplit le formulaire PRO-01.
 2. ZEYNA examine la demande et vérifie manuellement le droit à proposer un logement.
@@ -92,7 +101,7 @@ La seule connaissance d'une référence de demande ne permet pas d'accéder à s
 
 Les opérations de contrôle qui ne nécessitent pas une automatisation au lancement restent manuelles et sont enregistrées avec les traces minimales nécessaires.
 
-### 5.5 Traiter les opérations dans le back-office
+### 5.6 Traiter les opérations dans le back-office
 
 Le membre ZEYNA habilité consulte les demandes de bailleur, annonces et visites à traiter. Il ouvre le dossier, réalise les contrôles nécessaires, prend les décisions permises et conserve l'historique minimal. Le suivi opérationnel des visites peut être manuel ; aucun système avancé d'échéances ou d'escalade n'est requis par défaut.
 
