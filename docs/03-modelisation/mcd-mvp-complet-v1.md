@@ -56,7 +56,7 @@ Les cardinalités ci-dessous sont conceptuelles. Elles ne définissent pas encor
 
 ## 3. Entités proposées
 
-Le modèle comporte **52 entités proposées**, regroupées ci-dessous. Ce nombre est une base de discussion, pas une décision d'implémenter 50 tables sans examen. Certaines entités sont nécessaires à la traçabilité ou à la séparation des processus ; d'autres restent conditionnées par les arbitrages expressément indiqués.
+Le modèle comporte **52 entités proposées**, regroupées ci-dessous. Ce nombre est une base de discussion, pas une décision d'implémenter automatiquement 52 tables sans examen. Certaines entités sont nécessaires à la traçabilité ou à la séparation des processus ; d'autres restent conditionnées par les arbitrages expressément indiqués.
 
 ### 3.1 Identité, compte et autorisations
 
