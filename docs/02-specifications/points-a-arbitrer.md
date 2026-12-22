@@ -107,3 +107,20 @@ Les constats suivants ne sont pas des questions ouvertes :
 - Les moyens de paiement montrés sont mobile money et espèces.
 - WhatsApp et e-mail sont montrés comme actifs, tandis que SMS est marqué « bientôt disponible ».
 - Les écrans ADM-10/11 décrivent une saisie interne par ZEYNA des réclamations reçues par WhatsApp, téléphone ou formulaire.
+
+
+## 7. Questions de cohérence propres au MCD complet
+
+Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garantir l'intégrité et de ne pas sur-spécifier les données avant le MLD.
+
+| Référence | Sujet | Question à résoudre | Entités concernées | Impact |
+|---|---|---|---|---|
+| MCD-OPEN-01 | Identité unique d'une personne | Quels critères permettent de rapprocher deux fiches PERSONNE sans fusionner à tort des personnes partageant un téléphone, une adresse e-mail ou un nom ? Comment traiter les changements de coordonnées ? | PERSONNE, COMPTE, DEMANDE_BAILLEUR, DEMANDE_VISITE, DEMANDE_LOCATION, RECLAMATION | Unicité et historique d'identité |
+| MCD-OPEN-02 | Références aux dossiers métier | Pour les échanges médiatisés et le journal transversal, faut-il des clés étrangères typées, un dossier commun ou des historiques spécialisés par domaine ? Éviter une référence polymorphe impossible à contrôler par FK. | ECHANGE_MEDIATION, EVENEMENT_METIER | Intégrité référentielle du MLD |
+| MCD-OPEN-03 | Dossier documentaire de candidature locative | Les pièces de dossier sont-elles réellement exigées dans la V1.0 ? Lesquelles, à quelles étapes et selon quelles durées de conservation ? | DEMANDE_LOCATION, PIECE_DEMANDE_LOCATION | Entité et attributs conditionnels |
+| MCD-OPEN-04 | Paiement direct au bailleur | Quelle information et quelle preuve suffisent pour marquer une échéance payée lorsque la marge sur le loyer est nulle sans créer de mouvement d'encaissement ZEYNA ? | ECHEANCE_LOYER, DECLARATION_PAIEMENT_DIRECT | Statut de l'échéance et preuve |
+| MCD-OPEN-05 | Échéancier légal de caution | Comment représenter l'échéancier effectivement applicable au contrat et les éventuelles dérogations ou régimes différents, une fois la validation juridique effectuée ? | CAUTION_LOCATION, ECHEANCE_CAUTION, MOUVEMENT_FINANCIER | Cardinalités et calculs de caution |
+| MCD-OPEN-06 | Contexte principal d'une réclamation | Une réclamation peut-elle être reliée à plusieurs objets (par exemple visite et location) ou à un seul objet principal ? La maquette suggère un seul lien à la fois. | RECLAMATION, DEMANDE_VISITE, ANNONCE, LOCATION | Cardinalité de rattachement |
+| MCD-OPEN-07 | Profil opérationnel et rôles internes | Quel est le catalogue minimal des rôles internes et quelles actions exigent une séparation entre saisie, validation et restitution de fonds ? | COMPTE, PROFIL_COMPTE, ROLE_INTERNE, AFFECTATION_ROLE_INTERNE | Habilitations et séparation des tâches |
+
+Les MCD-OPEN-01 à MCD-OPEN-07 doivent être résolus avant de figer les clés, contraintes et associations correspondantes dans le MLD.
