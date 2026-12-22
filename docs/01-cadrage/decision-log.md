@@ -797,3 +797,67 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le MCD, l'UML et le MLD sont harmonisés conformément à cette relation.
 - **Limites :** Cette décision ne tranche pas les preuves requises, les modalités de vérification ou la nécessité opérationnelle du suivi de paiement direct, qui restent soumises à OPEN-031 et aux validations de production applicables.
 - **Livrables concernés :** MCD-MVP-002, MLD-MVP-001, diagramme PlantUML et registre des points à arbitrer.
+
+
+## DEC-066 — Identifiant de connexion unique et indépendant des coordonnées
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** AUTH-01 et PRO-02 utilisent un champ « Identifiant », tandis que l'inscription AUTH-02 demande une adresse e-mail et un numéro de téléphone sans prévoir d'identifiant de connexion. DATA-OPEN-02 devait préciser la règle commune à tous les comptes.
+- **Décision :**
+  - Chaque utilisateur choisit son propre identifiant de connexion lors de la création ou de l'activation de son compte, selon le parcours concerné.
+  - L'identifiant de connexion est obligatoire et unique parmi tous les comptes COMPTE, qu'il s'agisse d'un profil étudiant, bailleur ou d'un compte interne ADMINISTRATEUR.
+  - L'identifiant de connexion est indépendant de l'adresse e-mail et du numéro de téléphone. Ces deux données restent des coordonnées de contact et ne constituent pas l'identifiant de connexion.
+  - AUTH-01 utilise cet identifiant pour la connexion. PRO-02 le recueille lors de l'activation du compte bailleur. Le formulaire d'inscription étudiant AUTH-02 doit également le recueillir lors de la création du compte.
+  - Le changement ultérieur de profil opérationnel ne crée pas un nouvel identifiant ni un second compte ; le compte existant conserve son identifiant conformément à DEC-055 et DEC-058.
+- **Conséquences :**
+  - DATA-OPEN-02 est résolu pour la V1.0.
+  - COMPTE porte un attribut `identifiant_connexion` obligatoire et unique.
+  - Le MCD, le MLD et le diagramme UML sont harmonisés ; aucune entité supplémentaire n'est créée.
+  - La maquette AUTH-02 présente un écart à corriger par le responsable du frontend : le champ identifiant n'y figure pas encore.
+- **Limites :** Le format exact de l'identifiant (longueur, caractères admis, règles de casse et de normalisation) ainsi que les modalités de modification ne sont pas fixés par cette décision. Ils ne changent pas la règle métier d'unicité et d'indépendance vis-à-vis des coordonnées.
+- **Livrables concernés :** AUTH-01, AUTH-02, PRO-02, COMPTE, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-067 — Charges incluses et durée minimale d'une annonce
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** PUB-03 affiche les charges incluses et la durée minimale de location, mais les étapes de dépôt BAI-04 ne prévoient pas leur saisie. DATA-OPEN-03 suivait cet écart.
+- **Décision :**
+  - `charges` est un attribut facultatif de VERSION_ANNONCE. Il contient une description textuelle des charges comprises dans l'offre (par exemple : eau et électricité incluses).
+  - `duree_minimale` est un attribut facultatif de VERSION_ANNONCE. Lorsqu'elle est renseignée, la durée est exprimée en nombre entier de mois.
+  - Les deux informations sont saisies à l'étape 2 « Localisation et loyer » de BAI-04 et conservées dans chaque version d'annonce.
+  - Les deux informations sont affichées dans PUB-03 à partir de la version publiée correspondante.
+  - Leur caractère facultatif est conservé : aucune valeur par défaut n'est imposée et aucune valeur n'est exigée pour pouvoir déposer l'annonce.
+- **Conséquences :**
+  - DATA-OPEN-03 est résolu pour le MVP V1.0.
+  - Le MCD, le MLD et le diagramme UML précisent les deux attributs de VERSION_ANNONCE ; aucune entité supplémentaire n'est créée.
+  - Les variantes Desktop, Tablette et Mobile de BAI-04 doivent être alignées par le responsable frontend : les deux champs ne figurent pas encore à l'étape 2.
+- **Limites :** Cette décision ne définit ni liste fermée des charges, ni valeur par défaut, ni borne minimale ou maximale autorisée pour la durée ; elle ne fixe pas non plus de règle de calcul ou de facturation des charges.
+- **Livrables concernés :** BAI-04 étape 2, PUB-03, VERSION_ANNONCE, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-068 — Identification du bâtiment et du logement dans BAI-04
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le MCD distingue déjà ENSEMBLE_IMMOBILIER, BATIMENT et LOGEMENT (DEC-037 et DEC-038), mais BAI-04 ne permet pas encore de réutiliser un bâtiment pour plusieurs annonces ni d'identifier explicitement l'unité locative proposée. Le point était suivi dans DATA-OPEN-04.
+- **Décision — bâtiment :**
+  - À l'étape 2 « Localisation et loyer » de BAI-04, le déposant peut sélectionner un BATIMENT déjà enregistré ou créer un nouveau BATIMENT.
+  - Lorsqu'un bâtiment existant est sélectionné, ses informations de localisation déjà enregistrées sont reprises dans le formulaire.
+  - Lorsqu'un nouveau bâtiment est créé, les champs existants « Quartier » et « Adresse précise » de BAI-04 renseignent respectivement sa zone et son adresse de référence ; aucun nouveau champ de localisation n'est ajouté par cette décision.
+  - Le BATIMENT peut être rattaché facultativement à un ENSEMBLE_IMMOBILIER existant lorsque la construction appartient effectivement à un regroupement d'au moins deux bâtiments. Un bâtiment isolé reste autorisé.
+- **Décision — logement :**
+  - À l'étape 1 « Le logement » de BAI-04, le déposant renseigne un champ obligatoire « Repère de l'unité » (par exemple : chambre B, appartement 2, étage 1, porte 3 ou maison entière).
+  - Ce repère alimente `LOGEMENT.identifiant_local` et doit être unique au sein du BATIMENT auquel le LOGEMENT est rattaché.
+  - Un logement reste rattaché à un seul bâtiment ; chaque annonce porte sur un seul logement. La contrainte composée `(id_batiment, identifiant_local)` garantit la distinction des unités d'un même bâtiment.
+- **Conséquences :**
+  - DATA-OPEN-04 est résolu pour le MVP V1.0 au niveau métier et modèle.
+  - Le MCD, le MLD et le diagramme UML précisent le caractère obligatoire du repère local et la réutilisation du bâtiment ; aucune entité ou table supplémentaire n'est créée.
+  - Les variantes Desktop, Tablette et Mobile de BAI-04 doivent être alignées par le responsable frontend aux étapes 1 et 2. Cette décision ne modifie pas directement les fichiers Figma.
+- **Limites :** Cette décision ne définit pas de fonction de fusion de doublons de bâtiments, de rapprochement automatique d'adresses, ni de gestion de bâtiments partagés entre plusieurs ensembles. Elle ne modifie pas la portée du contrôle du droit à louer définie par DEC-037.
+- **Livrables concernés :** BAI-04 étapes 1 et 2, LOGEMENT, BATIMENT, ENSEMBLE_IMMOBILIER, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.

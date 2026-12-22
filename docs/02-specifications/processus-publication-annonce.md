@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 1.6 — contrôle du droit simplifié selon DEC-062  
+**Version :** 1.7 — charges et durée minimale (DEC-067) ajoutées à l'étape 2 du dépôt  
 **Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037, DEC-038, DEC-060, DEC-061 et DEC-062
+**Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037, DEC-038, DEC-060, DEC-061, DEC-062 et DEC-067
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
@@ -106,14 +106,18 @@ Les caractéristiques physiques propres à l'unité (type, surface, nombre de pi
 
 ### 4.2 Étape 2 — Localisation et loyer
 
-| Information | Contenu représenté dans Figma |
-|---|---|
-| Quartier | Quartier du logement |
-| Adresse précise | Adresse ou indication permettant de localiser le logement |
-| Distance à l'UGB | Distance annoncée, par exemple en minutes à pied |
-| Loyer mensuel | Montant en FCFA |
-| Caution | Montant en FCFA |
-| Disponible à partir du | Date de disponibilité du logement |
+| Information | Présence dans BAI-04 actuel | Règle et contenu |
+|---|---|---|
+| Quartier | Oui | Quartier du logement. |
+| Adresse précise | Oui | Adresse ou indication permettant de localiser le logement. |
+| Distance à l'UGB | Oui | Distance annoncée, par exemple en minutes à pied. |
+| Loyer mensuel | Oui | Montant en FCFA. |
+| Caution | Oui | Montant en FCFA. |
+| Disponible à partir du | Oui | Date de disponibilité du logement. |
+| Charges comprises | Non | Facultatif ; texte libre décrivant les charges comprises dans l'offre, conservé dans `VERSION_ANNONCE.charges` (DEC-067). |
+| Durée minimale | Non | Facultatif ; nombre entier de mois, conservé dans `VERSION_ANNONCE.duree_minimale` et affiché sur PUB-03 (DEC-067). |
+
+Les champs « Charges comprises » et « Durée minimale » doivent être ajoutés à l'étape 2 de BAI-04 dans les variantes Desktop, Tablette et Mobile. Ils restent facultatifs. DEC-067 ne fixe ni liste fermée des charges, ni valeur par défaut, ni borne minimale ou maximale de durée.
 
 Le bailleur peut revenir à l'étape précédente, enregistrer un brouillon ou continuer.
 

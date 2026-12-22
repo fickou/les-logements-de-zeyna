@@ -182,3 +182,12 @@ Les options décrites aux sections 4 et 5 sont désormais arbitrées pour le MVP
 - **Déclarant du paiement direct — DEC-065 :** la déclaration est rattachée à une PERSONNE. Aucun rattachement direct à COMPTE n'est ajouté.
 
 Ces arbitrages ne créent aucune entité, aucun écran et aucun parcours supplémentaire. FIN-OPEN-02 et OPEN-045 restent distincts et continuent de conditionner toute collecte réelle de fonds.
+
+
+## 9. Mise à jour après DEC-066 — 22 décembre 2026
+
+DATA-OPEN-02 est résolu par la décision acceptée DEC-066. Chaque compte, quel que soit son profil, possède un identifiant de connexion choisi par l'utilisateur lors de sa création ou de son activation. Cet identifiant est obligatoire, unique parmi les comptes et indépendant de l'adresse e-mail et du numéro de téléphone, qui restent des coordonnées de contact.
+
+La contrainte est représentée dans COMPTE par l'attribut obligatoire et unique `identifiant_connexion`. AUTH-01 et PRO-02 utilisent cette donnée ; le formulaire AUTH-02 d'inscription étudiant devra être aligné pour la recueillir également. Le format exact, les règles de casse/normalisation et les modalités de modification ne sont pas fixés par DEC-066.
+
+La présente note conserve ses analyses historiques, mais ses tableaux de statut sont à lire avec les décisions plus récentes : DATA-OPEN-02 n'est plus ouvert. Aucun nouvel objet métier ni aucune extension du périmètre n'est introduit.

@@ -1,15 +1,15 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.3 — arbitrages relationnels DEC-063 à DEC-065 intégrés, revue finale effectuée  
+**Version :** 0.6 — identification du bâtiment et du logement (DEC-068) après les charges et la durée minimale (DEC-067)  
 **Date :** 22 décembre 2026  
 **Statut :** MLD validé pour le MVP V1.0 comme base du modèle physique. Cette validation ne lève pas les points explicitement ouverts en section 5, n'active pas les éléments provisoires et n'autorise aucun mouvement financier réel.  
-**Source :** [MCD-MVP-002 v3.0](./mcd-mvp-complet-v1.md)  
+**Source :** [MCD-MVP-002 v3.2](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
 ## 1. Objectif et limites
 
-Ce document traduit le MCD-MVP-002 v3.0 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
+Ce document traduit le MCD-MVP-002 v3.2 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
 
 Cette version reste une proposition logique. Elle ne constitue ni le schéma physique PostgreSQL, ni un modèle Prisma, ni des migrations. Les tailles, types SQL, index physiques et stratégies de stockage seront fixés après validation du présent MLD.
 
@@ -47,7 +47,7 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 `COMPTE(`  
 - `id_compte` **PK**
 - `id_personne` **FK → PERSONNE**, **UQ**, obligatoire
-- `identifiant_connexion`, `empreinte_secret`, `etat`
+- `identifiant_connexion` **UQ**, obligatoire ; `empreinte_secret`, `etat`
 - `date_creation`, `date_activation`, `date_suspension`, `date_derniere_authentification` (facultative)
 
 **PROFIL_COMPTE**  
@@ -140,7 +140,7 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 `LOGEMENT(`  
 - `id_logement` **PK**
 - `id_batiment` **FK → BATIMENT**, obligatoire
-- `designation_unite`, `identifiant_local`, `type_categorie_unite`
+- `designation_unite`, `identifiant_local` (obligatoire ; champ « Repère de l'unité », DEC-068), `type_categorie_unite`
 - `surface`, `nombre_pieces`, `est_meuble`, `equipements_privatifs` (si nécessaire)
 
 **ANNONCE**  
@@ -165,7 +165,7 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 - `distance_ugb`, `disponible_a_partir_du`
 - `loyer_mensuel_bailleur`, `marge_mensuelle_zeyna`, `loyer_mensuel_affiche`
 - `caution_bailleur`, `marge_zeyna_caution`, `caution_totale_affichee`
-- `charges`, `duree_minimale` (facultatives tant que DATA-OPEN-03 n'est pas résolu)
+- `charges` (texte facultatif décrivant les charges comprises), `duree_minimale` (nombre entier de mois, facultatif) — DEC-067
 - `etat_traitement`, `date_creation`, `date_soumission`, `date_decision`
 
 **PHOTO_ANNONCE**  
@@ -505,10 +505,12 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | Contrainte | Traduction logique |
 |---|---|
 | Une PERSONNE possède au maximum un COMPTE (DEC-055). | Unicité de COMPTE.id_personne. |
+| Chaque DEMANDE_VISITE conserve une adresse e-mail de contact obligatoire au dépôt (DEC-005). | DEMANDE_VISITE.email_contact_instantane est obligatoire, y compris lorsque la demande est créée sans compte étudiant. |
+| Chaque COMPTE possède un identifiant de connexion obligatoire, unique et indépendant des coordonnées e-mail/téléphone (DEC-066). | Unicité de COMPTE.identifiant_connexion ; valeur obligatoire. |
 | Un compte n'a qu'un seul profil actif à la fois. | Unicité conditionnelle de PROFIL_COMPTE.id_compte pour les profils actifs. |
 | Une affectation ADMINISTRATEUR active par compte au maximum. | Unicité conditionnelle de AFFECTATION_ROLE_INTERNE.id_compte pour les affectations actives ; l'exclusivité avec un profil opérationnel actif implique aussi un contrôle transversal. |
 | Un seul réexamen par demande refusée (DEC-052). | Unicité de REEXAMEN_DEMANDE_BAILLEUR.id_demande_bailleur. |
-| Un identifiant local de logement est unique dans son bâtiment (DEC-037). | Unicité composée de LOGEMENT(id_batiment, identifiant_local). |
+| Chaque LOGEMENT possède un identifiant local obligatoire, unique au sein de son bâtiment (DEC-037/068). | Valeur obligatoire et unicité composée de LOGEMENT(id_batiment, identifiant_local). |
 | Un logement ne peut avoir qu'une annonce publiée simultanément (DEC-036). | Unicité conditionnelle de ANNONCE.id_logement sur les annonces publiées. |
 | Le numéro d'une version est propre à son annonce. | Unicité composée de VERSION_ANNONCE(id_annonce, numero_version). |
 | Le numéro d'une version de contrat est propre à son contrat. | Unicité composée de VERSION_CONTRAT(id_contrat_location, numero_version). |
@@ -546,22 +548,20 @@ Deux cycles de FK sont inhérents aux références de version conservées dans l
 
 ## 5. Points qui restent explicitement ouverts
 
-Cette version intègre les arbitrages structurels DEC-063 à DEC-065. Les points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
+Cette version intègre les arbitrages structurels DEC-063 à DEC-068, dont les attributs facultatifs de charges et de durée minimale ainsi que l'identification du bâtiment et du logement. Les points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
 
-1. **DATA-OPEN-02.** L'identifiant de connexion reste à fixer ; aucune hypothèse n'est imposée sur e-mail, téléphone ou pseudonyme.
-2. **DATA-OPEN-03 / DATA-OPEN-04.** Les charges, durée minimale et modalités fines d'identification du bâtiment/logement restent conditionnelles aux décisions correspondantes.
-3. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
-4. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
-5. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
-6. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
+1. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
+2. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
+3. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
+4. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
 
-Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 3.0 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
+Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation MCD 3.3 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
 
 DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT référence exclusivement PERSONNE. Aucun lien direct vers COMPTE n'est requis dans le MLD.
 
 ## 6. Vérifications de cohérence de cette version
 
-- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v3.0.
+- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v3.3.
 - Chaque relation possède une PK.
 - Les clés étrangères listées correspondent aux relations décrites dans le MCD ; ECHANGE_MEDIATION et EVENEMENT_METIER utilisent les six FK typées exclusives de DEC-063.
 - Les instantanés métier sont conservés dans les relations concernées.
@@ -570,16 +570,18 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 
 ## 7. Validation finale du MLD
 
-La revue finale de la version 0.3 est effectuée sur la branche de travail. Les contrôles donnent les résultats suivants :
+La revue de la version 0.6 est effectuée sur la branche de travail après intégration de DEC-068. Les contrôles donnent les résultats suivants :
 
-- Correspondance exacte entre les 52 entités du MCD 3.0 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
+- Correspondance exacte entre les 52 entités du MCD 3.3 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
 - 52 clés primaires déclarées, soit une par relation.
 - 118 références de clés étrangères ; chacune cible une relation existante dans le MLD.
 - DEC-063 est appliquée : les six références typées et exclusives sont présentes dans ECHANGE_MEDIATION et EVENEMENT_METIER.
 - DEC-064 est appliquée : les natures ZEYNA/PERSONNE et les références conditionnelles vers PERSONNE sont présentes pour la source et le destinataire de MOUVEMENT_FINANCIER.
 - DEC-065 est appliquée : DECLARATION_PAIEMENT_DIRECT référence PERSONNE, sans lien direct supplémentaire vers COMPTE.
+- DEC-066 est appliquée : COMPTE.identifiant_connexion est obligatoire, unique et indépendant des coordonnées de contact.
+- DEC-068 est appliquée : LOGEMENT.identifiant_local est obligatoire et unique dans son BATIMENT ; la contrainte composée correspondante est conservée.
 - Les contraintes d'unicité, les relations 1–1 et les contrôles d'intégrité décrits en section 4 sont conservés.
 - Les points non résolus et les éléments provisoires de la section 5 restent explicitement signalés ; cette validation ne vaut pas arbitrage de ces sujets.
 - Aucun élément du modèle physique n'est créé dans ce document : pas de SQL PostgreSQL, de schéma Prisma ni de migration.
 
-**Le MLD-MVP-001 version 0.3 est validé comme base du modèle physique du MVP V1.0.**
+**Le MLD-MVP-001 version 0.6 est validé comme base du modèle physique du MVP V1.0.**

@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.0
+title ZEYNA — MCD complet du MVP V1.0, révision 3.3 (DEC-068)
 
 hide circle
 skinparam linetype ortho
@@ -23,7 +23,7 @@ entity "PERSONNE" as PERSONNE {
 entity "COMPTE" as COMPTE {
   * id_compte : identifiant
   --
-  identifiant_connexion : attribut
+  identifiant_connexion : attribut obligatoire, unique (DEC-066)
   secret_hash : attribut
   statut : attribut
 }
@@ -132,7 +132,7 @@ entity "LOGEMENT" as LOGEMENT {
   * id_logement : identifiant
   --
   designation_unite : attribut
-  identifiant_local_unique : attribut
+  identifiant_local : obligatoire, unique dans le bâtiment (DEC-068)
   type_unite : attribut
   surface : attribut
   nombre_pieces : attribut
@@ -160,6 +160,8 @@ entity "VERSION ANNONCE" as VERSION_ANNONCE {
   caution_bailleur : montant FCFA
   marge_caution_zeyna : montant FCFA
   caution_affichee : montant FCFA
+  charges : texte facultatif (DEC-067)
+  duree_minimale : entier en mois, facultatif (DEC-067)
   statut : attribut
 }
 entity "PHOTO ANNONCE" as PHOTO_ANNONCE {

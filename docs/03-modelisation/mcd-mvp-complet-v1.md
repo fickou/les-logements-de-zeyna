@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 3.0 — références métier et contreparties financières (DEC-063 à DEC-065)  
+**Version :** 3.3 — identification du bâtiment et du logement (DEC-068) après les charges et la durée minimale (DEC-067)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. Les références métier et contreparties sont précisées par DEC-063 à DEC-065 ; les autres points explicitement reportés restent hors des choix structurels non validés. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-068 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale et l'identification des unités dans leur bâtiment. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -88,7 +88,7 @@ Attributs proposés :
 - dates de création, d'activation et de suspension ;
 - date de dernière authentification si elle est conservée.
 
-L'identifiant de connexion exact reste ouvert dans DATA-OPEN-02. Le compte bailleur n'est créé/activé qu'après validation. Un visiteur peut exister sans compte.
+L'identifiant de connexion est choisi par l'utilisateur lors de la création ou de l'activation du compte ; il est obligatoire et unique parmi les comptes COMPTE (DEC-066), indépendamment de l'e-mail et du téléphone de contact. Le compte bailleur n'est créé/activé qu'après validation. Un visiteur peut exister sans compte.
 
 #### 3. PROFIL_COMPTE
 
@@ -267,7 +267,7 @@ Attributs proposés :
 - quartier/zone ;
 - coordonnées ou repère géographique si retenus.
 
-Un BATIMENT peut être isolé ou appartenir à un seul ENSEMBLE_IMMOBILIER. Il peut contenir plusieurs LOGEMENTS. Le même enregistrement BATIMENT doit pouvoir être réutilisé lorsque plusieurs unités distinctes de cette construction sont proposées ; saisir une nouvelle annonce pour une autre unité ne doit pas créer automatiquement un deuxième bâtiment à la même adresse.
+Un BATIMENT peut être isolé ou appartenir à un seul ENSEMBLE_IMMOBILIER. Il peut contenir plusieurs LOGEMENTS. Le même enregistrement BATIMENT doit pouvoir être réutilisé lorsque plusieurs unités distinctes de cette construction sont proposées ; saisir une nouvelle annonce pour une autre unité ne doit pas créer automatiquement un deuxième bâtiment à la même adresse. Dans BAI-04, le déposant peut sélectionner un bâtiment déjà enregistré ou en créer un. Lorsqu'il en crée un, les champs existants « Quartier » et « Adresse précise » de l'étape 2 renseignent sa zone et son adresse de référence. Le rattachement à un ensemble immobilier existant reste facultatif et ne s'applique que si le bâtiment fait partie d'un regroupement d'au moins deux bâtiments (DEC-038/068).
 
 #### 14. LOGEMENT
 
@@ -277,14 +277,14 @@ Attributs proposés :
 - identifiant ;
 - bâtiment de rattachement ;
 - désignation précise de l'unité (numéro, étage, porte, chambre, repère ou « maison entière ») ;
-- identifiant local unique au sein du bâtiment ;
+- identifiant local obligatoire, unique au sein du bâtiment ; le champ « Repère de l'unité » de BAI-04 alimente cet attribut (DEC-068) ;
 - type/catégorie d'unité ;
 - surface ;
 - nombre de pièces ;
 - caractère meublé ;
 - équipements privatifs, si nécessaire.
 
-Chaque LOGEMENT appartient à un seul BATIMENT. Un bâtiment peut regrouper plusieurs logements indépendants. L'identifiant local doit distinguer les unités d'un même bâtiment : une chambre, un studio et un appartement situés à la même adresse ne sont pas le même LOGEMENT. Si le bâtiment entier constitue une seule offre indivisible, un seul LOGEMENT représente l'ensemble proposé (DEC-037).
+Chaque LOGEMENT appartient à un seul BATIMENT. Un bâtiment peut regrouper plusieurs logements indépendants. `identifiant_local` est obligatoire et doit distinguer les unités d'un même bâtiment ; il est unique pour le couple `(id_batiment, identifiant_local)` (DEC-037/068). Le champ visible « Repère de l'unité » de BAI-04 porte cette valeur. Une chambre, un studio et un appartement situés à la même adresse ne sont pas le même LOGEMENT. Si le bâtiment entier constitue une seule offre indivisible, un seul LOGEMENT représente l'ensemble proposé (DEC-037).
 
 Les caractéristiques physiques propres à l'unité (type, surface, nombre de pièces, caractère meublé et équipements privatifs) sont portées par LOGEMENT. Chaque VERSION_ANNONCE conserve toutefois un instantané immuable des caractéristiques publiques utilisées pour cette offre, ainsi que de la localisation et des conditions affichées. Cette copie historique permet de reconstituer ce que l'étudiant a vu au moment de la publication ; une modification publique crée une nouvelle version (DEC-015/016).
 
@@ -326,11 +326,12 @@ Attributs proposés :
 - montant de caution demandé par le bailleur, en FCFA ;
 - montant fixe de marge ZEYNA sur la caution, en FCFA ;
 - montant total de caution affiché à l'étudiant, en FCFA (caution bailleur + marge ZEYNA sur caution) ;
-- charges et durée minimale (facultatives tant que DATA-OPEN-03 n'est pas résolu) ;
+- `charges` : description textuelle facultative des charges comprises ;
+- `duree_minimale` : nombre entier de mois, facultatif (DEC-067) ;
 - état de traitement ;
 - dates de création, soumission et décision.
 
-Les caractéristiques physiques courantes sont portées par LOGEMENT, mais leurs valeurs utilisées dans l'annonce sont figées dans chaque VERSION_ANNONCE. L'adresse de référence est portée par BATIMENT ; la localisation présentée dans une version est également conservée comme instantané afin qu'une correction ultérieure de l'adresse ne réécrive pas l'historique. Les champs charges et durée minimale sont affichés sur PUB-03 mais ne sont pas clairement collectés dans BAI-04.
+Les caractéristiques physiques courantes sont portées par LOGEMENT, mais leurs valeurs utilisées dans l'annonce sont figées dans chaque VERSION_ANNONCE. L'adresse de référence est portée par BATIMENT ; la localisation présentée dans une version est également conservée comme instantané afin qu'une correction ultérieure de l'adresse ne réécrive pas l'historique. Selon DEC-067, les charges comprises sont décrites facultativement dans `charges` et la durée minimale est renseignée facultativement dans `duree_minimale`, en nombre entier de mois. Ces deux valeurs sont historisées dans la version et alimentent l'affichage PUB-03. Leur saisie à l'étape 2 de BAI-04 reste un ajustement Figma à réaliser par le responsable frontend.
 
 **Règle de tarification — DEC-014 et DEC-059 :** le loyer affiché correspond au loyer mensuel demandé par le bailleur augmenté d'une marge ZEYNA définie comme un montant fixe mensuel en FCFA. Le pourcentage éventuellement affiché dans ADM-02 est indicatif ; il n'est pas une seconde valeur de marge à stocker. Les valeurs de base, de marge et de loyer affiché sont conservées dans la VERSION_ANNONCE publiée.
 
@@ -437,7 +438,7 @@ Attributs proposés :
 - statut courant ;
 - dates de soumission et de mise à jour.
 
-L'e-mail est obligatoire selon DEC-005 même si le champ n'est pas visible dans PUB-03 ; cet écart est suivi dans DATA-OPEN-01. Une demande ne peut être rattachée au compte qu'après vérification.
+L'e-mail est obligatoire selon DEC-005 et doit être renseigné dès le dépôt. Une demande créée sans compte ne peut être rattachée au compte qu'après vérification. La règle métier et sa représentation dans DEMANDE_VISITE sont résolues ; l'absence du champ dans PUB-03 reste un ajustement d'interface à transmettre au responsable frontend.
 
 #### 23. CRENEAU_VISITE
 
@@ -1021,7 +1022,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | Relation | Cardinalité | Règle |
 |---|---|---|
 | ENSEMBLE_IMMOBILIER — BATIMENT | Ensemble 2..N bâtiments ; bâtiment 0..1 ensemble | Un ensemble existe pour au moins deux bâtiments ; un bâtiment isolé reste autorisé (DEC-038). |
-| BATIMENT — LOGEMENT | Bâtiment 1..N logements ; logement 1 bâtiment | Un même bâtiment peut être réutilisé pour plusieurs unités ; chaque logement possède un identifiant local distinct dans son bâtiment (DEC-037). |
+| BATIMENT — LOGEMENT | Bâtiment 1..N logements ; logement 1 bâtiment | Un même bâtiment peut être réutilisé pour plusieurs unités ; chaque logement porte un identifiant local obligatoire, distinct dans son bâtiment (DEC-037/068). |
 | LOGEMENT — ANNONCE | Logement 0..N annonces successives ; annonce 1 logement | Les offres successives sont historisées (DEC-036). |
 | PROFIL_COMPTE bailleur — ANNONCE | Profil bailleur 0..N annonces ; annonce 1 déposant | Un profil bailleur actif peut déposer plusieurs annonces, dans plusieurs bâtiments ; ce lien ne remplace pas le contrôle du droit pour chaque logement et chaque version (DEC-011). |
 | ANNONCE — VERSION_ANNONCE | Annonce 1..N versions ; version 1 annonce | Les versions soumises ne sont pas écrasées (DEC-015/016). |
@@ -1250,17 +1251,17 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
 
-**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
+**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives) et DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
 
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
-| DATA-OPEN-01 | E-mail obligatoire par DEC-005 absent du formulaire PUB-03 | L'attribut e-mail de DEMANDE_VISITE est requis métier ; l'écran doit être aligné. |
-| DATA-OPEN-02 | Identifiant de connexion du bailleur non défini | Unicité et attribut de COMPTE à figer. |
-| DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | Attributs facultatifs de VERSION_ANNONCE jusqu'à décision. |
-| DATA-OPEN-04 | Identification du bâtiment et de l'unité dans BAI-04 | Les étapes actuelles de BAI-04 ne montrent ni sélection/création d'un BATIMENT, ni rattachement facultatif à un ENSEMBLE_IMMOBILIER, ni repère distinct du LOGEMENT. Définir comment réutiliser un bâtiment existant et identifier chaque unité de façon unique avant de figer le MLD. |
+| DATA-OPEN-01 | E-mail obligatoire dans la demande de visite | **Règle métier résolue par DEC-005 :** l'e-mail est obligatoire au dépôt et conservé dans DEMANDE_VISITE. L'absence du champ dans PUB-03 est un écart d'interface à corriger par le responsable frontend dans les variantes Desktop, Tablette et Mobile. |
+| DATA-OPEN-02 | Identifiant de connexion du compte | **Résolu par DEC-066 :** l'identifiant est choisi par l'utilisateur, obligatoire et unique parmi tous les comptes ; il est indépendant de l'e-mail et du téléphone de contact. Le champ doit être ajouté au formulaire AUTH-02, qui ne l'affiche pas encore. |
+| DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | **Résolu par DEC-067 :** `charges` est une description textuelle facultative ; `duree_minimale` est un nombre entier de mois facultatif. Les deux attributs sont conservés dans VERSION_ANNONCE. Les champs doivent être ajoutés à BAI-04 étape 2 dans les variantes Desktop, Tablette et Mobile par le responsable frontend. |
+| DATA-OPEN-04 | Identification du bâtiment et de l'unité dans BAI-04 | **Résolu par DEC-068 :** BAI-04 permet de sélectionner ou créer un BATIMENT à partir des champs de localisation existants, avec rattachement facultatif à un ENSEMBLE_IMMOBILIER. Le repère obligatoire de l'unité alimente `LOGEMENT.identifiant_local`, unique dans le bâtiment. Les variantes Desktop, Tablette et Mobile doivent être alignées aux étapes 1 et 2 par le responsable frontend. |
 | DATA-OPEN-05 | Ordre de proposition, sélection et confirmation des créneaux | ADM-06 dit que ZEYNA envoie trois créneaux au bailleur qui en choisit un ; BAI-03 permet au bailleur d'accepter un créneau choisi ou d'en proposer d'autres ; LOC-02 montre l'étudiant sélectionnant parmi plusieurs créneaux. Ne pas figer l'ordre ni les transitions avant arbitrage. |
 | DATA-OPEN-06 | Rapprochement d'un même candidat bailleur lors de demandes successives | **Clos par MCD-OPEN-01 :** aucun mécanisme de détection, rapprochement ou fusion de fiches PERSONNE n'est prévu en V1.0 ; les doublons sont tolérés et ne déclenchent aucune procédure manuelle ou fonctionnalité dédiée. |
-| DATA-OPEN-07 | PRO-01 / DEC-011 : le formulaire distingue propriétaire et mandataire, alors que DEC-011 reconnaît aussi le titulaire d'un autre droit autorisant la mise en location. Comment recueillir cette qualité et adapter les champs/justificatifs ? | Demande bailleur, contrôle du droit et formulaire PRO-01 à aligner avant réalisation. |
+| DATA-OPEN-07 | Qualité déclarée du candidat dans PRO-01 | **Règle métier résolue par DEC-061/062 :** trois choix exclusifs sont requis — PROPRIETAIRE, TITULAIRE_AUTRE_DROIT et REPRESENTANT_MANDATE. Le contrôle par logement/version reste manuel et conserve `qualite_examinee`. **Écart Figma restant :** PRO-01 affiche actuellement seulement « Propriétaire » et « Mandataire » ; les trois choix doivent être représentés dans les variantes Desktop, Tablette et Mobile. |
 | DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 : où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment associe-t-on le compte existant à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur et interface ; parcours à préciser avant implémentation. |
 | OPEN-022 | Entrée d'une demande de location | Formulaire étudiant, point d'entrée, compte requis ou non, champs et référence du dossier absents des écrans consultés. |
 | OPEN-023 | Pièces et critères de candidature | La nécessité et la nature des pièces ne sont pas représentées dans ADM-09 ; PIECE_DEMANDE_LOCATION reste provisoire. |
@@ -1286,7 +1287,7 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 - PIECE_DEMANDE_LOCATION : dépend de la liste des justificatifs réellement nécessaires (OPEN-023) ; ne pas activer de collecte de pièces avant décision.
 - DECLARATION_PAIEMENT_DIRECT : dépend du suivi choisi pour les échéances payées directement au bailleur (OPEN-031).
 - PERSONNE : les attributs conservés restent ceux explicitement listés dans l'entité ; aucun attribut ou mécanisme supplémentaire de rapprochement/dédoublonnage n'est introduit en V1.0 (MCD-OPEN-01).
-- La collecte de la qualité « titulaire d'un autre droit autorisant la mise en location » doit être alignée dans PRO-01 (DATA-OPEN-07).
+- Les variantes Desktop, Tablette et Mobile de PRO-01 doivent présenter les trois qualités déclarées prévues par DEC-061/062 : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT et REPRESENTANT_MANDATE. Le référentiel métier est fixé ; seul l'alignement des écrans Figma reste à effectuer.
 - Le parcours de connexion des comptes Administrateur ZEYNA reste à spécifier (CU-OPEN-05) ; le catalogue des rôles internes est fixé par DEC-056/057.
 - L'écran et le parcours d'entrée d'une demande de changement de profil étudiant vers bailleur restent à concevoir (OPEN-046 / DATA-OPEN-08).
 
@@ -1334,6 +1335,6 @@ Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doive
 
 ## 10. Clôture du MCD et passage au MLD
 
-Le MCD-MVP-002 version 3.0 constitue le référentiel conceptuel de départ pour le MLD. Les décisions déjà validées sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
+Le MCD-MVP-002 version 3.1 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
 La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.
