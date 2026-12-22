@@ -982,6 +982,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | MODELE_NOTIFICATION — VERSION_MODELE_NOTIFICATION | Modèle 1..N versions | Les modifications n'altèrent pas les envois précédents. |
 | VERSION_MODELE_NOTIFICATION — CONTENU_MODELE_NOTIFICATION | Version 1..N contenus par canal | Le texte dépend du canal. |
 | MODELE_NOTIFICATION — NOTIFICATION | Modèle 0..N notifications | Chaque notification conserve la version utilisée. |
+| VERSION_MODELE_NOTIFICATION — NOTIFICATION | Version 0..N notifications | L'instantané utilisé par l'envoi est identifiable. |
 | EVENEMENT_METIER — NOTIFICATION | Événement 0..N notifications | Les notifications sont déclenchées par un événement. |
 | NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Un canal et une tentative sont historisés distinctement. |
 | Agrégat métier — EVENEMENT_METIER | Agrégat 0..N événements | Historique transversal ; intégrité de la cible à garantir au MLD. |
