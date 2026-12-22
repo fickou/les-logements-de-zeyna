@@ -676,7 +676,7 @@ CAUTION_LOCATION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 MOUVEMENT_FINANCIER |o--o{ MOUVEMENT_FINANCIER : mouvement dérivé
 SORTIE_LOCATION ||--o{ RETENUE_CAUTION : retenues proposées à la sortie
 PROFIL_COMPTE ||--o{ RETENUE_CAUTION : bailleur proposant
-COMPTE ||--o{ RETENUE_CAUTION : ZEYNA décide
+COMPTE |o--o{ RETENUE_CAUTION : décision ZEYNA (facultative avant décision)
 RETENUE_CAUTION ||--o{ JUSTIFICATIF_RETENUE : preuves
 LOCATION ||--o| SORTIE_LOCATION : sortie
 SORTIE_LOCATION ||--o{ MOUVEMENT_FINANCIER : remise et restitution
@@ -701,8 +701,8 @@ VERSION_MODELE_NOTIFICATION ||--o{ NOTIFICATION : version utilisée
 EVENEMENT_METIER ||--o{ NOTIFICATION : déclenche
 NOTIFICATION ||--o{ TENTATIVE_ENVOI_NOTIFICATION : tentatives
 COMPTE ||--o{ EVENEMENT_METIER : auteur du journal
-PERSONNE ||--o{ ECHANGE_MEDIATION : personne externe
-COMPTE ||--o{ ECHANGE_MEDIATION : opérateur ZEYNA
+PERSONNE |o--o{ ECHANGE_MEDIATION : personne externe (facultative)
+COMPTE |o--o{ ECHANGE_MEDIATION : opérateur ZEYNA (facultatif)
 PERSONNE ||--o{ EVENEMENT_METIER : auteur externe
 DEMANDE_BAILLEUR ||--o{ EVENEMENT_METIER : événements du dossier
 ANNONCE ||--o{ EVENEMENT_METIER : événements du dossier
