@@ -106,13 +106,13 @@ Les caractéristiques physiques propres à l'unité (type, surface, nombre de pi
 
 ### 4.2 Étape 2 — Localisation et loyer
 
-| Information | Contenu représenté dans Figma |
-|---|---|
-| Quartier | Quartier du logement |
-| Adresse précise | Adresse ou indication permettant de localiser le logement |
-| Distance à l'UGB | Distance annoncée, par exemple en minutes à pied |
-| Loyer mensuel | Montant en FCFA |
-| Caution | Montant en FCFA |
+| Information | Présence dans BAI-04 actuel | Règle et contenu |
+|---|---|---|
+| Quartier | Oui | Quartier du logement. |
+| Adresse précise | Oui | Adresse ou indication permettant de localiser le logement. |
+| Distance à l'UGB | Oui | Distance annoncée, par exemple en minutes à pied. |
+| Loyer mensuel | Oui | Montant en FCFA. |
+| Caution | Oui | Montant en FCFA. |
 | Disponible à partir du | Oui | Date de disponibilité du logement. |
 | Charges comprises | Non | Facultatif ; texte libre décrivant les charges comprises dans l'offre, conservé dans `VERSION_ANNONCE.charges` (DEC-067). |
 | Durée minimale | Non | Facultatif ; nombre entier de mois, conservé dans `VERSION_ANNONCE.duree_minimale` et affiché sur PUB-03 (DEC-067). |
