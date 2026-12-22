@@ -157,7 +157,7 @@ La note [PROP-MCD-001 — Identité, parties et références métier](./proposit
 
 ## 11. Proposition de spécification de PRO-01 — SPEC-PRO-001
 
-La note [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./processus-demande-bailleur-et-controle-du-droit.md) compare PRO-01 sur Desktop, Tablette et Mobile et propose de distinguer la demande générale du candidat du contrôle du droit propre à chaque annonce. Elle identifie l'option manquante « Titulaire d'un autre droit », prévoit que le proposant et le titulaire sont deux rôles distincts lorsque nécessaire et décrit les informations de mandat à vérifier par logement. **DATA-OPEN-07 reste ouvert** : les champs et l'ajustement MCD doivent être validés avant toute modification du MCD/UML ou préparation du MLD.
+La première version de SPEC-PRO-001 avait proposé une séparation plus détaillée des qualités et des métadonnées de mandat. Cette proposition a ensuite été arbitrée : DEC-061 a fixé la séparation entre PRO-01 et le contrôle par logement, puis DEC-062 a limité le modèle au seul champ qualite_examinee et à une vérification humaine. **DATA-OPEN-07 est désormais résolu** ; la version de référence est SPEC-PRO-001 v1.2 et le MCD courant est en version 2.8.
 
  
 ## 12. Mise à jour après DEC-061 — 22 décembre 2026
