@@ -186,3 +186,15 @@ La note [PROP-MCD-001](./proposition-arbitrages-structurels-identite-et-parties.
 - MCD-OPEN-08 : parties source et destinataire des mouvements financiers.
 
 Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-09 est désormais résolu pour la V1.0 par DEC-060** ; MCD-OPEN-01/02/08, DATA-OPEN-02/06/07 et OPEN-016 restent à traiter. Les autres options de modélisation ne sont pas réputées acceptées.
+
+## 11. Proposition de traitement de DATA-OPEN-07 — SPEC-PRO-001
+
+La spécification [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./processus-demande-bailleur-et-controle-du-droit.md) formalise le constat Figma et une solution recommandée :
+
+- ajouter à PRO-01 la troisième qualité « Titulaire d'un autre droit » prévue par DEC-011, en plus de « Propriétaire » et « Représentant mandaté » ;
+- conserver PRO-01 comme demande générale portée par le candidat, sans lui rattacher un titulaire unique pour tout son futur parc ;
+- recueillir l'identité du titulaire personne physique et les informations du mandat dans le contrôle de chaque annonce/version concernée, lorsque le candidat est représentant ;
+- distinguer dans le modèle la qualité du proposant et la nature du droit détenu par le titulaire, plutôt que de conserver un seul attribut ambigu « qualité examinée » ;
+- ne pas ajouter de téléversement de pièces tant que OPEN-016 n'autorise pas explicitement ce traitement.
+
+**DATA-OPEN-07 reste ouvert** jusqu'à validation des champs exacts, des coordonnées éventuellement requises du titulaire, des métadonnées du mandat et de l'ajustement conceptuel du MCD. SPEC-PRO-001 est une proposition, pas une nouvelle décision métier.
