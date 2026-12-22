@@ -523,7 +523,7 @@ Attributs proposés :
 - résultat ou retour du bailleur relayé ;
 - date de décision.
 
-Plusieurs événements/décisions peuvent être historisés ; la décision finale ne doit pas écraser les examens antérieurs. Les rôles exacts et les motifs restent à préciser (OPEN-025 et OPEN-042).
+Plusieurs événements/décisions peuvent être historisés ; la décision finale ne doit pas écraser les examens antérieurs. L'administrateur ZEYNA est l'acteur interne responsable du traitement ; les motifs et règles de décision restent à préciser (OPEN-025).
 
 ### 3.6 Location, contrat et échéances
 
