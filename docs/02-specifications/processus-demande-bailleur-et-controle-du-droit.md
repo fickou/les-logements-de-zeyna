@@ -1,10 +1,10 @@
 # Processus de demande bailleur et contrôle du droit — PRO-01
 
 **Référence :** SPEC-PRO-001  
-**Version :** 1.0 — proposition de spécification  
+**Version :** 1.1 — décision intégrée (DEC-061)  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition à valider ; DATA-OPEN-07 reste ouvert  
-**Périmètre :** MVP V1.0 — DEC-011, DEC-058 et DEC-060  
+**Statut :** Spécification alignée sur DEC-061 ; DATA-OPEN-07 résolu, OPEN-016 reste ouvert  
+**Périmètre :** MVP V1.0 — DEC-011, DEC-058, DEC-060 et DEC-061  
 **Écrans de référence :** PRO-01 Desktop, Tablette et Mobile
 
 ## 1. Objectif et séparation des deux contrôles
@@ -26,7 +26,7 @@ Les trois variantes Desktop, Tablette et Mobile présentent le même contenu fon
 | Nom | Nom du candidat | Identité de la personne qui dépose la demande |
 | Téléphone / WhatsApp | Numéro du candidat | Moyen de recontact principal |
 | E-mail | Facultatif | Coordonnée de contact, pas un identifiant de connexion décidé |
-| « Vous êtes » | Propriétaire / Mandataire | Il manque la qualité « titulaire d'un autre droit » prévue par DEC-011 |
+| « Vous êtes » | Propriétaire / Titulaire d'un autre droit / Représentant mandaté | Les trois qualités de DEC-011 et DEC-061 doivent être proposées |
 | Nombre de logements à proposer | 1 / 2 à 5 / 6 ou plus | Estimation générale du parc envisagé |
 | Quartier principal | Texte libre | Indication générale, pas encore une localisation de logement précise |
 | Message | Facultatif | Précisions générales |
@@ -35,9 +35,9 @@ Les trois variantes Desktop, Tablette et Mobile présentent le même contenu fon
 
 L'écran de confirmation indique que ZEYNA étudie la demande, recontacte le candidat par téléphone ou WhatsApp et transmet un lien d'activation après validation. Le formulaire ne demande donc pas de mot de passe ni de création de compte au dépôt.
 
-**Écart fonctionnel identifié :** les écrans actuels ne proposent que deux qualités (« Propriétaire », « Mandataire »), alors que DEC-011 en distingue trois. Les écrans ne recueillent pas non plus l'identité du titulaire représenté ni les informations du mandat. Ces informations ne doivent toutefois pas toutes être ajoutées au formulaire général PRO-01 : elles dépendent de chaque logement et potentiellement de plusieurs titulaires différents.
+**Écart Figma à corriger :** les variantes actuelles ne proposent que deux qualités (« Propriétaire », « Mandataire »). DEC-061 valide l'ajout de « Titulaire d'un autre droit ». Les écrans PRO-01 doivent conserver la demande générale du candidat ; l'identité du titulaire représenté et les informations du mandat sont recueillies ensuite dans le contrôle propre à chaque logement/version, et non dans un bloc unique applicable à tout le parc.
 
-## 3. Proposition pour le formulaire général PRO-01
+## 3. Formulaire général PRO-01 — règle validée par DEC-061
 
 ### 3.1 Identité et coordonnées du candidat
 
@@ -100,34 +100,43 @@ Lorsque le candidat est propriétaire ou titulaire lui-même de l'autre droit, l
 
 Pour le titulaire personne physique, la proposition minimale est de recueillir le prénom et le nom. Un moyen de contact supplémentaire (téléphone ou e-mail) ne devrait être demandé que s'il est nécessaire à la vérification et selon des modalités de confidentialité à confirmer. Il ne faut pas exiger automatiquement les coordonnées du titulaire sans besoin établi.
 
-### 4.2 Qualité du proposant et nature du droit détenu
+### 4.2 Deux informations distinctes dans le contrôle par logement
 
-Le contrôle par logement doit distinguer deux informations aujourd'hui réunies dans l'attribut générique « qualité examinée » :
+Le contrôle de chaque VERSION_ANNONCE conserve deux attributs distincts :
 
-- **Qualité du proposant :** PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE ;
-- **Nature du droit détenu par le titulaire :** PROPRIETE ou AUTRE_DROIT.
+- **Qualité du proposant** (`qualite_proposant`) :
+  - PROPRIETAIRE ;
+  - TITULAIRE_AUTRE_DROIT ;
+  - REPRESENTANT_MANDATE.
+- **Nature du droit détenu par le titulaire** (`nature_droit_titulaire`) :
+  - PROPRIETE ;
+  - AUTRE_DROIT.
 
-Si le titulaire détient un autre droit, le dossier doit préciser la nature du droit et la pièce examinée. ZEYNA vérifie que la portée réelle de ce droit permet de proposer cette unité à la location. La simple sélection « titulaire d'un autre droit » n'entraîne aucune acceptation automatique.
+La qualité du proposant décrit la personne qui soumet l'annonce. La nature du droit décrit le droit détenu par le titulaire identifié dans le même contrôle. Ces informations ne sont pas interchangeables.
 
-La séparation de ces deux informations est une proposition d'ajustement du MCD à valider avant sa mise à jour. Elle évite, par exemple, de coder « représentant mandaté » comme si cette qualité décrivait le droit détenu par le propriétaire représenté.
+Exemples de lecture :
+- le candidat est propriétaire : proposant et titulaire désignent la même PERSONNE ; qualité PROPRIETAIRE et nature du droit PROPRIETE ;
+- le candidat détient un autre droit permettant effectivement la mise en location : proposant et titulaire désignent la même PERSONNE ; qualité TITULAIRE_AUTRE_DROIT et nature du droit AUTRE_DROIT ;
+- le candidat est mandataire : le proposant et le titulaire sont deux PERSONNE distinctes ; qualité REPRESENTANT_MANDATE ; la nature du droit du mandant est PROPRIETE ou AUTRE_DROIT.
+
+Le choix déclaré dans PRO-01 peut guider le parcours, mais le contrôle par annonce reste obligatoire et peut révéler une situation différente. ZEYNA vérifie la portée du droit pour l'unité concernée ; aucune sélection ne déclenche une acceptation automatique.
 
 ### 4.3 Informations du mandat lorsque le candidat est représentant
 
-Pour chaque contrôle concerné, les informations à examiner sont au minimum :
+Pour chaque contrôle concerné, les informations du mandat sont rattachées au dossier du logement/version précis. Le contrôle doit permettre d'établir :
 
-- identité de la personne physique représentante ;
-- identité de la personne physique titulaire du droit (mandant) ;
-- logement ou unités précisément couverts ;
-- référence ou désignation du mandat, si disponible ;
-- identité du signataire du mandat ;
-- date de signature ;
-- période de validité, début et fin lorsqu'elles existent ;
-- actes autorisés : publicité du logement, organisation des visites et mise en location ;
-- résultat du contrôle, réserves, date et compte Administrateur ayant procédé à la vérification.
+- l'identité du représentant (personne proposante) ;
+- l'identité du titulaire du droit (mandant) ;
+- le logement ou les unités effectivement couverts, sans présumer qu'un mandat général couvre tout le parc ;
+- la référence ou la désignation du mandat, lorsqu'elle existe ;
+- la date de signature ;
+- la période de validité, avec date de début et date de fin lorsqu'elles existent ;
+- les actes autorisés, notamment la publicité du logement, l'organisation des visites et la mise en location ;
+- les éléments permettant à ZEYNA d'identifier et de vérifier le ou les signataires, selon les exigences documentaires qui seront précisées dans OPEN-016.
 
-Un mandat doit identifier les parties et le logement, préciser sa durée et autoriser explicitement les actes nécessaires à la mise en location, conformément à DEC-011. Un mandat expiré, non signé, non vérifiable ou ne couvrant pas le logement/l'acte en question ne permet pas de valider le contrôle.
+Le MCD rattache les métadonnées du document à JUSTIFICATIF_DROIT_PROPOSITION, lui-même rattaché au CONTROLE_DROIT_PROPOSITION de la version d'annonce concernée. Les champs documentaires de mandat sont facultatifs pour les autres catégories de justificatifs.
 
-**Limite documentaire actuelle :** la règle V1.0 inscrite dans le MCD prévoit de conserver uniquement les métadonnées de contrôle des justificatifs, sans stocker leur copie, scan ou fichier. Il ne faut donc pas ajouter un téléversement de mandat ou de titre dans PRO-01/BAI-04 sans arbitrage explicite d'OPEN-016 et validation juridique/protection des données. Le canal de consultation de l'original ou de la preuve par l'équipe ZEYNA reste à définir.
+**Pas de téléversement en V1.0 à ce stade :** l'application conserve uniquement les métadonnées du contrôle et du justificatif. Elle ne reçoit ni ne stocke la copie, le scan ou le fichier du mandat ou du titre. La consultation de l'original, les pièces recevables, la vérification de l'émetteur, l'identification des signataires et les règles de conservation restent dans OPEN-016.
 
 ## 5. Situations hors parcours standard
 
@@ -149,40 +158,43 @@ Les entités existantes couvrent déjà une partie importante du besoin :
 |---|---|---|
 | Identité du candidat sans compte obligatoire | PERSONNE | Convient |
 | Demande générale pour devenir bailleur | DEMANDE_BAILLEUR | Porte déjà la qualité déclarée, le nombre de logements, le quartier et le message |
-| Qualité générale déclarée | DEMANDE_BAILLEUR.qualite_declaree | Doit contenir les trois valeurs de DEC-011 |
+| Qualité générale déclarée du candidat | DEMANDE_BAILLEUR.qualite_declaree | Trois valeurs de DEC-011 ; ne désigne pas le titulaire de tous les logements |
 | Contrôle par annonce/version | CONTROLE_DROIT_PROPOSITION | Convient comme dossier de vérification par logement/version |
-| Séparation du proposant et du titulaire | Deux relations PERSONNE distinctes dans CONTROLE_DROIT_PROPOSITION | Convient |
-| Trace des justificatifs examinés | JUSTIFICATIF_DROIT_PROPOSITION | Métadonnées seulement, sans copie de fichier en V1.0 |
+| Séparation du proposant et du titulaire | Deux relations PERSONNE distinctes dans CONTROLE_DROIT_PROPOSITION | Convient ; les deux rôles peuvent désigner la même PERSONNE |
+| Trace des justificatifs et métadonnées de mandat | JUSTIFICATIF_DROIT_PROPOSITION | Métadonnées du document ; référence, dates de signature/validité et actes autorisés pour un mandat ; aucun fichier en V1.0 |
 
-**Aucune nouvelle entité n'est recommandée à ce stade.** Avant le MLD, il est toutefois recommandé de remplacer l'attribut ambigu « qualité examinée » de CONTROLE_DROIT_PROPOSITION par deux concepts explicites : qualité du proposant et nature du droit du titulaire. Les informations de mandat pourraient être portées par le justificatif de type mandat si leur cycle reste simple ; une entité MANDAT_REPRESENTATION distincte ne sera à envisager que si la gestion de plusieurs versions, renouvellements, révocations ou portées indépendantes le nécessite réellement.
+**Aucune nouvelle entité n'est ajoutée par DEC-061.** Le MCD 2.7 remplace l'attribut ambigu « qualité examinée » par `qualite_proposant` et `nature_droit_titulaire`. Les métadonnées du mandat sont portées par JUSTIFICATIF_DROIT_PROPOSITION, rattaché au contrôle du logement/version. Aucune entité MANDAT_REPRESENTATION autonome n'est créée dans le périmètre actuel ; un besoin futur de gérer des versions, renouvellements, révocations ou une portée indépendante devra faire l'objet d'un nouvel arbitrage.
 
 Cette proposition n'applique pas encore ces ajustements au MCD/UML 2.6 : elle doit d'abord être validée.
 
-## 7. Critères d'acceptation proposés pour DATA-OPEN-07
+## 7. Résultat de l'arbitrage DATA-OPEN-07
 
-DATA-OPEN-07 pourra être considéré comme résolu lorsque les éléments suivants seront validés :
+Les critères structurels sont validés par DEC-061 :
 
-1. PRO-01 présente les trois qualités de DEC-011 et conserve les autres champs généraux existants ;
-2. la demande générale identifie le candidat et sa qualité déclarée sans imposer un titulaire unique pour l'ensemble de son futur parc ;
-3. chaque annonce identifie la personne proposante et la personne titulaire du droit séparément lorsque nécessaire ;
-4. pour le candidat représentant, l'identité du mandant et les informations du mandat sont recueillies dans le contrôle de chaque logement/version concerné ;
-5. la nature d'un autre droit et sa portée sont vérifiées sans automatisme d'acceptation ;
+1. PRO-01 recueille la qualité générale déclarée du candidat parmi les trois situations de DEC-011 ;
+2. la demande générale identifie le candidat sans rattacher un titulaire unique à tous ses futurs logements ;
+3. chaque contrôle de droit identifie séparément le proposant et le titulaire personne physique, qui peuvent être la même personne ;
+4. la qualité du proposant et la nature du droit du titulaire sont deux informations distinctes ;
+5. si le candidat est représentant, le titulaire et les métadonnées du mandat sont contrôlés pour le logement/version précis ;
 6. l'acceptation de DEMANDE_BAILLEUR reste distincte de l'autorisation de publier une annonce ;
-7. les personnes morales et situations collectives suivent le traitement manuel de DEC-060 ;
-8. les variantes Desktop, Tablette et Mobile conservent le même contenu fonctionnel ;
-9. aucune copie de pièce sensible n'est collectée tant que OPEN-016 ne le permet pas explicitement.
+7. les situations visées par DEC-060 suivent l'examen manuel, hors parcours standard automatisé ;
+8. aucune copie de pièce sensible n'est ajoutée au stockage applicatif dans le cadre de cette décision.
 
-## 8. Questions restantes
+**Statut : DATA-OPEN-07 est résolu pour la V1.0 par DEC-061.** Le MCD et l'UML 2.7 intègrent les distinctions conceptuelles. La correction visuelle de PRO-01 dans Figma et les règles documentaires détaillées restent à exécuter ou arbitrer dans leur périmètre propre.
 
-Cette proposition permet de préciser la structure générale, mais les arbitrages suivants restent nécessaires :
+## 8. Questions restantes — OPEN-016
 
-- confirmer les champs exacts et les libellés de PRO-01, notamment l'ajout de la troisième qualité et les messages d'aide conditionnels ;
-- décider si les coordonnées du titulaire représenté doivent être collectées, et dans quelles situations ;
-- confirmer les métadonnées minimales du mandat (référence, signataire, dates, portée, actes autorisés) ;
-- préciser comment l'équipe ZEYNA consulte et vérifie le mandat sans téléversement dans l'application ;
-- valider la séparation des attributs de qualité dans CONTROLE_DROIT_PROPOSITION avant révision du MCD/UML.
+L'organisation métier et la structure conceptuelle sont désormais fixées. Les sujets suivants restent ouverts dans OPEN-016 :
 
-**Statut de sortie :** DATA-OPEN-07 reste ouvert à ce stade. Cette spécification formalise une solution recommandée, mais ne crée pas de nouvelle décision métier et ne modifie pas le MCD/UML 2.6.
+- déterminer les pièces exactes recevables pour chaque catégorie de droit ;
+- préciser les contrôles auprès des émetteurs et les éléments de vérification de l'authenticité ;
+- préciser les critères de validité, d'actualité et de portée du mandat ;
+- décider quelles coordonnées complémentaires du titulaire sont nécessaires, dans quelles situations et avec quelles règles de confidentialité ;
+- préciser comment identifier et vérifier le ou les signataires et comment tracer ce contrôle ;
+- définir les règles légales de consultation, de conservation et de suppression des justificatifs et métadonnées ;
+- définir le traitement opérationnel et la traçabilité des dossiers exceptionnels examinés manuellement selon DEC-060.
+
+Ces points ne remettent pas en cause la séparation validée par DEC-061. Aucun téléversement de document n'est ajouté sans arbitrage explicite et validation des règles de protection des données.
 
 ## 9. Écrans Figma de référence
 
