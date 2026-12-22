@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 3.1 — identifiant de connexion unique (DEC-066) après les références métier et contreparties financières (DEC-063 à DEC-065)  
+**Version :** 3.2 — charges et durée minimale d'annonce (DEC-067) après l'identifiant de connexion unique (DEC-066)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-066 précisent les références métier, les contreparties financières et l'identifiant de connexion. Les autres points explicitement reportés restent hors des choix structurels non validés. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-067 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges et la durée minimale. DATA-OPEN-04 et les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -326,11 +326,12 @@ Attributs proposés :
 - montant de caution demandé par le bailleur, en FCFA ;
 - montant fixe de marge ZEYNA sur la caution, en FCFA ;
 - montant total de caution affiché à l'étudiant, en FCFA (caution bailleur + marge ZEYNA sur caution) ;
-- charges et durée minimale (facultatives tant que DATA-OPEN-03 n'est pas résolu) ;
+- `charges` : description textuelle facultative des charges comprises ;
+- `duree_minimale` : nombre entier de mois, facultatif (DEC-067) ;
 - état de traitement ;
 - dates de création, soumission et décision.
 
-Les caractéristiques physiques courantes sont portées par LOGEMENT, mais leurs valeurs utilisées dans l'annonce sont figées dans chaque VERSION_ANNONCE. L'adresse de référence est portée par BATIMENT ; la localisation présentée dans une version est également conservée comme instantané afin qu'une correction ultérieure de l'adresse ne réécrive pas l'historique. Les champs charges et durée minimale sont affichés sur PUB-03 mais ne sont pas clairement collectés dans BAI-04.
+Les caractéristiques physiques courantes sont portées par LOGEMENT, mais leurs valeurs utilisées dans l'annonce sont figées dans chaque VERSION_ANNONCE. L'adresse de référence est portée par BATIMENT ; la localisation présentée dans une version est également conservée comme instantané afin qu'une correction ultérieure de l'adresse ne réécrive pas l'historique. Selon DEC-067, les charges comprises sont décrites facultativement dans `charges` et la durée minimale est renseignée facultativement dans `duree_minimale`, en nombre entier de mois. Ces deux valeurs sont historisées dans la version et alimentent l'affichage PUB-03. Leur saisie à l'étape 2 de BAI-04 reste un ajustement Figma à réaliser par le responsable frontend.
 
 **Règle de tarification — DEC-014 et DEC-059 :** le loyer affiché correspond au loyer mensuel demandé par le bailleur augmenté d'une marge ZEYNA définie comme un montant fixe mensuel en FCFA. Le pourcentage éventuellement affiché dans ADM-02 est indicatif ; il n'est pas une seconde valeur de marge à stocker. Les valeurs de base, de marge et de loyer affiché sont conservées dans la VERSION_ANNONCE publiée.
 
@@ -1250,13 +1251,13 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
 
-**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire, unique et distinct des coordonnées). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
+**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique) et DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
 
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
 | DATA-OPEN-01 | E-mail obligatoire dans la demande de visite | **Règle métier résolue par DEC-005 :** l'e-mail est obligatoire au dépôt et conservé dans DEMANDE_VISITE. L'absence du champ dans PUB-03 est un écart d'interface à corriger par le responsable frontend dans les variantes Desktop, Tablette et Mobile. |
 | DATA-OPEN-02 | Identifiant de connexion du compte | **Résolu par DEC-066 :** l'identifiant est choisi par l'utilisateur, obligatoire et unique parmi tous les comptes ; il est indépendant de l'e-mail et du téléphone de contact. Le champ doit être ajouté au formulaire AUTH-02, qui ne l'affiche pas encore. |
-| DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | Attributs facultatifs de VERSION_ANNONCE jusqu'à décision. |
+| DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | **Résolu par DEC-067 :** `charges` est une description textuelle facultative ; `duree_minimale` est un nombre entier de mois facultatif. Les deux attributs sont conservés dans VERSION_ANNONCE. Les champs doivent être ajoutés à BAI-04 étape 2 dans les variantes Desktop, Tablette et Mobile par le responsable frontend. |
 | DATA-OPEN-04 | Identification du bâtiment et de l'unité dans BAI-04 | Les étapes actuelles de BAI-04 ne montrent ni sélection/création d'un BATIMENT, ni rattachement facultatif à un ENSEMBLE_IMMOBILIER, ni repère distinct du LOGEMENT. Définir comment réutiliser un bâtiment existant et identifier chaque unité de façon unique avant de figer le MLD. |
 | DATA-OPEN-05 | Ordre de proposition, sélection et confirmation des créneaux | ADM-06 dit que ZEYNA envoie trois créneaux au bailleur qui en choisit un ; BAI-03 permet au bailleur d'accepter un créneau choisi ou d'en proposer d'autres ; LOC-02 montre l'étudiant sélectionnant parmi plusieurs créneaux. Ne pas figer l'ordre ni les transitions avant arbitrage. |
 | DATA-OPEN-06 | Rapprochement d'un même candidat bailleur lors de demandes successives | **Clos par MCD-OPEN-01 :** aucun mécanisme de détection, rapprochement ou fusion de fiches PERSONNE n'est prévu en V1.0 ; les doublons sont tolérés et ne déclenchent aucune procédure manuelle ou fonctionnalité dédiée. |
