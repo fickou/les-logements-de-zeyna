@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.0 — première proposition complète couvrant les écrans Figma  
+**Version :** 1.1 — revue initiale du domaine Identité et accès, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -17,7 +17,7 @@ Le MCD doit représenter les données nécessaires à tous les écrans fonctionn
 
 Les principes utilisés sont les suivants :
 
-1. **Séparer l'identité du compte.** Une personne peut être connue de ZEYNA sans posséder de compte (visiteur, candidat bailleur, personne concernée par une réclamation). Le compte authentifie cette personne ; le profil décrit son rôle opérationnel.
+1. **Séparer l'identité du compte.** Une personne peut être connue de ZEYNA sans posséder de compte (visiteur, candidat bailleur, personne concernée par une réclamation). Une personne possède au maximum un compte ZEYNA ; chaque compte appartient à une seule personne (DEC-055). Le compte authentifie cette personne ; le profil décrit son rôle opérationnel.
 2. **Conserver les dossiers successifs.** Une demande de bailleur refusée, une nouvelle demande et un réexamen sont trois objets/événements distincts conformément à DEC-051 et DEC-052.
 3. **Conserver les versions.** Les annonces et les contrats générés ont des versions historiques ; une décision porte sur une version précise.
 4. **Séparer les processus.** Demande de visite, avis post-visite, demande de location, location, contrat, échéances, caution, mouvements financiers et réclamation ont chacun leur propre cycle de vie.
@@ -75,7 +75,7 @@ Une même personne peut être à l'origine d'une demande de visite, d'une demand
 
 #### 2. COMPTE
 
-Représente les moyens d'authentification d'une personne.
+Représente les moyens d'authentification d'une personne. Chaque compte est rattaché à une seule PERSONNE et une PERSONNE ne peut posséder qu'un seul COMPTE au maximum (DEC-055). Cette règle reste vraie même si la personne change d'adresse e-mail ou de téléphone ; ces changements ne justifient pas la création d'un deuxième compte.
 
 Attributs proposés :
 - identifiant de compte ;
@@ -96,8 +96,9 @@ Attributs proposés :
 - identifiant de profil ;
 - compte associé ;
 - type de profil : étudiant ou bailleur ;
-- date d'activation ;
-- informations propres au profil qui ne sont pas déjà portées par PERSONNE.
+- date d'activation.
+
+Aucun champ générique « informations propres au profil » n'est retenu. Les attributs spécifiques à l'étudiant ou au bailleur ne seront ajoutés que s'ils sont nécessaires à un écran ou à une règle métier identifiée, et seront alors nommés explicitement.
 
 Un compte possède au plus un profil opérationnel. Le type étudiant et le type bailleur sont exclusifs sur un même compte conformément à DEC-001. Le terme « locataire » désigne le contexte d'une personne associée à une LOCATION ; il ne constitue pas un troisième profil opérationnel.
 
@@ -135,6 +136,7 @@ Attributs proposés :
 - identifiant ;
 - compte destinataire ;
 - adresse e-mail ciblée ;
+- finalité du code (parcours de vérification concerné, notamment le rattachement d'une demande de visite) ;
 - empreinte/hash du code (jamais le code en clair) ;
 - date d'émission ;
 - date d'expiration ;
@@ -150,14 +152,15 @@ Conserve les événements nécessaires à la sécurité du parcours de vérifica
 
 Attributs proposés :
 - identifiant ;
-- compte ou session concernée, selon disponibilité ;
+- compte associé, facultatif ;
+- identifiant de session pseudonymisé, facultatif ;
 - type d'événement (demande de code, échec, CAPTCHA, suspension, validation) ;
 - horodatage ;
 - empreinte pseudonymisée de l'origine technique ;
 - résultat ;
 - date de purge prévue.
 
-Les journaux de sécurité sont conservés 90 jours selon DEC-010. Les codes et secrets ne sont jamais consignés en clair.
+Un événement peut être rattaché à un compte, à une session pseudonymisée ou aux deux ; il ne doit pas être rendu impossible par l'absence de compte, notamment avant la connexion ou après un échec de CAPTCHA. Les événements de session restent pseudonymisés. Les journaux de sécurité sont conservés 90 jours selon DEC-010. Les codes et secrets ne sont jamais consignés en clair.
 
 ### 3.2 Candidature et validation du bailleur
 
@@ -873,12 +876,13 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 
 | Relation | Cardinalité | Règle |
 |---|---|---|
-| PERSONNE — COMPTE | Personne 0..1 compte ; compte 1 personne | Une personne peut être connue sans compte. |
+| PERSONNE — COMPTE | Personne 0..1 compte ; compte 1 personne | Une personne peut être connue sans compte et ne peut posséder qu'un seul compte au maximum (DEC-055). |
 | COMPTE — PROFIL_COMPTE | Compte 0..1 profil ; profil 1 compte | Un seul profil opérationnel étudiant ou bailleur (DEC-001). |
 | COMPTE — AFFECTATION_ROLE_INTERNE | Compte 0..N affectations | Un compte peut posséder plusieurs rôles internes. |
 | ROLE_INTERNE — AFFECTATION_ROLE_INTERNE | Rôle 0..N affectations | Historisation de la distribution des rôles. |
 | COMPTE — CODE_VERIFICATION_EMAIL | Compte 0..N codes | Un compte peut recevoir plusieurs codes successifs. |
-| COMPTE/session — EVENEMENT_SECURITE | 0..N événements | Les événements peuvent concerner une session sans compte, selon le parcours. |
+| COMPTE — EVENEMENT_SECURITE | Compte 0..N événements ; événement 0..1 compte | L'association au compte est facultative. |
+| SESSION pseudonymisée — EVENEMENT_SECURITE | Session 0..N événements ; événement 0..1 session | L'identifiant de session est pseudonymisé ; un événement peut être sans compte. |
 
 ### 4.2 Candidature et droit à proposer
 
@@ -1101,6 +1105,8 @@ Avant validation, vérifier que :
 - chaque retenue proposée est liée à une décision ZEYNA et à ses justificatifs ;
 - les échanges et notes internes ne sont pas exposés comme des messages publics ;
 - les références polymorphes EVENEMENT_METIER et ECHANGE_MEDIATION reçoivent une solution d'intégrité référentielle au MLD ;
+- une PERSONNE ne possède pas plus d'un COMPTE et un COMPTE appartient à une seule PERSONNE (DEC-055) ;
+- les événements de sécurité restent enregistrables sans compte grâce à l'identifiant de session pseudonymisé ;
 - les cardinalités concurrentes (plusieurs demandes de location, versions et annonces successives) respectent les règles de DEC-015/016/036.
 
 ## 9. Ce qui n'est pas encore décidé
