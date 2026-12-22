@@ -63,8 +63,8 @@ Le dossier doit permettre de classer la personne proposante dans l'une des situa
 
 **Distinction validée par DEC-061 — qualité du proposant / nature du droit du titulaire :**
 
-- La qualité du proposant est PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE.
-- La nature du droit du titulaire est PROPRIETE ou AUTRE_DROIT.
+- La qualité du proposant (`qualite_proposant`) est PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE.
+- La nature du droit du titulaire (`nature_droit_titulaire`) est PROPRIETE ou AUTRE_DROIT.
 - Si le proposant est lui-même titulaire, les deux rôles sont rattachés à la même PERSONNE ; s'il est mandataire, les deux PERSONNE sont identifiées séparément.
 - Pour un mandataire, les métadonnées du mandat (référence, date de signature, validité, actes autorisés) sont examinées dans le contrôle de chaque version d'annonce. Le lien du contrôle vers VERSION_ANNONCE identifie l'unité concernée.
 - La déclaration générale de PRO-01 ne remplace jamais ce contrôle spécifique et ne donne aucun droit global sur le parc du candidat.
