@@ -741,3 +741,59 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le MLD, le schéma SQL, les modèles Prisma et les contrats OpenAPI ne sont pas autorisés par cette décision.
 - **Limites :** Cette décision n'assouplit pas l'obligation de contrôle humain favorable avant publication et ne constitue pas un avis juridique sur la valeur d'un mandat ou d'un autre droit. Les exigences légales à vérifier restent suivies dans OPEN-016 et OPEN-045.
 - **Livrables concernés :** PER-MVP-001, SPEC-PRO-001, SPEC-ANN-001, MCD-MVP-002, diagramme PlantUML et points à arbitrer.
+
+
+## DEC-063 — Références relationnelles des échanges médiatisés et des événements métier
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** MCD-OPEN-02 identifie deux références polymorphes qui empêchent de garantir par clés étrangères le rattachement des échanges et des événements à leur dossier métier.
+- **Décision :**
+  - ECHANGE_MEDIATION comporte six références étrangères typées facultatives vers DEMANDE_BAILLEUR, ANNONCE, DEMANDE_VISITE, DEMANDE_LOCATION, LOCATION et RECLAMATION. Un échange doit renseigner exactement une de ces six références.
+  - EVENEMENT_METIER utilise les mêmes six dossiers métier racines comme cibles. Un événement se rattache à un seul dossier racine ; lorsqu'il concerne un objet enfant (créneau, version, contrat, échéance, mouvement ou autre élément du dossier), il est rattaché au dossier racine correspondant.
+  - EVENEMENT_METIER comporte donc les six références étrangères typées facultatives et exactement une est renseignée. Les attributs polymorphes type_objet/id_objet sont supprimés.
+  - Aucun DOSSIER_METIER commun, aucune table d'historique spécialisée et aucune nouvelle entité ne sont créés pour la V1.0.
+  - Les auteurs de l'événement restent identifiables par les références déjà prévues vers COMPTE et PERSONNE ; leur présence reste facultative lorsque l'événement n'a pas d'auteur utilisateur identifié.
+- **Conséquences :**
+  - MCD-OPEN-02 est résolu pour la V1.0.
+  - Le MCD et le diagramme UML passent en version 3.0 ; le MLD reprend les six clés étrangères typées et les contraintes d'exclusivité.
+  - Les six dossiers racines sont la liste fermée des cibles de ces deux historiques dans le MVP.
+- **Limites :** Cette décision ne crée pas de nouvelle timeline, de nouveau type d'événement ni de notification. Elle fixe uniquement l'intégrité du rattachement des historiques existants.
+- **Livrables concernés :** MCD-MVP-002, MLD-MVP-001, diagramme PlantUML, registre des points à arbitrer.
+
+## DEC-064 — Représentation des contreparties des mouvements financiers
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** MCD-OPEN-08 doit identifier la source et le destinataire de chaque mouvement sans référence polymorphe non contrôlée et sans introduire un modèle général des parties.
+- **Décision :**
+  - Pour chaque mouvement, la nature de la partie source et celle de la partie destinataire prennent l'une des valeurs suivantes : ZEYNA ou PERSONNE.
+  - Lorsque la partie est PERSONNE, la référence correspondante vers PERSONNE est obligatoire ; lorsque la partie est ZEYNA, cette référence est nulle.
+  - Le couple nature de partie / référence PERSONNE est appliqué séparément à la source et au destinataire. Les deux rôles sont distincts et peuvent être occupés par des personnes différentes.
+  - ZEYNA est représentée par la valeur contrôlée ZEYNA, et non par une PERSONNE fictive ou une entité ORGANISATION.
+  - Le compte ayant enregistré le mouvement reste identifié séparément par COMPTE ; il ne représente pas la contrepartie financière.
+  - Les contreparties externes du parcours standard sont des personnes physiques. Aucun supertype PARTIE ni aucune entité ORGANISATION/COLLECTIF n'est ajouté au MVP.
+- **Conséquences :**
+  - MCD-OPEN-08 est résolu pour la V1.0.
+  - MOUVEMENT_FINANCIER remplace les libellés génériques de source/destinataire par deux natures de partie et deux références étrangères facultatives vers PERSONNE, régies par les conditions ci-dessus.
+  - Le MCD et le diagramme UML passent en version 3.0 ; le MLD applique les clés étrangères et contraintes de cohérence correspondantes.
+- **Limites :** Cette décision porte sur la représentation des contreparties dans les données du MVP. Elle n'autorise aucun encaissement ou reversement réel ; FIN-OPEN-02 et OPEN-045 conservent leur portée juridique, comptable et opérationnelle.
+- **Livrables concernés :** MCD-MVP-002, MLD-MVP-001, diagramme PlantUML, registre des points à arbitrer.
+
+## DEC-065 — Identité du déclarant d'un paiement direct au bailleur
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La fiche conceptuelle de DECLARATION_PAIEMENT_DIRECT désigne une PERSONNE déclarant le paiement, tandis que le tableau des relations mentionne de manière ambiguë PERSONNE/COMPTE.
+- **Décision :**
+  - Le déclarant d'une DECLARATION_PAIEMENT_DIRECT est une PERSONNE.
+  - La relation est PERSONNE 0..N déclarations ; chaque déclaration est rattachée à exactement une PERSONNE.
+  - Aucun lien direct supplémentaire vers COMPTE n'est ajouté. Lorsqu'un compte existe pour cette personne, il reste relié par la relation déjà définie COMPTE–PERSONNE.
+- **Conséquences :**
+  - L'ambiguïté de modélisation est résolue sans ajouter de champ ni d'entité.
+  - Le MCD, l'UML et le MLD sont harmonisés conformément à cette relation.
+- **Limites :** Cette décision ne tranche pas les preuves requises, les modalités de vérification ou la nécessité opérationnelle du suivi de paiement direct, qui restent soumises à OPEN-031 et aux validations de production applicables.
+- **Livrables concernés :** MCD-MVP-002, MLD-MVP-001, diagramme PlantUML et registre des points à arbitrer.
