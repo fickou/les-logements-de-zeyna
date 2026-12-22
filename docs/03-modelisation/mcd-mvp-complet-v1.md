@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.9 — visites, notes internes et médiation clarifiées, MCD toujours à valider  
+**Version :** 2.0 — demandes de location, décisions et attribution clarifiées, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -515,20 +515,22 @@ Cette entité est distincte d'ECHANGE_MEDIATION : une note interne n'est ni une 
 
 #### 28. DEMANDE_LOCATION
 
-Représente la démarche explicite par laquelle un étudiant sollicite la location d'un logement.
+Représente la démarche explicite par laquelle un étudiant sollicite la location d'un logement. Elle existe indépendamment de la LOCATION qui peut en résulter après acceptation.
 
 Attributs proposés :
-- identifiant et référence ;
-- personne/compte étudiant demandeur ;
+- identifiant interne et référence de dossier ;
+- personne étudiante demandeuse ;
 - logement concerné ;
 - version d'annonce consultée ou offre d'origine ;
 - demande de visite d'origine, facultative ;
 - date d'entrée souhaitée ;
-- loyer et caution de référence au moment du dépôt ;
-- statut courant ;
+- instantané du loyer et de la caution affichés au demandeur lors de la démarche ;
+- statut courant de la demande ;
 - dates de dépôt et de mise à jour.
 
-La demande est distincte d'une demande de visite et d'un avis post-visite (DEC-018). L'écran d'entrée et les champs exacts ne sont pas dans les plans Figma recensés ; ils restent à spécifier (OPEN-022 et OPEN-023).
+Les montants de référence conservent les conditions connues lors de la demande ; les valeurs détaillées de base et de marge restent reconstituables depuis la version d'annonce retenue et les décisions applicables. Le canal d'entrée, l'obligation éventuelle d'un compte étudiant et les autres champs du formulaire ne sont pas visibles dans Figma (OPEN-022 / OPEN-023).
+
+La demande est distincte d'une demande de visite et d'un avis post-visite (DEC-018). Une visite ou un avis positif ne la crée jamais automatiquement. ADM-09 montre le traitement de demandes de location, mais pas le formulaire par lequel l'étudiant les dépose.
 
 #### 29. PIECE_DEMANDE_LOCATION
 
@@ -547,19 +549,19 @@ Cette entité est **provisoire** : les pièces demandées et leur nécessité ne
 
 #### 30. DECISION_DEMANDE_LOCATION
 
-Conserve une décision ou une étape d'examen d'une demande de location.
+Conserve chaque examen et chaque décision prise sur une demande de location.
 
 Attributs proposés :
 - identifiant ;
 - demande de location concernée ;
-- compte ZEYNA ayant traité la demande ;
-- décision/issue ;
+- compte Administrateur ZEYNA ayant traité le dossier ;
+- type d'action et issue (à préciser) ;
 - motif interne ;
-- message communicable à l'étudiant ;
-- résultat ou retour du bailleur relayé ;
+- message destiné à être communiqué à l'étudiant ;
+- réponse ou position du bailleur reçue et relayée par ZEYNA, si applicable ;
 - date de décision.
 
-Plusieurs événements/décisions peuvent être historisés ; la décision finale ne doit pas écraser les examens antérieurs. L'administrateur ZEYNA est l'acteur interne responsable du traitement ; les motifs et règles de décision restent à préciser (OPEN-025).
+Plusieurs examens/décisions peuvent être historisés ; la décision finale ne doit pas écraser les étapes antérieures. La communication au bailleur et le retour du bailleur passent exclusivement par ZEYNA (DEC-002). ADM-09 montre la confirmation d'une validation et ses conséquences, mais ne détaille pas les parcours de correction, de refus et de recours (OPEN-025).
 
 ### 3.6 Location, contrat et échéances
 
@@ -975,12 +977,12 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 
 | Relation | Cardinalité | Règle |
 |---|---|---|
-| PERSONNE — DEMANDE_LOCATION | Personne 0..N demandes ; demande 1 personne | L'étudiant initie explicitement la démarche. |
-| LOGEMENT — DEMANDE_LOCATION | Logement 0..N demandes ; demande 1 logement | ADM-09 montre plusieurs demandes pour un même logement. |
+| PERSONNE — DEMANDE_LOCATION | Personne 0..N demandes ; demande 1 personne | Une personne étudiante peut déposer plusieurs demandes successives ou concurrentes ; les règles d'authentification et de dédoublonnage sont à préciser (OPEN-022 / OPEN-024). |
+| LOGEMENT — DEMANDE_LOCATION | Logement 0..N demandes ; demande 1 logement | ADM-09 montre au moins deux demandes concurrentes sur un même logement ; aucun ordre automatique de priorité n'est défini. |
 | DEMANDE_VISITE — DEMANDE_LOCATION | Visite 0..N demandes liées ; demande 0..1 visite d'origine | Le lien d'origine est facultatif et ne crée pas la demande automatiquement (DEC-018). |
 | DEMANDE_LOCATION — PIECE_DEMANDE_LOCATION | Demande 0..N pièces ; pièce 1 demande | Entité conditionnelle à OPEN-023. |
-| DEMANDE_LOCATION — DECISION_DEMANDE_LOCATION | Demande 0..N décisions ; décision 1 demande | Historise les examens et la décision finale. |
-| DEMANDE_LOCATION — LOCATION | Demande 0..1 location ; location 1 demande acceptée | Une demande validée peut devenir une location. |
+| DEMANDE_LOCATION — DECISION_DEMANDE_LOCATION | Demande 0..N décisions ; décision 1 demande | Chaque examen, retour relayé et issue est historisé avec son auteur Administrateur. |
+| DEMANDE_LOCATION — LOCATION | Demande 0..1 location ; location 1 demande acceptée | Une demande validée peut produire au plus une location ; la demande et la location gardent des cycles de vie distincts. |
 | VERSION_ANNONCE — DEMANDE_LOCATION | Version 0..N demandes ; demande 1 version d'offre consultée, si applicable | Conserve les conditions de l'offre connues au dépôt. |
 | LOCATION — PERSONNE locataire | Location 1 personne ; personne 0..N locations dans le temps | Une personne peut avoir plusieurs locations successives. |
 | LOCATION — PROFIL_COMPTE bailleur | Location 1 profil bailleur ; profil 0..N locations | Le bailleur de la location est identifié. |
@@ -1067,6 +1069,11 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 - Les notes internes d'ADM-06 sont conservées dans NOTE_INTERNE_VISITE ; elles sont distinctes d'ECHANGE_MEDIATION et invisibles aux parties externes.
 - Le retour post-visite n'est possible qu'après une visite enregistrée comme effectuée ; il comporte un intérêt binaire et un commentaire facultatif. Les conditions de confirmation de réalisation et la visibilité de l'avis restent ouvertes (OPEN-038 / OPEN-039).
 - L'avis ne crée pas automatiquement une demande de location (DEC-018). Une demande de location est initiée explicitement et possède sa référence et son cycle de vie propres.
+- Le formulaire étudiant qui ouvre DEMANDE_LOCATION n'est pas présent dans les écrans Figma consultés ; ses champs, son point d'entrée et le caractère obligatoire d'un compte étudiant restent à définir (OPEN-022).
+- Plusieurs DEMANDE_LOCATION peuvent viser le même LOGEMENT. ADM-09 montre au moins deux dossiers sur une même unité ; aucun classement automatique ni critère de priorité n'est représenté (OPEN-024).
+- La fenêtre de validation ADM-09 affiche comme conséquences la déclinaison d'une autre demande, l'information de l'étudiante concernée, le retrait du logement de la recherche et l'envoi des instructions de paiement. La portée systématique de ces conséquences sur toutes les demandes concurrentes reste à confirmer (OPEN-024).
+- Une DEMANDE_LOCATION validée et une LOCATION sont deux objets distincts. La validation du dossier ne confirme pas l'entrée physique dans les lieux ; ADM-09 prévoit une action ultérieure dédiée après réception des paiements.
+- Les états affichés dans ADM-09 (À valider, En attente de paiement, Prête à démarrer, En cours, Terminée, Annulée) sont des états d'interface observés ; leur répartition exacte entre DEMANDE_LOCATION et LOCATION et les transitions complètes restent à préciser (OPEN-025).
 - Le bailleur ne communique jamais directement avec l'étudiant ; chaque échange passe par ZEYNA (DEC-002).
 
 ### 5.4 Location, contrat et finances
@@ -1124,7 +1131,10 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | DATA-OPEN-06 | Rapprochement d'un même candidat bailleur lors de demandes successives | Règle d'identité et dédoublonnage de PERSONNE à décider. |
 | DATA-OPEN-07 | PRO-01 / DEC-011 | Le formulaire PRO-01 distingue propriétaire et mandataire, alors que DEC-011 reconnaît aussi le titulaire d'un autre droit autorisant la mise en location. Comment recueillir cette troisième qualité et adapter les champs/justificatifs ? | Demande bailleur, contrôle du droit, interface PRO-01 | À aligner avant MLD et réalisation du formulaire |
 | DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 | Où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment le compte existant est-il associé à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur, interface | Parcours d'entrée à concevoir avant implémentation |
-| OPEN-022 à OPEN-025 | Entrée, pièces, concurrence et décisions d'une demande de location | Attributs et cardinalités de DEMANDE_LOCATION, PIECE_DEMANDE_LOCATION et DECISION_DEMANDE_LOCATION. |
+| OPEN-022 | Entrée d'une demande de location | Formulaire étudiant, point d'entrée, compte requis ou non, champs et référence du dossier absents des écrans consultés. |
+| OPEN-023 | Pièces et critères de candidature | La nécessité et la nature des pièces ne sont pas représentées dans ADM-09 ; PIECE_DEMANDE_LOCATION reste provisoire. |
+| OPEN-024 | Demandes concurrentes sur un logement | ADM-09 prévoit une autre demande déclinée et un logement retiré de la recherche lors de la validation ; les priorités et cas de réouverture restent à décider. |
+| OPEN-025 | Décision et recours | Les règles de correction, refus, critères, délais, recours et rôle précis du bailleur restent à spécifier. |
 | OPEN-026 / OPEN-027 | Contenu du contrat et méthode de signature | Structure exacte de CONTRAT_LOCATION, VERSION_CONTRAT et SIGNATURE_CONTRAT. |
 | OPEN-028 | Calendrier et périodicité de location | Attributs et génération des ECHEANCE_LOYER. |
 | OPEN-029 à OPEN-031 | Preuves des paiements et loyers à marge nulle | Nature des DECLARATION_PAIEMENT_DIRECT et des MOUVEMENT_FINANCIER. |
@@ -1141,7 +1151,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 
 ### 7.1 Entités provisoires à ne pas figer sans arbitrage
 
-- PIECE_DEMANDE_LOCATION : dépend de la liste des justificatifs réellement nécessaires (OPEN-023).
+- PIECE_DEMANDE_LOCATION : dépend de la liste des justificatifs réellement nécessaires (OPEN-023) ; ne pas activer de collecte de pièces avant décision.
 - DECLARATION_PAIEMENT_DIRECT : dépend du suivi choisi pour les échéances payées directement au bailleur (OPEN-031).
 - Les attributs d'identification de PERSONNE : dépendent de DATA-OPEN-06 et des règles de rapprochement.
 - La collecte de la qualité « titulaire d'un autre droit autorisant la mise en location » doit être alignée dans PRO-01 (DATA-OPEN-07).
