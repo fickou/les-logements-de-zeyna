@@ -47,6 +47,7 @@ Les cas marqués **Inclus V1.0** appartiennent au périmètre approuvé. Les men
 | UC-PUB-02 | Consulter le catalogue des logements | Visiteur | Liste limitée aux annonces publiées et visibles | PUB-02 | Inclus V1.0 |
 | UC-PUB-03 | Rechercher et filtrer les logements | Visiteur | Résultats affinés par zone/quartier, type, budget et disponibilité | PUB-01, PUB-02 | Inclus V1.0 |
 | UC-PUB-04 | Consulter la fiche d'un logement | Visiteur | Consultation des photos, caractéristiques, localisation et conditions affichées | PUB-03 | Inclus V1.0 |
+| UC-PUB-05 | Envoyer un message à ZEYNA depuis la page Contact | Visiteur | Message transmis à l'équipe ZEYNA avec confirmation ou erreur d'envoi | PUB-05 | Inclus V1.0 |
 | UC-VIS-01 | Soumettre une demande de visite sans compte | Visiteur / demandeur | Demande créée avec une référence et transmise à ZEYNA | LOC-00, formulaire PUB-03 | Inclus V1.0 |
 | UC-VIS-02 | Consulter la confirmation d'envoi d'une demande | Visiteur / demandeur | Affichage de la référence et des prochaines étapes | LOC-00 | Inclus V1.0 |
 
