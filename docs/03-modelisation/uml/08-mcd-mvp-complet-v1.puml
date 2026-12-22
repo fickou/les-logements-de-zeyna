@@ -98,9 +98,11 @@ entity "JUSTIFICATIF DROIT PROPOSITION" as JUSTIFICATIF_DROIT_PROPOSITION {
   * id_justificatif_droit : identifiant
   --
   categorie : attribut
-  reference_fichier : attribut
-  validite : attribut
+  type_document : attribut
+  emetteur : attribut
+  dates_validite : attribut
   resultat : attribut
+  note : aucune copie ou pièce jointe sensible en V1.0
 }
 }
 
