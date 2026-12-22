@@ -5,7 +5,7 @@
 **Périmètre :** PER-MVP-001  
 **Matrice :** CU-MVP-001
 
-Les six sources PlantUML de ce dossier représentent uniquement les acteurs, cas d'utilisation et cycles d'état nécessaires aux parcours V1.0. Elles sont conservées sous forme textuelle pour rester modifiables et versionnables.
+Les sources PlantUML de ce dossier représentent uniquement les acteurs, cas d'utilisation et cycles d'état nécessaires aux parcours V1.0. Elles sont conservées sous forme textuelle pour rester modifiables et versionnables.
 
 ## 1. Diagrammes disponibles
 
@@ -17,6 +17,7 @@ Les six sources PlantUML de ce dossier représentent uniquement les acteurs, cas
 | [04-etats-annonce-v1.puml](./04-etats-annonce-v1.puml) | Cycle de vie des annonces et versions candidates |
 | [05-etats-compte-bailleur-v1.puml](./05-etats-compte-bailleur-v1.puml) | Examen d'une demande bailleur, activation et suspension du compte |
 | [06-etats-demande-visite-v1.puml](./06-etats-demande-visite-v1.puml) | Réception, médiation, refus et confirmation d'une demande de visite |
+| [07-mcd-mvp-v1.puml](./07-mcd-mvp-v1.puml) | Première proposition de modèle conceptuel des données V1.0 ; à valider |
 
 ## 2. Règles de lecture
 
@@ -42,7 +43,7 @@ Les fichiers `.puml` sont les sources de référence. Pour les visualiser, ouvri
 plantuml -tsvg docs/03-modelisation/uml/*.puml
 ```
 
-Aucun export SVG/PNG n'est considéré comme validé tant que le rendu des six sources n'a pas été contrôlé visuellement.
+Aucun export SVG/PNG n'est considéré comme validé tant que le rendu des sources n'a pas été contrôlé visuellement.
 
 ## 5. Vérifications fonctionnelles
 
