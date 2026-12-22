@@ -1049,7 +1049,7 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
     - `ECHEC` : échec définitif confirmé.
   - Le statut `LU` n'est utilisé que si le fournisseur transmet un accusé de lecture exploitable. Une remise e-mail ne signifie jamais que le message a été lu.
   - Si le fournisseur ne confirme pas le résultat, la tentative reste en attente de vérification ; aucun succès ni échec n'est inventé.
-  - Le statut global de NOTIFICATION est agrégé à partir des canaux effectivement engagés : `EN_ATTENTE` avant transmission, `EN_COURS` tant qu'au moins un résultat reste indéterminé, `REMIS` lorsque tous les canaux engagés sont remis ou lus, `PARTIEL` lorsqu'au moins un canal est remis/lU et qu'un autre est en échec définitif, et `ECHEC` lorsque tous les canaux engagés sont en échec définitif.
+  - Le statut global de NOTIFICATION est agrégé à partir des canaux effectivement engagés : `EN_ATTENTE` avant transmission, `EN_COURS` tant qu'au moins un résultat reste indéterminé, `REMIS` lorsque tous les canaux engagés sont remis ou lus, `PARTIEL` lorsqu'au moins un canal est remis ou lu et qu'un autre est en échec définitif, et `ECHEC` lorsque tous les canaux engagés sont en échec définitif.
 - **Décision — reprises :**
   - Aucune reprise automatique n'est réalisée en V1.0.
   - Un compte ADMINISTRATEUR actif peut déclencher manuellement une nouvelle tentative uniquement après confirmation d'un échec définitif du canal concerné.
