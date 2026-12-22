@@ -1,22 +1,22 @@
 # Matrice des cas d'utilisation — ZEYNA V1.0
 
 **Référence :** CU-MVP-001  
-**Version :** 1.0  
-**Date :** 21 décembre 2026  
+**Version :** 2.0 — couverture exhaustive Figma  
+**Date :** 22 décembre 2026  
 **Statut :** Première matrice de travail dérivée du périmètre approuvé ; les points explicitement ouverts restent à arbitrer avant les spécifications détaillées  
-**Périmètre directeur :** [PER-MVP-001 — Périmètre du MVP V1.0](./perimetre-mvp-v1.md)  
-**Décision de référence :** DEC-049  
+**Périmètre directeur :** [PER-MVP-001 — Périmètre du MVP V1.0](./perimetre-mvp-v1.md) / DEC-054  
+**Décisions de référence :** DEC-049 (historique) / DEC-054  
 **Branche :** `docs/visit-request-workflow`
 
 ---
 
 ## 1. Objectif et règles de lecture
 
-Cette matrice identifie les services que le système doit rendre à chaque acteur pour livrer le MVP V1.0. Elle servira de base aux diagrammes UML de cas d'utilisation, aux scénarios détaillés, au modèle de données V1.0 et aux contrats OpenAPI.
+Cette matrice identifie les services que le système doit rendre pour couvrir tous les écrans fonctionnels présents dans Figma, y compris les demandes de location, contrats, gestion locative, paiements, cautions, réclamations/incidents et avis post-visite. Elle sert de base aux diagrammes UML, scénarios, MCD complet et contrats OpenAPI.
 
 Un cas d'utilisation décrit un objectif métier observable par un acteur. Il ne décrit pas encore l'écran, l'endpoint HTTP, la table SQL ni la classe technique qui le réalisera.
 
-Les cas marqués **Inclus V1.0** appartiennent au périmètre approuvé. Les mentions **À préciser** signalent une règle ou une transition qui doit être fixée avant la spécification détaillée du cas concerné. Elles ne valent pas autorisation d'élargir le MVP.
+Tous les écrans fonctionnels de FIGMA-INV-001 sont inclus par DEC-054. Les mentions **À préciser** signalent une règle, une entrée ou une transition manquante à résoudre avant l'implémentation ; elles ne constituent pas une exclusion de périmètre.
 
 ## 2. Acteurs du système
 
@@ -34,8 +34,8 @@ Les cas marqués **Inclus V1.0** appartiennent au périmètre approuvé. Les men
 - Un compte ne peut pas cumuler les profils opérationnels étudiant et bailleur, conformément à DEC-001.
 - Le candidat bailleur n'est pas assimilé au bailleur validé : l'accès à l'espace bailleur intervient après validation et activation par ZEYNA.
 - Le membre ZEYNA est un acteur interne ; les sous-rôles exacts et leur matrice de permissions restent à définir. La V1.0 exige des accès différenciés, mais ne nécessite pas encore un module avancé de gestion des utilisateurs et rôles.
-- Le service de courrier électronique est un acteur secondaire. Les communications opérationnelles avec les bailleurs peuvent être réalisées manuellement par ZEYNA et consignées dans le dossier ; aucune intégration WhatsApp, SMS ou calendrier externe n'est présumée incluse dans la V1.0.
-- Le visiteur et l'étudiant connecté peuvent consulter le catalogue public. L'étudiant dispose en plus des services liés à son compte et à ses demandes rattachées.
+- Les services de communication sont des acteurs techniques secondaires. WhatsApp et e-mail sont montrés comme canaux actifs ; SMS est « bientôt disponible ». Toute intégration réelle dépend de la disponibilité, du choix du fournisseur et des arbitrages techniques. Les relais manuels de ZEYNA doivent être traçables.
+- Le visiteur et l'étudiant connecté peuvent consulter le catalogue public. L'étudiant dispose également du suivi des visites, du retour post-visite et de l'initiation explicite d'une demande de location. Le locataire est un contexte métier porté par le compte étudiant, non un profil bailleur.
 
 ## 3. Matrice synthétique des cas d'utilisation
 
@@ -123,6 +123,61 @@ Ces services sont des responsabilités internes du système. Ils ne représenten
 | UC-SYS-04 | Appliquer les autorisations d'accès | Toute lecture ou action protégée | Vérification du rôle, de la propriété de la ressource et de l'autorisation côté serveur | Inclus V1.0 |
 | UC-SYS-05 | Historiser les événements métier sensibles | Décision de modération, relais, changement d'état, action de compte | Conservation minimale de l'auteur, de la date, de l'action, du résultat et du motif lorsque requis | Inclus V1.0 |
 
+
+### 3.6 Retour post-visite et demande de location
+
+| ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
+|---|---|---|---|---|---|
+| UC-VIS-11 | Enregistrer une visite effectuée | Membre ZEYNA habilité | La réalisation du rendez-vous est consignée et l'écran LOC-02 passe à l'état approprié | LOC-02 — visite effectuée | Inclus V1.0 / À préciser |
+| UC-ETU-05 | Donner un avis après une visite | Étudiant | Avis enregistré pour la visite concernée et confirmation affichée | LOC-02 — avis envoyé | Inclus V1.0 |
+| UC-LOC-01 | Initier explicitement une demande de location | Étudiant | Demande distincte créée avec une référence et liée au logement/à la visite d'origine le cas échéant | DEC-018 ; écran d'entrée à concevoir | Inclus V1.0 / Écran manquant |
+| UC-LOC-02 | Examiner une demande de location | Membre ZEYNA habilité | Complétude examinée, décision et historique enregistrés | ADM-09 | Inclus V1.0 |
+| UC-LOC-03 | Relayer une demande et recueillir la réponse du bailleur | Membre ZEYNA habilité | Réponse du bailleur reçue par ZEYNA et décision communiquée à l'étudiant | DEC-002 ; ADM-09 à compléter | Inclus V1.0 / À préciser |
+
+### 3.7 Location et contrat
+
+| ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
+|---|---|---|---|---|---|
+| UC-LOC-04 | Valider une demande de location | Membre ZEYNA habilité | Dossier accepté ou refusé selon les règles spécifiées ; issue tracée | ADM-09 — valider la demande | Inclus V1.0 |
+| UC-LOC-05 | Confirmer l'entrée dans les lieux | Membre ZEYNA habilité | Date d'entrée et état de location enregistrés | ADM-09 — confirmer l'entrée | Inclus V1.0 |
+| UC-LOC-06 | Consulter la fiche de location | Membre ZEYNA habilité | Parties, logement, montants, dates, échéancier, contrat et historique consultables | ADM-12 | Inclus V1.0 |
+| UC-CTR-01 | Générer le contrat de location | Système / membre ZEYNA | Contrat versionné et rattaché à la location | ADM-12 | Inclus V1.0 / Signature à préciser |
+| UC-CTR-02 | Faire signer et suivre le contrat | Étudiant, bailleur, membre ZEYNA | États de signature de chaque partie et document final consultables | ADM-12 | Inclus V1.0 / Parcours à spécifier |
+| UC-CTR-03 | Télécharger le contrat final | Étudiant, bailleur, membre ZEYNA autorisé | PDF final récupérable par les parties autorisées | ADM-12 | Inclus V1.0 |
+
+### 3.8 Paiements, loyers et cautions
+
+| ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
+|---|---|---|---|---|---|
+| UC-PAY-01 | Consulter les mouvements financiers | Membre ZEYNA habilité | Liste et filtres des encaissements, reversements et cautions disponibles | ADM-14 | Inclus V1.0 |
+| UC-PAY-02 | Enregistrer un encaissement de loyer | Membre ZEYNA habilité | Paiement reçu, date, mode, montant et référence enregistrés | ADM-14 — enregistrer un paiement ; ADM-12 | Inclus V1.0 |
+| UC-PAY-03 | Suivre le reversement au bailleur | Membre ZEYNA habilité | Montant dû, statut et date du reversement tracés | ADM-12, ADM-14 | Inclus V1.0 |
+| UC-CAU-01 | Encaisser et reverser la caution à l'entrée | Membre ZEYNA habilité | Caution enregistrée, détenue puis reversée au bailleur selon le jalon d'entrée | ADM-12, ADM-14 | Inclus V1.0 |
+| UC-CAU-02 | Proposer une retenue sur caution | Bailleur | Retenue proposée avec montant, motif et justificatifs | ADM-13 | Inclus V1.0 |
+| UC-CAU-03 | Valider ou refuser une retenue | Membre ZEYNA habilité | Décision et montant net à restituer enregistrés | ADM-13 | Inclus V1.0 |
+| UC-CAU-04 | Recevoir la remise et restituer la caution | Membre ZEYNA habilité | Remise du bailleur à ZEYNA puis restitution au locataire, avec preuve et statut | ADM-13, ADM-14 | Inclus V1.0 |
+| UC-PAY-04 | Enregistrer les modes et références de paiement | Membre ZEYNA habilité | Mobile money ou espèces, date, montant et référence éventuelle conservés | ADM-14 | Inclus V1.0 |
+
+### 3.9 Réclamations et incidents
+
+| ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
+|---|---|---|---|---|---|
+| UC-CLM-01 | Saisir manuellement une réclamation reçue par un canal externe | Membre ZEYNA habilité | Réclamation créée avec type, personne, objet lié, canal et description | ADM-10 | Inclus V1.0 |
+| UC-CLM-02 | Consulter et filtrer les réclamations | Membre ZEYNA habilité | Liste, recherche, filtres et états vide/chargement/erreur disponibles | ADM-10 | Inclus V1.0 |
+| UC-CLM-03 | Prendre en charge une réclamation | Membre ZEYNA habilité | Responsable et date de prise en charge consignés | ADM-11 | Inclus V1.0 |
+| UC-CLM-04 | Échanger avec les personnes concernées | Membre ZEYNA habilité | Contacts et relais médiatisés par ZEYNA sont tracés | ADM-11, DEC-002 | Inclus V1.0 |
+| UC-CLM-05 | Ajouter une note interne | Membre ZEYNA habilité | Note visible uniquement aux membres autorisés | ADM-11 | Inclus V1.0 |
+| UC-CLM-06 | Décider et clôturer une réclamation | Membre ZEYNA habilité | Issue, motif et date de clôture enregistrés | ADM-11 | Inclus V1.0 |
+
+### 3.10 Notifications et états d'interface
+
+| ID | Cas d'utilisation | Acteur principal | Résultat attendu | Figma / référence | Priorité |
+|---|---|---|---|---|---|
+| UC-NOT-02 | Consulter les modèles de notification | Membre ZEYNA habilité | Événement, destinataire, canaux et état consultables | ADM-07 | Inclus V1.0 |
+| UC-NOT-03 | Modifier un modèle de notification | Membre ZEYNA habilité | Nouveau contenu enregistré pour les prochains envois | ADM-07 — modifier un modèle | Inclus V1.0 |
+| UC-NOT-04 | Consulter le journal d'envoi | Membre ZEYNA habilité | Date, événement, destinataire, canal et résultat consultables | ADM-07 — journal d'envoi | Inclus V1.0 |
+| UC-SYS-06 | Afficher les états de chargement, erreur, vide et succès | Tous les acteurs concernés | Chaque écran gère les états prévus sans perte des données métier | États de toutes les pages | Inclus V1.0 |
+
 ## 4. Relations entre cas d'utilisation
 
 Les relations ci-dessous seront représentées dans les diagrammes UML. Le mot « inclut » signifie qu'un cas fait obligatoirement appel à un autre comportement. « Étend » désigne un comportement conditionnel qui n'est exécuté que dans certaines circonstances.
@@ -172,11 +227,13 @@ Les relations ci-dessous seront représentées dans les diagrammes UML. Le mot �
 6. Le rendez-vous n'est confirmé qu'après validation du retour du bailleur et communication distincte de la confirmation aux deux parties.
 7. Les communications manuelles doivent être consignées dans la plateforme avec auteur, date, canal et résultat.
 
-### 5.4 Limite du parcours de visite
+### 5.4 Visite, avis et demande de location
 
-Le parcours V1.0 se termine à la confirmation du rendez-vous. Aucune démarche de location ni opération post-visite n'est déclenchée automatiquement (DEC-018 et DEC-049).
+Le rendez-vous, la visite effectuée, l'avis post-visite et la demande de location sont des événements/processus distincts. Conformément à DEC-018, la visite ou l'avis ne crée jamais automatiquement une demande de location : l'étudiant doit initier explicitement cette démarche. La V1.0 couvre toutefois les écrans post-visite et location présents dans Figma, conformément à DEC-054.
 
-**Précision prix / finance :** le contrôle du loyer et de la caution déclarés, ainsi que l'établissement du prix affiché et de la marge éventuelle nécessaire à la publication, restent inclus dans le contrôle d'annonce décrit par PER-MVP-001 et DEC-014. En revanche, l'encaissement, le paiement, le reversement, le rapprochement et la restitution de caution ne sont pas des cas d'utilisation de la V1.0.
+### 5.5 Prix, paiements et caution
+
+Le prix affiché comprend le loyer du bailleur et la marge ZEYNA définie comme un montant. Si la marge sur le loyer est positive, le locataire paie ZEYNA qui reverse la part du bailleur. Si elle est nulle, le locataire paie directement le bailleur et ce paiement n'est pas inscrit dans le registre des encaissements ZEYNA. La caution passe toujours par ZEYNA ; à la sortie, les retenues proposées et justifiées par le bailleur sont validées ou refusées par ZEYNA, puis le montant dû au locataire est remis à ZEYNA et restitué par ZEYNA. Mobile money et espèces sont les modes présentés dans Figma. Ces opérations sont incluses et doivent être spécifiées, sous réserve de validation juridique/comptable avant production.
 
 ## 6. Scénarios principaux à détailler ensuite
 
@@ -260,9 +317,9 @@ Les scénarios ci-dessous sont les candidats prioritaires pour les fiches détai
 
 **Variantes :** dossier incomplet, droit non vérifiable, situation nécessitant un examen renforcé ou refus motivé.
 
-## 7. Limite de la matrice
+## 7. Portée exhaustive de la matrice
 
-Cette matrice ne contient que les cas d'utilisation du MVP V1.0. Les fonctions non incluses ne sont pas détaillées ici ; la limite normative est définie dans [PER-MVP-001, section 5](./perimetre-mvp-v1.md).
+Cette matrice couvre tous les domaines et états fonctionnels de Figma conformément à DEC-054 et à FIGMA-INV-001. Les écrans présents sans parcours complet (notamment la demande de location, la signature du contrat, les liens ADM-09 et le cycle de réclamation) restent inclus et doivent être spécifiés avant leur réalisation.
 
 ## 8. Points à arbitrer avant les spécifications détaillées
 
@@ -297,7 +354,7 @@ Un point est bloquant uniquement pour le cas d'utilisation qu'il concerne. Les �
 | Back-office visites | ADM-05 et ADM-06 | SPEC-VIS-001 ; DEC-002 |
 | Notifications essentielles | Une partie de ADM-07 | PER-MVP-001 ; contenu avancé et gestion de modèles à confirmer |
 
-Les codes d'écran indiquent les références de conception ; les déclinaisons Desktop, Tablette et Mobile doivent être conservées. Les écrans hors MVP ne deviennent pas des cas d'utilisation de la V1.0.
+Les codes d'écran indiquent les références de conception ; les déclinaisons Desktop, Tablette et Mobile et leurs états doivent être conservés. Les lacunes constatées dans le fichier Figma sont recensées dans OPEN-MVP-001.
 
 ## 10. Critères de validation de la matrice
 
@@ -325,8 +382,8 @@ Les sources sont en PlantUML pour rester modifiables et versionnables. Le rendu 
 
 La suite du travail consiste à :
 
-1. détailler les scénarios nominaux et alternatifs prioritaires, notamment la publication et la visite ;
-2. établir les diagrammes d'état des annonces, des comptes bailleurs et des demandes de visite ;
-3. dériver le modèle conceptuel de données V1.0 à partir des cas et des règles validées.
+1. spécifier les parcours incomplets de location, contrat, paiement, caution, réclamation et avis post-visite ;
+2. établir les diagrammes d'état de ces domaines et les liens avec les écrans ;
+3. reconstruire un MCD complet couvrant tous les processus avant tout MLD et contrat OpenAPI.
 
 Aucun endpoint, table ou composant ne doit être décidé uniquement à partir du nom d'un cas d'utilisation. Ces choix seront faits dans les livrables techniques correspondants.
