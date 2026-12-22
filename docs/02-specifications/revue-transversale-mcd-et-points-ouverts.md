@@ -1,7 +1,7 @@
 # Revue transversale du MCD et des points ouverts — MVP V1.0
 
 **Référence :** REV-MCD-001  
-**Version :** 1.1 — DEC-060 intégré au périmètre des titulaires du droit  
+**Version :** 1.2 — intégration des décisions DEC-066 et DEC-067  
 **Date :** 22 décembre 2026  
 **Branche analysée :** `docs/visit-request-workflow`  
 **Documents de référence :** journal des décisions, périmètre MVP, registre des points à arbitrer, MCD 2.6, UML 2.6 et spécifications métier des domaines visités.  
