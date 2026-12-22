@@ -1,11 +1,11 @@
 # Processus des visites et médiation — MVP V1.0
 
 **Référence :** SPEC-VIS-001  
-**Version :** 1.3 — annulation de visite arbitrée par DEC-071  
+**Version :** 1.4 — demandes multiples et demandeur unique arbitrés par DEC-072  
 **Date :** 22 décembre 2026  
 **Statut :** Spécification de travail ; les points signalés comme ouverts ne sont pas figés pour le MLD.  
 **Écrans couverts :** PUB-03, LOC-00 à LOC-02, BAI-02, BAI-03, ADM-05 et ADM-06.  
-**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-016, DEC-018, DEC-053, DEC-057, DEC-069, DEC-070 et DEC-071.
+**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-016, DEC-018, DEC-053, DEC-057, DEC-069, DEC-070, DEC-071 et DEC-072.
 
 ## 1. Objectif et périmètre
 
@@ -29,6 +29,16 @@ Le parcours de visite est inclus dans le MVP. Il ne réalise pas une location : 
 5. Le rattachement ultérieur à un compte exige que l'adresse du compte corresponde à celle de la demande et que le code e-mail soit correctement vérifié, conformément à DEC-004 à DEC-010. La seule connaissance de la référence n'autorise pas l'accès.
 
 Les données de contact utiles à l'historique sont conservées sur la demande. La demande vise la version publiée de l'annonce qui était consultée au dépôt ; elle ne doit pas être réécrite si l'annonce change ultérieurement.
+
+### Unicité des demandes et demandeur représenté — DEC-072
+
+Une même PERSONNE ne peut avoir qu'une seule demande active pour une même VERSION_ANNONCE publiée. Si elle tente de déposer une nouvelle demande alors que le dossier correspondant est encore actif, aucun deuxième dossier n'est créé : elle est orientée vers la demande existante dans « Mes demandes » (LOC-01).
+
+Après annulation, refus ou clôture du dossier, une nouvelle demande est possible si la même version d'annonce est toujours publiée et disponible. Le nouveau dépôt crée un nouveau dossier et ne réouvre pas l'ancien. Une visite enregistrée comme effectuée ne clôture pas à elle seule le dossier ; le suivi post-visite continue jusqu'à la clôture applicable.
+
+Le contrôle utilise l'identifiant PERSONNE déjà associé à la demande. Conformément à MCD-OPEN-01, aucun rapprochement ni fusion de fiches PERSONNE distinctes n'est réalisé : la règle ne permet donc pas de détecter automatiquement deux fiches différentes appartenant éventuellement à la même personne.
+
+Une demande représente un seul demandeur principal. La V1.0 ne collecte ni ne gère de liste d'accompagnants, de participants supplémentaires ou de coordonnées pour ceux-ci. Le formulaire PUB-03 conserve les champs de demandeur existants, sans ajout d'un champ ou d'un parcours de groupe.
 
 ## 4. Étude et médiation par ZEYNA — ADM-05 et ADM-06
 
@@ -134,7 +144,7 @@ Les cardinalités, contraintes d'unicité et transitions finales sont à confirm
 - **DATA-OPEN-05 / VIS-OPEN-02 :** résolus par DEC-069. Seul l'alignement des écrans ADM-06, BAI-03 et LOC-02 sur Desktop, Tablette et Mobile reste à réaliser par le responsable frontend.
 - **VIS-OPEN-03 :** résolu par DEC-070. Les règles de motif, de décision de clôture et de retrait sont fixées ; les contenus et déclencheurs de notification restent suivis dans OPEN-040.
 - **VIS-OPEN-06 :** résolu par DEC-071. Seul l'alignement de l'état LOC-02 « Annulée » reste à réaliser par le responsable frontend : afficher le statut d'annulation et retirer l'action de confirmation.
-- **VIS-OPEN-09 :** demandes simultanées du même demandeur et éventuels visiteurs accompagnants.
+- **VIS-OPEN-09 :** résolu par DEC-072. L'unicité d'une demande active par couple PERSONNE/VERSION_ANNONCE et l'absence de gestion des accompagnants sont fixées ; aucun nouvel attribut ni écran n'est requis.
 - **OPEN-038 :** visibilité et conservation de l'avis post-visite.
 - **OPEN-039 :** acteur et preuve de confirmation de visite effectuée.
 
@@ -143,7 +153,7 @@ VIS-OPEN-10 est résolu par DEC-057 : le rôle ADMINISTRATEUR unique couvre le t
 ## 11. Conditions de cohérence avant développement
 
 - Aucun échange direct étudiant–bailleur.
-- Une demande porte sur une version publiée déterminée de l'annonce.
+- Une demande porte sur une version publiée déterminée de l'annonce ; une même PERSONNE ne dispose que d'une demande active par version publiée (DEC-072).
 - Une demande créée sans compte n'est rattachée qu'après vérification e-mail.
 - Les créneaux et les relais sont historisés, sans écrasement silencieux ; un créneau n'est confirmé qu'après acceptation du bailleur et confirmation de l'étudiant (DEC-069).
 - Les notes internes restent séparées des messages communicables.
