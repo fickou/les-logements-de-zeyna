@@ -1,0 +1,562 @@
+@startuml
+title ZEYNA — MCD complet proposé du MVP V1.0 (à valider)
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam entity {
+  BackgroundColor #F6F1E8
+  BorderColor #1F3A5F
+  FontColor #1C1A17
+}
+
+package "Identité et accès" {
+entity "PERSONNE" as PERSONNE {
+  * id_personne : identifiant
+  --
+  prenom : attribut
+  nom : attribut
+  telephone : attribut
+  email_contact : attribut
+}
+entity "COMPTE" as COMPTE {
+  * id_compte : identifiant
+  --
+  identifiant_connexion : attribut
+  secret_hash : attribut
+  statut : attribut
+}
+entity "PROFIL COMPTE" as PROFIL_COMPTE {
+  * id_profil : identifiant
+  --
+  type_profil : attribut
+  date_activation : attribut
+}
+entity "ROLE INTERNE" as ROLE_INTERNE {
+  * id_role : identifiant
+  --
+  code : attribut
+  libelle : attribut
+}
+entity "AFFECTATION ROLE INTERNE" as AFFECTATION_ROLE_INTERNE {
+  * id_affectation : identifiant
+  --
+  date_debut : attribut
+  date_fin : attribut
+}
+entity "CODE VERIFICATION EMAIL" as CODE_VERIFICATION_EMAIL {
+  * id_code : identifiant
+  --
+  email_cible : attribut
+  hash_code : attribut
+  expire_at : attribut
+  tentatives : attribut
+  statut : attribut
+}
+entity "EVENEMENT SECURITE" as EVENEMENT_SECURITE {
+  * id_evenement_securite : identifiant
+  --
+  type_evenement : attribut
+  horodatage : attribut
+  resultat : attribut
+  origine_pseudonymisee : attribut
+}
+}
+
+package "Candidature bailleur" {
+entity "DEMANDE BAILLEUR" as DEMANDE_BAILLEUR {
+  * id_demande_bailleur : identifiant
+  --
+  reference : attribut
+  qualite_declaree : attribut
+  statut : attribut
+  date_depot : attribut
+  motif : attribut
+}
+entity "REEXAMEN DEMANDE BAILLEUR" as REEXAMEN_DEMANDE_BAILLEUR {
+  * id_reexamen : identifiant
+  --
+  motivation : attribut
+  statut : attribut
+  date_demande : attribut
+  decision : attribut
+}
+entity "CONTROLE DROIT PROPOSITION" as CONTROLE_DROIT_PROPOSITION {
+  * id_controle_droit : identifiant
+  --
+  qualite_examinee : attribut
+  resultat : attribut
+  date_controle : attribut
+  motif : attribut
+}
+entity "JUSTIFICATIF DROIT PROPOSITION" as JUSTIFICATIF_DROIT_PROPOSITION {
+  * id_justificatif_droit : identifiant
+  --
+  categorie : attribut
+  reference_fichier : attribut
+  validite : attribut
+  resultat : attribut
+}
+}
+
+package "Biens et annonces" {
+entity "ENSEMBLE IMMOBILIER" as ENSEMBLE_IMMOBILIER {
+  * id_ensemble : identifiant
+  --
+  nom : attribut
+}
+entity "BATIMENT" as BATIMENT {
+  * id_batiment : identifiant
+  --
+  adresse : attribut
+  quartier : attribut
+  repere_geographique : attribut
+}
+entity "LOGEMENT" as LOGEMENT {
+  * id_logement : identifiant
+  --
+  designation_unite : attribut
+  type_unite : attribut
+}
+entity "ANNONCE" as ANNONCE {
+  * id_annonce : identifiant
+  --
+  statut : attribut
+  date_creation : attribut
+}
+entity "VERSION ANNONCE" as VERSION_ANNONCE {
+  * id_version_annonce : identifiant
+  --
+  numero_version : attribut
+  titre : attribut
+  loyer_bailleur : attribut
+  marge_zeyna : attribut
+  prix_affiche : attribut
+  caution : attribut
+  statut : attribut
+}
+entity "PHOTO ANNONCE" as PHOTO_ANNONCE {
+  * id_photo : identifiant
+  --
+  reference_stockage : attribut
+  ordre : attribut
+  principale : attribut
+  conformite : attribut
+}
+entity "DECISION MODERATION" as DECISION_MODERATION {
+  * id_decision_moderation : identifiant
+  --
+  decision : attribut
+  motif_interne : attribut
+  motif_communicable : attribut
+  date_decision : attribut
+}
+entity "CONTROLE LOYER" as CONTROLE_LOYER {
+  * id_controle_loyer : identifiant
+  --
+  loyer_demande : attribut
+  mediane : attribut
+  nombre_references : attribut
+  ecart : attribut
+  resultat : attribut
+}
+entity "REFERENCE COMPARAISON LOYER" as REFERENCE_COMPARAISON_LOYER {
+  * id_reference_loyer : identifiant
+  --
+  source : attribut
+  date_collecte : attribut
+  loyer_reference : attribut
+  criteres : attribut
+}
+entity "CONTROLE CAUTION" as CONTROLE_CAUTION {
+  * id_controle_caution : identifiant
+  --
+  montant_propose : attribut
+  regime_examine : attribut
+  resultat : attribut
+  date_controle : attribut
+}
+}
+
+package "Visites et contact" {
+entity "DEMANDE VISITE" as DEMANDE_VISITE {
+  * id_demande_visite : identifiant
+  --
+  reference : attribut
+  email_contact : attribut
+  message : attribut
+  statut : attribut
+  date_soumission : attribut
+}
+entity "CRENEAU VISITE" as CRENEAU_VISITE {
+  * id_creneau : identifiant
+  --
+  debut : attribut
+  fin : attribut
+  origine_proposition : attribut
+  statut : attribut
+}
+entity "AVIS POST VISITE" as AVIS_POST_VISITE {
+  * id_avis : identifiant
+  --
+  interet : attribut
+  commentaire : attribut
+  date_soumission : attribut
+}
+entity "MESSAGE CONTACT" as MESSAGE_CONTACT {
+  * id_message_contact : identifiant
+  --
+  profil_declare : attribut
+  message : attribut
+  date_soumission : attribut
+  resultat_envoi : attribut
+}
+entity "ECHANGE MEDIATION" as ECHANGE_MEDIATION {
+  * id_echange : identifiant
+  --
+  contexte : attribut
+  sens : attribut
+  canal : attribut
+  contenu : attribut
+  visibilite : attribut
+  date_echange : attribut
+}
+}
+
+package "Location et contrat" {
+entity "DEMANDE LOCATION" as DEMANDE_LOCATION {
+  * id_demande_location : identifiant
+  --
+  reference : attribut
+  date_entree_souhaitee : attribut
+  loyer_reference : attribut
+  caution_reference : attribut
+  statut : attribut
+}
+entity "PIECE DEMANDE LOCATION" as PIECE_DEMANDE_LOCATION {
+  * id_piece_location : identifiant
+  --
+  categorie : attribut
+  reference_fichier : attribut
+  statut_verification : attribut
+}
+entity "DECISION DEMANDE LOCATION" as DECISION_DEMANDE_LOCATION {
+  * id_decision_location : identifiant
+  --
+  decision : attribut
+  motif_interne : attribut
+  message_communicable : attribut
+  date_decision : attribut
+}
+entity "LOCATION" as LOCATION {
+  * id_location : identifiant
+  --
+  reference : attribut
+  debut : attribut
+  fin_prevue : attribut
+  entree_effective : attribut
+  sortie_effective : attribut
+  loyer_bailleur : attribut
+  marge : attribut
+  prix_convenu : attribut
+  statut : attribut
+}
+entity "CONTRAT LOCATION" as CONTRAT_LOCATION {
+  * id_contrat : identifiant
+  --
+  reference : attribut
+  statut : attribut
+  date_generation : attribut
+}
+entity "VERSION CONTRAT" as VERSION_CONTRAT {
+  * id_version_contrat : identifiant
+  --
+  numero_version : attribut
+  reference_pdf : attribut
+  empreinte : attribut
+  statut : attribut
+}
+entity "SIGNATURE CONTRAT" as SIGNATURE_CONTRAT {
+  * id_signature : identifiant
+  --
+  qualite_signataire : attribut
+  methode : attribut
+  statut : attribut
+  date_signature : attribut
+  preuve : attribut
+}
+entity "ECHEANCE LOYER" as ECHEANCE_LOYER {
+  * id_echeance_loyer : identifiant
+  --
+  periode : attribut
+  date_echeance : attribut
+  montant_du : attribut
+  marge : attribut
+  circuit_paiement : attribut
+  statut : attribut
+}
+entity "DECLARATION PAIEMENT DIRECT" as DECLARATION_PAIEMENT_DIRECT {
+  * id_declaration : identifiant
+  --
+  date_paiement : attribut
+  montant : attribut
+  mode : attribut
+  preuve : attribut
+  statut : attribut
+}
+}
+
+package "Cautions et mouvements financiers" {
+entity "CAUTION LOCATION" as CAUTION_LOCATION {
+  * id_caution : identifiant
+  --
+  montant_total : attribut
+  regime_juridique : attribut
+  montant_entree : attribut
+  montant_echelonne : attribut
+  statut : attribut
+}
+entity "ECHEANCE CAUTION" as ECHEANCE_CAUTION {
+  * id_echeance_caution : identifiant
+  --
+  rang : attribut
+  date_prevue : attribut
+  montant : attribut
+  statut : attribut
+}
+entity "MOUVEMENT FINANCIER" as MOUVEMENT_FINANCIER {
+  * id_mouvement : identifiant
+  --
+  reference : attribut
+  type_mouvement : attribut
+  montant_brut : attribut
+  marge : attribut
+  montant_net : attribut
+  mode : attribut
+  date_effective : attribut
+  statut : attribut
+}
+entity "RETENUE CAUTION" as RETENUE_CAUTION {
+  * id_retenue : identifiant
+  --
+  montant_propose : attribut
+  motif : attribut
+  statut : attribut
+  montant_retenu : attribut
+  date_decision : attribut
+}
+entity "JUSTIFICATIF RETENUE" as JUSTIFICATIF_RETENUE {
+  * id_justificatif_retenue : identifiant
+  --
+  reference_fichier : attribut
+  type_piece : attribut
+  date_depot : attribut
+}
+entity "SORTIE LOCATION" as SORTIE_LOCATION {
+  * id_sortie : identifiant
+  --
+  date_sortie : attribut
+  statut : attribut
+  date_validation : attribut
+}
+}
+
+package "Réclamations et suivi" {
+entity "RECLAMATION" as RECLAMATION {
+  * id_reclamation : identifiant
+  --
+  reference : attribut
+  type : attribut
+  canal_entree : attribut
+  description : attribut
+  statut : attribut
+  date_reception : attribut
+  date_cloture : attribut
+}
+entity "PIECE RECLAMATION" as PIECE_RECLAMATION {
+  * id_piece_reclamation : identifiant
+  --
+  reference_fichier : attribut
+  type_piece : attribut
+  date_depot : attribut
+}
+entity "NOTE INTERNE RECLAMATION" as NOTE_INTERNE_RECLAMATION {
+  * id_note_interne : identifiant
+  --
+  contenu : attribut
+  date_creation : attribut
+}
+entity "MODELE NOTIFICATION" as MODELE_NOTIFICATION {
+  * id_modele : identifiant
+  --
+  code_evenement : attribut
+  libelle : attribut
+  destinataire_type : attribut
+  statut : attribut
+}
+entity "VERSION MODELE NOTIFICATION" as VERSION_MODELE_NOTIFICATION {
+  * id_version_modele : identifiant
+  --
+  numero_version : attribut
+  date_creation : attribut
+  statut : attribut
+}
+entity "CONTENU MODELE NOTIFICATION" as CONTENU_MODELE_NOTIFICATION {
+  * id_contenu_modele : identifiant
+  --
+  canal : attribut
+  objet : attribut
+  corps : attribut
+  variables : attribut
+}
+entity "NOTIFICATION" as NOTIFICATION {
+  * id_notification : identifiant
+  --
+  destination : attribut
+  contenu_instantane : attribut
+  date_creation : attribut
+  statut : attribut
+}
+entity "TENTATIVE ENVOI NOTIFICATION" as TENTATIVE_ENVOI_NOTIFICATION {
+  * id_tentative : identifiant
+  --
+  canal : attribut
+  fournisseur_reference : attribut
+  date_tentative : attribut
+  statut : attribut
+  erreur : attribut
+}
+entity "EVENEMENT METIER" as EVENEMENT_METIER {
+  * id_evenement_metier : identifiant
+  --
+  type_objet : attribut
+  id_objet : attribut
+  type_evenement : attribut
+  etat_avant : attribut
+  etat_apres : attribut
+  motif : attribut
+  horodatage : attribut
+}
+}
+
+' Relations conceptuelles — les cardinalités et règles conditionnelles
+' sont détaillées dans mcd-mvp-complet-v1.md.
+PERSONNE ||--o| COMPTE : possède
+COMPTE ||--o| PROFIL_COMPTE : profil opérationnel
+COMPTE ||--o{ AFFECTATION_ROLE_INTERNE : reçoit
+ROLE_INTERNE ||--o{ AFFECTATION_ROLE_INTERNE : est attribué
+COMPTE ||--o{ CODE_VERIFICATION_EMAIL : reçoit
+COMPTE ||--o{ EVENEMENT_SECURITE : événements du compte/session
+PERSONNE ||--o{ DEMANDE_BAILLEUR : dépose
+DEMANDE_BAILLEUR ||--o| REEXAMEN_DEMANDE_BAILLEUR : réexamen unique
+COMPTE ||--o{ REEXAMEN_DEMANDE_BAILLEUR : membre réviseur
+VERSION_ANNONCE ||--o{ CONTROLE_DROIT_PROPOSITION : droit vérifié
+PERSONNE ||--o{ CONTROLE_DROIT_PROPOSITION : titulaire/représentant
+COMPTE ||--o{ CONTROLE_DROIT_PROPOSITION : vérificateur
+CONTROLE_DROIT_PROPOSITION ||--o{ JUSTIFICATIF_DROIT_PROPOSITION : pièces
+ENSEMBLE_IMMOBILIER |o--o{ BATIMENT : regroupe
+BATIMENT ||--|{ LOGEMENT : contient
+LOGEMENT ||--o{ ANNONCE : offres successives
+PROFIL_COMPTE ||--o{ ANNONCE : bailleur déposant
+ANNONCE ||--|{ VERSION_ANNONCE : versions
+VERSION_ANNONCE ||--o{ PHOTO_ANNONCE : photos
+VERSION_ANNONCE ||--o{ DECISION_MODERATION : décisions
+COMPTE ||--o{ DECISION_MODERATION : modérateur
+VERSION_ANNONCE ||--o{ CONTROLE_LOYER : contrôle du loyer
+CONTROLE_LOYER ||--o{ REFERENCE_COMPARAISON_LOYER : comparables
+VERSION_ANNONCE ||--o{ CONTROLE_CAUTION : contrôle distinct
+VERSION_ANNONCE ||--o{ DEMANDE_VISITE : demandes
+PERSONNE ||--o{ DEMANDE_VISITE : demandeur
+COMPTE ||--o{ DEMANDE_VISITE : rattachement après vérification
+DEMANDE_VISITE ||--o{ CRENEAU_VISITE : propositions
+DEMANDE_VISITE ||--o| AVIS_POST_VISITE : avis
+PERSONNE ||--o{ MESSAGE_CONTACT : expéditeur
+DEMANDE_BAILLEUR ||--o{ ECHANGE_MEDIATION : échanges
+ANNONCE ||--o{ ECHANGE_MEDIATION : échanges
+DEMANDE_VISITE ||--o{ ECHANGE_MEDIATION : échanges
+DEMANDE_LOCATION ||--o{ ECHANGE_MEDIATION : échanges
+LOCATION ||--o{ ECHANGE_MEDIATION : échanges
+RECLAMATION ||--o{ ECHANGE_MEDIATION : échanges
+PERSONNE ||--o{ DEMANDE_LOCATION : demandeur
+LOGEMENT ||--o{ DEMANDE_LOCATION : logement demandé
+DEMANDE_VISITE |o--o{ DEMANDE_LOCATION : origine facultative
+DEMANDE_LOCATION ||--o{ PIECE_DEMANDE_LOCATION : pièces éventuelles
+DEMANDE_LOCATION ||--o{ DECISION_DEMANDE_LOCATION : examens/décisions
+COMPTE ||--o{ DECISION_DEMANDE_LOCATION : membre ZEYNA
+DEMANDE_LOCATION ||--o| LOCATION : donne lieu à
+PERSONNE ||--o{ LOCATION : locataire
+PROFIL_COMPTE ||--o{ LOCATION : bailleur
+LOGEMENT ||--o{ LOCATION : locations successives
+LOCATION ||--o| CONTRAT_LOCATION : contrat
+CONTRAT_LOCATION ||--|{ VERSION_CONTRAT : versions
+VERSION_CONTRAT ||--o{ SIGNATURE_CONTRAT : signatures
+PERSONNE ||--o{ SIGNATURE_CONTRAT : signataire
+LOCATION ||--o{ ECHEANCE_LOYER : échéancier
+ECHEANCE_LOYER ||--o{ DECLARATION_PAIEMENT_DIRECT : déclaration si marge nulle
+LOCATION ||--o| CAUTION_LOCATION : caution
+CAUTION_LOCATION ||--|{ ECHEANCE_CAUTION : échéances éventuelles
+LOCATION ||--o{ MOUVEMENT_FINANCIER : mouvements
+ECHEANCE_LOYER |o--o{ MOUVEMENT_FINANCIER : mouvement lié
+ECHEANCE_CAUTION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
+CAUTION_LOCATION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
+MOUVEMENT_FINANCIER |o--o{ MOUVEMENT_FINANCIER : mouvement dérivé
+CAUTION_LOCATION ||--o{ RETENUE_CAUTION : retenues
+PROFIL_COMPTE ||--o{ RETENUE_CAUTION : bailleur proposant
+COMPTE ||--o{ RETENUE_CAUTION : ZEYNA décide
+RETENUE_CAUTION ||--o{ JUSTIFICATIF_RETENUE : preuves
+LOCATION ||--o| SORTIE_LOCATION : sortie
+PERSONNE ||--o{ RECLAMATION : personne concernée
+DEMANDE_VISITE |o--o{ RECLAMATION : contexte possible
+ANNONCE |o--o{ RECLAMATION : contexte possible
+LOCATION |o--o{ RECLAMATION : contexte possible
+RECLAMATION ||--o{ PIECE_RECLAMATION : pièces
+RECLAMATION ||--o{ NOTE_INTERNE_RECLAMATION : notes internes
+COMPTE ||--o{ NOTE_INTERNE_RECLAMATION : auteur
+MODELE_NOTIFICATION ||--|{ VERSION_MODELE_NOTIFICATION : versions
+VERSION_MODELE_NOTIFICATION ||--|{ CONTENU_MODELE_NOTIFICATION : contenu par canal
+MODELE_NOTIFICATION ||--o{ NOTIFICATION : notifications créées
+EVENEMENT_METIER ||--o{ NOTIFICATION : déclenche
+NOTIFICATION ||--o{ TENTATIVE_ENVOI_NOTIFICATION : tentatives
+COMPTE ||--o{ EVENEMENT_METIER : auteur du journal
+
+note right of PROFIL_COMPTE
+Un compte possède au plus un profil
+opérationnel : ETUDIANT ou BAILLEUR.
+Les rôles internes sont indépendants.
+end note
+
+note right of VERSION_ANNONCE
+Un logement ne peut avoir qu'une annonce
+PUBLIÉE à la fois (DEC-036).
+Une annonce possède des versions immuables.
+end note
+
+note right of DEMANDE_LOCATION
+La demande de location est distincte
+de la demande de visite et de l'avis
+post-visite (DEC-018).
+end note
+
+note right of MOUVEMENT_FINANCIER
+Un mouvement porte sur un seul objet
+financier : échéance de loyer, échéance
+de caution ou cycle de caution.
+Un encaissement et son reversement
+sont deux mouvements distincts.
+end note
+
+note right of ECHANGE_MEDIATION
+Chaque échange est associé à un seul
+dossier métier. Aucun échange direct
+étudiant-bailleur n'est autorisé (DEC-002).
+end note
+
+note bottom of EVENEMENT_METIER
+type_objet + id_objet est une référence
+polymorphe conceptuelle. Le MLD devra
+garantir les références par relations typées
+ou historiques spécialisés.
+end note
+
+@enduml
