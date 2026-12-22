@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.0 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.1 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -301,14 +301,16 @@ entity "LOCATION" as LOCATION {
   * id_location : identifiant
   --
   reference : attribut
-  debut : attribut
+  debut_convenu : attribut
   fin_prevue : attribut
   entree_effective : attribut
   sortie_effective : attribut
   loyer_bailleur : attribut
-  marge : attribut
-  prix_convenu : attribut
-  statut : attribut
+  marge_loyer_zeyna : attribut
+  loyer_convenu : attribut
+  caution_bailleur : attribut
+  marge_caution_zeyna : attribut
+  caution_convenue : attribut
 }
 entity "CONTRAT LOCATION" as CONTRAT_LOCATION {
   * id_contrat : identifiant
@@ -316,14 +318,17 @@ entity "CONTRAT LOCATION" as CONTRAT_LOCATION {
   reference : attribut
   statut : attribut
   date_generation : attribut
+  date_validation_finale : attribut
 }
 entity "VERSION CONTRAT" as VERSION_CONTRAT {
   * id_version_contrat : identifiant
   --
   numero_version : attribut
   reference_pdf : attribut
+  date_generation : attribut
   empreinte : attribut
   statut : attribut
+  date_finalisation : attribut
 }
 entity "SIGNATURE CONTRAT" as SIGNATURE_CONTRAT {
   * id_signature : identifiant
@@ -337,10 +342,12 @@ entity "SIGNATURE CONTRAT" as SIGNATURE_CONTRAT {
 entity "ECHEANCE LOYER" as ECHEANCE_LOYER {
   * id_echeance_loyer : identifiant
   --
-  periode : attribut
+  periode_debut : attribut
+  periode_fin : attribut
   date_echeance : attribut
   montant_du : attribut
-  marge : attribut
+  montant_bailleur : attribut
+  marge_zeyna : attribut
   circuit_paiement : attribut
   statut : attribut
 }
