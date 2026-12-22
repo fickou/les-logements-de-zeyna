@@ -1,9 +1,9 @@
-# MCD proposé — MVP V1.0 de ZEYNA
+# MCD v0.1 — base partielle supersédée du MVP ZEYNA
 
 **Référence :** MCD-MVP-001  
-**Version :** 0.1 — proposition initiale à valider  
+**Version :** 0.1 — supersédée, non validée, ne pas utiliser  
 **Date :** 22 décembre 2026  
-**Périmètre :** PER-MVP-001 / DEC-049  
+**Périmètre d'origine :** PER-MVP-001 / DEC-049 ; désormais incomplet au regard de DEC-054  
 **Source fonctionnelle :** Figma « Les Logements de ZEYNA », parcours Desktop, complétés par les déclinaisons Tablette et Mobile.
 
 > **AVERTISSEMENT — VERSION SUPERSEDEE LE 22 DECEMBRE 2026 :** ce MCD v0.1 ne couvre que les annonces et les visites. Depuis DEC-054, le MVP comprend aussi les demandes de location, les contrats, la gestion locative, les paiements, les cautions, les réclamations/incidents et les avis post-visite. Les 13 entités et 16 relations ci-dessous sont donc une base partielle, non validée et insuffisante. Ne pas produire de MLD, de schéma PostgreSQL ou de Prisma à partir de cette version. Le MCD complet sera reconstruit après spécification des nouveaux processus.
@@ -12,7 +12,7 @@
 
 ## 1. Objectif
 
-Construire le plus petit modèle de données capable de faire fonctionner les écrans et les parcours de la V1.0 :
+Cette version historique tentait de construire un premier modèle pour les parcours du cadrage initial de DEC-049. Elle ne représente pas l'ensemble du MVP actuel :
 
 1. inscription et connexion des étudiants ;
 2. demande d'activation d'un bailleur ;
@@ -23,7 +23,7 @@ Construire le plus petit modèle de données capable de faire fonctionner les é
 7. notifications e-mail et suivi minimal par ZEYNA ;
 8. envoi d'un message depuis la page publique Contact.
 
-Le parcours s'arrête à la confirmation du rendez-vous. Les domaines de location et de gestion après visite ne sont pas représentés.
+Le modèle ne couvre que les domaines d'annonce et de visite. Les processus de location, contrat, gestion locative, paiement, caution, réclamation et avis post-visite sont absents. Il est conservé uniquement pour l'historique de conception.
 
 ## 2. Écrans Figma utilisés
 
