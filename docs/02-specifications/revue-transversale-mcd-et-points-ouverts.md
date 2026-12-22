@@ -120,7 +120,7 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 1. **Clarifier le périmètre financier réel** : traiter FIN-OPEN-02 avec OPEN-045 avant toute mise en production ou automatisation des mouvements.
 2. **Figer l'identité et le droit à proposer** : résoudre MCD-OPEN-01, DATA-OPEN-02, DATA-OPEN-06 et DATA-OPEN-07 ; MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. Préciser encore les coordonnées, les justificatifs et le traitement manuel des exceptions.
 3. **Définir les références et contreparties** : étape réalisée par DEC-063 et DEC-064 ; ne bloque plus la traduction du MLD.
-4. **Stabiliser les formulaires et créneaux** : aligner DATA-OPEN-01, DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 et DATA-OPEN-03.
+4. **Stabiliser les formulaires et créneaux** : DATA-OPEN-01 (DEC-005) et DATA-OPEN-03 (DEC-067) sont désormais arbitrés ; leurs seuls écarts restants sont des alignements Figma à transmettre au responsable frontend. Traiter DATA-OPEN-04 et DATA-OPEN-05 / VIS-OPEN-02.
 5. **Compléter le parcours de location** : préciser OPEN-022 à OPEN-028 sans inventer les champs manquants.
 6. **Sécuriser les flux et la sortie** : préciser MCD-OPEN-04 / MCD-OPEN-05 et OPEN-029 à OPEN-034.
 7. **Compléter les réclamations et notifications** : résoudre OPEN-035 à OPEN-041, en maintenant les pièces conditionnelles tant que leur nécessité n'est pas décidée.
