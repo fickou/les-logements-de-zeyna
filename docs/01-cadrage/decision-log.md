@@ -797,3 +797,24 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le MCD, l'UML et le MLD sont harmonisés conformément à cette relation.
 - **Limites :** Cette décision ne tranche pas les preuves requises, les modalités de vérification ou la nécessité opérationnelle du suivi de paiement direct, qui restent soumises à OPEN-031 et aux validations de production applicables.
 - **Livrables concernés :** MCD-MVP-002, MLD-MVP-001, diagramme PlantUML et registre des points à arbitrer.
+
+
+## DEC-066 — Identifiant de connexion unique et indépendant des coordonnées
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** AUTH-01 et PRO-02 utilisent un champ « Identifiant », tandis que l'inscription AUTH-02 demande une adresse e-mail et un numéro de téléphone sans prévoir d'identifiant de connexion. DATA-OPEN-02 devait préciser la règle commune à tous les comptes.
+- **Décision :**
+  - Chaque utilisateur choisit son propre identifiant de connexion lors de la création ou de l'activation de son compte, selon le parcours concerné.
+  - L'identifiant de connexion est obligatoire et unique parmi tous les comptes COMPTE, qu'il s'agisse d'un profil étudiant, bailleur ou d'un compte interne ADMINISTRATEUR.
+  - L'identifiant de connexion est indépendant de l'adresse e-mail et du numéro de téléphone. Ces deux données restent des coordonnées de contact et ne constituent pas l'identifiant de connexion.
+  - AUTH-01 utilise cet identifiant pour la connexion. PRO-02 le recueille lors de l'activation du compte bailleur. Le formulaire d'inscription étudiant AUTH-02 doit également le recueillir lors de la création du compte.
+  - Le changement ultérieur de profil opérationnel ne crée pas un nouvel identifiant ni un second compte ; le compte existant conserve son identifiant conformément à DEC-055 et DEC-058.
+- **Conséquences :**
+  - DATA-OPEN-02 est résolu pour la V1.0.
+  - COMPTE porte un attribut `identifiant_connexion` obligatoire et unique.
+  - Le MCD, le MLD et le diagramme UML sont harmonisés ; aucune entité supplémentaire n'est créée.
+  - La maquette AUTH-02 présente un écart à corriger par le responsable du frontend : le champ identifiant n'y figure pas encore.
+- **Limites :** Le format exact de l'identifiant (longueur, caractères admis, règles de casse et de normalisation) ainsi que les modalités de modification ne sont pas fixés par cette décision. Ils ne changent pas la règle métier d'unicité et d'indépendance vis-à-vis des coordonnées.
+- **Livrables concernés :** AUTH-01, AUTH-02, PRO-02, COMPTE, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
