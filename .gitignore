@@ -18,10 +18,9 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# Prisma
-prisma/generated/
-prisma/*.db
-prisma/*.db-journal
+# Local database artifacts
+*.db
+*.db-journal
 
 # Editors / OS
 .vscode/
