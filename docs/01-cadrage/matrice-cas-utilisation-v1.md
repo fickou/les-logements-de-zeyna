@@ -352,7 +352,11 @@ Un point est bloquant uniquement pour le cas d'utilisation qu'il concerne. Les �
 | Espace bailleur | BAI-01 à BAI-05 | Processus de publication d'annonce ; DEC-013, DEC-015 et DEC-016 |
 | Back-office annonces et comptes | ADM-00 à ADM-04 | Processus de publication d'annonce ; DEC-011 à DEC-017 |
 | Back-office visites | ADM-05 et ADM-06 | SPEC-VIS-001 ; DEC-002 |
-| Notifications essentielles | Une partie de ADM-07 | PER-MVP-001 ; contenu avancé et gestion de modèles à confirmer |
+| Notifications | ADM-07 | SPEC-NOT-001 ; canaux actifs, modèles et journal d'envoi |
+| Location et contrat | ADM-09, ADM-12 | SPEC-LOC-001 et SPEC-GER-001 ; demande explicite, validation, entrée et contrat |
+| Paiements et caution | ADM-12 à ADM-14 | SPEC-FIN-001 ; encaissements, reversements, caution et restitution |
+| Réclamations/incidents | ADM-10 à ADM-11 | SPEC-REC-001 ; saisie interne, traitement et clôture |
+| Avis post-visite | LOC-02 | SPEC-AVIS-001 ; choix d'intérêt et commentaire facultatif |
 
 Les codes d'écran indiquent les références de conception ; les déclinaisons Desktop, Tablette et Mobile et leurs états doivent être conservés. Les lacunes constatées dans le fichier Figma sont recensées dans OPEN-MVP-001.
 
