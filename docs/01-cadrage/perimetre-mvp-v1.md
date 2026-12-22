@@ -168,7 +168,7 @@ Ne sont pas automatiquement incluses dans le MVP simplement parce qu'elles pourr
 Le MVP peut être livré lorsque :
 - tous les écrans et états listés dans FIGMA-INV-001 sont couverts ;
 - chaque parcours présent dans Figma est spécifié et testable ;
-- chaque lacune de conception a été décidée ou documentée comme report explicite, sans laisser un écran en impasse ;
+- chaque lacune de conception a été résolue dans les spécifications ou fait l'objet d'une tâche de conception clairement assignée avant l'implémentation du parcours ;
 - les flux financier et de caution respectent les règles approuvées et les validations juridiques ;
 - les documents et preuves contractuelles sont gérés de façon validée ;
 - les réclamations et avis post-visite suivent des règles claires ;
