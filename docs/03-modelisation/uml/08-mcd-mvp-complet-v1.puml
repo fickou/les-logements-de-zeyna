@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.7 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.8 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -157,7 +157,9 @@ entity "VERSION ANNONCE" as VERSION_ANNONCE {
   loyer_bailleur_mensuel : montant FCFA
   marge_loyer_mensuelle : montant FCFA
   loyer_affiche_mensuel : montant FCFA
-  caution_proposee : montant FCFA
+  caution_bailleur : montant FCFA
+  marge_caution_zeyna : montant FCFA
+  caution_affichee : montant FCFA
   statut : attribut
 }
 entity "PHOTO ANNONCE" as PHOTO_ANNONCE {
@@ -335,10 +337,15 @@ package "Cautions et mouvements financiers" {
 entity "CAUTION LOCATION" as CAUTION_LOCATION {
   * id_caution : identifiant
   --
-  montant_total : attribut
+  caution_base_bailleur : montant FCFA
+  marge_caution_zeyna : montant FCFA
+  montant_total_percu_etudiant : montant FCFA
+  montant_du_bailleur : montant FCFA
+  montant_marge_conservee : montant FCFA
+  montant_base_restituable : montant FCFA
   regime_juridique : attribut
-  montant_entree : attribut
-  montant_echelonne : attribut
+  montant_entree : montant FCFA
+  montant_echelonne : montant FCFA
   statut : attribut
 }
 entity "ECHEANCE CAUTION" as ECHEANCE_CAUTION {
@@ -355,8 +362,9 @@ entity "MOUVEMENT FINANCIER" as MOUVEMENT_FINANCIER {
   reference : attribut
   type_mouvement : attribut
   montant_brut : attribut
-  marge : attribut
-  montant_net : attribut
+  marge_loyer : montant FCFA
+  marge_caution : montant FCFA
+  montant_net : montant FCFA
   mode : attribut
   date_effective : attribut
   statut : attribut
@@ -651,8 +659,11 @@ Chaque version conserve un instantané des
 caractéristiques et de la localisation affichées.
 Loyer affiché = loyer bailleur + marge de loyer
 mensuelle fixe en FCFA (DEC-014).
-La caution est séparée ; aucune marge sur caution
-n'est modélisée avant FIN-OPEN-01.
+Caution affichée = caution de base bailleur +
+marge ZEYNA sur caution (DEC-059).
+La marge de caution est conservée par ZEYNA
+et exclue du montant restitué à l'étudiant.
+L'assiette juridique reste soumise à OPEN-019/045.
 end note
 
 note right of DEMANDE_LOCATION
