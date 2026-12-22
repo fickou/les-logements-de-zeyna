@@ -479,53 +479,68 @@ entity "NOTE INTERNE RECLAMATION" as NOTE_INTERNE_RECLAMATION {
 entity "MODELE NOTIFICATION" as MODELE_NOTIFICATION {
   * id_modele : identifiant
   --
-  code_evenement : attribut
-  libelle : attribut
-  destinataire_type : attribut
-  statut : attribut
+  code_evenement : code
+  libelle : texte
+  regle_destinataires : règle de ciblage
+  statut : actif/inactif
+  date_creation : date
+  date_modification : date
 }
 entity "VERSION MODELE NOTIFICATION" as VERSION_MODELE_NOTIFICATION {
   * id_version_modele : identifiant
   --
-  numero_version : attribut
-  date_creation : attribut
-  statut : attribut
+  numero_version : entier
+  date_creation : date
+  statut : état de version
 }
 entity "CONTENU MODELE NOTIFICATION" as CONTENU_MODELE_NOTIFICATION {
   * id_contenu_modele : identifiant
   --
-  canal : attribut
-  objet : attribut
-  corps : attribut
-  variables : attribut
+  canal : canal
+  objet_email : texte facultatif
+  corps_message : texte
+  variables_autorisees : liste contrôlée
+  statut_canal : actif/inactif
 }
 entity "NOTIFICATION" as NOTIFICATION {
   * id_notification : identifiant
   --
-  destination : attribut
-  contenu_instantane : attribut
-  date_creation : attribut
-  statut : attribut
+  destinataire_type : catégorie
+  destination_instantanee : adresse/destination
+  reference_metier : référence affichable
+  objet_instantane : texte facultatif
+  contenu_instantane : texte
+  date_creation : date
+  statut_global : état agrégé
 }
 entity "TENTATIVE ENVOI NOTIFICATION" as TENTATIVE_ENVOI_NOTIFICATION {
   * id_tentative : identifiant
   --
-  canal : attribut
-  fournisseur_reference : attribut
-  date_tentative : attribut
-  statut : attribut
-  erreur : attribut
+  canal : canal
+  numero_tentative : entier
+  fournisseur : nom facultatif
+  reference_externe : référence facultative
+  date_tentative : date/heure
+  statut_fournisseur : valeur reçue
+  statut_normalise : valeur optionnelle
+  code_erreur : code facultatif
+  message_erreur : texte facultatif
+  date_remise : date/heure facultative
+  date_lecture : date/heure facultative
+  date_dernier_statut : date/heure facultative
 }
 entity "EVENEMENT METIER" as EVENEMENT_METIER {
   * id_evenement_metier : identifiant
   --
-  type_objet : attribut
-  id_objet : attribut
-  type_evenement : attribut
-  etat_avant : attribut
-  etat_apres : attribut
-  motif : attribut
-  horodatage : attribut
+  type_objet : type
+  id_objet : identifiant objet
+  type_evenement : code
+  etat_avant : valeur facultative
+  etat_apres : valeur facultative
+  motif_interne : texte facultatif
+  message_communicable : texte facultatif
+  horodatage : date/heure
+  metadonnees_audit : données non sensibles
 }
 }
 
@@ -786,6 +801,24 @@ ou location peut être lié (ADM-10).
 Les statuts visibles sont Ouverte, En
 cours et Résolue. Les transitions restent
 à préciser (OPEN-035).
+end note
+
+note right of NOTIFICATION
+Une notification logique conserve le modèle,
+la version, le destinataire et le contenu exact.
+Les tentatives par canal sont des enregistrements
+séparés et ne réécrivent pas le message envoyé.
+Les échanges étudiant-bailleur restent médiatisés
+par ZEYNA (DEC-002). Les notes internes ne sont
+jamais envoyées comme notifications.
+end note
+
+note right of TENTATIVE_ENVOI_NOTIFICATION
+Les valeurs de résultat visibles dans ADM-07
+sont des exemples fournis par les canaux :
+Lu, Remis / non lu, Remis, Échec.
+La taxonomie commune, les accusés, les reprises
+et la conservation restent ouverts (OPEN-041).
 end note
 
 note bottom of EVENEMENT_METIER
