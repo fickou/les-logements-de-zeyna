@@ -1,15 +1,15 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.9 — intégration des règles d'annulation DEC-071, sans modification structurelle des relations  
+**Version :** 0.10 — unicité des demandes de visite selon DEC-072, sans modification structurelle des relations  
 **Date :** 22 décembre 2026  
 **Statut :** MLD validé pour le MVP V1.0 comme base du modèle physique. Cette validation ne lève pas les points explicitement ouverts en section 5, n'active pas les éléments provisoires et n'autorise aucun mouvement financier réel.  
-**Source :** [MCD-MVP-002 v3.6](./mcd-mvp-complet-v1.md)  
+**Source :** [MCD-MVP-002 v3.7](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
 ## 1. Objectif et limites
 
-Ce document traduit le MCD-MVP-002 v3.6 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
+Ce document traduit le MCD-MVP-002 v3.7 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
 
 Cette version reste une proposition logique. Elle ne constitue ni le schéma physique PostgreSQL, ni un modèle Prisma, ni des migrations. Les tailles, types SQL, index physiques et stratégies de stockage seront fixés après validation du présent MLD.
 
@@ -223,6 +223,8 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 - `message`, `statut` (issue `DECLINED` uniquement après décision de clôture par ZEYNA ; annulation conservée dans le dossier), `date_soumission`, `date_mise_a_jour`
 
 L'étudiant peut annuler depuis LOC-02 avant la confirmation définitive d'un créneau et avant la réalisation de la visite. Après confirmation, une demande d'annulation ou de changement est relayée par ZEYNA, qui coordonne avec le bailleur et peut clôturer la demande après examen. Le bailleur informe ZEYNA s'il ne peut plus honorer le créneau et ne clôture pas directement la demande. Aucune annulation rétroactive n'est possible après visite effectuée. Les événements, auteurs, dates et motifs disponibles sont tracés dans EVENEMENT_METIER ; les échanges et relais sont conservés dans ECHANGE_MEDIATION (DEC-002/071). Aucun nouveau champ n'est requis.
+
+Pour un même couple (id_personne_demandeuse, id_version_annonce), une seule DEMANDE_VISITE peut être active (DEC-072). La contrainte logique est une unicité conditionnelle sur ces deux clés pour les demandes dont le statut n'est pas terminal (annulée, refusée ou clôturée). Après un état terminal, une nouvelle ligne est permise si la version est toujours publiée et disponible. Le prédicat physique exact dépendra de la stabilisation de l'énumération des statuts ; aucun champ de statut supplémentaire n'est ajouté.
 
 **CRENEAU_VISITE**  
 `CRENEAU_VISITE(`  
@@ -510,6 +512,7 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 |---|---|
 | Une PERSONNE possède au maximum un COMPTE (DEC-055). | Unicité de COMPTE.id_personne. |
 | Chaque DEMANDE_VISITE conserve une adresse e-mail de contact obligatoire au dépôt (DEC-005). | DEMANDE_VISITE.email_contact_instantane est obligatoire, y compris lorsque la demande est créée sans compte étudiant. |
+| Une seule demande de visite active par PERSONNE et VERSION_ANNONCE publiée (DEC-072). | Unicité conditionnelle de DEMANDE_VISITE(id_personne_demandeuse, id_version_annonce) pour les statuts non terminaux ; le prédicat exact sera traduit au modèle physique après stabilisation des statuts. |
 | Chaque COMPTE possède un identifiant de connexion obligatoire, unique et indépendant des coordonnées e-mail/téléphone (DEC-066). | Unicité de COMPTE.identifiant_connexion ; valeur obligatoire. |
 | Un compte n'a qu'un seul profil actif à la fois. | Unicité conditionnelle de PROFIL_COMPTE.id_compte pour les profils actifs. |
 | Une affectation ADMINISTRATEUR active par compte au maximum. | Unicité conditionnelle de AFFECTATION_ROLE_INTERNE.id_compte pour les affectations actives ; l'exclusivité avec un profil opérationnel actif implique aussi un contrôle transversal. |
@@ -552,19 +555,19 @@ Deux cycles de FK sont inhérents aux références de version conservées dans l
 
 ## 5. Points qui restent explicitement ouverts
 
-Cette version intègre les arbitrages DEC-063 à DEC-071, dont les attributs facultatifs de charges et de durée minimale, l'identification du bâtiment et du logement, la séquence des créneaux, le traitement du refus/retrait d'annonce et les règles d'annulation de visite. DEC-069 à DEC-071 ne nécessitent aucune modification structurelle des relations : les attributs existants de CRENEAU_VISITE, DEMANDE_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
+Cette version intègre les arbitrages DEC-063 à DEC-072, dont les attributs facultatifs de charges et de durée minimale, l'identification du bâtiment et du logement, la séquence des créneaux, le traitement du refus/retrait d'annonce et les règles d'annulation de visite. DEC-069 à DEC-071 ne nécessitent aucune modification structurelle des relations : les attributs existants de CRENEAU_VISITE, DEMANDE_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
 
 1. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
 2. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
 3. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
 
-Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation MCD 3.6 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
+Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation MCD 3.7 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
 
 DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT référence exclusivement PERSONNE. Aucun lien direct vers COMPTE n'est requis dans le MLD.
 
 ## 6. Vérifications de cohérence de cette version
 
-- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v3.6.
+- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v3.7.
 - Chaque relation possède une PK.
 - Les clés étrangères listées correspondent aux relations décrites dans le MCD ; ECHANGE_MEDIATION et EVENEMENT_METIER utilisent les six FK typées exclusives de DEC-063.
 - Les instantanés métier sont conservés dans les relations concernées.
@@ -573,7 +576,7 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 
 ## 7. Validation finale du MLD
 
-La revue de la version 0.9 est effectuée sur la branche de travail après intégration de DEC-071. Les contrôles donnent les résultats suivants :
+La revue de la version 0.10 est effectuée sur la branche de travail après intégration de DEC-072. Les contrôles donnent les résultats suivants :
 
 - Correspondance exacte entre les 52 entités du MCD 3.6 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
 - 52 clés primaires déclarées, soit une par relation.
@@ -586,8 +589,9 @@ La revue de la version 0.9 est effectuée sur la branche de travail après inté
 - DEC-069 est appliquée : les trois créneaux initiaux sont préparés par ZEYNA, l'acceptation du bailleur précède le relais à l'étudiant et la confirmation finale exige les deux accords sur le même créneau ; les attributs existants suffisent, sans ajout de colonne.
 - DEC-070 est appliquée : les motifs de refus et la demande éventuelle de retrait sont tracés au moyen des attributs existants ; le statut `DECLINED` n'est posé qu'après décision de ZEYNA et ne signifie pas que le logement est indisponible.
 - DEC-071 est appliquée : l'annulation avant confirmation et la médiation après confirmation utilisent le statut existant de DEMANDE_VISITE et les structures d'historique existantes ; aucune nouvelle colonne n'est ajoutée.
+- DEC-072 est appliquée : l'unicité conditionnelle des demandes actives utilise les deux clés existantes PERSONNE et VERSION_ANNONCE ; aucune nouvelle colonne n'est ajoutée. Le contrôle ne rapproche pas des fiches PERSONNE distinctes.
 - Les contraintes d'unicité, les relations 1–1 et les contrôles d'intégrité décrits en section 4 sont conservés.
 - Les points non résolus et les éléments provisoires de la section 5 restent explicitement signalés ; cette validation ne vaut pas arbitrage de ces sujets.
 - Aucun élément du modèle physique n'est créé dans ce document : pas de SQL PostgreSQL, de schéma Prisma ni de migration.
 
-**Le MLD-MVP-001 version 0.9 est validé comme base du modèle physique du MVP V1.0.**
+**Le MLD-MVP-001 version 0.10 est validé comme base du modèle physique du MVP V1.0.**
