@@ -169,6 +169,7 @@ VIS-OPEN-10 est résolu par DEC-057 : le rôle ADMINISTRATEUR unique couvre le t
 - Une demande créée sans compte n'est rattachée qu'après vérification e-mail.
 - Les créneaux et les relais sont historisés, sans écrasement silencieux ; un créneau n'est confirmé qu'après acceptation du bailleur et confirmation de l'étudiant (DEC-069).
 - Les notes internes restent séparées des messages communicables.
-- Un refus de demande de visite ne rend pas automatiquement le logement indisponible et une demande de retrait du bailleur ne retire jamais automatiquement l'annonce ; ZEYNA vérifie les faits et décide selon DEC-016 (DEC-070).\n- L'annulation avant confirmation, la médiation après confirmation et l'absence d'annulation rétroactive après visite effectuée suivent DEC-071 ; l'historique est conservé.
+- Un refus de demande de visite ne rend pas automatiquement le logement indisponible et une demande de retrait du bailleur ne retire jamais automatiquement l'annonce ; ZEYNA vérifie les faits et décide selon DEC-016 (DEC-070).
+- L'annulation avant confirmation, la médiation après confirmation et l'absence d'annulation rétroactive après visite effectuée suivent DEC-071 ; l'historique est conservé.
 - L'avis post-visite n'est possible qu'après l'enregistrement explicite de la visite effectuée par ZEYNA (DEC-073) ; il est privé, non modifiable après envoi et ne crée pas de demande de location.
 - La séquence des créneaux suit DEC-069 ; les contenus et déclencheurs détaillés des notifications restent soumis aux règles de notification encore ouvertes.
