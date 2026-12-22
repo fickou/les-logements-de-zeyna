@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.0 — demandes de location, décisions et attribution clarifiées, MCD toujours à valider  
+**Version :** 2.1 — location, contrat et échéancier précisés, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -567,7 +567,7 @@ Plusieurs examens/décisions peuvent être historisés ; la décision finale ne 
 
 #### 31. LOCATION
 
-Représente la relation locative formalisée après acceptation d'une demande de location et validation de l'entrée.
+Représente la relation locative formalisée à la suite de la validation d'une DEMANDE_LOCATION. Elle existe avant l'entrée physique de l'étudiant dans les lieux : la validation du dossier et la confirmation de l'entrée sont deux événements distincts (ADM-09).
 
 Attributs proposés :
 - identifiant et référence de location ;
@@ -575,14 +575,23 @@ Attributs proposés :
 - logement concerné ;
 - personne/compte étudiant locataire ;
 - profil bailleur ;
-- date de début et date de fin prévue ;
-- date effective d'entrée ;
+- date de début convenue au contrat ;
+- date de fin prévue ;
+- date effective d'entrée dans les lieux ;
 - date effective de sortie, si connue ;
-- loyer bailleur, marge ZEYNA et prix convenu ;
-- caution convenue ;
+- loyer de base revenant au bailleur ;
+- marge ZEYNA distincte sur le loyer ;
+- prix mensuel convenu à la charge de l'étudiant ;
+- caution de base revenant au bailleur ;
+- marge ZEYNA distincte sur la caution ;
+- montant total de caution convenu ;
 - statut de la location.
 
-Une demande de location acceptée peut conduire à une location. La location est distincte de la demande et de la visite. Les états montrés dans ADM-09 (à valider, en attente de paiement, prête à démarrer, en cours, terminée, annulée) doivent être rattachés au cycle de vie approuvé.
+Les montants convenus sont conservés comme instantanés contractuels : une modification ultérieure de la tarification d'une annonce ne réécrit pas une location déjà validée. Pour chaque mois, l'échéance conserve aussi son propre instantané des montants applicables.
+
+La date de début convenue, la date de fin prévue, la date effective d'entrée et la date effective de sortie ne sont pas interchangeables. Le statut « Prête à démarrer » montré dans ADM-09 précède la confirmation de l'entrée ; la date effective d'entrée n'est renseignée qu'après confirmation. Le détail complet des transitions reste à préciser dans OPEN-025 et OPEN-028.
+
+Une demande acceptée peut produire au plus une LOCATION. La location est distincte de la demande, de la visite, du contrat et des mouvements financiers. Les états visibles dans ADM-09 (à valider, en attente de paiement, prête à démarrer, en cours, terminée, annulée) ne constituent pas encore une machine à états validée.
 
 #### 32. CONTRAT_LOCATION
 
@@ -594,14 +603,14 @@ Attributs proposés :
 - référence du contrat ;
 - statut ;
 - date de génération ;
-- date de validation finale ;
-- version active/finale.
+- date de validation finale, si applicable ;
+- référence de la version finale.
 
-ADM-12 montre un contrat généré par la plateforme et téléchargeable. Le nombre de contrats/avenants, les clauses et les règles de génération restent à préciser.
+ADM-12 affiche une section « Contrat généré par la plateforme », une date de génération, un statut et une action de téléchargement du PDF. L'écran ne détaille ni le modèle, ni les clauses, ni le nombre de contrats successifs ou d'avenants. Le modèle conserve provisoirement un contrat logique par location ; cette cardinalité devra être revue si le renouvellement ou les avenants nécessitent plusieurs contrats distincts (OPEN-026 et OPEN-028).
 
 #### 33. VERSION_CONTRAT
 
-Conserve chaque version du document généré.
+Conserve chaque version immuable du document contractuel généré.
 
 Attributs proposés :
 - identifiant et numéro de version ;
@@ -612,7 +621,7 @@ Attributs proposés :
 - état : brouillon, prêt à signer, final ;
 - date de finalisation.
 
-Les versions déjà signées ne sont pas modifiées. La gestion des avenants reste à arbitrer.
+Une version finalisée ou signée ne doit pas être écrasée. Toute modification qui affecte le document produit une nouvelle version ou un avenant selon une règle qui reste à définir. Les signatures sont rattachées à la version précise qu'elles concernent. Le fait que l'écran affiche un PDF téléchargeable ne permet pas de conclure si ce PDF est la version initiale ou la version portant les signatures.
 
 #### 34. SIGNATURE_CONTRAT
 
@@ -625,29 +634,33 @@ Attributs proposés :
 - qualité (étudiant/locataire ou bailleur) ;
 - méthode de signature ;
 - état de signature ;
-- date/heure ;
+- date/heure de signature ;
 - référence de la preuve ou du document signé.
 
-Les méthodes et la valeur juridique de la signature ne sont pas définies par Figma (OPEN-027 et OPEN-045). Aucune signature électronique particulière n'est présumée choisie.
+ADM-12 affiche uniquement le statut « Signé par les deux parties ». Il ne montre pas le geste de signature, la méthode, le prestataire éventuel, le contrôle d'identité, l'horodatage probant ni la preuve conservée. Aucune signature électronique particulière n'est donc présumée choisie. Ces éléments restent ouverts dans OPEN-027 et soumis à OPEN-045.
 
 #### 35. ECHEANCE_LOYER
 
-Représente une échéance de loyer au cours d'une location.
+Représente une échéance de loyer due au titre d'une période d'une LOCATION.
 
 Attributs proposés :
 - identifiant ;
 - location concernée ;
-- période concernée ;
+- début et fin de la période concernée ;
 - date d'échéance ;
-- montant dû par l'étudiant ;
+- montant total dû par l'étudiant ;
 - montant revenant au bailleur ;
-- marge ZEYNA ;
+- marge ZEYNA sur cette échéance ;
 - circuit de paiement (via ZEYNA ou directement au bailleur) ;
-- statut : à venir, à encaisser, payé, en retard ou autre état validé ;
-- date de règlement constatée ;
-- mode et référence de preuve si un paiement direct est déclaré.
+- statut de suivi de l'échéance ;
+- date de règlement constatée, si connue ;
+- mode et référence de preuve lorsque le paiement direct au bailleur est déclaré.
 
-Les échéances sont distinctes des mouvements de paiement. Plusieurs mouvements peuvent régler une échéance si les paiements partiels sont autorisés (OPEN-028 et OPEN-029).
+La date d'échéance, la date à laquelle un paiement est reçu par ZEYNA et la date à laquelle un reversement est effectué au bailleur sont trois dates distinctes. Les encaissements et reversements sont portés par MOUVEMENT_FINANCIER ; l'échéance n'est pas elle-même un mouvement.
+
+Lorsque la marge de loyer est positive, le circuit prévu fait intervenir ZEYNA pour le paiement de l'étudiant et le reversement au bailleur. Lorsque cette marge est nulle, le paiement peut être direct au bailleur : le suivi de l'échéance demeure, mais il ne faut pas créer artificiellement un encaissement ZEYNA. La caution reste traitée via ZEYNA selon les règles déjà définies. L'activation de flux réels reste conditionnée à OPEN-045 et à la clarification FIN-OPEN-02.
+
+Plusieurs mouvements financiers peuvent être liés à une échéance. La possibilité et le traitement métier des paiements partiels, des corrections et des annulations restent ouverts dans OPEN-029 et OPEN-030.
 
 #### 36. DECLARATION_PAIEMENT_DIRECT
 
@@ -982,16 +995,16 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | DEMANDE_VISITE — DEMANDE_LOCATION | Visite 0..N demandes liées ; demande 0..1 visite d'origine | Le lien d'origine est facultatif et ne crée pas la demande automatiquement (DEC-018). |
 | DEMANDE_LOCATION — PIECE_DEMANDE_LOCATION | Demande 0..N pièces ; pièce 1 demande | Entité conditionnelle à OPEN-023. |
 | DEMANDE_LOCATION — DECISION_DEMANDE_LOCATION | Demande 0..N décisions ; décision 1 demande | Chaque examen, retour relayé et issue est historisé avec son auteur Administrateur. |
-| DEMANDE_LOCATION — LOCATION | Demande 0..1 location ; location 1 demande acceptée | Une demande validée peut produire au plus une location ; la demande et la location gardent des cycles de vie distincts. |
+| DEMANDE_LOCATION — LOCATION | Demande 0..1 location ; location 1 demande acceptée | La validation de la demande conduit à une location distincte ; la location peut être « prête à démarrer » avant la confirmation de l'entrée physique. |
 | VERSION_ANNONCE — DEMANDE_LOCATION | Version 0..N demandes ; demande 1 version d'offre consultée, si applicable | Conserve les conditions de l'offre connues au dépôt. |
 | LOCATION — PERSONNE locataire | Location 1 personne ; personne 0..N locations dans le temps | Une personne peut avoir plusieurs locations successives. |
 | LOCATION — PROFIL_COMPTE bailleur | Location 1 profil bailleur ; profil 0..N locations | Le bailleur de la location est identifié. |
 | LOCATION — LOGEMENT | Location 1 logement ; logement 0..N locations successives | Les périodes ne doivent pas se chevaucher pour une offre louée. |
-| LOCATION — CONTRAT_LOCATION | Location 0..1 contrat logique ; contrat 1 location | Contrat associé à la location. |
+| LOCATION — CONTRAT_LOCATION | Location 0..1 contrat logique ; contrat 1 location | Un contrat logique par location est la proposition de départ, cohérente avec l'unique panneau Contrat d'ADM-12 ; renouvellements et avenants restent à arbitrer (OPEN-026/028). |
 | CONTRAT_LOCATION — VERSION_CONTRAT | Contrat 1..N versions ; version 1 contrat | Le document généré et final sont historisés. |
 | VERSION_CONTRAT — SIGNATURE_CONTRAT | Version 0..N signatures ; signature 1 version | Une signature distincte par signataire. |
 | PERSONNE — SIGNATURE_CONTRAT | Personne 0..N signatures | Les signataires sont identifiés. |
-| LOCATION — ECHEANCE_LOYER | Location 0..N échéances ; échéance 1 location | Planification de chaque loyer. |
+| LOCATION — ECHEANCE_LOYER | Location 0..N échéances ; échéance 1 location | Une échéance porte une période de loyer, une date limite et un instantané des montants et du circuit de paiement applicables. |
 
 ### 4.6 Loyers, caution et finances
 
@@ -1004,7 +1017,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | LOCATION — MOUVEMENT_FINANCIER | Location 0..N mouvements ; mouvement 1 location | Tous les mouvements suivis par ZEYNA sont rattachés à la location. |
 | COMPTE — MOUVEMENT_FINANCIER | Compte 0..N mouvements enregistrés | L'opérateur qui a saisi le mouvement est historisé. |
 | PERSONNE — MOUVEMENT_FINANCIER | Personne 0..N mouvements comme source/destinataire | Les parties externes au mouvement doivent être identifiées ; la partie ZEYNA est représentée par le contexte opérateur/organisation à préciser au MLD. |
-| ECHEANCE_LOYER — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | Encaissements et reversements peuvent être distincts. |
+| ECHEANCE_LOYER — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | L'échéance planifie le dû ; les encaissements et reversements sont des mouvements distincts avec leurs propres dates, statuts et preuves. Les paiements partiels et corrections restent à arbitrer (OPEN-029/030). |
 | ECHEANCE_CAUTION — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | Paiement d'une échéance de caution. |
 | CAUTION_LOCATION — MOUVEMENT_FINANCIER | Caution 0..N mouvements | Mouvement de reversement/remise/restitution. |
 | MOUVEMENT_FINANCIER — MOUVEMENT_FINANCIER | Mouvement source 0..N mouvements dérivés | Relie un encaissement au reversement ou à la restitution correspondante. |
