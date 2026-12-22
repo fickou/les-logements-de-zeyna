@@ -1,7 +1,7 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 1.1  
+**Version :** 1.2  
 **Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
 **Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037 et DEC-038
@@ -61,6 +61,8 @@ Le dossier doit permettre de classer le bailleur dans l'une des situations suiva
 | Titulaire d'un autre droit | Pièce d'identité et document établissant le droit invoqué (par exemple, selon le cas, bail, droit de superficie ou autorisation d'occuper). ZEYNA doit vérifier la portée exacte de ce droit et établir qu'il permet effectivement de proposer le logement à la location. |
 | Représentant mandaté | Pièce d'identité du représentant, justificatif du droit détenu par la personne représentée et mandat écrit, signé et vérifiable. Le mandat identifie les parties et le logement, précise sa durée et autorise explicitement la publicité du logement, l'organisation des visites et sa mise en location. |
 
+Un même profil bailleur peut proposer plusieurs logements situés dans un ou plusieurs bâtiments. Cette capacité de dépôt multiple ne vaut pas reconnaissance automatique d'un droit global sur l'ensemble de son parc : le contrôle du droit porte sur chaque unité précisément proposée et sur la version soumise à publication (DEC-011). Si le bailleur agit pour le compte d'un tiers, le titulaire du droit et le mandataire restent identifiés séparément ; MCD-OPEN-09 demeure ouvert pour les cas de personne morale ou de situation collective.
+
 **Issues du contrôle :**
 
 - **Dossier recevable :** la qualité déclarée et le pouvoir de proposer le logement sont suffisamment établis ; le contrôle peut être marqué comme validé.
@@ -74,25 +76,35 @@ Un bail, un droit de superficie ou une autorisation d'occuper ne doit pas être 
 
 ### 4.1 Étape 1 — Le logement
 
-Le formulaire de création présente les informations suivantes :
+Le formulaire actuel de BAI-04 présente dans Figma les champs suivants. La colonne « Présence dans Figma » distingue les champs effectivement visibles des données structurelles exigées par les décisions métier mais absentes de l'interface actuelle.
 
-| Information | Contenu représenté dans Figma |
-|---|---|
-| Titre de l'annonce | Intitulé descriptif de l'unité locative |
-| Ensemble immobilier (facultatif) | Nom ou référence de la résidence/du complexe lorsque le bâtiment appartient à un regroupement de plusieurs bâtiments | 
-| Bâtiment | Identification du bâtiment physique et de son adresse de référence |
-| Unité locative | Identification précise de la partie proposée (numéro, étage, chambre, porte ou autre repère utile) |
-| Type de logement | Type de l'unité locative : chambre, studio, appartement, maison entière ou autre forme retenue |
-| Meublé | Oui ou non |
-| Surface | Surface en m² |
-| Nombre de pièces | Nombre de pièces |
-| Description | Description textuelle de l'unité locative proposée |
+| Information | Présence dans BAI-04 actuel | Règle métier et destination dans le modèle |
+|---|---|---|
+| Titre de l'annonce | Oui | Texte de présentation conservé dans VERSION_ANNONCE. |
+| Ensemble immobilier | Non | Rattachement facultatif lorsqu'un regroupement cohérent comprend au moins deux bâtiments (DEC-038). |
+| Bâtiment | Non | Construction physique, adresse de référence et quartier ; un bâtiment doit pouvoir être réutilisé pour plusieurs logements (DEC-037). |
+| Unité locative / repère local | Non | Identification précise de l'unité proposée ; repère distinct au sein du bâtiment (DEC-037). |
+| Type de logement | Oui | Type de l'unité locative : chambre, studio, appartement, maison entière ou autre forme retenue. |
+| Meublé | Oui | Caractéristique propre à l'unité, reprise dans l'instantané de la version d'annonce. |
+| Surface | Oui | Surface de l'unité en m², reprise dans l'instantané de la version d'annonce. |
+| Nombre de pièces | Oui | Nombre de pièces de l'unité, repris dans l'instantané de la version d'annonce. |
+| Description | Oui | Description de l'unité locative, historisée dans VERSION_ANNONCE. |
 
-Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante.
+**Écart à résoudre — DATA-OPEN-04 :** les écrans Figma actuels ne comportent pas de champs explicites pour choisir ou créer le bâtiment, rattacher éventuellement ce bâtiment à un ensemble immobilier, ni identifier l'unité précise. La spécification métier ne doit donc pas présenter ces informations comme déjà collectées.
 
-**Règle EnsembleImmobilier–Bâtiment — DEC-038 :** lorsqu'une résidence ou un complexe comprend plusieurs bâtiments, ceux-ci peuvent être regroupés dans un EnsembleImmobilier. Cet identifiant de regroupement est facultatif : un bâtiment autonome n'a pas besoin d'être rattaché à un ensemble. Un EnsembleImmobilier regroupe au moins deux bâtiments, et chaque bâtiment appartient à zéro ou un ensemble. Le regroupement ne remplace pas l'identification propre de chaque bâtiment.
+Pour rester dans le parcours BAI-04 en quatre étapes, les champs ou interactions nécessaires peuvent être intégrés aux étapes existantes :
 
-**Règle Bâtiment–Logement — DEC-037 :** un bâtiment peut contenir plusieurs unités locatives indépendantes. Chaque annonce porte sur une seule unité locative, et non indistinctement sur tout le bâtiment lorsque plusieurs unités peuvent être louées séparément. Les caractéristiques propres à l'offre (surface, nombre de pièces, caractère meublé et équipements privatifs) décrivent l'unité locative ; l'adresse et les informations communes décrivent le bâtiment. Si le bâtiment entier est proposé comme une seule offre indivisible, il est représenté par un seul logement correspondant à l'ensemble proposé.
+1. Le bailleur choisit un BATIMENT déjà enregistré ou crée un nouveau BATIMENT avec sa désignation et son adresse de référence.
+2. Il rattache ce bâtiment à un ENSEMBLE_IMMOBILIER seulement si le regroupement existe et comprend au moins deux bâtiments ; le rattachement reste facultatif pour un bâtiment isolé.
+3. Il identifie le LOGEMENT précis dans le bâtiment par un repère local distinct (numéro, étage, porte, chambre ou « maison entière »).
+
+**Règle de réutilisation :** lorsqu'un bailleur propose plusieurs unités d'un même bâtiment, chaque unité crée ou réutilise son propre LOGEMENT et reçoit sa propre ANNONCE ; le même BATIMENT est réutilisé. Une nouvelle annonce ne doit pas entraîner la création automatique d'un doublon de bâtiment simplement parce que l'adresse est ressaisie.
+
+**Règle EnsembleImmobilier–Bâtiment — DEC-038 :** un ensemble immobilier regroupe au moins deux bâtiments d'une même résidence, d'un même complexe ou d'un regroupement cohérent. Un bâtiment appartient à zéro ou un ensemble. Un bâtiment autonome peut être enregistré sans ensemble ; le regroupement ne remplace jamais l'identification propre du bâtiment.
+
+**Règle Bâtiment–Logement — DEC-037 :** un bâtiment peut contenir plusieurs unités locatives indépendantes. Chaque logement appartient à un seul bâtiment et chaque annonce porte sur une seule unité locative, non indistinctement sur tout le bâtiment lorsque celui-ci contient plusieurs unités. Si le bâtiment entier constitue une offre indivisible, un seul logement représente l'ensemble proposé.
+
+Les caractéristiques physiques propres à l'unité (type, surface, nombre de pièces, caractère meublé et équipements privatifs) décrivent LOGEMENT. VERSION_ANNONCE conserve un instantané de ces valeurs avec les informations publiques et les conditions de l'offre ; toute modification publique importante crée une nouvelle version selon DEC-015/016.
 
 ### 4.2 Étape 2 — Localisation et loyer
 
@@ -156,7 +168,7 @@ La soumission fait passer l'annonce dans le circuit de vérification ZEYNA. Elle
 
 1. Le bailleur ouvre « Mes logements ».
 2. Il choisit « Ajouter un logement ».
-3. Il renseigne successivement les quatre étapes du formulaire.
+3. Dans les quatre étapes du formulaire, il sélectionne ou crée le bâtiment, identifie l'unité locative précise et renseigne les caractéristiques et conditions de l'annonce. Pour une autre unité du même bâtiment, il réutilise le bâtiment et crée un LOGEMENT distinct.
 4. Il peut enregistrer un brouillon pendant le parcours.
 5. Le brouillon reste accessible depuis « Mes logements » et peut être repris ultérieurement.
 
@@ -493,6 +505,10 @@ La mise en œuvre du processus métier validé devra respecter les critères d'a
 
 - le bailleur peut créer, enregistrer et reprendre un brouillon ;
 - le formulaire permet de renseigner les informations des quatre étapes ;
+- chaque annonce est rattachée à un seul LOGEMENT, lui-même rattaché à un seul BATIMENT ;
+- un même BATIMENT peut être réutilisé pour plusieurs LOGEMENTS distincts, chacun identifié par un repère local unique dans ce bâtiment ;
+- un même profil bailleur actif peut déposer plusieurs annonces dans plusieurs bâtiments, sans que cela dispense du contrôle du droit sur chaque unité précise ;
+- un ENSEMBLE_IMMOBILIER n'est renseigné que pour un regroupement d'au moins deux bâtiments ;
 - les limites de 3 à 15 photos, les formats JPEG/JPG et PNG, le poids maximal de 8 Mo et les dimensions minimales — grand côté d'au moins 1 000 pixels et petit côté d'au moins 700 pixels — sont contrôlées côté serveur ;
 - les photos sont optimisées et leurs métadonnées personnelles supprimées sans altérer artificiellement le logement ;
 - au moins trois photos jugées conformes sont obligatoires avant publication ;
