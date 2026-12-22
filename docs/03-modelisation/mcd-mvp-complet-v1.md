@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.6 — périmètre des titulaires du droit limité aux personnes physiques dans le parcours standard (DEC-060)  
+**Version :** 2.7 — séparation de la demande générale et du contrôle du droit par logement (DEC-061)  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -176,7 +176,7 @@ Attributs proposés :
 - personne candidate ;
 - compte existant concerné, facultatif au dépôt (compte étudiant à convertir, le cas échéant) ;
 - nature de la demande : activation initiale d'un accès bailleur ou changement du profil étudiant vers bailleur ;
-- type de qualité déclaré : propriétaire, titulaire d'un autre droit autorisant effectivement la mise en location, ou représentant mandaté (DEC-011) ;
+- qualité générale déclarée du candidat : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE (DEC-011 et DEC-061) ;
 - nombre de logements envisagés ;
 - quartier principal ;
 - message facultatif ;
@@ -186,7 +186,7 @@ Attributs proposés :
 - compte de l'administrateur ZEYNA ayant pris la décision initiale ;
 - motif interne et motif communicable, conservés distinctement.
 
-Une personne peut déposer plusieurs demandes successives ; chaque dossier possède son propre identifiant et son historique (DEC-051). Si la personne possède déjà un compte étudiant, la demande lui est liée et, en cas d'acceptation, le profil étudiant est clôturé puis un profil bailleur est activé sur ce même compte. Tant que la demande est en cours ou refusée, le profil étudiant reste actif. Si la personne ne possède aucun compte, un seul compte lui est créé après acceptation. Dans les deux cas, aucun second compte n'est créé pour contourner DEC-055 (DEC-058).
+La qualité déclarée décrit le candidat au niveau de la demande générale ; elle ne désigne pas un titulaire unique pour tous les logements qu'il pourra proposer. Le contrôle du droit reste propre à chaque version d'annonce (DEC-061). Une personne peut déposer plusieurs demandes successives ; chaque dossier possède son propre identifiant et son historique (DEC-051). Si la personne possède déjà un compte étudiant, la demande lui est liée et, en cas d'acceptation, le profil étudiant est clôturé puis un profil bailleur est activé sur ce même compte. Tant que la demande est en cours ou refusée, le profil étudiant reste actif. Si la personne ne possède aucun compte, un seul compte lui est créé après acceptation. Dans les deux cas, aucun second compte n'est créé pour contourner DEC-055 (DEC-058).
 
 #### 9. REEXAMEN_DEMANDE_BAILLEUR
 
@@ -206,36 +206,48 @@ Une demande refusée peut être liée à au plus un réexamen conformément à D
 
 #### 10. CONTROLE_DROIT_PROPOSITION
 
-Représente le contrôle par ZEYNA du droit du bailleur à proposer un logement précis.
+Représente le contrôle par ZEYNA du droit du proposant à proposer un logement précis, pour une version d'annonce déterminée.
 
 Attributs proposés :
 - identifiant ;
 - version d'annonce concernée ;
 - personne proposant le logement (candidat bailleur ou représentant) ;
-- personne physique titulaire du droit sur le logement (propriétaire ou titulaire d'un autre droit autorisant la mise en location), qui peut être la même personne que celle qui propose ;
-- qualité examinée : propriétaire, titulaire d'un autre droit ou représentant mandaté ;
+- personne physique titulaire du droit sur le logement (propriétaire ou titulaire d'un autre droit autorisant effectivement la mise en location) ;
+- qualité du proposant (`qualite_proposant`) : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE ;
+- nature du droit détenu par le titulaire (`nature_droit_titulaire`) : PROPRIETE ou AUTRE_DROIT ;
 - résultat du contrôle ;
 - motif et réserve ;
 - compte de l'administrateur ZEYNA vérificateur ;
 - date de vérification.
 
-Le contrôle est réalisé pour l'unité locative précise. Dans le parcours standard V1.0, le proposant et le titulaire du droit sont des personnes physiques représentées par PERSONNE ; ces rôles sont identifiés séparément lorsqu'ils sont occupés par deux personnes différentes. Si le candidat agit comme représentant, le titulaire représenté est également une personne physique et le contrôle porte sur l'identité du mandant ainsi que sur un mandat écrit, signé et vérifiable couvrant le logement et les actes nécessaires à sa mise en location (DEC-011 et DEC-060). Les personnes morales, indivisions et successions sont orientées vers un examen manuel par l'équipe ZEYNA ; elles ne sont pas représentées par une PERSONNE fictive ni validées automatiquement. La manière de tracer dans l'application un cas exceptionnel ayant reçu un avis humain favorable reste à définir dans OPEN-016.
+Les deux rôles PERSONNE sont obligatoirement identifiés dans le contrôle, mais peuvent désigner la même personne. Lorsque le proposant agit comme représentant, les deux personnes sont distinctes dans le parcours standard V1.0 : le représentant est la personne proposante et le mandant est le titulaire du droit (DEC-060 et DEC-061).
+
+La qualité du proposant et la nature du droit détenu par le titulaire sont deux informations différentes. Par exemple, un représentant peut agir pour un propriétaire ou pour une personne titulaire d'un autre droit dont la portée permet la mise en location. L'information générale recueillie dans DEMANDE_BAILLEUR ne remplace jamais ce contrôle propre à chaque VERSION_ANNONCE.
+
+Le contrôle porte sur l'unité locative précise. Si un mandat est nécessaire, les métadonnées du document examiné sont rattachées à JUSTIFICATIF_DROIT_PROPOSITION dans ce contrôle : référence, date de signature, dates de validité et actes autorisés. Le lien avec VERSION_ANNONCE identifie le logement concerné. Les pièces exactes, l'identification détaillée du ou des signataires et les règles de conservation restent à préciser dans OPEN-016.
+
+Les personnes morales, indivisions et successions relèvent d'un examen manuel au cas par cas ; elles ne sont pas représentées par une PERSONNE fictive et ne sont pas validées automatiquement dans le parcours standard (DEC-060). La manière de tracer une éventuelle décision humaine favorable reste à préciser dans OPEN-016.
 
 **Distinction obligatoire :** l'acceptation de la DEMANDE_BAILLEUR autorise l'accès au profil bailleur ; elle ne confère aucun droit général sur tous les logements. Chaque version d'annonce doit disposer d'un contrôle de droit favorable portant sur le logement précis avant sa publication.
 
 #### 11. JUSTIFICATIF_DROIT_PROPOSITION
 
-Référence chaque justificatif examiné dans le cadre du contrôle.
+Référence chaque justificatif examiné dans le cadre d'un contrôle de droit.
 
 Attributs proposés :
 - identifiant ;
 - contrôle concerné ;
 - catégorie et type du justificatif examiné ;
+- référence ou désignation du document, si disponible ;
 - émetteur ou autorité d'origine, si pertinent ;
-- dates utiles (émission, validité) lorsque disponibles ;
+- date de signature lorsqu'il s'agit d'un mandat ;
+- dates de début et de fin de validité lorsqu'elles existent ;
+- actes autorisés par le mandat, lorsqu'ils sont applicables ;
 - résultat de vérification et commentaire interne.
 
-**Règle V1.0 :** l'application ne reçoit ni ne stocke la copie, le scan ou le fichier du justificatif. Elle conserve uniquement la trace minimale du contrôle effectué par ZEYNA et du résultat, conformément à OPEN-016. Aucun chemin de fichier ni contenu de pièce sensible n'est prévu dans cette entité.
+Pour un mandat, ces métadonnées sont enregistrées dans le contrôle relatif au logement/version concerné. Le titulaire et le représentant sont déjà identifiés par les deux relations PERSONNE de CONTROLE_DROIT_PROPOSITION. L'identification détaillée du ou des signataires, les pièces recevables et les exigences de vérification restent soumises à OPEN-016.
+
+**Règle V1.0 :** l'application ne reçoit ni ne stocke la copie, le scan ou le fichier du justificatif. Elle conserve uniquement la trace minimale du contrôle et les métadonnées utiles, conformément à OPEN-016. Aucun chemin de fichier ni contenu de pièce sensible n'est prévu dans cette entité.
 
 ### 3.3 Bâtiments, logements et annonces
 
