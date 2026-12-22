@@ -714,3 +714,30 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le MLD, les tables, le schéma SQL, les modèles Prisma et les contrats OpenAPI ne sont pas autorisés par cette décision.
 - **Limites :** Cette décision fixe la séparation des responsabilités et les informations conceptuelles du contrôle. Elle ne constitue pas une validation juridique de la forme du mandat ni de la recevabilité d'une catégorie de document. Les modalités détaillées restent soumises à OPEN-016 et OPEN-045 lorsque des questions juridiques ou réglementaires sont en jeu.
 - **Livrables concernés :** PRO-01, DEMANDE_BAILLEUR, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION, SPEC-PRO-001, SPEC-ANN-001, MCD-MVP-002, diagramme PlantUML et points à arbitrer.
+
+
+## DEC-062 — Limitation du niveau de modélisation du contrôle du droit en V1.0
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Après DEC-061, le contrôle du droit avait été détaillé avec deux attributs distincts et plusieurs métadonnées spécifiques au mandat. Ces précisions dépassent le besoin fonctionnel minimal du MVP et risquent de transformer une vérification humaine avant publication en sous-système de gestion des mandats.
+- **Décision :**
+  - Les trois qualités déclarées dans PRO-01 sont conservées : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT et REPRESENTANT_MANDATE.
+  - Le contrôle reste propre à chaque logement/version d'annonce et est effectué manuellement par ZEYNA avant publication.
+  - Dans CONTROLE_DROIT_PROPOSITION, un seul attribut qualite_examinee indique sous quelle qualité le proposant justifie son droit pour le logement concerné : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE.
+  - Le contrôle conserve les deux personnes nécessaires : la personne qui propose et la personne titulaire du droit. Elles peuvent être la même personne ; elles sont différentes lorsque le candidat représente le titulaire.
+  - Le contrôle conserve seulement les informations de suivi nécessaires à l'écran et à la traçabilité : résultat, date, motif/commentaire et administrateur vérificateur.
+  - JUSTIFICATIF_DROIT_PROPOSITION conserve les informations génériques du justificatif examiné (catégorie/type, émetteur si pertinent, dates utiles, résultat/commentaire). Aucun champ spécifique de cycle de vie du mandat n'est ajouté.
+  - Le mandat est examiné manuellement par ZEYNA dans le cadre du contrôle. La V1.0 ne comporte pas de gestion structurée des mandats (révisions, renouvellements, révocations, signataires multiples, périmètres réutilisables) ni de vérification automatisée.
+  - Aucun téléversement ou stockage de copie de pièce sensible n'est ajouté. Aucun nouvel écran, aucune entité MANDAT et aucun processus autonome ne sont créés pour ce besoin.
+  - Les personnes morales, indivisions et successions restent hors du parcours standard et suivent l'examen manuel au cas par cas prévu par DEC-060.
+- **Conséquences :**
+  - DEC-062 précise et limite les détails de modélisation introduits par DEC-061 ; les autres règles de DEC-061 demeurent applicables.
+  - Le MCD et le diagramme UML passent en version 2.8 : deux attributs détaillés sont remplacés par qualite_examinee, et les métadonnées spécialisées du mandat sont retirées.
+  - DATA-OPEN-07 reste résolu pour la V1.0 : la séparation PRO-01 / contrôle par logement et les deux personnes sont établies.
+  - OPEN-016 reste ouvert pour les pièces juridiquement recevables et les modalités pratiques de vérification humaine ; ces précisions ne justifient pas, à elles seules, un sous-système de gestion des mandats dans le MVP.
+  - Les écrans fonctionnels déjà présents dans Figma restent inclus conformément à DEC-054. Cette décision limite la profondeur du modèle et des automatismes ; elle ne retire aucun écran du périmètre V1.0.
+  - Le MLD, le schéma SQL, les modèles Prisma et les contrats OpenAPI ne sont pas autorisés par cette décision.
+- **Limites :** Cette décision n'assouplit pas l'obligation de contrôle humain favorable avant publication et ne constitue pas un avis juridique sur la valeur d'un mandat ou d'un autre droit. Les exigences légales à vérifier restent suivies dans OPEN-016 et OPEN-045.
+- **Livrables concernés :** PER-MVP-001, SPEC-PRO-001, SPEC-ANN-001, MCD-MVP-002, diagramme PlantUML et points à arbitrer.
