@@ -913,3 +913,30 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - VIS-OPEN-03 est résolu pour le MVP V1.0. Aucun nouveau parcours, écran, rôle, table ou attribut n'est ajouté par cette décision.
   - Les règles de contenu, de ciblage et de déclenchement des notifications restent dans OPEN-040 ; aucun texte-type ni délai supplémentaire n'est fixé ici.
 - **Livrables concernés :** BAI-03, DEMANDE_VISITE, ANNONCE, ECHANGE_MEDIATION, EVENEMENT_METIER, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001 et registre des points à arbitrer.
+
+
+## DEC-071 — Annulation d'une demande de visite et gestion après confirmation
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** VIS-OPEN-06 devait préciser les droits de l'étudiant, du bailleur et de ZEYNA avant et après la confirmation d'un créneau, tout en conservant l'intermédiation prévue par DEC-002 et la séquence de DEC-069.
+- **Décision — avant confirmation d'un créneau :**
+  - L'étudiant peut annuler sa demande depuis l'action déjà présente dans LOC-02 tant qu'aucun créneau n'a été définitivement confirmé et qu'aucune visite n'a été effectuée.
+  - L'annulation conserve DEMANDE_VISITE, ses propositions de créneaux, ses échanges et son historique ; elle ne supprime aucun dossier ni aucune donnée historique.
+- **Décision — après confirmation d'un créneau et avant la visite :**
+  - L'étudiant ne peut pas modifier ou annuler directement le créneau confirmé depuis LOC-02. Il informe ZEYNA de sa demande d'annulation ou de changement.
+  - Le bailleur ne peut pas annuler directement la demande de l'étudiant. S'il ne peut plus honorer un créneau confirmé, il en informe ZEYNA.
+  - ZEYNA assure la médiation avec l'autre partie. Elle peut reprendre la coordination d'un autre créneau selon DEC-069 ou, après examen, clôturer la demande lorsque la visite ne peut pas être maintenue.
+  - Aucun échange direct étudiant–bailleur n'est autorisé. Les demandes, réponses, décisions et relais passent par ZEYNA conformément à DEC-002.
+- **Décision — rôle de ZEYNA et traçabilité :**
+  - Un compte disposant du rôle ADMINISTRATEUR actif peut clôturer la demande depuis le back-office après examen, conformément aux habilitations de DEC-057.
+  - Toute annulation, demande de changement, décision de clôture ou médiation est conservée dans l'historique du dossier avec son auteur, sa date et son motif lorsqu'il est fourni. Les événements sont tracés dans EVENEMENT_METIER et les échanges/relais dans ECHANGE_MEDIATION.
+- **Décision — après visite effectuée :**
+  - Une demande ne peut pas être annulée rétroactivement après que la visite a été enregistrée comme effectuée. Le dossier suit alors le processus post-visite et d'avis prévu, sans réécrire l'historique de la visite.
+- **Conséquences :**
+  - VIS-OPEN-06 est résolu pour le MVP V1.0. Les attributs existants de DEMANDE_VISITE, CRENEAU_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent ; aucune entité ni aucun attribut supplémentaire n'est ajouté.
+  - L'écran LOC-02 « Annulée » doit être corrigé par le responsable frontend : son statut doit refléter l'annulation et il ne doit plus présenter l'action « Confirmer ce créneau ». Cette correction concerne les variantes Desktop, Tablette et Mobile.
+  - Les modalités d'information de ZEYNA après confirmation et les vues de suivi associées doivent rester cohérentes avec le parcours existant ; aucun nouveau canal de communication n'est décidé ici.
+- **Limites :** Cette décision ne définit pas de délai d'annulation, de pénalité, de frais, de politique de remboursement ni de contenu-type de notification. Les contenus, destinataires et déclencheurs de notification restent soumis à OPEN-040.
+- **Livrables concernés :** LOC-02, ADM-06, DEMANDE_VISITE, CRENEAU_VISITE, EVENEMENT_METIER, ECHANGE_MEDIATION, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
