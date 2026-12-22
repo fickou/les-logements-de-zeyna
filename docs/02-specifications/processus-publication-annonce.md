@@ -49,7 +49,7 @@ Avant de créer une annonce :
 4. La publication publique reste impossible tant que les contrôles ZEYNA ne sont pas terminés et validés.
 5. Pour un même logement, une seule annonce au maximum peut être publiée à un instant donné conformément à DEC-036.
 
-Le principe de vérification est fixé par **DEC-011** : avant toute publication, ZEYNA doit établir que le bailleur est propriétaire, titulaire d'un droit dont la portée permet la mise en location ou représentant disposant d'un mandat écrit et vérifiable. Les pièces exactes et les modalités de contrôle restent à confirmer juridiquement dans OPEN-016.
+Le principe de vérification est fixé par **DEC-011**, précisé pour le périmètre V1.0 par **DEC-060** : avant toute publication, ZEYNA doit établir que le bailleur est propriétaire, titulaire d'un droit dont la portée permet la mise en location ou représentant disposant d'un mandat écrit et vérifiable. Dans le parcours standard, le titulaire du droit est une personne physique représentée par PERSONNE ; un représentant est lui aussi une personne physique. Les pièces exactes et les modalités de contrôle restent à confirmer juridiquement dans OPEN-016.
 
 ### 3.1 Vérification du droit à proposer le logement
 
@@ -59,16 +59,19 @@ Le dossier doit permettre de classer le bailleur dans l'une des situations suiva
 |---|---|
 | Propriétaire | Pièce d'identité et document officiel établissant le droit de propriété sur le logement. Lorsque cela est pertinent et disponible, un état des droits réels récent peut compléter le contrôle en renseignant sur le titulaire inscrit, le bien et les charges éventuelles. |
 | Titulaire d'un autre droit | Pièce d'identité et document établissant le droit invoqué (par exemple, selon le cas, bail, droit de superficie ou autorisation d'occuper). ZEYNA doit vérifier la portée exacte de ce droit et établir qu'il permet effectivement de proposer le logement à la location. |
-| Représentant mandaté | Pièce d'identité du représentant, justificatif du droit détenu par la personne représentée et mandat écrit, signé et vérifiable. Le mandat identifie les parties et le logement, précise sa durée et autorise explicitement la publicité du logement, l'organisation des visites et sa mise en location. |
+| Représentant mandaté | Pièce d'identité du représentant personne physique, justificatif du droit détenu par la personne physique représentée et mandat écrit, signé et vérifiable. Le mandat identifie les parties et le logement, précise sa durée et autorise explicitement la publicité du logement, l'organisation des visites et sa mise en location. Si le titulaire représenté est une personne morale ou une situation collective, le dossier sort du parcours standard et relève d'un examen manuel (DEC-060). |
 
-Un même profil bailleur peut proposer plusieurs logements situés dans un ou plusieurs bâtiments. Cette capacité de dépôt multiple ne vaut pas reconnaissance automatique d'un droit global sur l'ensemble de son parc : le contrôle du droit porte sur chaque unité précisément proposée et sur la version soumise à publication (DEC-011). Si le bailleur agit pour le compte d'un tiers, le titulaire du droit et le mandataire restent identifiés séparément ; MCD-OPEN-09 demeure ouvert pour les cas de personne morale ou de situation collective.
+Un même profil bailleur peut proposer plusieurs logements situés dans un ou plusieurs bâtiments. Cette capacité de dépôt multiple ne vaut pas reconnaissance automatique d'un droit global sur l'ensemble de son parc : le contrôle du droit porte sur chaque unité précisément proposée et sur la version soumise à publication (DEC-011). Si le bailleur agit pour le compte d'un tiers, le titulaire du droit et le mandataire restent identifiés séparément ; dans le parcours standard, ils sont tous deux des personnes physiques (DEC-060).
+
+**Limite du parcours standard — DEC-060 :** les dossiers dans lesquels le titulaire du droit est une société, une association, une indivision ou une succession ne sont pas instruits par le parcours standard automatisé. Ils sont orientés vers un examen manuel au cas par cas par l'équipe ZEYNA avant toute décision de publication. Aucun automatisme ne peut valider ou publier ces annonces sans examen humain favorable. Le MCD V1.0 ne crée pas de PERSONNE fictive pour représenter ces titulaires. La manière de tracer dans l'application un cas exceptionnel validé manuellement reste à définir dans OPEN-016.
 
 **Issues du contrôle :**
 
 - **Dossier recevable :** la qualité déclarée et le pouvoir de proposer le logement sont suffisamment établis ; le contrôle peut être marqué comme validé.
 - **Dossier incomplet :** ZEYNA demande des pièces ou précisions complémentaires ; l'annonce ne peut pas être publiée tant que le contrôle n'est pas validé.
 - **Droit ou mandat non vérifiable / insuffisant :** la publication est bloquée.
-- **Situation complexe ou contradictoire :** le dossier est orienté vers un examen humain renforcé, notamment en présence d'une indivision, d'une succession ou de droits concurrents.
+- **Titulaire personne morale ou situation collective :** le dossier est sorti du parcours standard automatisé et orienté vers un examen manuel par l'équipe ZEYNA, au cas par cas (DEC-060). Aucune validation ni publication automatique n'est possible ; la traçabilité d'une éventuelle décision humaine favorable reste à préciser dans OPEN-016.
+- **Situation complexe ou contradictoire :** le dossier est orienté vers un examen humain renforcé, notamment en présence de droits concurrents ou d'une portée incertaine du droit invoqué.
 
 Un bail, un droit de superficie ou une autorisation d'occuper ne doit pas être considéré automatiquement comme un titre de propriété ni comme une autorisation générale de louer ou de sous-louer. La portée du document doit être examinée au cas par cas. La liste exhaustive des pièces recevables, les vérifications à effectuer auprès des autorités ou émetteurs et les durées de conservation doivent faire l'objet d'une revue juridique et de protection des données avant la mise en production.
 
