@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 3.0 — références métier et contreparties financières (DEC-063 à DEC-065)  
+**Version :** 3.1 — identifiant de connexion unique (DEC-066) après les références métier et contreparties financières (DEC-063 à DEC-065)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. Les références métier et contreparties sont précisées par DEC-063 à DEC-065 ; les autres points explicitement reportés restent hors des choix structurels non validés. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-066 précisent les références métier, les contreparties financières et l'identifiant de connexion. Les autres points explicitement reportés restent hors des choix structurels non validés. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -88,7 +88,7 @@ Attributs proposés :
 - dates de création, d'activation et de suspension ;
 - date de dernière authentification si elle est conservée.
 
-L'identifiant de connexion exact reste ouvert dans DATA-OPEN-02. Le compte bailleur n'est créé/activé qu'après validation. Un visiteur peut exister sans compte.
+L'identifiant de connexion est choisi par l'utilisateur lors de la création ou de l'activation du compte ; il est obligatoire et unique parmi les comptes COMPTE (DEC-066), indépendamment de l'e-mail et du téléphone de contact. Le compte bailleur n'est créé/activé qu'après validation. Un visiteur peut exister sans compte.
 
 #### 3. PROFIL_COMPTE
 
@@ -1250,12 +1250,12 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
 
-**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
+**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire, unique et distinct des coordonnées). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
 
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
 | DATA-OPEN-01 | E-mail obligatoire par DEC-005 absent du formulaire PUB-03 | L'attribut e-mail de DEMANDE_VISITE est requis métier ; l'écran doit être aligné. |
-| DATA-OPEN-02 | Identifiant de connexion du bailleur non défini | Unicité et attribut de COMPTE à figer. |
+| DATA-OPEN-02 | Identifiant de connexion du compte | **Résolu par DEC-066 :** l'identifiant est choisi par l'utilisateur, obligatoire et unique parmi tous les comptes ; il est indépendant de l'e-mail et du téléphone de contact. Le champ doit être ajouté au formulaire AUTH-02, qui ne l'affiche pas encore. |
 | DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | Attributs facultatifs de VERSION_ANNONCE jusqu'à décision. |
 | DATA-OPEN-04 | Identification du bâtiment et de l'unité dans BAI-04 | Les étapes actuelles de BAI-04 ne montrent ni sélection/création d'un BATIMENT, ni rattachement facultatif à un ENSEMBLE_IMMOBILIER, ni repère distinct du LOGEMENT. Définir comment réutiliser un bâtiment existant et identifier chaque unité de façon unique avant de figer le MLD. |
 | DATA-OPEN-05 | Ordre de proposition, sélection et confirmation des créneaux | ADM-06 dit que ZEYNA envoie trois créneaux au bailleur qui en choisit un ; BAI-03 permet au bailleur d'accepter un créneau choisi ou d'en proposer d'autres ; LOC-02 montre l'étudiant sélectionnant parmi plusieurs créneaux. Ne pas figer l'ordre ni les transitions avant arbitrage. |
@@ -1334,6 +1334,6 @@ Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doive
 
 ## 10. Clôture du MCD et passage au MLD
 
-Le MCD-MVP-002 version 3.0 constitue le référentiel conceptuel de départ pour le MLD. Les décisions déjà validées sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
+Le MCD-MVP-002 version 3.1 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
 La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.
