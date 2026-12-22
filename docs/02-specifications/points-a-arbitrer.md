@@ -157,7 +157,7 @@ Ces points ne remettent pas en cause les règles déjà établies : la marge de 
 La revue du MCD 2.5 confirme que les domaines Figma sont représentés au niveau conceptuel, mais que plusieurs points peuvent encore modifier les clés, contraintes, cardinalités ou références du futur MLD. D'autres questions bloquent surtout le parcours, l'implémentation ou la production.
 
 **Sujets prioritaires avant le gel du MLD :**
-- identité et titulaire du droit : MCD-OPEN-01, DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016 ; MCD-OPEN-09 est résolu par DEC-060 ;
+- identité et titulaire du droit : DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016 ; MCD-OPEN-01 est clôturé hors périmètre V1.0 et MCD-OPEN-09 est résolu par DEC-060 ;
 - intégrité des références et des contreparties : MCD-OPEN-02 et MCD-OPEN-08 ;
 - logement et visites : DATA-OPEN-01, DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 ;
 - demande de location et contrat : OPEN-022 à OPEN-028 ;
@@ -178,7 +178,7 @@ La revue détaillée, les dépendances et l'ordre recommandé de résolution son
 ## 10. Proposition d'arbitrages structurels — PROP-MCD-001
 
 La note [PROP-MCD-001](./proposition-arbitrages-structurels-identite-et-parties.md) détaille les options et impacts MLD pour :
-- MCD-OPEN-01 et DATA-OPEN-06 : rapprochement des fiches PERSONNE sans fusion automatique ;
+- DATA-OPEN-06 : demandes successives d'une même personne ; le rapprochement ou la fusion des fiches PERSONNE reste hors périmètre V1.0 (MCD-OPEN-01 clôturé) ;
 - DATA-OPEN-02 : identifiant de connexion, à distinguer des coordonnées de contact ;
 - DATA-OPEN-07 (résolu par DEC-061) et OPEN-016 (toujours ouvert) : distinction entre proposant et titulaire, informations du mandat, justificatifs et traitement manuel des cas exceptionnels ;
 - MCD-OPEN-09 : résolu pour la V1.0 par DEC-060 ;
