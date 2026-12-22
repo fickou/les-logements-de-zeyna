@@ -1,10 +1,10 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.7 — intégration de la règle de créneaux DEC-069, sans modification structurelle des relations  
+**Version :** 0.8 — intégration des règles de refus de visite DEC-070, sans modification structurelle des relations  
 **Date :** 22 décembre 2026  
 **Statut :** MLD validé pour le MVP V1.0 comme base du modèle physique. Cette validation ne lève pas les points explicitement ouverts en section 5, n'active pas les éléments provisoires et n'autorise aucun mouvement financier réel.  
-**Source :** [MCD-MVP-002 v3.4](./mcd-mvp-complet-v1.md)  
+**Source :** [MCD-MVP-002 v3.5](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
 ## 1. Objectif et limites
@@ -220,7 +220,7 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 - `id_personne_demandeuse` **FK → PERSONNE**, obligatoire
 - `id_compte_etudiant` **FK? → COMPTE**
 - `nom_contact_instantane`, `telephone_contact_instantane`, `email_contact_instantane`
-- `message`, `statut`, `date_soumission`, `date_mise_a_jour`
+- `message`, `statut` (issue `DECLINED` uniquement après décision de clôture par ZEYNA), `date_soumission`, `date_mise_a_jour`
 
 **CRENEAU_VISITE**  
 `CRENEAU_VISITE(`  
@@ -468,6 +468,8 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 - `id_compte_auteur` **FK? → COMPTE**
 - `id_personne_auteur` **FK? → PERSONNE**
 - `etat_avant`, `etat_apres`, `motif_interne`, `message_communicable`
+
+Pour un refus de demande de visite (DEC-053/070), le motif sélectionné et la demande éventuelle de retrait sont historisés dans l'événement du dossier ; l'examen, la clôture et le motif communicable sont attribués à ZEYNA. L'échange reçu du bailleur et le relais vers l'étudiant sont conservés dans ECHANGE_MEDIATION. Le statut `DECLINED` ne qualifie pas l'état du logement. Ces règles utilisent les attributs existants et n'ajoutent aucune colonne.
 - `date_evenement`, `metadonnees_audit`
 
 **NOTIFICATION**  
@@ -548,7 +550,7 @@ Deux cycles de FK sont inhérents aux références de version conservées dans l
 
 ## 5. Points qui restent explicitement ouverts
 
-Cette version intègre les arbitrages DEC-063 à DEC-069, dont les attributs facultatifs de charges et de durée minimale, l'identification du bâtiment et du logement ainsi que la séquence des créneaux de visite. DEC-069 ne nécessite aucune modification structurelle des relations : les attributs existants de CRENEAU_VISITE suffisent. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
+Cette version intègre les arbitrages DEC-063 à DEC-070, dont les attributs facultatifs de charges et de durée minimale, l'identification du bâtiment et du logement, la séquence des créneaux de visite et le traitement du refus/retrait d'annonce. DEC-069 et DEC-070 ne nécessitent aucune modification structurelle des relations : les attributs existants de CRENEAU_VISITE, DEMANDE_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
 
 1. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
 2. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
@@ -569,7 +571,7 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 
 ## 7. Validation finale du MLD
 
-La revue de la version 0.7 est effectuée sur la branche de travail après intégration de DEC-069. Les contrôles donnent les résultats suivants :
+La revue de la version 0.8 est effectuée sur la branche de travail après intégration de DEC-070. Les contrôles donnent les résultats suivants :
 
 - Correspondance exacte entre les 52 entités du MCD 3.3 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
 - 52 clés primaires déclarées, soit une par relation.
@@ -580,8 +582,9 @@ La revue de la version 0.7 est effectuée sur la branche de travail après inté
 - DEC-066 est appliquée : COMPTE.identifiant_connexion est obligatoire, unique et indépendant des coordonnées de contact.
 - DEC-068 est appliquée : LOGEMENT.identifiant_local est obligatoire et unique dans son BATIMENT ; la contrainte composée correspondante est conservée.
 - DEC-069 est appliquée : les trois créneaux initiaux sont préparés par ZEYNA, l'acceptation du bailleur précède le relais à l'étudiant et la confirmation finale exige les deux accords sur le même créneau ; les attributs existants suffisent, sans ajout de colonne.
+- DEC-070 est appliquée : les motifs de refus et la demande éventuelle de retrait sont tracés au moyen des attributs existants ; le statut `DECLINED` n'est posé qu'après décision de ZEYNA et ne signifie pas que le logement est indisponible.
 - Les contraintes d'unicité, les relations 1–1 et les contrôles d'intégrité décrits en section 4 sont conservés.
 - Les points non résolus et les éléments provisoires de la section 5 restent explicitement signalés ; cette validation ne vaut pas arbitrage de ces sujets.
 - Aucun élément du modèle physique n'est créé dans ce document : pas de SQL PostgreSQL, de schéma Prisma ni de migration.
 
-**Le MLD-MVP-001 version 0.7 est validé comme base du modèle physique du MVP V1.0.**
+**Le MLD-MVP-001 version 0.8 est validé comme base du modèle physique du MVP V1.0.**
