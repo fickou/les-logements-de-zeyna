@@ -1,7 +1,7 @@
 # Points à arbitrer — MVP V1.0 de ZEYNA
 
 **Référence :** OPEN-MVP-001  
-**Périmètre :** PER-MVP-001 / DEC-049  
+**Périmètre :** PER-MVP-001 / DEC-054  
 **Règle :** ce registre ne conserve que les questions qui peuvent influencer les écrans ou les parcours retenus dans Figma pour la V1.0. Les fonctions reportées ne font pas l'objet de spécifications détaillées dans ce dépôt.
 
 ## 1. Questions générales du MVP
