@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 3.6 — annulation des demandes de visite (DEC-071) après les règles de refus (DEC-070)  
+**Version :** 3.7 — unicité des demandes de visite et demandeur unique (DEC-072)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-071 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale, l'identification des unités dans leur bâtiment, la séquence des créneaux, les règles de refus/retrait d'annonce et l'annulation des demandes de visite. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-072 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale, l'identification des unités dans leur bâtiment, la séquence des créneaux, les règles de refus/retrait d'annonce et l'annulation des demandes de visite. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -439,6 +439,8 @@ Attributs proposés :
 - dates de soumission et de mise à jour.
 
 L'e-mail est obligatoire selon DEC-005 et doit être renseigné dès le dépôt. Une demande créée sans compte ne peut être rattachée au compte qu'après vérification. La règle métier et sa représentation dans DEMANDE_VISITE sont résolues ; l'absence du champ dans PUB-03 reste un ajustement d'interface à transmettre au responsable frontend.
+
+Conformément à DEC-072, une même PERSONNE ne peut avoir qu'une seule demande active pour une même VERSION_ANNONCE publiée. Une nouvelle tentative pendant que le dossier correspondant est actif renvoie vers la demande existante dans LOC-01, sans créer de dossier supplémentaire. Après annulation, refus ou clôture, un nouveau dossier peut être créé si la version est toujours publiée et disponible ; une visite effectuée ne clôture pas automatiquement le dossier. Cette règle porte sur le même identifiant PERSONNE déjà associé : aucun rapprochement ou fusion de fiches distinctes n'est ajouté (MCD-OPEN-01). Une demande représente un seul demandeur principal ; les accompagnants ne sont ni modélisés ni enregistrés en V1.0. Aucune entité ni aucun attribut supplémentaire n'est ajouté.
 
 #### 23. CRENEAU_VISITE
 
@@ -1038,8 +1040,8 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 
 | Relation | Cardinalité | Règle |
 |---|---|---|
-| VERSION_ANNONCE publiée — DEMANDE_VISITE | Version 0..N demandes ; demande 1 version | Une demande vise l'offre publiée consultée. |
-| PERSONNE — DEMANDE_VISITE | Personne 0..N demandes ; demande 1 personne | Le demandeur existe sans compte préalable. |
+| VERSION_ANNONCE publiée — DEMANDE_VISITE | Version 0..N demandes ; demande 1 version | Plusieurs dossiers historiques sont conservés ; une PERSONNE ne peut avoir qu'un seul dossier actif sur cette version (DEC-072). |
+| PERSONNE — DEMANDE_VISITE | Personne 0..N demandes ; demande 1 personne | Plusieurs dossiers successifs restent possibles ; une seule demande active par couple PERSONNE/VERSION_ANNONCE publiée (DEC-072). La contrainte ne rapproche pas deux identifiants PERSONNE distincts. |
 | COMPTE étudiant — DEMANDE_VISITE | Compte 0..N demandes rattachées ; demande 0..1 compte | Rattachement uniquement après vérification (DEC-004/005). |
 | DEMANDE_VISITE — CRENEAU_VISITE | Demande 0..N créneaux ; créneau 1 demande | Conserve les propositions successives, leurs destinataires et les décisions selon DEC-069 ; un créneau confirmé porte l'acceptation du bailleur et la confirmation de l'étudiant sur la même proposition. |
 | COMPTE — CRENEAU_VISITE | Compte 0..N propositions/relais | L'auteur opérateur de la proposition est traçable. |
@@ -1177,6 +1179,8 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 - Une demande de visite peut être créée sans compte étudiant ; le rattachement au compte exige la vérification par code e-mail (DEC-004 à DEC-010).
 - Une demande vise une version publiée déterminée de l'annonce ; son contact et son message sont conservés au dépôt.
+- Pour un même couple PERSONNE/VERSION_ANNONCE, une seule DEMANDE_VISITE peut être active. Une nouvelle tentative pendant que ce dossier reste actif renvoie à celui-ci ; après annulation, refus ou clôture, un nouveau dossier est possible si la version reste publiée et disponible (DEC-072). La règle s'appuie sur le même identifiant PERSONNE et n'ajoute aucun rapprochement de fiches distinctes.
+- Chaque DEMANDE_VISITE représente un demandeur principal unique ; les accompagnants éventuels ne sont ni collectés ni représentés dans le modèle V1.0 (DEC-072).
 - Les propositions de créneaux, réponses et changements sont historisés selon la séquence DEC-069 : trois créneaux initiaux préparés par ZEYNA, acceptation ou contre-proposition du bailleur, relais par ZEYNA, puis confirmation de l'étudiant. Une autre demande de moment est relayée au bailleur par ZEYNA et relance la coordination.
 - Le bailleur peut décliner une demande sans proposer de créneau (DEC-053/070) en sélectionnant obligatoirement l'un des trois motifs : logement plus disponible, aucun créneau ne convient ou autre raison ; son commentaire est facultatif. La demande éventuelle de retrait de l'annonce est transmise à ZEYNA, qui vérifie la disponibilité et les éventuels risques avant toute décision selon DEC-016. Si le logement reste disponible et qu'aucun risque n'est établi, le refus de visite ne retire pas l'annonce. ZEYNA seule décide de la clôture de la demande (`DECLINED`) et de l'information communiquée à l'étudiant. Le motif, la décision et la demande de retrait sont historisés dans les événements du dossier ; les échanges reçus et les informations relayées sont conservés par ECHANGE_MEDIATION. Aucun nouvel objet ni attribut n'est ajouté.
 - L'étudiant peut annuler depuis LOC-02 tant qu'aucun créneau n'est définitivement confirmé et qu'aucune visite n'a été effectuée. Après confirmation, il informe ZEYNA ; le bailleur informe également ZEYNA s'il ne peut plus honorer le créneau. ZEYNA assure la médiation, peut coordonner un autre créneau selon DEC-069 ou clôturer la demande après examen. Le bailleur ne clôture jamais directement la demande de l'étudiant. Après visite effectuée, aucune annulation rétroactive n'est possible. La demande et son historique sont conservés ; auteurs, dates, motifs disponibles et décisions sont tracés dans EVENEMENT_METIER, les échanges/relais dans ECHANGE_MEDIATION (DEC-002/071). L'état LOC-02 « Annulée » doit être aligné par le responsable frontend : afficher l'annulation et retirer l'action « Confirmer ce créneau ».
@@ -1251,7 +1255,7 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
 
-**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives), DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment) et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 (séquence des créneaux arbitrée), ainsi que VIS-OPEN-03 par DEC-070 (motifs de refus, clôture par ZEYNA et contrôle d'un retrait d'annonce) et VIS-OPEN-06 par DEC-071 (annulation avant/après confirmation, médiation et historique). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
+**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives), DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment) et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 (séquence des créneaux arbitrée), ainsi que VIS-OPEN-03 par DEC-070 (motifs de refus, clôture par ZEYNA et contrôle d'un retrait d'annonce) et VIS-OPEN-06 par DEC-071 (annulation avant/après confirmation, médiation et historique) et VIS-OPEN-09 par DEC-072 (une demande active par couple PERSONNE/VERSION_ANNONCE, demandeur unique sans accompagnants gérés). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
 
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
@@ -1275,7 +1279,7 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 | VIS-OPEN-02 / DATA-OPEN-05 | Préférences, ordre et destinataires des créneaux | **Résolu par DEC-069 :** séquence entre préparation ZEYNA, acceptation du bailleur, relais à l'étudiant et confirmation finale de celui-ci. Les écrans restent à aligner. |
 | VIS-OPEN-03 | Motifs de refus et retrait d'annonce | **Résolu par DEC-070 :** trois motifs normalisés, commentaire facultatif, décision de clôture par ZEYNA et contrôle de la disponibilité avant tout retrait selon DEC-016. Aucune nouvelle entité ni aucun attribut n'est ajouté. |
 | VIS-OPEN-06 | Annulation d'une demande de visite | **Résolu par DEC-071 :** annulation par l'étudiant avant confirmation ; après confirmation, coordination par ZEYNA à la demande de l'étudiant ou du bailleur ; clôture éventuelle par ZEYNA après examen ; aucune annulation rétroactive après visite effectuée. L'historique est conservé. L'état LOC-02 « Annulée » reste à corriger par le responsable frontend. |
-| VIS-OPEN-09 | Demandes simultanées et visiteurs | Règle anti-doublon et possibilité de plusieurs visiteurs accompagnants à décider. |
+| VIS-OPEN-09 | Demandes simultanées et visiteurs | **Résolu par DEC-072 :** une seule demande active par couple PERSONNE/VERSION_ANNONCE publiée ; nouvelle tentative dirigée vers le dossier existant ; nouvelle demande possible après annulation, refus ou clôture si l'offre reste publiée et disponible. Une demande représente un seul demandeur principal ; aucun accompagnant n'est enregistré. La règle ne rapproche pas des fiches PERSONNE distinctes. Aucun nouvel attribut ni entité. |
 | OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE, statut « visite effectuée », et rôle qui confirme la réalisation. |
 | OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Les entités et relations sont précisées en version 2.4 ; restent à arbitrer les modèles obligatoires, variables, conditions, habilitations, tests, accusés, statuts normalisés, reprises et durées de conservation. |
 | OPEN-047 / OPEN-048 | Tableau de bord et navigation | Le tableau de bord est une vue agrégée et le menu ne crée pas d'entités ; les règles de calcul/priorisation et les destinations absentes des écrans restent à clarifier. |
@@ -1337,6 +1341,6 @@ Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doive
 
 ## 10. Clôture du MCD et passage au MLD
 
-Le MCD-MVP-002 version 3.6 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
+Le MCD-MVP-002 version 3.7 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
 La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.
