@@ -1,11 +1,11 @@
 # Processus des visites et médiation — MVP V1.0
 
 **Référence :** SPEC-VIS-001  
-**Version :** 1.0 — première formalisation issue de la revue Figma  
+**Version :** 1.1 — séquence des créneaux arbitrée par DEC-069  
 **Date :** 22 décembre 2026  
 **Statut :** Spécification de travail ; les points signalés comme ouverts ne sont pas figés pour le MLD.  
 **Écrans couverts :** PUB-03, LOC-00 à LOC-02, BAI-02, BAI-03, ADM-05 et ADM-06.  
-**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-018, DEC-053 et DEC-057.
+**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-018, DEC-053, DEC-057 et DEC-069.
 
 ## 1. Objectif et périmètre
 
@@ -48,13 +48,20 @@ Les écrans montrent les comportements suivants :
 - BAI-03 : le bailleur consulte plusieurs créneaux et peut accepter le créneau choisi, proposer d'autres créneaux ou décliner la demande.
 - LOC-02 : l'étudiant voit plusieurs créneaux et peut en confirmer un, demander un autre moment ou annuler sa demande.
 
-Ces écrans ne permettent pas de déduire une séquence unique cohérente. Le processus ne doit donc pas supposer, avant arbitrage, que le bailleur sélectionne toujours avant l'étudiant ou l'inverse.
+### Séquence métier validée — DEC-069
 
-### Règle de modélisation transitoire
+1. L'étudiant transmet sa demande de visite à ZEYNA.
+2. ZEYNA prépare trois créneaux initiaux et les soumet au bailleur depuis ADM-06.
+3. Le bailleur accepte l'un des créneaux proposés ou transmet d'autres disponibilités à ZEYNA depuis BAI-03. Il peut aussi décliner la demande selon DEC-053.
+4. ZEYNA relaie à l'étudiant les créneaux acceptés par le bailleur.
+5. L'étudiant confirme un créneau auprès de ZEYNA depuis LOC-02. S'il souhaite un autre moment, il le demande à ZEYNA ; celle-ci relaie la demande au bailleur et reprend la coordination.
+6. Le créneau est définitivement confirmé lorsque le bailleur l'a accepté et que l'étudiant a confirmé ce même créneau auprès de ZEYNA.
 
-Chaque proposition de créneau est enregistrée séparément avec son intervalle, son origine, son auteur, son destinataire métier, son état et les dates de décision disponibles. Les propositions remplacées ne sont pas écrasées. L'ordre exact des sélections, acceptations et confirmations reste ouvert (DATA-OPEN-05 / VIS-OPEN-02).
+Les réponses et demandes de changement du bailleur et de l'étudiant transitent exclusivement par ZEYNA, conformément à DEC-002. Une demande d'autre moment n'est pas une confirmation : elle relance le cycle de coordination.
 
-La séquence finale devra préciser à quel moment un créneau devient confirmé, quelles validations sont nécessaires des deux côtés et quelle notification est adressée à chaque étape. Aucun créneau ne doit être présenté comme définitivement planifié tant que la règle de confirmation n'est pas décidée.
+### Règle de conservation
+
+Chaque proposition de créneau est enregistrée séparément avec son intervalle, son origine, son auteur, son destinataire métier, son état et les dates de décision disponibles. Les propositions remplacées ou devenues caduques ne sont pas écrasées. Les attributs existants de CRENEAU_VISITE suffisent à conserver le cycle décidé ; aucune table ni aucun attribut supplémentaire n'est ajouté par DEC-069.
 
 ## 6. Refus du bailleur — BAI-03
 
@@ -104,7 +111,7 @@ Les cardinalités, contraintes d'unicité et transitions finales sont à confirm
 
 **DATA-OPEN-01 est résolu par DEC-005 :** l'adresse e-mail est obligatoire au dépôt de la demande et conservée dans DEMANDE_VISITE. Le champ manquant dans PUB-03 est un ajustement de maquette relevant exclusivement du responsable frontend ; aucune règle métier supplémentaire n'est à arbitrer.
 
-- **DATA-OPEN-05 / VIS-OPEN-02 :** ordre exact des propositions, sélection et confirmations des créneaux.
+- **DATA-OPEN-05 / VIS-OPEN-02 :** résolus par DEC-069. Seul l'alignement des écrans ADM-06, BAI-03 et LOC-02 sur Desktop, Tablette et Mobile reste à réaliser par le responsable frontend.
 - **VIS-OPEN-03 :** portée des motifs et effet de l'option de retrait d'annonce.
 - **VIS-OPEN-06 :** annulations par les différents acteurs, notamment après planification.
 - **VIS-OPEN-09 :** demandes simultanées du même demandeur et éventuels visiteurs accompagnants.
@@ -118,8 +125,8 @@ VIS-OPEN-10 est résolu par DEC-057 : le rôle ADMINISTRATEUR unique couvre le t
 - Aucun échange direct étudiant–bailleur.
 - Une demande porte sur une version publiée déterminée de l'annonce.
 - Une demande créée sans compte n'est rattachée qu'après vérification e-mail.
-- Les créneaux et les relais sont historisés, sans écrasement silencieux.
+- Les créneaux et les relais sont historisés, sans écrasement silencieux ; un créneau n'est confirmé qu'après acceptation du bailleur et confirmation de l'étudiant (DEC-069).
 - Les notes internes restent séparées des messages communicables.
 - Le refus d'une demande ne rend pas automatiquement le logement indisponible.
 - L'avis post-visite n'est possible qu'après la visite effectuée et ne crée pas de demande de location.
-- Aucune transition ou notification ne doit être développée sur la base d'une séquence de créneaux non encore arbitrée.
+- La séquence des créneaux suit DEC-069 ; les contenus et déclencheurs détaillés des notifications restent soumis aux règles de notification encore ouvertes.
