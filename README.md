@@ -53,7 +53,8 @@ Le détail et l'historique des décisions applicables sont dans le [journal des 
 - [Paiements, loyers et cautions](docs/02-specifications/processus-paiements-et-caution.md).
 - [Réclamations et incidents](docs/02-specifications/processus-reclamations-incidents.md).
 - [Notifications et journal d'envoi](docs/02-specifications/processus-notifications.md).
-- [MCD v0.1 partiel et supersédé](docs/03-modelisation/mcd-mvp-v1.md) — ne pas utiliser pour produire le MLD ; le MCD complet sera reconstruit après validation des processus.
+- [MCD complet proposé V1.0](docs/03-modelisation/mcd-mvp-complet-v1.md) — proposition couvrant tous les domaines Figma, à valider avant le MLD.
+- [MCD v0.1 historique](docs/03-modelisation/mcd-mvp-v1.md) — ancienne proposition partielle, supersédée.
 - [Diagrammes UML V1.0](docs/03-modelisation/uml/README.md).
 - [Méthode de travail](docs/CONTRIBUTING.md).
 
