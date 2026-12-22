@@ -184,3 +184,10 @@ Le retour du porteur de projet a demandé de limiter l'élargissement du MVP. DE
 - le MCD et l'UML passent en version 2.8.
 
 Cette simplification ne retire aucun écran fonctionnel Figma du périmètre décidé par DEC-054. Elle limite la profondeur des données et des automatismes aux besoins de la V1.0. OPEN-016 / OPEN-045 restent les références des questions juridiques et opérationnelles avant production.
+
+
+## 14. Clôture du MCD — 22 décembre 2026
+
+Le MCD-MVP-002 version 2.9 est retenu comme référentiel conceptuel de départ pour le MLD. **MCD-OPEN-01 est clôturé pour la V1.0 par exclusion du périmètre** : aucun mécanisme de détection, de rapprochement, de fusion ou de traitement manuel des doublons PERSONNE n'est prévu ; les éventuels doublons sont tolérés. Cette clôture n'ajoute aucune entité, aucun écran et aucune fonctionnalité.
+
+Les autres points ouverts sont conservés dans le registre. Ils ne doivent être approfondis que s'ils sont indispensables à la traduction logique des entités et relations déjà présentes ou à une validation préalable à la production. Aucune hypothèse ne doit être transformée en nouvelle fonctionnalité. Le passage au MLD est autorisé sur cette base, avec signalement explicite des seules contraintes qui ne peuvent être déterminées sans arbitrage.
