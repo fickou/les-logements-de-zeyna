@@ -1,9 +1,9 @@
 # Processus métier — Demande et organisation d'une visite
 
 **Référence :** SPEC-VIS-001  
-**Version :** 0.9
+**Version :** 1.0
 **Statut :** Brouillon de spécification — soumission sans compte, rattachement par code e-mail et séparation avec la demande de location validés ; autres règles à valider  
-**Date :** 21 décembre 2026  
+**Date :** 22 décembre 2026  
 **Décisions applicables :** DEC-001, DEC-002, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010 et DEC-018
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
@@ -25,7 +25,7 @@ Le processus couvre :
 - l'annulation, l'indisponibilité et les autres issues ;
 - le suivi de la visite et le retour post-visite.
 
-Ce processus ne définit pas le contrat de location, la demande de location, le paiement du loyer ni la gestion de la caution. Ces processus seront spécifiés séparément.
+Ce processus ne définit pas les règles détaillées de la demande de location, du contrat, du paiement du loyer ni de la gestion de la caution. Ces processus sont également inclus dans le MVP et sont décrits dans des spécifications séparées. Le retour post-visite et l'avis affichés dans LOC-02 sont détaillés dans [SPEC-AVIS-001](./processus-avis-post-visite.md).
 
 ## 2. Acteurs et responsabilités
 
@@ -44,7 +44,7 @@ Ce processus ne définit pas le contrat de location, la demande de location, le 
 
 Cette règle s'applique aux demandes, réponses, disponibilités, propositions de créneaux, confirmations, annulations et informations de suivi. Les coordonnées personnelles des deux parties ne doivent pas être échangées directement par défaut.
 
-**Précision —  :** le circuit de communication ne dépend pas du circuit financier. Le fait qu'un loyer soit payé directement au bailleur lorsque ZEYNA n'applique pas de marge ne crée aucun droit à une communication directe. La caution continue de passer par ZEYNA.
+**Précision — finance :** le circuit de communication ne dépend pas du circuit financier. Le fait qu'un loyer soit payé directement au bailleur lorsque ZEYNA n'applique pas de marge ne crée aucun droit à une communication directe. La caution continue de passer par ZEYNA.
 
 ## 3. Préconditions et données minimales
 
@@ -99,7 +99,7 @@ Les règles suivantes s'appliquent au code utilisé pour rattacher une demande d
 
 Les fenêtres de 15 minutes, 24 heures et dix minutes sont glissantes et les contrôles sont appliqués côté serveur. Les compteurs et l'invalidation d'un ancien code doivent être cohérents en cas de demandes simultanées. Le CAPTCHA est déclenché à partir de la sixième demande en dix minutes depuis une même IP vers plusieurs adresses e-mail ; après le premier échec, la session concernée est suspendue quinze minutes. Après un deuxième échec dans une fenêtre glissante de 24 heures, cette suspension passe à une heure ; un comportement suspect persistant entraîne un CAPTCHA systématique sur les demandes suivantes de la session pendant 24 heures (DEC-009 et DEC-010). Les journaux sont conservés 90 jours avec purge automatique, sous réserve des obligations légales à vérifier. Les critères techniques de récidive, la procédure de changement d'adresse et les rôles autorisés à consulter les journaux restent à spécifier.
 
-## 4. Parcours nominal proposé## 4. Parcours nominal proposé
+## 4. Parcours nominal proposé
 
 Le parcours ci-dessous combine les règles validées et les propositions de fonctionnement cohérentes avec Figma. La soumission sans compte est validée par DEC-004 ; le rattachement ultérieur après validation d'un code envoyé à l'adresse e-mail de la demande est fixé par DEC-005. Les autres points non confirmés sont signalés en section 8.
 
@@ -296,4 +296,4 @@ Le processus de visite sera prêt pour validation lorsque :
 
 ## 11. Suite proposée
 
-La séparation entre visite et demande de location est décidée par `DEC-018`. La prochaine spécification métier à élaborer est celle de la demande de location : elle devra définir ses acteurs, ses préconditions, ses données, ses états, ses décisions et ses liens avec une visite et un logement. Le MCD ne sera engagé qu'après stabilisation des processus qui déterminent les entités, leurs relations et leurs cycles de vie.
+La séparation entre visite et demande de location est décidée par `DEC-018`. Les processus suivants complètent désormais ce parcours : [avis post-visite](./processus-avis-post-visite.md), [demande de location](./processus-demande-location.md), [gestion de location et contrat](./processus-gestion-location-et-contrat.md), [paiements et caution](./processus-paiements-et-caution.md), [réclamations et incidents](./processus-reclamations-incidents.md) et [notifications](./processus-notifications.md). Plusieurs points restent à arbitrer avant de figer le MCD. Le MCD ne sera engagé qu'après stabilisation des processus qui déterminent les entités, leurs relations et leurs cycles de vie.
