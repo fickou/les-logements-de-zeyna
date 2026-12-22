@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.2 — rôle interne unique Administrateur ZEYNA et absence de cumul, MCD toujours à valider  
+**Version :** 1.3 — candidature bailleur et justificatifs alignés sur DEC-011 / OPEN-016, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -171,7 +171,7 @@ Représente chaque demande pour devenir bailleur, soumise sans compte préalable
 Attributs proposés :
 - identifiant et référence de demande ;
 - personne candidate ;
-- type de qualité déclaré : propriétaire ou mandataire ;
+- type de qualité déclaré : propriétaire, titulaire d'un autre droit autorisant effectivement la mise en location, ou représentant mandaté (DEC-011) ;
 - nombre de logements envisagés ;
 - quartier principal ;
 - message facultatif ;
@@ -220,13 +220,12 @@ Référence chaque justificatif examiné dans le cadre du contrôle.
 Attributs proposés :
 - identifiant ;
 - contrôle concerné ;
-- catégorie de justificatif ;
-- référence ou émetteur du document ;
+- catégorie et type du justificatif examiné ;
+- émetteur ou autorité d'origine, si pertinent ;
 - dates utiles (émission, validité) lorsque disponibles ;
-- référence sécurisée du fichier si son stockage est légalement autorisé ;
-- résultat de vérification et commentaire.
+- résultat de vérification et commentaire interne.
 
-La conservation des copies de pièces sensibles, leur durée et leur accès restent soumis à une validation juridique et de protection des données (OPEN-016). Le MCD ne présume pas que les fichiers seront nécessairement stockés dans l'application.
+**Règle V1.0 :** l'application ne reçoit ni ne stocke la copie, le scan ou le fichier du justificatif. Elle conserve uniquement la trace minimale du contrôle effectué par ZEYNA et du résultat, conformément à OPEN-016. Aucun chemin de fichier ni contenu de pièce sensible n'est prévu dans cette entité.
 
 ### 3.3 Bâtiments, logements et annonces
 
@@ -1075,6 +1074,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | DATA-OPEN-04 | Identification de l'unité dans BAI-04 | Attributs/contrainte d'identification du LOGEMENT à confirmer. |
 | DATA-OPEN-05 | Ordre exact de proposition, choix et confirmation des créneaux | États et règles de CRENEAU_VISITE à stabiliser. |
 | DATA-OPEN-06 | Rapprochement d'un même candidat bailleur lors de demandes successives | Règle d'identité et dédoublonnage de PERSONNE à décider. |
+| DATA-OPEN-07 | PRO-01 / DEC-011 | Le formulaire PRO-01 distingue propriétaire et mandataire, alors que DEC-011 reconnaît aussi le titulaire d'un autre droit autorisant la mise en location. Comment recueillir cette troisième qualité et adapter les champs/justificatifs ? | Demande bailleur, contrôle du droit, interface PRO-01 | À aligner avant MLD et réalisation du formulaire |
 | OPEN-022 à OPEN-025 | Entrée, pièces, concurrence et décisions d'une demande de location | Attributs et cardinalités de DEMANDE_LOCATION, PIECE_DEMANDE_LOCATION et DECISION_DEMANDE_LOCATION. |
 | OPEN-026 / OPEN-027 | Contenu du contrat et méthode de signature | Structure exacte de CONTRAT_LOCATION, VERSION_CONTRAT et SIGNATURE_CONTRAT. |
 | OPEN-028 | Calendrier et périodicité de location | Attributs et génération des ECHEANCE_LOYER. |
@@ -1091,6 +1091,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 - PIECE_DEMANDE_LOCATION : dépend de la liste des justificatifs réellement nécessaires (OPEN-023).
 - DECLARATION_PAIEMENT_DIRECT : dépend du suivi choisi pour les échéances payées directement au bailleur (OPEN-031).
 - Les attributs d'identification de PERSONNE : dépendent de DATA-OPEN-06 et des règles de rapprochement.
+- La collecte de la qualité « titulaire d'un autre droit autorisant la mise en location » doit être alignée dans PRO-01 (DATA-OPEN-07).
 - Le parcours de connexion du compte Administrateur ZEYNA reste à spécifier (CU-OPEN-05) ; le catalogue des rôles internes est fixé par DEC-056.
 
 ## 8. Contrôles de cohérence du modèle
@@ -1099,6 +1100,7 @@ Avant validation, vérifier que :
 
 - chaque écran fonctionnel du référentiel FIGMA-INV-001 est relié à au moins une entité ou à un comportement sans persistance ;
 - chaque relation a une justification dans DEC-001 à DEC-056, une règle métier ou un écran Figma ;
+- les justificatifs du droit à proposer sont tracés sans dépôt de copie ou fichier sensible dans la V1.0 (OPEN-016) ;
 - une demande de location, une location, un contrat, une échéance et un mouvement financier ne sont jamais confondus ;
 - un encaissement et un reversement restent deux mouvements distincts ;
 - un paiement direct au bailleur lorsque la marge est nulle n'est jamais enregistré comme un encaissement ZEYNA ;
