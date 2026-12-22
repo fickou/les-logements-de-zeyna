@@ -838,3 +838,26 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les variantes Desktop, Tablette et Mobile de BAI-04 doivent être alignées par le responsable frontend : les deux champs ne figurent pas encore à l'étape 2.
 - **Limites :** Cette décision ne définit ni liste fermée des charges, ni valeur par défaut, ni borne minimale ou maximale autorisée pour la durée ; elle ne fixe pas non plus de règle de calcul ou de facturation des charges.
 - **Livrables concernés :** BAI-04 étape 2, PUB-03, VERSION_ANNONCE, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-068 — Identification du bâtiment et du logement dans BAI-04
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le MCD distingue déjà ENSEMBLE_IMMOBILIER, BATIMENT et LOGEMENT (DEC-037 et DEC-038), mais BAI-04 ne permet pas encore de réutiliser un bâtiment pour plusieurs annonces ni d'identifier explicitement l'unité locative proposée. Le point était suivi dans DATA-OPEN-04.
+- **Décision — bâtiment :**
+  - À l'étape 2 « Localisation et loyer » de BAI-04, le déposant peut sélectionner un BATIMENT déjà enregistré ou créer un nouveau BATIMENT.
+  - Lorsqu'un bâtiment existant est sélectionné, ses informations de localisation déjà enregistrées sont reprises dans le formulaire.
+  - Lorsqu'un nouveau bâtiment est créé, les champs existants « Quartier » et « Adresse précise » de BAI-04 renseignent respectivement sa zone et son adresse de référence ; aucun nouveau champ de localisation n'est ajouté par cette décision.
+  - Le BATIMENT peut être rattaché facultativement à un ENSEMBLE_IMMOBILIER existant lorsque la construction appartient effectivement à un regroupement d'au moins deux bâtiments. Un bâtiment isolé reste autorisé.
+- **Décision — logement :**
+  - À l'étape 1 « Le logement » de BAI-04, le déposant renseigne un champ obligatoire « Repère de l'unité » (par exemple : chambre B, appartement 2, étage 1, porte 3 ou maison entière).
+  - Ce repère alimente `LOGEMENT.identifiant_local` et doit être unique au sein du BATIMENT auquel le LOGEMENT est rattaché.
+  - Un logement reste rattaché à un seul bâtiment ; chaque annonce porte sur un seul logement. La contrainte composée `(id_batiment, identifiant_local)` garantit la distinction des unités d'un même bâtiment.
+- **Conséquences :**
+  - DATA-OPEN-04 est résolu pour le MVP V1.0 au niveau métier et modèle.
+  - Le MCD, le MLD et le diagramme UML précisent le caractère obligatoire du repère local et la réutilisation du bâtiment ; aucune entité ou table supplémentaire n'est créée.
+  - Les variantes Desktop, Tablette et Mobile de BAI-04 doivent être alignées par le responsable frontend aux étapes 1 et 2. Cette décision ne modifie pas directement les fichiers Figma.
+- **Limites :** Cette décision ne définit pas de fonction de fusion de doublons de bâtiments, de rapprochement automatique d'adresses, ni de gestion de bâtiments partagés entre plusieurs ensembles. Elle ne modifie pas la portée du contrôle du droit à louer définie par DEC-037.
+- **Livrables concernés :** BAI-04 étapes 1 et 2, LOGEMENT, BATIMENT, ENSEMBLE_IMMOBILIER, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
