@@ -892,10 +892,8 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 ### 4.2 Candidature et droit à proposer
 
 | Relation | Cardinalité | Règle |
-|---|---|---|
 | DEMANDE_BAILLEUR — COMPTE candidat | Demande 0..1 compte concerné ; compte 0..N demandes successives | Le compte étudiant existant est réutilisé lors d'un changement de profil ; si aucun compte n'existe, un compte unique est créé après acceptation (DEC-055 et DEC-058). |
 | COMPTE — DEMANDE_BAILLEUR décisionnaire | Administrateur 0..N décisions ; demande 0..1 compte décisionnaire | Le compte individuel de l'administrateur ayant traité la demande est conservé. |
-|---|---|---|
 | PERSONNE — DEMANDE_BAILLEUR | Personne 0..N demandes ; demande 1 personne | Permet les demandes successives (DEC-051). |
 | DEMANDE_BAILLEUR — REEXAMEN_DEMANDE_BAILLEUR | Demande 0..1 réexamen ; réexamen 1 demande refusée | Au plus un réexamen pour un refus donné (DEC-052). |
 | COMPTE — REEXAMEN_DEMANDE_BAILLEUR | Administrateur 0..N réexamens ; réexamen 1 compte réviseur | Le réviseur est un autre compte Administrateur que l'auteur du refus lorsque cela est possible. |
