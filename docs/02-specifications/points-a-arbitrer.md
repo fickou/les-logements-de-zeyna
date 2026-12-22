@@ -41,7 +41,7 @@
 - DEC-001 et DEC-002 — profils et intermédiation.
 - DEC-004 à DEC-010 — demande sans compte et rattachement sécurisé.
 - DEC-011 à DEC-017 — contrôle et publication des annonces.
-- DEC-018 — séparation entre la demande de visite et toute démarche ultérieure ; la V1.0 s'arrête à la confirmation du rendez-vous.
+- DEC-018 — séparation entre la demande de visite et la demande de location ; les deux sont incluses dans la V1.0 mais restent des processus distincts.
 - DEC-036 à DEC-038 — unicité de publication et structure de l'offre immobilière.
 - DEC-049 à DEC-053 — périmètre MVP, compte bailleur et refus d'une demande de visite.
 
