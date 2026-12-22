@@ -158,7 +158,7 @@ La revue transversale du MCD complet confirme que les domaines Figma sont repré
 
 **Sujets prioritaires avant le gel du MLD :**
 - identité et titulaire du droit : DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016 ; MCD-OPEN-01 est clôturé hors périmètre V1.0 et MCD-OPEN-09 est résolu par DEC-060 ;
-- intégrité des références et des contreparties : MCD-OPEN-02 et MCD-OPEN-08 sont résolus par DEC-063 et DEC-064 ;
+- intégrité des références et des contreparties : traitée et résolue par DEC-063 et DEC-064 ; elle ne bloque plus le MLD.
 - logement et visites : DATA-OPEN-01, DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 ;
 - demande de location et contrat : OPEN-022 à OPEN-028 ;
 - mouvements financiers, paiements directs et caution : MCD-OPEN-04, MCD-OPEN-05, OPEN-029 à OPEN-034 et FIN-OPEN-02 ;
