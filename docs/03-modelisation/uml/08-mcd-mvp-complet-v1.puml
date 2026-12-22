@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.6 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.7 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -154,10 +154,10 @@ entity "VERSION ANNONCE" as VERSION_ANNONCE {
   description_et_equipements : attribut
   quartier_adresse_snapshot : attribut
   disponibilite : attribut
-  loyer_bailleur : attribut
-  marge_zeyna : attribut
-  prix_affiche : attribut
-  caution : attribut
+  loyer_bailleur_mensuel : montant FCFA
+  marge_loyer_mensuelle : montant FCFA
+  loyer_affiche_mensuel : montant FCFA
+  caution_proposee : montant FCFA
   statut : attribut
 }
 entity "PHOTO ANNONCE" as PHOTO_ANNONCE {
@@ -649,6 +649,10 @@ PUBLIÉE à la fois (DEC-036).
 Une annonce possède des versions immuables.
 Chaque version conserve un instantané des
 caractéristiques et de la localisation affichées.
+Loyer affiché = loyer bailleur + marge de loyer
+mensuelle fixe en FCFA (DEC-014).
+La caution est séparée ; aucune marge sur caution
+n'est modélisée avant FIN-OPEN-01.
 end note
 
 note right of DEMANDE_LOCATION
