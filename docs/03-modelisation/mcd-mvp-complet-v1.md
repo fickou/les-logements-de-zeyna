@@ -1022,7 +1022,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | Relation | Cardinalité | Règle |
 |---|---|---|
 | ENSEMBLE_IMMOBILIER — BATIMENT | Ensemble 2..N bâtiments ; bâtiment 0..1 ensemble | Un ensemble existe pour au moins deux bâtiments ; un bâtiment isolé reste autorisé (DEC-038). |
-| BATIMENT — LOGEMENT | Bâtiment 1..N logements ; logement 1 bâtiment | Un même bâtiment peut être réutilisé pour plusieurs unités ; chaque logement possède un identifiant local distinct dans son bâtiment (DEC-037). |
+| BATIMENT — LOGEMENT | Bâtiment 1..N logements ; logement 1 bâtiment | Un même bâtiment peut être réutilisé pour plusieurs unités ; chaque logement porte un identifiant local obligatoire, distinct dans son bâtiment (DEC-037/068). |
 | LOGEMENT — ANNONCE | Logement 0..N annonces successives ; annonce 1 logement | Les offres successives sont historisées (DEC-036). |
 | PROFIL_COMPTE bailleur — ANNONCE | Profil bailleur 0..N annonces ; annonce 1 déposant | Un profil bailleur actif peut déposer plusieurs annonces, dans plusieurs bâtiments ; ce lien ne remplace pas le contrôle du droit pour chaque logement et chaque version (DEC-011). |
 | ANNONCE — VERSION_ANNONCE | Annonce 1..N versions ; version 1 annonce | Les versions soumises ne sont pas écrasées (DEC-015/016). |
