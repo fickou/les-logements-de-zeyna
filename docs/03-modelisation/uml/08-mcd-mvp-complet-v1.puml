@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.2 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.3 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -451,9 +451,14 @@ entity "RECLAMATION" as RECLAMATION {
   reference : attribut
   type : attribut
   canal_entree : attribut
-  description : attribut
+  description_origine : attribut
+  message_origine : attribut
   statut : attribut
   date_reception : attribut
+  date_prise_en_charge : attribut
+  decision : attribut
+  motif_decision : attribut
+  date_resolution : attribut
   date_cloture : attribut
 }
 entity "PIECE RECLAMATION" as PIECE_RECLAMATION {
@@ -461,6 +466,8 @@ entity "PIECE RECLAMATION" as PIECE_RECLAMATION {
   --
   reference_fichier : attribut
   type_piece : attribut
+  description : attribut
+  auteur_depot : attribut
   date_depot : attribut
 }
 entity "NOTE INTERNE RECLAMATION" as NOTE_INTERNE_RECLAMATION {
@@ -763,10 +770,22 @@ son auteur Administrateur. Elle reste
 visible uniquement par l'équipe ZEYNA.
 end note
 
+note right of NOTE_INTERNE_RECLAMATION
+Une note de réclamation est réservée à
+l'équipe ZEYNA, distincte du message
+initial et des échanges médiatisés.
+end note
+
 note right of RECLAMATION
-Une réclamation peut être reliée à zéro
-ou un seul contexte principal : visite,
-annonce ou location.
+Créée manuellement par ZEYNA après
+un signalement WhatsApp, téléphone
+ou formulaire. La personne concernée
+est obligatoire, le contexte facultatif.
+Un seul contexte parmi visite, annonce
+ou location peut être lié (ADM-10).
+Les statuts visibles sont Ouverte, En
+cours et Résolue. Les transitions restent
+à préciser (OPEN-035).
 end note
 
 note bottom of EVENEMENT_METIER
