@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.7 — tarification mensuelle et caution séparées, MCD toujours à valider  
+**Version :** 1.8 — marge ZEYNA appliquée à la caution, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -317,16 +317,18 @@ Attributs proposés :
 - loyer mensuel demandé par le bailleur, en FCFA ;
 - montant fixe de marge de loyer ZEYNA par mois, en FCFA ;
 - loyer mensuel affiché à l'étudiant, en FCFA (loyer bailleur + marge de loyer) ;
-- montant de caution proposé par le bailleur, en FCFA ;
+- montant de caution demandé par le bailleur, en FCFA ;
+- montant fixe de marge ZEYNA sur la caution, en FCFA ;
+- montant total de caution affiché à l'étudiant, en FCFA (caution bailleur + marge ZEYNA sur caution) ;
 - charges et durée minimale (facultatives tant que DATA-OPEN-03 n'est pas résolu) ;
 - état de traitement ;
 - dates de création, soumission et décision.
 
 Les caractéristiques physiques courantes sont portées par LOGEMENT, mais leurs valeurs utilisées dans l'annonce sont figées dans chaque VERSION_ANNONCE. L'adresse de référence est portée par BATIMENT ; la localisation présentée dans une version est également conservée comme instantané afin qu'une correction ultérieure de l'adresse ne réécrive pas l'historique. Les champs charges et durée minimale sont affichés sur PUB-03 mais ne sont pas clairement collectés dans BAI-04.
 
-**Règle de tarification — DEC-014 :** le loyer affiché correspond au loyer mensuel demandé par le bailleur augmenté d'une marge ZEYNA définie comme un montant fixe mensuel en FCFA. Le pourcentage éventuellement affiché dans ADM-02 est indicatif ; il n'est pas une seconde valeur de marge à stocker. Les valeurs de base, de marge et de loyer affiché sont conservées dans la VERSION_ANNONCE publiée.
+**Règle de tarification — DEC-014 et DEC-059 :** le loyer affiché correspond au loyer mensuel demandé par le bailleur augmenté d'une marge ZEYNA définie comme un montant fixe mensuel en FCFA. Le pourcentage éventuellement affiché dans ADM-02 est indicatif ; il n'est pas une seconde valeur de marge à stocker. Les valeurs de base, de marge et de loyer affiché sont conservées dans la VERSION_ANNONCE publiée.
 
-**Caution :** elle est stockée séparément du loyer et reste soumise à son contrôle juridique distinct. Aucun attribut de marge sur caution n'est figé dans cette version du MCD : ADM-02 affiche un champ de marge sur caution à zéro, mais le texte « caution hors marge » et les règles de restitution ne permettent pas de conclure qu'une marge positive est autorisée. Cet arbitrage reste ouvert dans FIN-OPEN-01.
+**Caution — DEC-059 :** la marge ZEYNA sur caution est distincte de la marge mensuelle du loyer. Le montant total affiché correspond à la caution demandée par le bailleur augmenté de la marge ZEYNA sur caution. La marge est encaissée par ZEYNA, n'est pas reversée au bailleur et n'est pas incluse dans la restitution à l'étudiant ; la restitution porte sur la caution de base après retenues acceptées. Le contrôle juridique reste à confirmer selon OPEN-019 et OPEN-045, notamment pour déterminer l'assiette réglementaire applicable.
 
 #### 17. PHOTO_ANNONCE
 
@@ -403,7 +405,9 @@ Attributs proposés :
 - identifiant ;
 - version d'annonce ;
 - loyer de référence ;
-- montant de caution proposé ;
+- montant de caution demandé par le bailleur ;
+- marge ZEYNA sur caution ;
+- montant total de caution affiché ;
 - régime juridique examiné ;
 - plafond ou règle appliquée lorsque celle-ci est confirmée ;
 - alerte, résultat et motif ;
@@ -656,15 +660,18 @@ Représente l'obligation de caution liée à une location.
 Attributs proposés :
 - identifiant ;
 - location concernée ;
-- montant total convenu ;
-- montant dû à l'entrée ;
+- montant de caution de base convenu avec le bailleur ;
+- marge ZEYNA sur caution ;
+- montant total perçu de l'étudiant (base + marge) ;
+- montant dû au bailleur à l'entrée ;
 - montant restant échelonné, si applicable ;
 - montant transféré au bailleur ;
-- montant conservé ou à restituer ;
+- montant de marge de caution conservé par ZEYNA ;
+- montant de caution de base restant à restituer ;
 - régime juridique appliqué ;
 - statut courant.
 
-La caution passe toujours par ZEYNA, quelle que soit la marge appliquée au loyer. Son montant et son échéancier doivent suivre le régime juridique applicable, à valider avant production (DEC-014).
+La caution passe toujours par ZEYNA. Le total payé par l'étudiant comprend la caution de base et la marge ZEYNA sur caution (DEC-059). La marge est distincte, conservée par ZEYNA et exclue du montant restituable à l'étudiant. La qualification et l'assiette juridiques de la marge doivent être validées avant toute collecte réelle (OPEN-019 / OPEN-045).
 
 #### 37. ECHEANCE_CAUTION
 
@@ -694,6 +701,7 @@ Attributs proposés :
 - compte ayant enregistré le mouvement ;
 - montant brut ;
 - montant de marge de loyer, lorsqu'applicable ;
+- montant de marge sur caution, lorsqu'applicable ;
 - montant net destiné à l'autre partie ;
 - mode (mobile money, espèces ou autre mode validé) ;
 - date prévue et date effective ;
@@ -1031,7 +1039,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 - Un logement peut avoir plusieurs annonces successives, mais au plus une annonce publiée simultanément (DEC-036).
 - Les versions d'une annonce sont immuables et les décisions de modération portent sur une version déterminée (DEC-015/016).
 - Une publication exige un contrôle du droit du bailleur, au moins trois photos conformes et le contrôle des prix/caution selon DEC-011 à DEC-014.
-- Le loyer affiché est égal au loyer mensuel demandé par le bailleur augmenté du montant fixe mensuel de marge ZEYNA ; le contrôle marché porte sur le loyer de base avant marge (DEC-014). Le pourcentage visible éventuellement dans ADM-02 est indicatif et dérivé, non une seconde marge à enregistrer.
+- Le loyer affiché est égal au loyer mensuel demandé par le bailleur augmenté du montant fixe mensuel de marge ZEYNA ; le contrôle marché porte sur le loyer de base avant marge (DEC-014). Le pourcentage visible éventuellement dans ADM-02 est indicatif et dérivé, non une seconde marge à enregistrer. La caution affichée est égale à la caution de base augmentée de la marge distincte ZEYNA sur caution ; cette marge n'est pas incluse dans la restitution (DEC-059).
 
 ### 5.3 Visites et demandes de location
 
@@ -1109,7 +1117,6 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
 | MCD-OPEN-09 | Nature du titulaire du droit sur le logement | Le titulaire du droit doit-il toujours être une personne physique, ou faut-il représenter aussi une personne morale (société, association) ou une situation collective (indivision, succession) ? Définir la représentation de son identité et du mandataire sans réduire ces cas à une PERSONNE physique. | PERSONNE, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION | Modèle du titulaire du droit et mandat |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
-| FIN-OPEN-01 | Marge éventuellement appliquée à la caution | ADM-02 affiche un champ dédié, mais aussi « 0 sur la caution » et « caution hors marge » ; aucun attribut de marge sur caution n'est figé avant arbitrage. |
 | FIN-OPEN-02 | Périmètre des mouvements réels dans la V1.0 | Réconcilier la portée de DEC-014 (« aucun encaissement ni reversement dans le MVP ») avec PER-MVP-001 et SPEC-FIN-001, qui incluent ces processus, sous réserve de validation avant collecte réelle. |
 
 ### 7.1 Entités provisoires à ne pas figer sans arbitrage
@@ -1153,7 +1160,7 @@ Ce document ne constitue pas une validation :
 - des détails du mécanisme de notification et de son fournisseur ;
 - des permissions internes définitives ;
 - des types et états définitifs de réclamation.
-- de l'éventuelle marge sur la caution et de son traitement lors de la restitution (FIN-OPEN-01) ;
+
 - de l'articulation entre les opérations financières incluses dans le périmètre V1.0 et la phrase de DEC-014 qui semble les exclure du MVP (FIN-OPEN-02).
 
 Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doivent être dérivés de ce document avant sa validation et la résolution des points bloquants associés.
