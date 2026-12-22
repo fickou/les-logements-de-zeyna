@@ -467,12 +467,12 @@ PROFIL_COMPTE ||--o{ ANNONCE : bailleur déposant
 ANNONCE ||--|{ VERSION_ANNONCE : versions
 VERSION_ANNONCE ||--o{ PHOTO_ANNONCE : photos
 VERSION_ANNONCE ||--o{ DECISION_MODERATION : décisions
-COMPTE ||--o{ DECISION_MODERATION : modérateur
+COMPTE ||--o{ DECISION_MODERATION : administrateur ZEYNA
 VERSION_ANNONCE ||--o{ CONTROLE_LOYER : contrôle du loyer
-COMPTE ||--o{ CONTROLE_LOYER : vérificateur
+COMPTE ||--o{ CONTROLE_LOYER : administrateur ZEYNA
 CONTROLE_LOYER ||--o{ REFERENCE_COMPARAISON_LOYER : comparables
 VERSION_ANNONCE ||--o{ CONTROLE_CAUTION : contrôle distinct
-COMPTE ||--o{ CONTROLE_CAUTION : vérificateur
+COMPTE ||--o{ CONTROLE_CAUTION : administrateur ZEYNA
 VERSION_ANNONCE ||--o{ DEMANDE_VISITE : demandes
 PERSONNE ||--o{ DEMANDE_VISITE : demandeur
 COMPTE ||--o{ DEMANDE_VISITE : rattachement après vérification
