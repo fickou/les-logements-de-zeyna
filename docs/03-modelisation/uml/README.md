@@ -1,11 +1,11 @@
 # Diagrammes UML — ZEYNA V1.0
 
 **Référence :** UML-MVP-001  
-**Version :** 1.1 — périmètre limité au MVP  
+**Version :** 1.2 — périmètre élargi à tous les écrans Figma  
 **Périmètre :** PER-MVP-001  
 **Matrice :** CU-MVP-001
 
-Les sources PlantUML de ce dossier représentent les cas d'utilisation, les cycles d'état et une première proposition du modèle conceptuel de données nécessaires aux parcours V1.0. Elles sont conservées sous forme textuelle pour rester modifiables et versionnables. Le MCD reste une proposition à valider avant tout MLD.
+Les sources PlantUML existantes couvrent seulement les parcours de publication et de visite du cadrage initial. Elles sont conservées comme artefacts partiels à étendre aux demandes de location, contrats, gestion locative, paiements, cautions, réclamations/incidents et avis post-visite. Le MCD v0.1 est incomplet et supersédé par DEC-054 ; il ne peut pas servir à produire le MLD.
 
 ## 1. Diagrammes disponibles
 
@@ -28,12 +28,11 @@ Les sources PlantUML de ce dossier représentent les cas d'utilisation, les cycl
 
 ## 3. Règles de périmètre
 
-1. Les diagrammes ne représentent que les parcours inclus dans PER-MVP-001.
-2. La visite s'arrête au rendez-vous confirmé ; aucun état post-visite n'est modélisé.
-3. Aucun parcours de location, contrat, gestion locative, encaissement, reversement, caution opérationnelle, colocation ou réclamation n'est présent dans ces diagrammes.
-4. Le contrôle du droit à proposer un logement est humain ; l'application conserve le résultat du contrôle prévu par DEC-011.
-5. Les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA.
-6. Les suivis opérationnels du MVP peuvent être manuels ; les automatisations avancées ne sont pas présumées.
+1. Les diagrammes doivent couvrir tous les domaines des écrans présents dans [FIGMA-INV-001](../../01-cadrage/inventaire-ecrans-figma-v1.md).
+2. Les diagrammes actuellement livrés ne représentent pas encore les parcours de location, contrat, gestion locative, paiements, cautions, réclamations/incidents et avis post-visite ; ils restent à produire.
+3. Le contrôle du droit à proposer un logement est humain ; l'application conserve le résultat du contrôle prévu par DEC-011.
+4. Les échanges entre étudiant et bailleur passent obligatoirement par ZEYNA (DEC-002), y compris après une visite.
+5. Les étapes manuelles prévues dans Figma doivent être traçables ; aucune automatisation ou intégration externe non décidée n'est présumée.
 
 ## 4. Prévisualisation et export
 
@@ -49,7 +48,7 @@ Aucun export SVG/PNG n'est considéré comme validé tant que le rendu des sourc
 
 - Chaque identifiant de cas représenté existe dans CU-MVP-001.
 - Les acteurs correspondent aux profils du MVP.
-- Le parcours de visite respecte DEC-002, DEC-053 et s'arrête à la confirmation conformément à DEC-049.
+- Le parcours de visite respecte DEC-002 et DEC-053 ; les états post-visite et avis doivent être ajoutés conformément à DEC-054.
 - La publication suit DEC-011 à DEC-017 et DEC-036 à DEC-038.
 - Le cycle du bailleur applique DEC-050 à DEC-052.
 - Les statuts et transitions encore ouverts restent identifiés dans OPEN-MVP-001.
