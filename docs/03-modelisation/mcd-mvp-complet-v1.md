@@ -1019,6 +1019,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles ; contrôle 1 version | Le contrôle est rattaché à la version ; par le lien VERSION_ANNONCE → ANNONCE → LOGEMENT → BATIMENT, il vise l'unité exacte. Un contrôle favorable applicable est obligatoire avant publication (DEC-011). |
 | PERSONNE — CONTROLE_DROIT_PROPOSITION (personne proposant) | Personne 0..N contrôles ; contrôle 1 personne proposant | Identifie le candidat bailleur ou le représentant qui propose le logement. |
 | PERSONNE — CONTROLE_DROIT_PROPOSITION (titulaire du droit / mandant) | Personne physique 0..N contrôles ; contrôle 1 titulaire du droit | Identifie le propriétaire ou le titulaire d'un autre droit autorisant la mise en location ; peut être la même personne que la personne proposant. Dans le parcours standard, le mandant représenté est une personne physique (DEC-011 et DEC-060). Les personnes morales et situations collectives sont traitées manuellement, hors de ce modèle standard. |
+| COMPTE — CONTROLE_DROIT_PROPOSITION | Compte Administrateur 0..N contrôles ; contrôle 1 compte vérificateur | Le compte Administrateur qui vérifie le droit de proposer pour le logement/version est conservé. |
 | CONTROLE_DROIT_PROPOSITION — JUSTIFICATIF_DROIT_PROPOSITION | Contrôle 0..N justificatifs | Plusieurs preuves peuvent être nécessaires. |
 
 ### 4.3 Offre immobilière et publication
@@ -1058,6 +1059,8 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | DEMANDE_LOCATION — ECHANGE_MEDIATION | Demande de location 0..N échanges ; échange 0..1 demande de location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | LOCATION — ECHANGE_MEDIATION | Location 0..N échanges ; échange 0..1 location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | RECLAMATION — ECHANGE_MEDIATION | Réclamation 0..N échanges ; échange 0..1 réclamation | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| PERSONNE — ECHANGE_MEDIATION | Personne externe 0..N échanges ; échange 1 personne externe | Identifie la personne extérieure qui participe à l'échange médiatisé ; les étudiants et bailleurs communiquent avec ZEYNA, jamais directement entre eux (DEC-002). |
+| COMPTE — ECHANGE_MEDIATION | Compte Administrateur 0..N échanges ; échange 1 compte opérateur | Identifie le membre ZEYNA qui enregistre ou relaie l'échange ; les actions restent attribuées à un compte personnel (DEC-057).
 
 ### 4.5 Demande de location, location et contrat
 
@@ -1068,6 +1071,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | DEMANDE_VISITE — DEMANDE_LOCATION | Visite 0..N demandes liées ; demande 0..1 visite d'origine | Le lien d'origine est facultatif et ne crée pas la demande automatiquement (DEC-018). |
 | DEMANDE_LOCATION — PIECE_DEMANDE_LOCATION | Demande 0..N pièces ; pièce 1 demande | Entité conditionnelle à OPEN-023. |
 | DEMANDE_LOCATION — DECISION_DEMANDE_LOCATION | Demande 0..N décisions ; décision 1 demande | Chaque examen, retour relayé et issue est historisé avec son auteur Administrateur. |
+| COMPTE — DECISION_DEMANDE_LOCATION | Compte Administrateur 0..N décisions ; décision 1 compte auteur | L'identité du compte ZEYNA qui prend et enregistre chaque décision de location est conservée.
 | DEMANDE_LOCATION — LOCATION | Demande 0..1 location ; location 1 demande acceptée | La validation de la demande conduit à une location distincte ; la location peut être « prête à démarrer » avant la confirmation de l'entrée physique. |
 | VERSION_ANNONCE — DEMANDE_LOCATION | Version 0..N demandes ; demande 1 version d'offre consultée, si applicable | Conserve les conditions de l'offre connues au dépôt. |
 | LOCATION — PERSONNE locataire | Location 1 personne ; personne 0..N locations dans le temps | Une personne peut avoir plusieurs locations successives. |
@@ -1096,6 +1100,8 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | CAUTION_LOCATION — MOUVEMENT_FINANCIER | Caution 0..N mouvements | Mouvement de reversement/remise/restitution. |
 | MOUVEMENT_FINANCIER — MOUVEMENT_FINANCIER | Mouvement source 0..N mouvements dérivés | Relie un encaissement au reversement ou à la restitution correspondante. |
 | SORTIE_LOCATION — RETENUE_CAUTION | Sortie 0..N retenues proposées ; retenue 1 sortie | La retenue est proposée au moment de la sortie et porte sur la caution de cette location. Elle n'est déduite qu'après validation par ZEYNA. |
+| PROFIL_COMPTE — RETENUE_CAUTION | Profil bailleur 0..N retenues proposées ; retenue 1 profil proposant | Le bailleur titulaire du profil propose la retenue ; cette proposition reste distincte de la décision ZEYNA. |
+| COMPTE — RETENUE_CAUTION | Compte Administrateur 0..N retenues décidées ; retenue 1 compte décisionnaire | Le compte Administrateur qui valide ou refuse la retenue est conservé.
 | RETENUE_CAUTION — JUSTIFICATIF_RETENUE | Retenue 0..N justificatifs ; justificatif 1 retenue | Preuves à l'appui de la retenue. |
 | LOCATION — SORTIE_LOCATION | Location 0..1 sortie ; sortie 1 location | Déclenche le processus de fin et restitution. |
 | COMPTE — SORTIE_LOCATION | Compte 0..N sorties constatées/validées | L'acteur de la constatation est conservé. |
