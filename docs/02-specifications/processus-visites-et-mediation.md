@@ -1,0 +1,124 @@
+# Processus des visites et médiation — MVP V1.0
+
+**Référence :** SPEC-VIS-001  
+**Version :** 1.0 — première formalisation issue de la revue Figma  
+**Date :** 22 décembre 2026  
+**Statut :** Spécification de travail ; les points signalés comme ouverts ne sont pas figés pour le MLD.  
+**Écrans couverts :** PUB-03, LOC-00 à LOC-02, BAI-02, BAI-03, ADM-05 et ADM-06.  
+**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-018, DEC-053 et DEC-057.
+
+## 1. Objectif et périmètre
+
+Ce processus décrit le dépôt, l'étude et l'organisation d'une demande de visite, les échanges entre ZEYNA, l'étudiant et le bailleur, ainsi que le retour post-visite.
+
+Le parcours de visite est inclus dans le MVP. Il ne réalise pas une location : l'étudiant doit initier séparément une demande de location, conformément à DEC-018. Aucun échange direct étudiant–bailleur n'est autorisé.
+
+## 2. Acteurs
+
+- **Visiteur / étudiant :** consulte une annonce publiée et peut envoyer une demande de visite sans compte préalable. Après création d'un compte étudiant, il peut rattacher la demande en vérifiant l'adresse e-mail.
+- **Bailleur :** répond à ZEYNA sur la disponibilité et les créneaux ; il peut accepter un créneau, en proposer d'autres ou décliner la demande.
+- **Équipe ZEYNA :** réceptionne, étudie, relaie et suit la demande. Les opérations internes sont réalisées par des comptes disposant de l'affectation ADMINISTRATEUR active (DEC-057).
+- **Plateforme :** attribue une référence, conserve l'historique, applique les règles de rattachement e-mail et déclenche les notifications autorisées.
+
+## 3. Dépôt d'une demande — PUB-03 et LOC-00
+
+1. La demande est créée depuis une version publiée et consultée de l'annonce.
+2. Le demandeur fournit les coordonnées exigées, notamment son nom, son téléphone et son adresse e-mail, ainsi qu'un message facultatif.
+3. L'adresse e-mail est obligatoire pour le mécanisme de rattachement sécurisé décidé par DEC-005. Le formulaire PUB-03 doit donc être aligné avec cette exigence (DATA-OPEN-01).
+4. La demande reçoit une référence unique et un accusé de réception. La création d'un compte étudiant n'est pas requise pour déposer la demande.
+5. Le rattachement ultérieur à un compte exige que l'adresse du compte corresponde à celle de la demande et que le code e-mail soit correctement vérifié, conformément à DEC-004 à DEC-010. La seule connaissance de la référence n'autorise pas l'accès.
+
+Les données de contact utiles à l'historique sont conservées sur la demande. La demande vise la version publiée de l'annonce qui était consultée au dépôt ; elle ne doit pas être réécrite si l'annonce change ultérieurement.
+
+## 4. Étude et médiation par ZEYNA — ADM-05 et ADM-06
+
+ADM-05 donne à l'équipe une vue des demandes, avec recherche, filtres et regroupements opérationnels (à traiter, en attente, planifiées), ainsi que l'accès au détail et aux actions de suivi.
+
+Dans ADM-06, le membre ZEYNA consulte les coordonnées du demandeur, le statut de rattachement au compte, le logement, le bailleur, le message du demandeur et les propositions de créneaux. Ces informations de contact sont des données personnelles : leur consultation est réservée aux comptes internes autorisés et leur utilisation est limitée à la médiation de la demande.
+
+Le membre ZEYNA peut ajouter une **note interne**. Cette note est une donnée de travail, séparée d'un échange médiatisé ; elle n'est pas envoyée au bailleur ni à l'étudiant. Le modèle la conserve avec son auteur et sa date.
+
+Toutes les réponses du bailleur sont adressées à ZEYNA. Toutes les informations transmises à l'étudiant sont relayées par ZEYNA. Les relais et leurs canaux doivent être historisés dans ECHANGE_MEDIATION. Les écrans ADM-06 montrent l'envoi au bailleur par WhatsApp et e-mail ; les notifications correspondantes doivent être journalisées selon les spécifications de notification.
+
+## 5. Propositions de créneaux — BAI-03 et LOC-02
+
+Les écrans montrent les comportements suivants :
+
+- ADM-06 : ZEYNA prépare trois créneaux et les envoie au bailleur ; le texte indique que le bailleur en choisit un.
+- BAI-03 : le bailleur consulte plusieurs créneaux et peut accepter le créneau choisi, proposer d'autres créneaux ou décliner la demande.
+- LOC-02 : l'étudiant voit plusieurs créneaux et peut en confirmer un, demander un autre moment ou annuler sa demande.
+
+Ces écrans ne permettent pas de déduire une séquence unique cohérente. Le processus ne doit donc pas supposer, avant arbitrage, que le bailleur sélectionne toujours avant l'étudiant ou l'inverse.
+
+### Règle de modélisation transitoire
+
+Chaque proposition de créneau est enregistrée séparément avec son intervalle, son origine, son auteur, son destinataire métier, son état et les dates de décision disponibles. Les propositions remplacées ne sont pas écrasées. L'ordre exact des sélections, acceptations et confirmations reste ouvert (DATA-OPEN-05 / VIS-OPEN-02).
+
+La séquence finale devra préciser à quel moment un créneau devient confirmé, quelles validations sont nécessaires des deux côtés et quelle notification est adressée à chaque étape. Aucun créneau ne doit être présenté comme définitivement planifié tant que la règle de confirmation n'est pas décidée.
+
+## 6. Refus du bailleur — BAI-03
+
+Conformément à DEC-053, le bailleur peut décliner une demande sans proposer de créneau. Le refus est communiqué à ZEYNA uniquement ; ZEYNA décide de la formulation et du relais vers l'étudiant.
+
+Les choix visibles dans Figma sont :
+- logement plus disponible ;
+- aucun des créneaux ne convient ;
+- autre raison.
+
+Un message complémentaire est facultatif. Le formulaire présente aussi une option demandant de retirer l'annonce de la publication. Cette option doit être enregistrée comme une demande adressée à ZEYNA ; elle ne doit pas être traitée comme un retrait direct automatique sans application des règles de disponibilité et de publication.
+
+Un refus de demande n'est pas équivalent à un logement indisponible. Le motif « logement plus disponible » peut entraîner le contrôle de l'état de l'annonce, mais un refus pour incompatibilité de créneaux ou pour autre motif ne doit pas rendre automatiquement le logement indisponible.
+
+## 7. Attente, relance et annulation
+
+Le silence du bailleur ne vaut ni refus ni confirmation. Le suivi de V1.0 est manuel par ZEYNA ; aucun délai automatique, relance automatique ou escalade avancée n'est requis par défaut.
+
+LOC-02 montre une action d'annulation côté étudiant. L'annulation doit conserver la demande et son historique ; elle ne supprime pas le dossier. Les droits d'annulation du bailleur ou de ZEYNA, les règles après confirmation d'un créneau et les notifications correspondantes restent à préciser (VIS-OPEN-06).
+
+Une demande de nouveau moment ou de nouveaux créneaux crée de nouvelles propositions historiques et ne remplace pas silencieusement les précédentes.
+
+## 8. Visite effectuée et avis post-visite — LOC-01 et LOC-02
+
+LOC-01 présente les demandes en cours et terminées. Après qu'une visite a été enregistrée comme effectuée, LOC-02 propose un retour composé de :
+- un choix obligatoire : « Oui, ça m'intéresse » ou « Non, pas pour moi » ;
+- un commentaire facultatif ;
+- une action explicite d'envoi.
+
+L'avis est rattaché à la demande de visite et à l'étudiant connecté qui le soumet. Il n'est ni une évaluation publique ni une demande de location. Il ne crée jamais automatiquement une demande de location (DEC-018).
+
+Figma indique que le retour aide ZEYNA à proposer d'autres logements, mais ne décrit pas précisément qui peut consulter le commentaire, si l'étudiant peut le corriger ni combien de temps il est conservé. Ces règles restent ouvertes (OPEN-038).
+
+Le passage à « visite effectuée » doit précéder l'envoi de l'avis. Le rôle qui confirme qu'une visite a réellement eu lieu, l'événement ou la preuve éventuelle et l'action de back-office correspondante ne sont pas explicités dans Figma (OPEN-039).
+
+## 9. Principales données associées
+
+- **DEMANDE_VISITE :** référence, version publiée visée, personne demandeuse, compte étudiant facultativement rattaché après vérification, instantanés de contact, message, statut et dates.
+- **CRENEAU_VISITE :** demande, dates de début/fin, origine, auteur, destinataire, état et dates des décisions disponibles.
+- **ECHANGE_MEDIATION :** contexte de la demande, auteur externe éventuel, opérateur ZEYNA, sens, destinataire, canal, contenu ou résumé, visibilité et date du relais.
+- **NOTE_INTERNE_VISITE :** demande, compte Administrateur auteur, contenu et date ; accès strictement interne.
+- **AVIS_POST_VISITE :** demande, compte étudiant auteur, réponse d'intérêt, commentaire facultatif, date et état.
+
+Les cardinalités, contraintes d'unicité et transitions finales sont à confirmer avant le MLD sur les points référencés ci-dessus.
+
+## 10. Points restant ouverts
+
+- **DATA-OPEN-01 :** ajout visible du champ e-mail obligatoire dans PUB-03.
+- **DATA-OPEN-05 / VIS-OPEN-02 :** ordre exact des propositions, sélection et confirmations des créneaux.
+- **VIS-OPEN-03 :** portée des motifs et effet de l'option de retrait d'annonce.
+- **VIS-OPEN-06 :** annulations par les différents acteurs, notamment après planification.
+- **VIS-OPEN-09 :** demandes simultanées du même demandeur et éventuels visiteurs accompagnants.
+- **OPEN-038 :** visibilité et conservation de l'avis post-visite.
+- **OPEN-039 :** acteur et preuve de confirmation de visite effectuée.
+
+VIS-OPEN-10 est résolu par DEC-057 : le rôle ADMINISTRATEUR unique couvre le traitement des demandes et l'auteur de chaque opération est tracé.
+
+## 11. Conditions de cohérence avant développement
+
+- Aucun échange direct étudiant–bailleur.
+- Une demande porte sur une version publiée déterminée de l'annonce.
+- Une demande créée sans compte n'est rattachée qu'après vérification e-mail.
+- Les créneaux et les relais sont historisés, sans écrasement silencieux.
+- Les notes internes restent séparées des messages communicables.
+- Le refus d'une demande ne rend pas automatiquement le logement indisponible.
+- L'avis post-visite n'est possible qu'après la visite effectuée et ne crée pas de demande de location.
+- Aucune transition ou notification ne doit être développée sur la base d'une séquence de créneaux non encore arbitrée.
