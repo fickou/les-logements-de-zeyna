@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.5 — distinction du candidat bailleur et du titulaire du droit, MCD toujours à valider  
+**Version :** 1.6 — clarification de la hiérarchie immobilière et des unités multiples, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -240,45 +240,51 @@ Attributs proposés :
 
 #### 12. ENSEMBLE_IMMOBILIER
 
-Regroupe plusieurs bâtiments d'une même résidence ou d'un ensemble cohérent.
+Regroupe plusieurs bâtiments appartenant à une même résidence, un même complexe ou un ensemble cohérent.
 
 Attributs proposés :
 - identifiant ;
 - nom ou désignation ;
 - informations communes éventuelles à préciser.
 
-Un ensemble immobilier regroupe au moins deux bâtiments. Ses autres attributs restent ouverts selon DEC-038.
+Un ENSEMBLE_IMMOBILIER n'est constitué que lorsqu'il regroupe au moins deux BATIMENTS. Il est facultatif : un bâtiment isolé n'a pas besoin d'être rattaché à un ensemble (DEC-038).
 
 #### 13. BATIMENT
 
-Représente une construction physique.
+Représente une construction physique, distincte des unités locatives qu'elle contient.
 
 Attributs proposés :
 - identifiant ;
-- ensemble immobilier facultatif ;
+- ensemble immobilier associé, facultatif ;
+- désignation du bâtiment ;
 - adresse de référence ;
 - quartier/zone ;
-- coordonnées ou repère géographique si retenus ;
-- désignation du bâtiment.
+- coordonnées ou repère géographique si retenus.
 
-Un bâtiment peut être isolé ou appartenir à un seul ensemble immobilier (DEC-038).
+Un BATIMENT peut être isolé ou appartenir à un seul ENSEMBLE_IMMOBILIER. Il peut contenir plusieurs LOGEMENTS. Le même enregistrement BATIMENT doit pouvoir être réutilisé lorsque plusieurs unités distinctes de cette construction sont proposées ; saisir une nouvelle annonce pour une autre unité ne doit pas créer automatiquement un deuxième bâtiment à la même adresse.
 
 #### 14. LOGEMENT
 
-Représente l'unité locative autonome proposée à la location.
+Représente l'unité locative autonome et précisément identifiable qui constitue l'objet d'une annonce.
 
 Attributs proposés :
 - identifiant ;
 - bâtiment de rattachement ;
-- désignation précise de l'unité (numéro, étage, porte ou repère) ;
-- catégorie/type d'unité ;
-- identifiant local permettant de la distinguer des autres unités du bâtiment.
+- désignation précise de l'unité (numéro, étage, porte, chambre, repère ou « maison entière ») ;
+- identifiant local unique au sein du bâtiment ;
+- type/catégorie d'unité ;
+- surface ;
+- nombre de pièces ;
+- caractère meublé ;
+- équipements privatifs, si nécessaire.
 
-Le logement est l'unité sur laquelle porte une annonce. Les caractéristiques variables affichées au public (surface, pièces, meuble, description, disponibilité, équipements et conditions) sont historisées dans VERSION_ANNONCE. La nécessité d'ajouter un identifiant d'unité dans BAI-04 doit être traitée dans DATA-OPEN-04.
+Chaque LOGEMENT appartient à un seul BATIMENT. Un bâtiment peut regrouper plusieurs logements indépendants. L'identifiant local doit distinguer les unités d'un même bâtiment : une chambre, un studio et un appartement situés à la même adresse ne sont pas le même LOGEMENT. Si le bâtiment entier constitue une seule offre indivisible, un seul LOGEMENT représente l'ensemble proposé (DEC-037).
+
+Les caractéristiques physiques propres à l'unité (type, surface, nombre de pièces, caractère meublé et équipements privatifs) sont portées par LOGEMENT. Chaque VERSION_ANNONCE conserve toutefois un instantané immuable des caractéristiques publiques utilisées pour cette offre, ainsi que de la localisation et des conditions affichées. Cette copie historique permet de reconstituer ce que l'étudiant a vu au moment de la publication ; une modification publique crée une nouvelle version (DEC-015/016).
 
 #### 15. ANNONCE
 
-Représente une offre publiée ou en cours de publication pour un logement.
+Représente une offre de location associée à un LOGEMENT précis.
 
 Attributs proposés :
 - identifiant d'annonce ;
@@ -289,23 +295,24 @@ Attributs proposés :
 - référence de la version publiée, le cas échéant ;
 - référence de la version candidate, le cas échéant.
 
-Un logement peut avoir plusieurs annonces successives, mais une seule au maximum peut être publiée à un instant donné (DEC-036). Une annonce refusée est clôturée ; une nouvelle offre crée un nouvel identifiant (DEC-015).
+Un même PROFIL_COMPTE de type BAILLEUR peut déposer plusieurs annonces pour plusieurs LOGEMENTS, situés dans un ou plusieurs BATIMENTS. Chaque annonce concerne un seul LOGEMENT et conserve le profil qui l'a déposée. Cette relation décrit l'auteur et la gestion de l'annonce ; elle ne signifie pas que ce profil détient automatiquement un droit général sur tous les biens. Le droit de proposer est vérifié pour le logement exact et pour chaque version concernée, selon DEC-011.
+
+Un logement peut avoir plusieurs annonces successives, mais une seule au maximum peut être publiée à un instant donné (DEC-036). Une annonce refusée est clôturée ; une nouvelle offre distincte crée un nouvel identifiant (DEC-015).
 
 #### 16. VERSION_ANNONCE
 
-Conserve une version immuable des informations soumises et publiées.
+Conserve une version immuable des informations soumises et publiées pour une annonce.
 
 Attributs proposés :
 - identifiant de version et numéro ;
 - annonce concernée ;
 - titre ;
-- type de logement ;
-- caractère meublé ;
-- surface et nombre de pièces ;
+- instantané du type de logement, du caractère meublé, de la surface et du nombre de pièces ;
 - description ;
-- quartier et adresse précise ou référence du bâtiment/logement ;
+- instantané des équipements et caractéristiques affichés ;
+- quartier et adresse/repère de localisation présentés au public ;
+- référence du LOGEMENT et du BATIMENT concernés ;
 - distance à l'UGB ;
-- équipements et caractéristiques affichés ;
 - disponibilité à partir du ;
 - loyer mensuel demandé par le bailleur ;
 - montant de marge ZEYNA ;
@@ -315,7 +322,7 @@ Attributs proposés :
 - état de traitement ;
 - dates de création, soumission et décision.
 
-Les montants, descriptifs et caractéristiques visibles dans une version approuvée ne sont pas écrasés par une version candidate. Les champs charges et durée minimale sont affichés sur PUB-03 mais ne sont pas clairement collectés dans BAI-04.
+Les caractéristiques physiques courantes sont portées par LOGEMENT, mais leurs valeurs utilisées dans l'annonce sont figées dans chaque VERSION_ANNONCE. L'adresse de référence est portée par BATIMENT ; la localisation présentée dans une version est également conservée comme instantané afin qu'une correction ultérieure de l'adresse ne réécrive pas l'historique. Les champs charges et durée minimale sont affichés sur PUB-03 mais ne sont pas clairement collectés dans BAI-04.
 
 #### 17. PHOTO_ANNONCE
 
@@ -900,7 +907,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | PERSONNE — DEMANDE_BAILLEUR | Personne 0..N demandes ; demande 1 personne | Permet les demandes successives (DEC-051). |
 | DEMANDE_BAILLEUR — REEXAMEN_DEMANDE_BAILLEUR | Demande 0..1 réexamen ; réexamen 1 demande refusée | Au plus un réexamen pour un refus donné (DEC-052). |
 | COMPTE — REEXAMEN_DEMANDE_BAILLEUR | Administrateur 0..N réexamens ; réexamen 1 compte réviseur | Le réviseur est un autre compte Administrateur que l'auteur du refus lorsque cela est possible. |
-| VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles ; contrôle 1 version | Le contrôle est rattaché à la version et au logement précis ; un résultat favorable est obligatoire avant publication (DEC-011). |
+| VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles ; contrôle 1 version | Le contrôle est rattaché à la version ; par le lien VERSION_ANNONCE → ANNONCE → LOGEMENT → BATIMENT, il vise l'unité exacte. Un contrôle favorable applicable est obligatoire avant publication (DEC-011). |
 | PERSONNE — CONTROLE_DROIT_PROPOSITION (personne proposant) | Personne 0..N contrôles ; contrôle 1 personne proposant | Identifie le candidat bailleur ou le représentant qui propose le logement. |
 | PERSONNE — CONTROLE_DROIT_PROPOSITION (titulaire du droit / mandant) | Personne 0..N contrôles ; contrôle 1 titulaire du droit | Identifie le propriétaire ou le titulaire du droit ; peut être la même personne que la personne proposant. Pour un représentant, il s'agit du mandant (DEC-011). |
 | CONTROLE_DROIT_PROPOSITION — JUSTIFICATIF_DROIT_PROPOSITION | Contrôle 0..N justificatifs | Plusieurs preuves peuvent être nécessaires. |
@@ -909,10 +916,10 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 
 | Relation | Cardinalité | Règle |
 |---|---|---|
-| ENSEMBLE_IMMOBILIER — BATIMENT | Ensemble 2..N bâtiments ; bâtiment 0..1 ensemble | Un ensemble existe pour au moins deux bâtiments (DEC-038). |
-| BATIMENT — LOGEMENT | Bâtiment 1..N logements ; logement 1 bâtiment | Distinction physique et unité locative (DEC-037). |
+| ENSEMBLE_IMMOBILIER — BATIMENT | Ensemble 2..N bâtiments ; bâtiment 0..1 ensemble | Un ensemble existe pour au moins deux bâtiments ; un bâtiment isolé reste autorisé (DEC-038). |
+| BATIMENT — LOGEMENT | Bâtiment 1..N logements ; logement 1 bâtiment | Un même bâtiment peut être réutilisé pour plusieurs unités ; chaque logement possède un identifiant local distinct dans son bâtiment (DEC-037). |
 | LOGEMENT — ANNONCE | Logement 0..N annonces successives ; annonce 1 logement | Les offres successives sont historisées (DEC-036). |
-| PROFIL_COMPTE bailleur — ANNONCE | Profil bailleur 0..N annonces ; annonce 1 déposant | Seul un bailleur autorisé peut déposer. |
+| PROFIL_COMPTE bailleur — ANNONCE | Profil bailleur 0..N annonces ; annonce 1 déposant | Un profil bailleur actif peut déposer plusieurs annonces, dans plusieurs bâtiments ; ce lien ne remplace pas le contrôle du droit pour chaque logement et chaque version (DEC-011). |
 | ANNONCE — VERSION_ANNONCE | Annonce 1..N versions ; version 1 annonce | Les versions soumises ne sont pas écrasées (DEC-015/016). |
 | VERSION_ANNONCE — PHOTO_ANNONCE | Version 3..15 photos conformes avant publication ; photo 1 version | Photos attachées à une version précise (DEC-013). |
 | VERSION_ANNONCE — DECISION_MODERATION | Version 0..N décisions ; décision 1 version | Les décisions successives sont conservées. |
@@ -1082,7 +1089,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | DATA-OPEN-01 | E-mail obligatoire par DEC-005 absent du formulaire PUB-03 | L'attribut e-mail de DEMANDE_VISITE est requis métier ; l'écran doit être aligné. |
 | DATA-OPEN-02 | Identifiant de connexion du bailleur non défini | Unicité et attribut de COMPTE à figer. |
 | DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | Attributs facultatifs de VERSION_ANNONCE jusqu'à décision. |
-| DATA-OPEN-04 | Identification de l'unité dans BAI-04 | Attributs/contrainte d'identification du LOGEMENT à confirmer. |
+| DATA-OPEN-04 | Identification du bâtiment et de l'unité dans BAI-04 | Les étapes actuelles de BAI-04 ne montrent ni sélection/création d'un BATIMENT, ni rattachement facultatif à un ENSEMBLE_IMMOBILIER, ni repère distinct du LOGEMENT. Définir comment réutiliser un bâtiment existant et identifier chaque unité de façon unique avant de figer le MLD. |
 | DATA-OPEN-05 | Ordre exact de proposition, choix et confirmation des créneaux | États et règles de CRENEAU_VISITE à stabiliser. |
 | DATA-OPEN-06 | Rapprochement d'un même candidat bailleur lors de demandes successives | Règle d'identité et dédoublonnage de PERSONNE à décider. |
 | DATA-OPEN-07 | PRO-01 / DEC-011 | Le formulaire PRO-01 distingue propriétaire et mandataire, alors que DEC-011 reconnaît aussi le titulaire d'un autre droit autorisant la mise en location. Comment recueillir cette troisième qualité et adapter les champs/justificatifs ? | Demande bailleur, contrôle du droit, interface PRO-01 | À aligner avant MLD et réalisation du formulaire |
