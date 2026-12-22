@@ -736,8 +736,10 @@ note right of MOUVEMENT_FINANCIER
 Un mouvement porte sur un seul objet
 financier : échéance de loyer, échéance
 de caution, cycle de caution ou sortie.
-La remise du bailleur et la restitution
-à l'étudiant sont des mouvements liés.
+Un encaissement et son reversement restent
+deux mouvements distincts. À la sortie,
+la remise du bailleur et la restitution
+à l'étudiant sont deux mouvements liés.
 end note
 
 note right of ECHANGE_MEDIATION
