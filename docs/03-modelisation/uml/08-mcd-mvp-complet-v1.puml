@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.4 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.5 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -819,6 +819,16 @@ sont des exemples fournis par les canaux :
 Lu, Remis / non lu, Remis, Échec.
 La taxonomie commune, les accusés, les reprises
 et la conservation restent ouverts (OPEN-041).
+end note
+
+note right of EVENEMENT_METIER
+ADM-00 est une vue agrégée de lecture :
+ses cartes, priorités, visites et alertes
+s'appuient sur les objets des domaines.
+Aucune entité « tableau de bord » ni
+tâche générique n'est ajoutée au MCD.
+ADM-08 est un menu de navigation et ne
+crée pas de rôle ni d'entité supplémentaire.
 end note
 
 note bottom of EVENEMENT_METIER
