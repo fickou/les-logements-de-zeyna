@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 3.8 — confirmation de visite et avis post-visite (DEC-073)  
+**Version :** 3.9 — gouvernance, déclenchement et suivi des notifications (DEC-074/075)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-073 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale, l'identification des unités dans leur bâtiment, la séquence des créneaux, les règles de refus/retrait d'annonce et l'annulation des demandes de visite. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-075 précisent les références métier, les contreparties financières, l'identifiant de connexion, les champs d'annonce, les règles de visite et la gouvernance des notifications. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -885,7 +885,7 @@ Attributs proposés :
 - état actif/inactif ;
 - dates de création et de dernière modification.
 
-ADM-07 affiche dix modèles : « Compte bailleur validé », « Précisions demandées sur un compte », « Compte bailleur refusé », « Annonce publiée », « Correction demandée sur une annonce », « Demande de visite reçue », « Créneaux proposés », « Créneau confirmé », « Relance sans réponse » et « Visite effectuée ». Le dernier apparaît désactivé dans l'exemple. L'exhaustivité des modèles obligatoires, les conditions de déclenchement et les règles de ciblage restent à arbitrer (OPEN-040).
+ADM-07 conserve ces dix modèles : les neuf modèles « Compte bailleur validé », « Précisions demandées sur un compte », « Compte bailleur refusé », « Annonce publiée », « Correction demandée sur une annonce », « Demande de visite reçue », « Créneaux proposés », « Créneau confirmé » et « Relance sans réponse » sont actifs en V1.0 ; « Visite effectuée » reste désactivé (DEC-074). Les destinataires et événements déclencheurs sont définis dans SPEC-NOT-001 v1.1. La relance est manuelle et ne crée aucune relance automatique.
 
 #### 47. VERSION_MODELE_NOTIFICATION
 
@@ -899,7 +899,7 @@ Attributs proposés :
 - date de création ;
 - état de la version (notamment active ou inactive).
 
-La maquette précise que les modifications enregistrées s'appliquent aux prochains envois. Les notifications antérieures conservent la version et le contenu effectivement utilisés ; une modification ne réécrit pas l'historique.
+Chaque sauvegarde crée une nouvelle version avec numéro, date et compte ADMINISTRATEUR auteur. Les comptes ADMINISTRATEUR actifs disposent des mêmes droits d'édition. Les modifications s'appliquent uniquement aux prochaines notifications ; les versions et contenus déjà utilisés ne sont jamais réécrits (DEC-057/074).
 
 #### 48. CONTENU_MODELE_NOTIFICATION
 
@@ -914,7 +914,7 @@ Attributs proposés :
 - liste des variables autorisées ;
 - état d'activation du contenu pour ce canal.
 
-ADM-07 montre WhatsApp et e-mail comme canaux actifs et SMS comme « bientôt disponible ». SMS reste donc inactif dans le périmètre observé. L'écran de modification présente, à titre d'exemple, les variables `{prénom}`, `{logement}`, `{créneaux}` et `{référence}`. La liste exhaustive, les sources de données, le comportement en cas de variable indisponible et les contrôles de contenu restent à définir (OPEN-040).
+WhatsApp et e-mail sont les seuls canaux actifs de la V1.0 ; SMS reste désactivé. Les seules variables autorisées sont `{prénom}`, `{logement}`, `{créneaux}` et `{référence}`. Elles proviennent respectivement de la PERSONNE destinataire, du logement de l'offre liée, des CRENEAU_VISITE du dossier et de la référence du dossier métier. Si une valeur requise ne peut pas être résolue à partir des données existantes, la préparation est bloquée et aucun message incomplet ou inventé n'est envoyé (DEC-074).
 
 #### 49. NOTIFICATION
 
@@ -932,7 +932,7 @@ Attributs proposés :
 - date de création ;
 - état global de la notification.
 
-L'instantané doit permettre de reconstituer précisément le contenu envoyé, indépendamment des prochaines modifications du modèle. La notification logique est distincte de chaque tentative réalisée sur un canal.
+L'instantané permet de reconstituer précisément le contenu envoyé, indépendamment des prochaines modifications du modèle. Une notification logique vise une PERSONNE pour un événement et un modèle déterminés ; une seule notification est autorisée pour le triplet EVENEMENT_METIER / MODELE_NOTIFICATION / PERSONNE destinataire (DEC-075). Le compte de cette personne est associé lorsqu'il existe. Les envois de test ne créent pas de notification métier : ils sont adressés uniquement au compte ADMINISTRATEUR actif qui les déclenche et leur résultat est affiché sans entrer dans le journal normal (DEC-074).
 
 #### 50. TENTATIVE_ENVOI_NOTIFICATION
 
@@ -951,7 +951,7 @@ Attributs proposés :
 - date de remise et date de lecture, lorsqu'elles sont effectivement fournies ;
 - date/heure de la dernière mise à jour du résultat.
 
-Le journal ADM-07 montre les résultats « Lu », « Remis · non lu », « Remis » et « Échec », avec un exemple d'échec e-mail « Adresse refusée ». Ces valeurs sont des exemples observés, pas encore une taxonomie exhaustive commune à WhatsApp et à l'e-mail. Les accusés, leur normalisation et les règles de nouvelle tentative restent ouverts (OPEN-041).
+Chaque tentative conserve le résultat brut du fournisseur et, si la correspondance est fiable, un statut normalisé : `EN_ATTENTE`, `EN_COURS`, `REMIS`, `LU` ou `ECHEC`. `LU` exige un accusé explicite ; une remise e-mail n'est jamais assimilée à une lecture. Le statut global de NOTIFICATION est agrégé : `EN_ATTENTE`, `EN_COURS`, `REMIS`, `PARTIEL` ou `ECHEC`. Une issue fournisseur incertaine reste à vérifier et ne doit pas être transformée en succès ou échec supposé (DEC-075). Aucune reprise automatique n'est réalisée ; une reprise manuelle par ADMINISTRATEUR actif est permise après échec définitif confirmé. Les tentatives sont historisées séparément par notification et canal.
 
 #### 51. EVENEMENT_METIER
 
@@ -1125,13 +1125,15 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | MODELE_NOTIFICATION — NOTIFICATION | Modèle 0..N notifications | La notification conserve le modèle d'origine. |
 | VERSION_MODELE_NOTIFICATION — NOTIFICATION | Version 0..N notifications | La version exacte utilisée reste identifiable. |
 | EVENEMENT_METIER — NOTIFICATION | Événement 0..N notifications | Un événement peut déclencher plusieurs notifications, notamment pour plusieurs destinataires. |
-| NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Chaque tentative correspond à un canal et possède son propre résultat et son historique. |
+| NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Chaque tentative correspond à un canal ; les numéros de tentatives sont séquencés indépendamment pour chaque canal et les tentatives précédentes sont conservées (DEC-075). |
 | DEMANDE_BAILLEUR — EVENEMENT_METIER | Demande bailleur 0..N événements ; événement 0..1 demande bailleur | Référence typée facultative ; exactement une cible de dossier est renseignée parmi les six contextes (DEC-063). |
 | ANNONCE — EVENEMENT_METIER | Annonce 0..N événements ; événement 0..1 annonce | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | DEMANDE_VISITE — EVENEMENT_METIER | Demande de visite 0..N événements ; événement 0..1 demande de visite | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | DEMANDE_LOCATION — EVENEMENT_METIER | Demande de location 0..N événements ; événement 0..1 demande de location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | LOCATION — EVENEMENT_METIER | Location 0..N événements ; événement 0..1 location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | RECLAMATION — EVENEMENT_METIER | Réclamation 0..N événements ; événement 0..1 réclamation | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+
+**Règles d'unicité et d'idempotence des notifications (DEC-075) :** une seule NOTIFICATION logique peut être créée pour un même triplet EVENEMENT_METIER / MODELE_NOTIFICATION / PERSONNE destinataire. Les tentatives d'une même notification sont numérotées séparément par canal ; une paire (notification, canal, numéro de tentative) est unique. Ces règles n'ajoutent aucune entité ni aucun attribut.
 
 ### 4.8 Tableau de bord et navigation administrateur
 
@@ -1219,8 +1221,10 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 - Les tentatives d'envoi sont enregistrées par canal, séparément de la notification logique ; chaque résultat et chaque erreur disponible restent historisés.
 - Les modifications d'un modèle s'appliquent aux prochains envois et ne modifient jamais les contenus déjà envoyés.
 - WhatsApp et e-mail sont montrés actifs dans ADM-07 ; SMS est marqué « bientôt disponible » et reste inactif dans le périmètre observé.
-- Les résultats visibles dans le journal sont des exemples : « Lu », « Remis · non lu », « Remis » et « Échec ». Leur normalisation par canal, les accusés disponibles, les reprises et la conservation restent à arbitrer (OPEN-041).
-- L'action d'envoi de test figure sur l'écran de modification d'un modèle ; le destinataire, le contenu de test, son inscription dans le journal et sa séparation des envois réels restent à préciser (OPEN-040).
+- Les statuts de tentative sont normalisés par canal lorsque le résultat fournisseur le permet ; `LU` exige un accusé explicite. Le statut global distingue notamment un résultat partiel lorsqu'un canal réussit et qu'un autre échoue (DEC-075).
+- Aucune reprise automatique n'est exécutée. Une reprise manuelle exige un échec définitif confirmé ; une issue incertaine appelle une vérification fournisseur, pas un nouvel envoi (DEC-075).
+- Le retraitement d'un événement ne crée pas de notification en double ; l'unicité logique repose sur événement/modèle/personne, et les tentatives sont uniques par notification/canal/numéro (DEC-075).
+- L'envoi de test est réservé à l'administrateur qui le déclenche ; il ne crée pas de notification métier ni de ligne dans le journal normal. L'historique des modèles conserve l'auteur de chaque version (DEC-074).
 
 ### 5.6 Tableau de bord et navigation
 
@@ -1305,7 +1309,7 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 Avant validation, vérifier que :
 
 - chaque écran fonctionnel du référentiel FIGMA-INV-001 est relié à au moins une entité ou à un comportement sans persistance ;
-- chaque relation a une justification dans DEC-001 à DEC-058, une règle métier ou un écran Figma ;
+- chaque relation a une justification dans une décision DEC-001 à DEC-075, une règle métier ou un écran Figma ;
 - les justificatifs du droit à proposer sont tracés sans dépôt de copie ou fichier sensible dans la V1.0 (OPEN-016) ;
 - chaque contrôle identifie la personne qui propose le logement et le titulaire du droit / mandant, même lorsque ces deux rôles sont occupés par la même personne ;
 - l'acceptation d'une candidature bailleur ne remplace jamais le contrôle favorable du droit sur chaque logement annoncé (DEC-011) ;
@@ -1321,7 +1325,9 @@ Avant validation, vérifier que :
 - les contreparties de MOUVEMENT_FINANCIER sont chacune représentées par ZEYNA ou une PERSONNE, selon DEC-064 ;
 - une PERSONNE ne possède pas plus d'un COMPTE et un COMPTE appartient à une seule PERSONNE (DEC-055) ;
 - les événements de sécurité restent enregistrables sans compte grâce à l'identifiant de session pseudonymisé ;
-- les cardinalités concurrentes (plusieurs demandes de location, versions et annonces successives) respectent les règles de DEC-015/016/036.
+- les cardinalités concurrentes (plusieurs demandes de location, versions et annonces successives) respectent les règles de DEC-015/016/036 ;
+- les notifications sont idempotentes par événement/modèle/personne et les tentatives sont uniques par notification/canal/numéro (DEC-075) ;
+- les statuts de lecture ne sont enregistrés qu'après accusé explicite ; les reprises restent manuelles après échec définitif (DEC-075).
 
 ## 9. Ce qui n'est pas encore décidé
 
@@ -1331,11 +1337,11 @@ Ce document ne constitue pas une validation :
 - des justificatifs à collecter dans une demande de location ;
 - des preuves requises pour un paiement direct au bailleur ;
 - de la granularité exacte des mouvements partiels et des échéances de caution ;
-- les conditions, destinataires de test et habilitations de modification des modèles de notification ;
-- les statuts propres aux fournisseurs, accusés de réception, règles de reprise et durée de conservation du journal de notification ;
+- le choix des fournisseurs WhatsApp et e-mail et la vérification de leurs capacités réelles de remise, de lecture et de consultation de statut ;
+- les durées et règles générales de conservation des notifications et tentatives, soumises à OPEN-020 ;
 - des permissions internes définitives au-delà du rôle unique ADMINISTRATEUR de DEC-057 ;
 - l'alignement Figma des écrans de proposition, réponse et confirmation des créneaux sur la séquence DEC-069, à réaliser par le responsable frontend ;
-- la confirmation de réalisation de la visite et son acteur ; la correction d'interface de l'état LOC-02 « Annulée » relève du responsable frontend, tandis que les contenus et déclencheurs de notification restent suivis dans OPEN-040 ;
+- l'alignement Figma des états LOC-02 et l'action ADM-06 de confirmation de visite selon DEC-071/073 ; le modèle « Visite effectuée » demeure désactivé selon DEC-074 ;
 - des types et états définitifs de réclamation.
 
 - de l'articulation entre les opérations financières incluses dans le périmètre V1.0 et la phrase de DEC-014 qui semble les exclure du MVP (FIN-OPEN-02).
@@ -1344,6 +1350,6 @@ Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doive
 
 ## 10. Clôture du MCD et passage au MLD
 
-Le MCD-MVP-002 version 3.8 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
+Le MCD-MVP-002 version 3.9 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
 La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.
