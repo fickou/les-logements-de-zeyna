@@ -1059,8 +1059,8 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | DEMANDE_LOCATION — ECHANGE_MEDIATION | Demande de location 0..N échanges ; échange 0..1 demande de location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | LOCATION — ECHANGE_MEDIATION | Location 0..N échanges ; échange 0..1 location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | RECLAMATION — ECHANGE_MEDIATION | Réclamation 0..N échanges ; échange 0..1 réclamation | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
-| PERSONNE — ECHANGE_MEDIATION | Personne externe 0..N échanges ; échange 1 personne externe | Identifie la personne extérieure qui participe à l'échange médiatisé ; les étudiants et bailleurs communiquent avec ZEYNA, jamais directement entre eux (DEC-002). |
-| COMPTE — ECHANGE_MEDIATION | Compte Administrateur 0..N échanges ; échange 1 compte opérateur | Identifie le membre ZEYNA qui enregistre ou relaie l'échange ; les actions restent attribuées à un compte personnel (DEC-057).
+| PERSONNE — ECHANGE_MEDIATION | Personne externe 0..N échanges ; échange 0..1 personne externe | Identifie la personne extérieure qui participe à l'échange médiatisé ; les étudiants et bailleurs communiquent avec ZEYNA, jamais directement entre eux (DEC-002). |
+| COMPTE — ECHANGE_MEDIATION | Compte Administrateur 0..N échanges ; échange 0..1 compte opérateur | Identifie le membre ZEYNA qui enregistre ou relaie l'échange ; les actions restent attribuées à un compte personnel (DEC-057).
 
 ### 4.5 Demande de location, location et contrat
 
@@ -1101,7 +1101,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | MOUVEMENT_FINANCIER — MOUVEMENT_FINANCIER | Mouvement source 0..N mouvements dérivés | Relie un encaissement au reversement ou à la restitution correspondante. |
 | SORTIE_LOCATION — RETENUE_CAUTION | Sortie 0..N retenues proposées ; retenue 1 sortie | La retenue est proposée au moment de la sortie et porte sur la caution de cette location. Elle n'est déduite qu'après validation par ZEYNA. |
 | PROFIL_COMPTE — RETENUE_CAUTION | Profil bailleur 0..N retenues proposées ; retenue 1 profil proposant | Le bailleur titulaire du profil propose la retenue ; cette proposition reste distincte de la décision ZEYNA. |
-| COMPTE — RETENUE_CAUTION | Compte Administrateur 0..N retenues décidées ; retenue 1 compte décisionnaire | Le compte Administrateur qui valide ou refuse la retenue est conservé.
+| COMPTE — RETENUE_CAUTION | Compte Administrateur 0..N retenues décidées ; retenue 0..1 compte décisionnaire | Le compte Administrateur qui valide ou refuse la retenue est conservé lorsque la décision est prise ; il reste facultatif tant que la retenue est en attente.
 | RETENUE_CAUTION — JUSTIFICATIF_RETENUE | Retenue 0..N justificatifs ; justificatif 1 retenue | Preuves à l'appui de la retenue. |
 | LOCATION — SORTIE_LOCATION | Location 0..1 sortie ; sortie 1 location | Déclenche le processus de fin et restitution. |
 | COMPTE — SORTIE_LOCATION | Compte 0..N sorties constatées/validées | L'acteur de la constatation est conservé. |
