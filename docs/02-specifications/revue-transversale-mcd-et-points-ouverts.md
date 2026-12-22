@@ -1,0 +1,150 @@
+# Revue transversale du MCD et des points ouverts — MVP V1.0
+
+**Référence :** REV-MCD-001  
+**Version :** 1.0  
+**Date :** 22 décembre 2026  
+**Branche analysée :** `docs/visit-request-workflow`  
+**Documents de référence :** journal des décisions, périmètre MVP, registre des points à arbitrer, MCD 2.5, UML 2.5 et spécifications métier des domaines visités.  
+**Statut :** Revue de cohérence non décisionnelle ; aucun arbitrage métier nouveau n'est créé.
+
+## 1. Conclusion générale
+
+Le MCD 2.5 couvre les domaines identifiés dans les écrans fonctionnels Figma, conformément à DEC-054. Il propose actuellement **52 entités et 102 relations conceptuelles**. Le tableau de bord ADM-00 et le menu ADM-08 sont décrits comme des vues de lecture et de navigation : ils n'ajoutent pas d'entité métier dédiée.
+
+Cette couverture ne signifie pas que le modèle est prêt à être traduit en MLD. Plusieurs questions encore ouvertes changent potentiellement la représentation d'une personne ou du titulaire d'un droit, les liens référentiels, les champs requis, les cycles de vie de la demande de location, les mouvements financiers et certaines cardinalités. D'autres questions n'affectent pas directement la structure du MCD, mais bloquent la définition fonctionnelle, l'implémentation ou la mise en production.
+
+**Conclusion : le MCD reste une proposition cohérente de niveau conceptuel, mais il ne doit pas être déclaré définitivement figé ni servir seul à générer le MLD.** Les éléments ci-dessous distinguent les vrais sujets de structure des questions de processus et des conditions de production.
+
+## 2. Décisions stabilisées à ne pas rouvrir sans nouveau besoin
+
+Les décisions suivantes constituent les invariants du modèle actif :
+
+| Référence | Règle établie | Portée pour la revue |
+|---|---|---|
+| DEC-002 | Tous les échanges étudiant–bailleur passent par ZEYNA. | Aucun échange, notification ou mécanisme de contact direct ne doit être introduit. |
+| DEC-005 à DEC-010 | L'adresse e-mail est obligatoire pour une demande de visite et son rattachement est protégé par code et limites de sécurité. | DATA-OPEN-01 porte sur l'alignement de PUB-03 avec la règle déjà décidée, pas sur le choix de rendre l'e-mail obligatoire. |
+| DEC-011 | Trois qualités permettent de proposer un logement : propriétaire, titulaire d'un autre droit autorisant la mise en location, représentant mandaté. | Le formulaire et le modèle doivent conserver la distinction entre proposant, titulaire du droit et mandataire. |
+| DEC-015 / DEC-016 / DEC-036 | Les versions d'annonce sont immuables ; le logement peut avoir des annonces successives, avec au plus une annonce publiée à la fois. | La contrainte temporelle de publication ne doit pas être remplacée par une cardinalité 1–1 simpliste. |
+| DEC-018 | La demande de visite, l'avis post-visite et la demande de location sont trois démarches distinctes. | Un avis positif ne crée jamais automatiquement une demande de location. |
+| DEC-037 / DEC-038 | La hiérarchie est Ensemble immobilier (facultatif) → Bâtiment → Logement. | Un logement appartient à un bâtiment ; un bâtiment appartient à zéro ou un ensemble immobilier. |
+| DEC-049 / DEC-054 | DEC-054 élargit le périmètre initial et remplace les exclusions de DEC-049 relatives à la location, au contrat, aux paiements, à la caution et aux réclamations. | DEC-049 reste une trace historique et ne doit pas servir à exclure ces domaines du MVP actif. |
+| DEC-055 / DEC-057 | Une personne possède au maximum un compte ; le type de rôle interne reste ADMINISTRATEUR et peut être attribué à plusieurs membres disposant chacun de leur propre compte. | Ne pas réintroduire une limite globale à un seul administrateur, ni le cumul avec un profil opérationnel actif. |
+| DEC-058 | Le passage étudiant vers bailleur réutilise le même compte après acceptation. | Aucun deuxième compte ni cumul de profils actifs. |
+| DEC-059 | La marge sur caution est distincte de la marge de loyer et n'est pas incluse dans la restitution à l'étudiant. | FIN-OPEN-01 est résolu ; la qualification légale reste soumise à OPEN-019/045. |
+
+Les sujets déjà résolus et conservés comme tels dans le registre sont notamment OPEN-010, OPEN-042, MCD-OPEN-06, MCD-OPEN-07 et VIS-OPEN-10. MCD-OPEN-06 limite le contexte d'une réclamation à zéro ou un objet parmi visite, annonce et location ; MCD-OPEN-07 et OPEN-010/042 sont alignés sur DEC-057.
+
+## 3. Sujets qui peuvent modifier le MLD ou les contraintes structurelles
+
+Ces points doivent être clarifiés, ou faire l'objet d'une décision explicite de modélisation provisoire, avant de figer les clés, contraintes et cardinalités du MLD.
+
+### 3.1 Identité, comptes et droit à proposer
+
+- **MCD-OPEN-01 / DATA-OPEN-06 : rapprochement des personnes.** DEC-055 fixe l'unicité du compte par personne, mais ne définit pas comment éviter les doublons de fiches PERSONNE créées à travers des demandes anonymes, des demandes bailleur successives ou des coordonnées partagées/modifiées. La règle d'un seul compte ne résout pas la fusion ou le rapprochement des fiches sans risque d'erreur.
+- **DATA-OPEN-02 : identifiant de connexion bailleur.** PRO-02 demande un identifiant, mais le formulaire ne dit pas s'il s'agit de l'e-mail, du téléphone ou d'un nom d'utilisateur. L'unicité et les champs de COMPTE ne peuvent pas être figés définitivement sans cette précision.
+- **MCD-OPEN-09 / DATA-OPEN-07 / OPEN-016 : titulaire du droit.** DEC-011 définit les qualités métier et les familles de preuves, mais le MCD représente encore le titulaire du droit principalement par PERSONNE. Il faut déterminer si une société, une association, une indivision ou une succession doit être représentée comme partie distincte. Le formulaire PRO-01 doit aussi distinguer les informations du proposant, du titulaire du droit et du représentant. Les copies sensibles de justificatifs ne sont pas à stocker dans la V1.0 tant que le périmètre approuvé ne le prévoit pas.
+- **DATA-OPEN-08 / OPEN-046 : changement de profil.** DEC-058 règle déjà la transition sur le même compte. Le parcours d'entrée et les états d'interface restent à concevoir ; ce point affecte surtout l'interface et le rattachement de la demande, pas le principe de cardinalité des profils.
+
+### 3.2 Références et intégrité des relations
+
+- **MCD-OPEN-02 : références polymorphes.** EVENEMENT_METIER et ECHANGE_MEDIATION ne peuvent pas reposer, dans le MLD, sur un simple couple type d'objet / identifiant non contrôlé. Il faut choisir une solution assurant l'intégrité référentielle : relations typées, dossiers communs ou historiques spécialisés. Le choix affectera les clés étrangères et les requêtes d'historique.
+- **MCD-OPEN-08 : contreparties des mouvements financiers.** Le modèle doit représenter ZEYNA comme partie interne et les personnes/parties externes source ou destinataire sans multiplier les liens polymorphes non contrôlés. Ce point est lié aux mouvements de loyer et de caution ; il ne doit pas être réduit à un simple champ de texte.
+
+### 3.3 Logements, visites et demande de location
+
+- **DATA-OPEN-04 : bâtiment et unité.** Le MCD distingue déjà Bâtiment et Logement, mais le dépôt BAI-04 ne montre pas la création/réutilisation d'un bâtiment ni l'identifiant local d'une unité. Il faut préciser le repère qui distingue deux logements d'un même bâtiment et la règle d'unicité correspondante.
+- **DATA-OPEN-01 : e-mail de demande de visite.** Le champ est obligatoire par DEC-005, mais absent du formulaire PUB-03 observé. Le modèle et le parcours doivent être alignés ; la règle de sécurité ne doit pas être affaiblie pour refléter une omission de maquette.
+- **DATA-OPEN-05 / VIS-OPEN-02 : séquence de créneaux.** ADM-06, BAI-03 et LOC-02 ne décrivent pas le même ordre de propositions et de sélections. Le cycle de CRENEAU_VISITE, les statuts et les confirmations ne doivent pas être figés avant clarification. Ces deux références décrivent un même sujet et doivent être traitées ensemble.
+- **OPEN-022 à OPEN-025 : demande de location.** Le parcours étudiant de dépôt manque dans Figma, alors que ADM-09 représente le traitement interne. Les champs minimaux, le compte requis, la référence, les pièces éventuelles, les demandes concurrentes, les décisions et les transitions doivent être définis avant de figer les contraintes et le cycle de DEMANDE_LOCATION.
+- **OPEN-023 / MCD-OPEN-03 : pièces de candidature.** PIECE_DEMANDE_LOCATION reste conditionnelle. Ne pas créer une collecte obligatoire ou un catalogue de justificatifs sans définition explicite des documents, des étapes, des accès et des durées.
+
+### 3.4 Contrat, échéancier et flux financiers
+
+- **OPEN-026 / OPEN-027 : contrat et signature.** Le MCD peut conserver la séparation LOCATION, CONTRAT_LOCATION, VERSION_CONTRAT et SIGNATURE_CONTRAT, mais les champs du document, les versions, les signatures, les preuves, les signataires et les règles de conservation restent à préciser.
+- **OPEN-028 / MCD-OPEN-05 : échéanciers.** Les dates, la périodicité, les prorata, les changements de terme et le régime de caution influencent les attributs et les échéances. Pour la caution, la représentation doit rester compatible avec le régime légal qui sera confirmé.
+- **OPEN-029 / OPEN-030 : paiements et reversements.** Les preuves, références, corrections, annulations, paiements partiels, rôles d'opérateur et confirmations de reversement restent à préciser. Ils influencent le détail des mouvements et leurs états.
+- **OPEN-031 / MCD-OPEN-04 : loyer payé directement au bailleur.** Ce paiement ne doit pas être enregistré comme encaissement ZEYNA. Il faut néanmoins définir l'information, la déclaration ou la preuve qui permet de faire évoluer l'échéance vers un état payé.
+- **OPEN-032 à OPEN-034 : caution, retenue, sortie et restitution.** Les montants de base et de marge sont séparés par DEC-059, mais les preuves, dates, échéances, mouvements, décisions, corrections et délais restent à préciser.
+- **FIN-OPEN-02 / OPEN-045 : périmètre financier et conformité.** Ce point est une contradiction de portée et une condition de production, détaillées à la section 4.
+
+### 3.5 Réclamations, notifications et historique
+
+- **OPEN-035 à OPEN-037 : réclamations.** Le parcours de création manuelle et les entités RECLAMATION / NOTE_INTERNE_RECLAMATION sont représentés, mais le catalogue complet de types, les transitions, les décisions, le rapprochement des personnes et l'import éventuel de pièces restent à définir. PIECE_RECLAMATION demeure conditionnelle.
+- **OPEN-040 / OPEN-041 : notifications.** Les entités de modèles, versions, contenus, notifications et tentatives sont présentes. Les règles de ciblage, les déclencheurs, les variables, les habilitations, les résultats par fournisseur, les reprises et la conservation ne sont pas encore arbitrés. Ces points ne justifient pas l'ajout d'un canal SMS actif : Figma le marque « bientôt disponible ».
+
+## 4. Contradiction à résoudre : DEC-014, DEC-054 et le périmètre financier
+
+Trois éléments doivent être lus ensemble :
+
+1. **DEC-014** indique explicitement qu'aucun encaissement ni reversement n'est réalisé dans le MVP.
+2. **DEC-054** inclut les écrans ADM-09 à ADM-14 au MVP, y compris les paiements et cautions, sous réserve des validations juridiques et réglementaires avant production.
+3. **PER-MVP-001** et les spécifications financières décrivent le suivi des paiements, des encaissements, des reversements et des mouvements de caution. OPEN-045 interdit toute mise en production de ces opérations avant les validations requises.
+
+La lecture actuelle ne permet pas de conclure silencieusement que DEC-054 annule toute la phrase financière de DEC-014. Il faut distinguer explicitement :
+- la présence des parcours, écrans et fonctions de suivi dans le MVP ;
+- l'enregistrement administratif des opérations réalisées ;
+- l'exécution réelle d'encaissements ou de reversements par ZEYNA ;
+- les conditions juridiques, comptables, fiscales et opérationnelles préalables à toute manipulation de fonds.
+
+**État : FIN-OPEN-02 reste ouvert et bloquant pour l'activation des flux financiers réels.** La recommandation de clarification est de préciser séparément le périmètre fonctionnel des écrans et l'autorisation d'exécuter les mouvements réels, mais cette recommandation ne constitue pas une décision acceptée.
+
+## 5. Questions transversales qui n'ajoutent pas nécessairement d'entités au MCD
+
+Les questions suivantes affectent l'interface, le fonctionnement ou la mise en production, mais ne justifient pas automatiquement de nouveaux objets de données :
+
+| Références | Domaine | Nature de la question |
+|---|---|---|
+| OPEN-002 / OPEN-003 / OPEN-004 | Accès et comptes bailleurs | Écrans de connexion, motifs, effets de suspension/réactivation et notifications. |
+| OPEN-008 / OPEN-013 / OPEN-015 | Coordonnées et médiation | Coordonnées officielles ZEYNA, canaux utilisés par l'équipe et gestion d'une adresse e-mail inaccessible ou modifiée. |
+| OPEN-009 / OPEN-043 | Responsive | Actions et écrans réservés à Desktop ou à adapter ; respecter les variantes déjà présentes. |
+| OPEN-012 / OPEN-017 / OPEN-018 / OPEN-021 | Formulaires, délais, photos, modification | Validation des champs, calendrier opérationnel, paramètres de traitement d'image et champs déclenchant une nouvelle vérification. |
+| VIS-OPEN-03 / VIS-OPEN-06 / VIS-OPEN-09 | Refus et annulation de visite | Motifs relayés, effets d'une demande de retrait d'annonce, droits d'annulation, doublons et visiteurs accompagnants. |
+| OPEN-038 / OPEN-039 | Avis post-visite | Visibilité, correction, conservation et acteur qui confirme la réalisation de la visite. |
+| OPEN-044 | Liens du prototype | Enchaînements de navigation à valider entre les écrans ADM-09 et ADM-10/ADM-11. |
+| OPEN-046 | Changement de profil | Point d'entrée et suivi de la demande, alors que la règle métier de DEC-058 est déjà fixée. |
+| OPEN-047 / OPEN-048 | Tableau de bord et menu | Calcul des compteurs/priorités/alertes et destinations de menu sans écran identifié. |
+| OPEN-019 / OPEN-020 / OPEN-045 | Juridique, conservation et conformité | Régime de caution, durées d'accès/conservation, protection des données, obligations juridiques et comptables. Ces sujets peuvent également modifier certains attributs et doivent être traités avant production. |
+
+## 6. Doublons et croisements à maintenir lisibles
+
+- **DATA-OPEN-05 et VIS-OPEN-02** décrivent le même désaccord sur la séquence des créneaux. Conserver une référence principale et faire pointer l'autre vers elle plutôt que d'ouvrir deux arbitrages indépendants.
+- **DATA-OPEN-07, OPEN-016 et MCD-OPEN-09** concernent le droit à proposer : les catégories sont décidées par DEC-011 ; la représentation du titulaire de droit et la collecte des données dans PRO-01 restent à clarifier.
+- **MCD-OPEN-01 et DATA-OPEN-06** portent tous deux sur le rapprochement des personnes. DEC-055 fixe l'unicité du compte, pas la fusion des fiches PERSONNE.
+- **OPEN-040 / OPEN-041** couvrent la gouvernance des modèles et le résultat des envois. Ils doivent rester liés à la spécification ADM-07 et ne pas être confondus avec le journal métier EVENEMENT_METIER.
+- **OPEN-045 et FIN-OPEN-02** sont liés mais distincts : le premier porte les validations de conformité ; le second porte la contradiction de périmètre entre les documents.
+
+## 7. Ordre recommandé pour poursuivre la modélisation
+
+1. **Clarifier le périmètre financier réel** : traiter FIN-OPEN-02 avec OPEN-045 avant toute mise en production ou automatisation des mouvements.
+2. **Figer l'identité et le droit à proposer** : résoudre MCD-OPEN-01, MCD-OPEN-09, DATA-OPEN-02, DATA-OPEN-06 et DATA-OPEN-07 ; décider comment les parties juridiques et les coordonnées sont représentées.
+3. **Définir les références et contreparties** : choisir une solution d'intégrité pour MCD-OPEN-02 et MCD-OPEN-08 avant de construire les clés étrangères du MLD.
+4. **Stabiliser les formulaires et créneaux** : aligner DATA-OPEN-01, DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 et DATA-OPEN-03.
+5. **Compléter le parcours de location** : préciser OPEN-022 à OPEN-028 sans inventer les champs manquants.
+6. **Sécuriser les flux et la sortie** : préciser MCD-OPEN-04 / MCD-OPEN-05 et OPEN-029 à OPEN-034.
+7. **Compléter les réclamations et notifications** : résoudre OPEN-035 à OPEN-041, en maintenant les pièces conditionnelles tant que leur nécessité n'est pas décidée.
+8. **Fermer les sujets d'expérience et de production** : traiter OPEN-043 / OPEN-044 / OPEN-046 à OPEN-048 et les points juridiques, de confidentialité, de conservation et d'exploitation.
+
+Cet ordre est une recommandation de dépendances et non un nouveau plan validé par le porteur du projet.
+
+## 8. Vérifications de structure au moment de la revue
+
+Au dernier contrôle du dépôt sur la branche analysée :
+
+- MCD : 52 entités proposées ;
+- UML : 52 alias, sans doublon ;
+- relations UML : 102 ;
+- extrémités de relations : aucune manquante ;
+- balises `@startuml` et `@enduml` : une paire ;
+- blocs de notes PlantUML : équilibrés.
+
+Ces contrôles vérifient la cohérence structurelle du document et du diagramme ; ils ne prouvent pas que toutes les règles métier soient arbitrées, ni que le MLD soit prêt.
+
+## 9. Conclusion et règle de sortie
+
+Le MCD 2.5 peut continuer à servir de référentiel conceptuel de travail. Avant de le déclarer définitif et de générer un MLD :
+- résoudre les points qui modifient les entités, les clés, les cardinalités ou les références ;
+- confirmer explicitement les modèles provisoires et les données conditionnelles ;
+- clarifier FIN-OPEN-02 et les conditions de traitement des fonds ;
+- conserver les questions uniquement opérationnelles ou de production dans le registre, sans les transformer artificiellement en entités.
+
+Aucune décision nouvelle n'est créée par cette revue. Aucun MLD, schéma PostgreSQL, modèle Prisma, SQL ou contrat OpenAPI ne découle automatiquement de cette analyse.
