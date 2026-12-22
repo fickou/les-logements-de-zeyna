@@ -159,14 +159,14 @@ La revue transversale du MCD complet confirme que les domaines Figma sont repré
 **Sujets prioritaires avant le gel du MLD :**
 - identité et titulaire du droit : DATA-OPEN-06 est clos hors périmètre V1.0, DATA-OPEN-07 est résolu par DEC-061/062, et OPEN-016 reste ouvert pour les justificatifs et vérifications ; DATA-OPEN-02 est résolu par DEC-066 ; MCD-OPEN-09 est résolu par DEC-060 ;
 - intégrité des références et des contreparties : traitée et résolue par DEC-063 et DEC-064 ; elle ne bloque plus le MLD.
-- logement et visites : DATA-OPEN-01 est résolu par DEC-005, DATA-OPEN-03 par DEC-067, DATA-OPEN-04 par DEC-068 et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 ; les ajustements d'interface correspondants restent à transmettre au responsable frontend ;
+- logement et visites : DATA-OPEN-01 est résolu par DEC-005, DATA-OPEN-03 par DEC-067, DATA-OPEN-04 par DEC-068, DATA-OPEN-05 / VIS-OPEN-02 par DEC-069, VIS-OPEN-03 par DEC-070 et VIS-OPEN-06 par DEC-071 ; les corrections d'interface PUB-03, AUTH-02, BAI-04, ADM-06, BAI-03 et LOC-02 restent à transmettre au responsable frontend ;
 - demande de location et contrat : OPEN-022 à OPEN-028 ;
 - mouvements financiers, paiements directs et caution : MCD-OPEN-04, MCD-OPEN-05, OPEN-029 à OPEN-034 et FIN-OPEN-02 ;
 - réclamations et notifications : OPEN-035 à OPEN-041.
 
 **Conditions distinctes avant mise en production :** OPEN-019, OPEN-020 et OPEN-045 doivent être traités avec FIN-OPEN-02. Les points responsive, navigation, liens de prototype et tableau de bord (OPEN-043, OPEN-044, OPEN-047, OPEN-048) ne justifient pas automatiquement de nouvelles entités MCD.
 
-**Points résolus ou clôturés à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-01 par exclusion du périmètre V1.0 ; MCD-OPEN-02 par DEC-063 ; MCD-OPEN-06 et MCD-OPEN-07 ; MCD-OPEN-08 par DEC-064 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059 ; l'ambiguïté du déclarant par DEC-065, DATA-OPEN-02 par DEC-066 et DATA-OPEN-01 par DEC-005. DEC-054 remplace les exclusions initiales de DEC-049.
+**Points résolus ou clôturés à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-01 par exclusion du périmètre V1.0 ; MCD-OPEN-02 par DEC-063 ; MCD-OPEN-06 et MCD-OPEN-07 ; MCD-OPEN-08 par DEC-064 ; VIS-OPEN-03 par DEC-070 ; VIS-OPEN-06 par DEC-071 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059 ; l'ambiguïté du déclarant par DEC-065, DATA-OPEN-02 par DEC-066 et DATA-OPEN-01 par DEC-005. DEC-054 remplace les exclusions initiales de DEC-049.
 
 DATA-OPEN-05 et VIS-OPEN-02 sont deux références au même problème de séquence des créneaux. MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. DATA-OPEN-07 et OPEN-016 restent liés pour distinguer dans PRO-01 le proposant, le titulaire personne physique et le représentant, ainsi que pour définir les justificatifs et le traitement manuel des cas exceptionnels.
 
