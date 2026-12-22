@@ -6,7 +6,9 @@
 **Périmètre d'origine :** PER-MVP-001 / DEC-049 ; désormais incomplet au regard de DEC-054  
 **Source fonctionnelle :** Figma « Les Logements de ZEYNA », parcours Desktop, complétés par les déclinaisons Tablette et Mobile.
 
-> **AVERTISSEMENT — VERSION SUPERSEDÉE LE 22 DÉCEMBRE 2026 :** ce MCD v0.1 ne couvre que les annonces et les visites. Depuis DEC-054, le MVP comprend aussi les demandes de location, les contrats, la gestion locative, les paiements, les cautions, les réclamations/incidents et les avis post-visite. Les 13 entités et 16 relations ci-dessous sont donc une base partielle, non validée et insuffisante. Ne pas produire de MLD, de schéma PostgreSQL ou de Prisma à partir de cette version. Le MCD complet sera reconstruit après spécification des nouveaux processus.
+> **AVERTISSEMENT — VERSION SUPERSEDÉE LE 22 DÉCEMBRE 2026 :**
+>
+> Le modèle conceptuel actif proposé est maintenant [MCD-MVP-002 — MCD complet V1.0](./mcd-mvp-complet-v1.md), accompagné de son [diagramme PlantUML](./uml/08-mcd-mvp-complet-v1.puml). ce MCD v0.1 ne couvre que les annonces et les visites. Depuis DEC-054, le MVP comprend aussi les demandes de location, les contrats, la gestion locative, les paiements, les cautions, les réclamations/incidents et les avis post-visite. Les 13 entités et 16 relations ci-dessous sont donc une base partielle, non validée et insuffisante. Ne pas produire de MLD, de schéma PostgreSQL ou de Prisma à partir de cette version. Le MCD complet sera reconstruit après spécification des nouveaux processus.
 
 > Ce document est une proposition de modèle conceptuel. Il ne doit pas être traité comme un modèle validé ni servir directement à créer les tables PostgreSQL. Il sera corrigé à partir des arbitrages Figma, puis validé avant de produire le MLD.
 
