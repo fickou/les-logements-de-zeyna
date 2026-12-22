@@ -45,12 +45,7 @@
 - DEC-036 à DEC-038 — unicité de publication et structure de l'offre immobilière.
 - DEC-049 à DEC-053 — périmètre MVP, compte bailleur et refus d'une demande de visite.
 
-## 4. Règle de gestion
-
-Un point ne bloque que le parcours du MVP auquel il s'applique. Si la maquette ne prévoit pas un écran ou une action et que cette fonction n'est pas nécessaire au parcours, elle n'est pas ajoutée pour combler le vide. Les décisions validées sont conservées dans le journal des décisions ; les éléments non nécessaires au MVP sont retirés du registre actif.
-
-
-## 3. Questions de cohérence Figma–modèle de données
+## 4. Questions de cohérence Figma–modèle de données
 
 Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils doivent être résolus avant de figer le MCD et le MLD ; ils ne justifient pas l'ajout de fonctions hors MVP.
 
@@ -62,3 +57,6 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 | DATA-OPEN-04 | BAI-04 | DEC-037 distingue le bâtiment de l'unité locative, mais BAI-04 ne montre pas de référence explicite d'unité. | Logement, bâtiment, unicité | À confirmer avant MLD |
 | DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans présentent plusieurs créneaux et des actions successives côté bailleur, ZEYNA et étudiant. Quel est l'ordre exact de proposition, sélection et confirmation ? | Créneaux et statuts de visite | À confirmer avant MLD |
 
+## 5. Règle de gestion
+
+Un point ne bloque que le parcours du MVP auquel il s'applique. Si la maquette ne prévoit pas un écran ou une action et que cette fonction n'est pas nécessaire au parcours, elle n'est pas ajoutée pour combler le vide. Les décisions validées sont conservées dans le journal des décisions ; les éléments non nécessaires au MVP sont retirés du registre actif.
