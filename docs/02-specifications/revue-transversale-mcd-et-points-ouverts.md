@@ -49,8 +49,8 @@ Ces points doivent être clarifiés, ou faire l'objet d'une décision explicite 
 
 ### 3.2 Références et intégrité des relations
 
-- **MCD-OPEN-02 : références polymorphes.** EVENEMENT_METIER et ECHANGE_MEDIATION ne peuvent pas reposer, dans le MLD, sur un simple couple type d'objet / identifiant non contrôlé. Il faut choisir une solution assurant l'intégrité référentielle : relations typées, dossiers communs ou historiques spécialisés. Le choix affectera les clés étrangères et les requêtes d'historique.
-- **MCD-OPEN-08 : contreparties des mouvements financiers.** Le modèle doit représenter ZEYNA comme partie interne et les personnes/parties externes source ou destinataire sans multiplier les liens polymorphes non contrôlés. Ce point est lié aux mouvements de loyer et de caution ; il ne doit pas être réduit à un simple champ de texte.
+- **MCD-OPEN-02 : références polymorphes.** EVENEMENT_METIER et ECHANGE_MEDIATION ne peuvent pas reposer, dans le MLD, sur un simple couple type d'objet / identifiant non contrôlé. Il faut choisir une solution assurant l'intégrité référentielle : relations typées, dossiers communs ou historiques spécialisés. Ce constat décrit l'état antérieur à DEC-063 ; le choix est désormais arrêté et documenté à la section 15.
+- **MCD-OPEN-08 : contreparties des mouvements financiers.** Le modèle doit représenter ZEYNA comme partie interne et les personnes/parties externes source ou destinataire sans multiplier les liens polymorphes non contrôlés. Ce constat décrit l'état antérieur à DEC-064 ; la représentation retenue est documentée à la section 15.
 
 ### 3.3 Logements, visites et demande de location
 
@@ -119,7 +119,7 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 
 1. **Clarifier le périmètre financier réel** : traiter FIN-OPEN-02 avec OPEN-045 avant toute mise en production ou automatisation des mouvements.
 2. **Figer l'identité et le droit à proposer** : résoudre MCD-OPEN-01, DATA-OPEN-02, DATA-OPEN-06 et DATA-OPEN-07 ; MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. Préciser encore les coordonnées, les justificatifs et le traitement manuel des exceptions.
-3. **Définir les références et contreparties** : choisir une solution d'intégrité pour MCD-OPEN-02 et MCD-OPEN-08 avant de construire les clés étrangères du MLD.
+3. **Définir les références et contreparties** : étape réalisée par DEC-063 et DEC-064 ; ne bloque plus la traduction du MLD.
 4. **Stabiliser les formulaires et créneaux** : aligner DATA-OPEN-01, DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 et DATA-OPEN-03.
 5. **Compléter le parcours de location** : préciser OPEN-022 à OPEN-028 sans inventer les champs manquants.
 6. **Sécuriser les flux et la sortie** : préciser MCD-OPEN-04 / MCD-OPEN-05 et OPEN-029 à OPEN-034.
@@ -153,11 +153,11 @@ Aucune décision nouvelle n'est créée par cette revue. Aucun MLD, schéma Post
 
 ## 10. Proposition d'arbitrages structurels
 
-La note [PROP-MCD-001 — Identité, parties et références métier](./proposition-arbitrages-structurels-identite-et-parties.md) reste la base d'analyse pour MCD-OPEN-01, MCD-OPEN-02, MCD-OPEN-08, DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016. Son option d'élargissement du titulaire à une personne morale ou à un collectif est écartée pour la V1.0 par DEC-060 : aucun supertype PARTIE, ORGANISATION ou COLLECTIF n'est ajouté au MCD au titre du droit à proposer. La proposition conserve son utilité pour le rapprochement PERSONNE et l'intégrité des références et contreparties. Le MCD 2.6 intègre désormais DEC-060.
+La note [PROP-MCD-001 — Identité, parties et références métier](./proposition-arbitrages-structurels-identite-et-parties.md) conserve la trace des options examinées. MCD-OPEN-02 et MCD-OPEN-08 sont désormais résolus par DEC-063 et DEC-064 ; les décisions correspondantes et leur impact sur le MLD sont consignés à la section 15. L'option d'élargissement du titulaire à une personne morale ou à un collectif reste écartée pour la V1.0 par DEC-060.
 
 ## 11. Proposition de spécification de PRO-01 — SPEC-PRO-001
 
-La première version de SPEC-PRO-001 avait proposé une séparation plus détaillée des qualités et des métadonnées de mandat. Cette proposition a ensuite été arbitrée : DEC-061 a fixé la séparation entre PRO-01 et le contrôle par logement, puis DEC-062 a limité le modèle au seul champ qualite_examinee et à une vérification humaine. **DATA-OPEN-07 est désormais résolu** ; la version de référence est SPEC-PRO-001 v1.2 et le MCD courant est en version 2.8.
+La première version de SPEC-PRO-001 avait proposé une séparation plus détaillée des qualités et des métadonnées de mandat. Cette proposition a ensuite été arbitrée : DEC-061 a fixé la séparation entre PRO-01 et le contrôle par logement, puis DEC-062 a limité le modèle au seul champ qualite_examinee et à une vérification humaine. **DATA-OPEN-07 est désormais résolu** ; la version de référence est SPEC-PRO-001 v1.2. Le MCD a depuis été mis à jour en version 3.0 par DEC-063 à DEC-065.
 
  
 ## 12. Mise à jour après DEC-061 — 22 décembre 2026
@@ -188,6 +188,17 @@ Cette simplification ne retire aucun écran fonctionnel Figma du périmètre dé
 
 ## 14. Clôture du MCD — 22 décembre 2026
 
-Le MCD-MVP-002 version 2.9 est retenu comme référentiel conceptuel de départ pour le MLD. **MCD-OPEN-01 est clôturé pour la V1.0 par exclusion du périmètre** : aucun mécanisme de détection, de rapprochement, de fusion ou de traitement manuel des doublons PERSONNE n'est prévu ; les éventuels doublons sont tolérés. Cette clôture n'ajoute aucune entité, aucun écran et aucune fonctionnalité.
+À cette date, le MCD-MVP-002 version 2.9 était retenu comme référentiel conceptuel de départ pour le MLD ; il est remplacé par la version 3.0 dans l'addendum de la section 15. **MCD-OPEN-01 est clôturé pour la V1.0 par exclusion du périmètre** : aucun mécanisme de détection, de rapprochement, de fusion ou de traitement manuel des doublons PERSONNE n'est prévu ; les éventuels doublons sont tolérés. Cette clôture n'ajoute aucune entité, aucun écran et aucune fonctionnalité.
 
 Les autres points ouverts sont conservés dans le registre. Ils ne doivent être approfondis que s'ils sont indispensables à la traduction logique des entités et relations déjà présentes ou à une validation préalable à la production. Aucune hypothèse ne doit être transformée en nouvelle fonctionnalité. Le passage au MLD est autorisé sur cette base, avec signalement explicite des seules contraintes qui ne peuvent être déterminées sans arbitrage.
+
+
+## 15. Arbitrages relationnels après revue du MLD — 22 décembre 2026
+
+Les points structurels MCD-OPEN-02 et MCD-OPEN-08 ont été résolus par les décisions acceptées DEC-063 et DEC-064. L'ambiguïté de relation pour le déclarant d'un paiement direct est harmonisée par DEC-065.
+
+- **MCD-OPEN-02 — DEC-063 :** ECHANGE_MEDIATION et EVENEMENT_METIER disposent chacun de six références étrangères typées vers les dossiers racines DEMANDE_BAILLEUR, ANNONCE, DEMANDE_VISITE, DEMANDE_LOCATION, LOCATION et RECLAMATION. Une seule référence est renseignée par enregistrement. Les événements portant sur des éléments enfants sont associés au dossier racine correspondant. Aucune abstraction DOSSIER_METIER ni table d'historique spécialisée n'est ajoutée.
+- **MCD-OPEN-08 — DEC-064 :** chaque source et destinataire d'un MOUVEMENT_FINANCIER est identifié comme ZEYNA ou PERSONNE. La FK vers PERSONNE est renseignée si et seulement si la partie est de nature PERSONNE. Le compte enregistreur reste un acteur distinct. Aucun supertype PARTIE ni entité ORGANISATION n'est ajouté.
+- **DEC-065 :** DECLARATION_PAIEMENT_DIRECT identifie une PERSONNE déclarante et ne porte pas de FK directe vers COMPTE.
+
+Le MCD et le diagramme UML sont mis à jour en version 3.0 ; le MLD-MVP-001 passe en version 0.3. Ces changements ferment les réserves de structure correspondantes sans élargir le périmètre. Les autres sujets listés dans le registre restent ouverts selon leur portée propre, notamment DATA-OPEN-02/03/04/05/06/08, OPEN-022 à OPEN-045, FIN-OPEN-02 et OPEN-045.

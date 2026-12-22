@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.8 (à valider)
+title ZEYNA — MCD complet du MVP V1.0, révision 3.0
 
 hide circle
 skinparam linetype ortho
@@ -259,12 +259,18 @@ entity "MESSAGE CONTACT" as MESSAGE_CONTACT {
 entity "ECHANGE MEDIATION" as ECHANGE_MEDIATION {
   * id_echange : identifiant
   --
-  contexte : attribut
+  id_demande_bailleur : FK facultative
+  id_annonce : FK facultative
+  id_demande_visite : FK facultative
+  id_demande_location : FK facultative
+  id_location : FK facultative
+  id_reclamation : FK facultative
   sens : attribut
   canal : attribut
   contenu : attribut
   visibilite : attribut
   date_echange : attribut
+  une seule FK de dossier renseignée : DEC-063
 }
 }
 
@@ -354,6 +360,7 @@ entity "ECHEANCE LOYER" as ECHEANCE_LOYER {
 entity "DECLARATION PAIEMENT DIRECT" as DECLARATION_PAIEMENT_DIRECT {
   * id_declaration : identifiant
   --
+  personne_declarant : FK vers PERSONNE
   date_paiement : attribut
   montant : attribut
   mode : attribut
@@ -392,8 +399,10 @@ entity "MOUVEMENT FINANCIER" as MOUVEMENT_FINANCIER {
   reference : attribut
   type_mouvement : attribut
   objet_financier : attribut
-  partie_source : attribut
-  partie_destinataire : attribut
+  nature_partie_source : ZEYNA/PERSONNE
+  personne_source : FK facultative
+  nature_partie_destinataire : ZEYNA/PERSONNE
+  personne_destinataire : FK facultative
   compte_enregistreur : attribut
   montant_brut : montant FCFA
   marge_loyer : montant FCFA
@@ -532,9 +541,14 @@ entity "TENTATIVE ENVOI NOTIFICATION" as TENTATIVE_ENVOI_NOTIFICATION {
 entity "EVENEMENT METIER" as EVENEMENT_METIER {
   * id_evenement_metier : identifiant
   --
-  type_objet : type
-  id_objet : identifiant objet
+  id_demande_bailleur : FK facultative
+  id_annonce : FK facultative
+  id_demande_visite : FK facultative
+  id_demande_location : FK facultative
+  id_location : FK facultative
+  id_reclamation : FK facultative
   type_evenement : code
+  une seule FK de dossier renseignée : DEC-063
   etat_avant : valeur facultative
   etat_apres : valeur facultative
   motif_interne : texte facultatif
@@ -613,7 +627,8 @@ LOCATION ||--o| CAUTION_LOCATION : caution
 CAUTION_LOCATION ||--|{ ECHEANCE_CAUTION : échéances éventuelles
 LOCATION ||--o{ MOUVEMENT_FINANCIER : mouvements
 COMPTE ||--o{ MOUVEMENT_FINANCIER : opérateur saisie
-PERSONNE ||--o{ MOUVEMENT_FINANCIER : source/destinataire
+PERSONNE |o--o{ MOUVEMENT_FINANCIER : source si nature PERSONNE
+PERSONNE |o--o{ MOUVEMENT_FINANCIER : destinataire si nature PERSONNE
 ECHEANCE_LOYER |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 ECHEANCE_CAUTION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 CAUTION_LOCATION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
@@ -648,6 +663,12 @@ COMPTE ||--o{ EVENEMENT_METIER : auteur du journal
 PERSONNE ||--o{ ECHANGE_MEDIATION : personne externe
 COMPTE ||--o{ ECHANGE_MEDIATION : opérateur ZEYNA
 PERSONNE ||--o{ EVENEMENT_METIER : auteur externe
+DEMANDE_BAILLEUR ||--o{ EVENEMENT_METIER : événements du dossier
+ANNONCE ||--o{ EVENEMENT_METIER : événements du dossier
+DEMANDE_VISITE ||--o{ EVENEMENT_METIER : événements du dossier
+DEMANDE_LOCATION ||--o{ EVENEMENT_METIER : événements du dossier
+LOCATION ||--o{ EVENEMENT_METIER : événements du dossier
+RECLAMATION ||--o{ EVENEMENT_METIER : événements du dossier
 
 note right of COMPTE
 Une PERSONNE possède au maximum
@@ -777,6 +798,13 @@ note right of MOUVEMENT_FINANCIER
 Un mouvement porte sur un seul objet
 financier : échéance de loyer, échéance
 de caution, cycle de caution ou sortie.
+La source et le destinataire sont chacun
+ZEYNA ou une PERSONNE (DEC-064).
+Si la partie est PERSONNE, la référence
+vers PERSONNE est obligatoire ; si elle
+est ZEYNA, cette référence est nulle.
+Le compte enregistreur est distinct des
+contreparties financières.
 Un encaissement et son reversement restent
 deux mouvements distincts. À la sortie,
 la remise du bailleur et la restitution
@@ -851,10 +879,14 @@ crée pas de rôle ni d'entité supplémentaire.
 end note
 
 note bottom of EVENEMENT_METIER
-type_objet + id_objet est une référence
-polymorphe conceptuelle. Le MLD devra
-garantir les références par relations typées
-ou historiques spécialisés.
+Un événement est rattaché à un seul
+dossier racine parmi DEMANDE_BAILLEUR,
+ANNONCE, DEMANDE_VISITE, DEMANDE_LOCATION,
+LOCATION ou RECLAMATION (DEC-063).
+Les événements d'objets enfants sont
+rattachés au dossier racine correspondant.
+Aucun dossier commun ni historique spécialisé
+n'est ajouté au MVP.
 end note
 
 @enduml

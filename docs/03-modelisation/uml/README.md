@@ -1,11 +1,11 @@
 # Diagrammes UML — ZEYNA V1.0
 
 **Référence :** UML-MVP-001  
-**Version :** 1.3 — ajout du MCD complet proposé  
+**Version :** 1.4 — MCD complet version 3.0  
 **Périmètre :** PER-MVP-001  
 **Matrice :** CU-MVP-001
 
-Les diagrammes de cas d'utilisation et d'états 01 à 06 couvrent encore principalement les parcours de publication et de visite du cadrage initial : ils restent à étendre aux domaines locatifs, financiers, aux réclamations et aux avis. Le MCD 07 est historique et partiel. Le MCD 08 est la proposition conceptuelle active qui couvre tous les domaines des écrans Figma ; il n'est pas encore validé et ne doit pas être transformé en MLD sans arbitrage.
+Les diagrammes de cas d'utilisation et d'états 01 à 06 couvrent encore principalement les parcours de publication et de visite du cadrage initial : ils restent à étendre aux domaines locatifs, financiers, aux réclamations et aux avis. Le MCD 07 est historique et partiel. Le MCD 08 est le référentiel conceptuel validé en version 3.0. Il intègre les arbitrages DEC-063 à DEC-065 sur les références typées des dossiers, les contreparties financières et le déclarant de paiement direct. Le MLD correspondant est documenté dans [MLD-MVP-001](../mld-mvp-v1.md).
 
 ## 1. Diagrammes disponibles
 
@@ -18,7 +18,7 @@ Les diagrammes de cas d'utilisation et d'états 01 à 06 couvrent encore princip
 | [05-etats-compte-bailleur-v1.puml](./05-etats-compte-bailleur-v1.puml) | Examen d'une demande bailleur, activation et suspension du compte |
 | [06-etats-demande-visite-v1.puml](./06-etats-demande-visite-v1.puml) | Réception, médiation, refus et confirmation d'une demande de visite |
 | [07-mcd-mvp-v1.puml](./07-mcd-mvp-v1.puml) | Ancienne proposition partielle, conservée comme historique ; supersédée |
-| [08-mcd-mvp-complet-v1.puml](./08-mcd-mvp-complet-v1.puml) | MCD complet proposé couvrant tous les domaines Figma ; à valider avec [MCD-MVP-002](../mcd-mvp-complet-v1.md) |
+| [08-mcd-mvp-complet-v1.puml](./08-mcd-mvp-complet-v1.puml) | MCD complet validé, révision 3.0 ; référentiel conceptuel à utiliser avec [MCD-MVP-002](../mcd-mvp-complet-v1.md) |
 
 ## 2. Règles de lecture
 
@@ -53,4 +53,4 @@ Aucun export SVG/PNG n'est considéré comme validé tant que le rendu des sourc
 - La publication suit DEC-011 à DEC-017 et DEC-036 à DEC-038.
 - Le cycle du bailleur applique DEC-050 à DEC-052.
 - Les statuts et transitions encore ouverts restent identifiés dans OPEN-MVP-001.
-- Les entités et cardinalités du MCD 08 sont cohérentes avec les processus et les décisions ; les références polymorphes ont une solution d'intégrité prévue avant le MLD.
+- Les entités et cardinalités du MCD 08 sont cohérentes avec les processus et les décisions ; les références de dossiers sont des FK typées et exclusives conformément à DEC-063 ; les contreparties financières suivent DEC-064.
