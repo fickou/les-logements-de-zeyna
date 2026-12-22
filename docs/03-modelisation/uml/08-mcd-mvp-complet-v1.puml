@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.8 (DEC-073)
+title ZEYNA — MCD complet du MVP V1.0, révision 3.9 (DEC-074/075)
 
 hide circle
 skinparam linetype ortho
@@ -893,20 +893,29 @@ end note
 
 note right of NOTIFICATION
 Une notification logique conserve le modèle,
-la version, le destinataire et le contenu exact.
-Les tentatives par canal sont des enregistrements
-séparés et ne réécrivent pas le message envoyé.
+la version, le destinataire, la destination et
+le contenu exact. Elle est unique par triplet
+evenement / modele / PERSONNE destinataire
+(DEC-075).
+Les tests ADM-07 sont adressés uniquement à
+l'administrateur déclencheur et ne créent pas
+de NOTIFICATION métier (DEC-074).
 Les échanges étudiant-bailleur restent médiatisés
 par ZEYNA (DEC-002). Les notes internes ne sont
 jamais envoyées comme notifications.
 end note
 
 note right of TENTATIVE_ENVOI_NOTIFICATION
-Les valeurs de résultat visibles dans ADM-07
-sont des exemples fournis par les canaux :
-Lu, Remis / non lu, Remis, Échec.
-La taxonomie commune, les accusés, les reprises
-et la conservation restent ouverts (OPEN-041).
+Chaque tentative conserve le résultat fournisseur
+et un statut normalisé fiable : EN_ATTENTE,
+EN_COURS, REMIS, LU (accusé explicite) ou ECHEC.
+La remise e-mail ne vaut jamais lecture.
+Aucune reprise automatique : reprise manuelle
+après échec définitif confirmé ; si le résultat
+est incertain, vérifier le fournisseur sans
+renvoyer. Le numéro est séquencé par notification
+et canal (DEC-075). La conservation relève
+d'OPEN-020.
 end note
 
 note right of EVENEMENT_METIER
@@ -935,6 +944,35 @@ Les événements d'objets enfants sont
 rattachés au dossier racine correspondant.
 Aucun dossier commun ni historique spécialisé
 n'est ajouté au MVP.
+end note
+
+
+note right of MODELE_NOTIFICATION
+Neuf modèles sont actifs en V1.0 :
+compte bailleur validé, précisions demandées,
+compte bailleur refusé, annonce publiée,
+correction demandée, demande de visite reçue,
+créneaux proposés, créneau confirmé et
+relance sans réponse. « Visite effectuée »
+reste désactivé (DEC-074).
+La relance est déclenchée manuellement.
+end note
+
+note right of VERSION_MODELE_NOTIFICATION
+Chaque sauvegarde crée une nouvelle version
+avec date et compte ADMINISTRATEUR auteur.
+Les anciennes versions ne sont pas réécrites ;
+les changements s'appliquent aux notifications
+futures (DEC-074).
+end note
+
+note right of CONTENU_MODELE_NOTIFICATION
+WhatsApp et e-mail sont actifs ; SMS reste
+inactif. Variables autorisées : prénom,
+logement, créneaux et référence. Elles viennent
+des données métier existantes. Si une valeur
+requise manque, la préparation est bloquée
+(DEC-074).
 end note
 
 @enduml
