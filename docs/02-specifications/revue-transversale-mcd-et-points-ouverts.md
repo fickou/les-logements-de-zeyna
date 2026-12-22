@@ -1,7 +1,7 @@
 # Revue transversale du MCD et des points ouverts — MVP V1.0
 
 **Référence :** REV-MCD-001  
-**Version :** 1.3 — intégration de la décision DEC-071 sur l'annulation des visites  
+**Version :** 1.4 — intégration de la décision DEC-072 sur les demandes multiples de visite  
 **Date :** 22 décembre 2026  
 **Branche analysée :** `docs/visit-request-workflow`  
 **Documents de référence :** journal des décisions, périmètre MVP, registre des points à arbitrer, MCD 2.6, UML 2.6 et spécifications métier des domaines visités.  
@@ -102,7 +102,7 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 | OPEN-012 / OPEN-017 / OPEN-018 / OPEN-021 | Formulaires, délais, photos, modification | Validation des champs, calendrier opérationnel, paramètres de traitement d'image et champs déclenchant une nouvelle vérification. |
 | VIS-OPEN-03 | Refus et retrait d'annonce | **Résolu par DEC-070 :** motifs obligatoires, commentaire facultatif, décision de clôture par ZEYNA et contrôle de la disponibilité avant retrait selon DEC-016. |
 | VIS-OPEN-06 | Annulation d'une demande de visite | **Résolu par DEC-071 :** annulation par l'étudiant avant confirmation ; après confirmation, coordination par ZEYNA à la demande de l'étudiant ou du bailleur ; clôture éventuelle par ZEYNA après examen ; aucune annulation rétroactive après visite effectuée. L'historique est conservé. L'état LOC-02 « Annulée » doit être corrigé par le responsable frontend. |
-| VIS-OPEN-09 | Demandes multiples et visiteurs | Règle anti-doublon et possibilité de plusieurs visiteurs accompagnants à décider. |
+| VIS-OPEN-09 | Demandes multiples et visiteurs | **Résolu par DEC-072 :** une seule demande active par couple PERSONNE/VERSION_ANNONCE publiée ; nouvelle tentative dirigée vers le dossier existant ; nouveau dossier possible après annulation, refus ou clôture si l'offre reste publiée et disponible. Une demande représente un demandeur principal ; aucun accompagnant n'est enregistré. La règle ne rapproche pas les fiches PERSONNE distinctes. |
 | OPEN-038 / OPEN-039 | Avis post-visite | Visibilité, correction, conservation et acteur qui confirme la réalisation de la visite. |
 | OPEN-044 | Liens du prototype | Enchaînements de navigation à valider entre les écrans ADM-09 et ADM-10/ADM-11. |
 | OPEN-046 | Changement de profil | Point d'entrée et suivi de la demande, alors que la règle métier de DEC-058 est déjà fixée. |
