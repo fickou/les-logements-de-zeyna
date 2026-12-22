@@ -675,7 +675,7 @@ Attributs proposés :
 
 La date d'échéance, la date à laquelle un paiement est reçu par ZEYNA et la date à laquelle un reversement est effectué au bailleur sont trois dates distinctes. Les encaissements et reversements sont portés par MOUVEMENT_FINANCIER ; l'échéance n'est pas elle-même un mouvement.
 
-Lorsque la marge de loyer est positive, le circuit prévu fait intervenir ZEYNA pour le paiement de l'étudiant et le reversement au bailleur. Lorsque cette marge est nulle, le paiement peut être direct au bailleur : le suivi de l'échéance demeure, mais il ne faut pas créer artificiellement un encaissement ZEYNA. La caution reste traitée via ZEYNA selon les règles déjà définies. L'activation de flux réels reste conditionnée à OPEN-045 et à la clarification FIN-OPEN-02.
+Lorsque la marge de loyer est positive, le circuit prévu fait intervenir ZEYNA pour le paiement de l'étudiant et le reversement au bailleur. Lorsque cette marge est nulle, le paiement peut être direct au bailleur : le suivi de l'échéance demeure, mais il ne faut pas créer artificiellement un encaissement ZEYNA. La caution reste traitée via ZEYNA selon les règles déjà définies. L'activation de flux réels reste conditionnée à OPEN-045 ; le périmètre fonctionnel est clarifié par DEC-076.
 
 Plusieurs mouvements financiers peuvent être liés à une échéance. La possibilité et le traitement métier des paiements partiels, des corrections et des annulations restent ouverts dans OPEN-029 et OPEN-030.
 
@@ -1299,7 +1299,7 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 | OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
 | MCD-OPEN-09 | Nature du titulaire du droit sur le logement | **Résolu pour la V1.0 par DEC-060 :** personne physique (PERSONNE) dans le parcours standard ; les personnes morales, indivisions et successions sont orientées vers un examen manuel au cas par cas, hors parcours standard automatisé. Aucun supertype PARTIE ni entité ORGANISATION/COLLECTIF n'est ajouté au MCD V1.0. | PERSONNE, CONTROLE_DROIT_PROPOSITION | Périmètre du titulaire fixé ; traitement et traçabilité des cas exceptionnels suivis dans OPEN-016 |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
-| FIN-OPEN-02 | Périmètre des mouvements réels dans la V1.0 | Réconcilier la portée de DEC-014 (« aucun encaissement ni reversement dans le MVP ») avec PER-MVP-001 et SPEC-FIN-001, qui incluent ces processus, sous réserve de validation avant collecte réelle. |
+| FIN-OPEN-02 | Périmètre des mouvements réels dans la V1.0 | **Résolu par DEC-076 :** les écrans et parcours financiers restent inclus dans la V1.0 ; les mouvements réels sont désactivés en production jusqu'aux validations OPEN-045. Aucun changement du modèle conceptuel. |
 
 ### 7.1 Entités provisoires à ne pas figer sans arbitrage
 
