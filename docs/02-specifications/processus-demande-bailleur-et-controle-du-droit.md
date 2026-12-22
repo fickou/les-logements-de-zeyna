@@ -183,3 +183,11 @@ Cette proposition permet de préciser la structure générale, mais les arbitrag
 - valider la séparation des attributs de qualité dans CONTROLE_DROIT_PROPOSITION avant révision du MCD/UML.
 
 **Statut de sortie :** DATA-OPEN-07 reste ouvert à ce stade. Cette spécification formalise une solution recommandée, mais ne crée pas de nouvelle décision métier et ne modifie pas le MCD/UML 2.6.
+
+## 9. Écrans Figma de référence
+
+- [PRO-01 — Demande bailleur Desktop](https://www.figma.com/design/p8gbKpfVoZxjDKXdGIAG3H/Les-Logements-de-ZEYNA?node-id=1-1671)
+- [PRO-01 — Demande bailleur Tablette](https://www.figma.com/design/p8gbKpfVoZxjDKXdGIAG3H/Les-Logements-de-ZEYNA?node-id=1-1899)
+- [PRO-01 — Demande bailleur Mobile](https://www.figma.com/design/p8gbKpfVoZxjDKXdGIAG3H/Les-Logements-de-ZEYNA?node-id=1-2127)
+
+Les variantes présentent le même contenu fonctionnel ; seule la disposition responsive change.
