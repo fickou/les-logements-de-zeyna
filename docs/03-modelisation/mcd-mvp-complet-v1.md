@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 3.4 — séquence des créneaux de visite (DEC-069) après l'identification du bâtiment et du logement (DEC-068)  
+**Version :** 3.5 — règles de refus et de retrait d'annonce (DEC-070) après la séquence des créneaux (DEC-069)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-069 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale, l'identification des unités dans leur bâtiment et la séquence des créneaux de visite. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-070 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale, l'identification des unités dans leur bâtiment, la séquence des créneaux et les règles de refus/retrait d'annonce. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -1178,7 +1178,7 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 - Une demande de visite peut être créée sans compte étudiant ; le rattachement au compte exige la vérification par code e-mail (DEC-004 à DEC-010).
 - Une demande vise une version publiée déterminée de l'annonce ; son contact et son message sont conservés au dépôt.
 - Les propositions de créneaux, réponses et changements sont historisés selon la séquence DEC-069 : trois créneaux initiaux préparés par ZEYNA, acceptation ou contre-proposition du bailleur, relais par ZEYNA, puis confirmation de l'étudiant. Une autre demande de moment est relayée au bailleur par ZEYNA et relance la coordination.
-- Le bailleur peut décliner une demande sans proposer de créneau (DEC-053). Les motifs visibles dans BAI-03 sont : logement plus disponible, aucun créneau ne convient ou autre raison ; l'option de retrait de l'annonce doit être transmise à ZEYNA et son effet reste à préciser (VIS-OPEN-03).
+- Le bailleur peut décliner une demande sans proposer de créneau (DEC-053/070) en sélectionnant obligatoirement l'un des trois motifs : logement plus disponible, aucun créneau ne convient ou autre raison ; son commentaire est facultatif. La demande éventuelle de retrait de l'annonce est transmise à ZEYNA, qui vérifie la disponibilité et les éventuels risques avant toute décision selon DEC-016. Si le logement reste disponible et qu'aucun risque n'est établi, le refus de visite ne retire pas l'annonce. ZEYNA seule décide de la clôture de la demande (`DECLINED`) et de l'information communiquée à l'étudiant. Le motif, la décision et la demande de retrait sont historisés dans les événements du dossier ; les échanges reçus et les informations relayées sont conservés par ECHANGE_MEDIATION. Aucun nouvel objet ni attribut n'est ajouté.
 - L'annulation proposée côté LOC-02 ne supprime pas la demande ni son historique. Les droits d'annulation du bailleur et les règles après confirmation restent ouverts (VIS-OPEN-06).
 - Les notes internes d'ADM-06 sont conservées dans NOTE_INTERNE_VISITE ; elles sont distinctes d'ECHANGE_MEDIATION et invisibles aux parties externes.
 - Le retour post-visite n'est possible qu'après une visite enregistrée comme effectuée ; il comporte un intérêt binaire et un commentaire facultatif. Les conditions de confirmation de réalisation et la visibilité de l'avis restent ouvertes (OPEN-038 / OPEN-039).
@@ -1251,7 +1251,7 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
 
-**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives), DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment) et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 (séquence des créneaux arbitrée). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
+**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives), DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment) et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 (séquence des créneaux arbitrée), ainsi que VIS-OPEN-03 par DEC-070 (motifs de refus, clôture par ZEYNA et contrôle d'un retrait d'annonce). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
 
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
@@ -1272,8 +1272,9 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 | OPEN-029 à OPEN-031 | Preuves des paiements et loyers à marge nulle | Nature des DECLARATION_PAIEMENT_DIRECT et des MOUVEMENT_FINANCIER. |
 | OPEN-032 à OPEN-034 | Caution, retenues, remise et restitution | Structure finale des échéances, mouvements et preuves de CAUTION_LOCATION. |
 | OPEN-035 à OPEN-037 | Types, cycles, preuves et conservation des réclamations | Attributs et cardinalités de RECLAMATION, PIECE_RECLAMATION et NOTE_INTERNE_RECLAMATION. |
-| VIS-OPEN-02 / DATA-OPEN-05 | Préférences, ordre et destinataires des créneaux | La séquence entre les propositions ZEYNA, la réponse du bailleur et le choix de l'étudiant reste à décider. |
-| VIS-OPEN-03 / VIS-OPEN-06 / VIS-OPEN-09 | Refus, annulation et demandes simultanées | Motifs affichés, effet de la demande de retrait d'annonce, droits d'annulation après planification et règle anti-doublon à décider. |
+| VIS-OPEN-02 / DATA-OPEN-05 | Préférences, ordre et destinataires des créneaux | **Résolu par DEC-069 :** séquence entre préparation ZEYNA, acceptation du bailleur, relais à l'étudiant et confirmation finale de celui-ci. Les écrans restent à aligner. |
+| VIS-OPEN-03 | Motifs de refus et retrait d'annonce | **Résolu par DEC-070 :** trois motifs normalisés, commentaire facultatif, décision de clôture par ZEYNA et contrôle de la disponibilité avant tout retrait selon DEC-016. Aucune nouvelle entité ni aucun attribut n'est ajouté. |
+| VIS-OPEN-06 / VIS-OPEN-09 | Annulation et demandes simultanées | Droits d'annulation après planification et règle anti-doublon/visiteurs accompagnants à décider. |
 | OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE, statut « visite effectuée », et rôle qui confirme la réalisation. |
 | OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Les entités et relations sont précisées en version 2.4 ; restent à arbitrer les modèles obligatoires, variables, conditions, habilitations, tests, accusés, statuts normalisés, reprises et durées de conservation. |
 | OPEN-047 / OPEN-048 | Tableau de bord et navigation | Le tableau de bord est une vue agrégée et le menu ne crée pas d'entités ; les règles de calcul/priorisation et les destinations absentes des écrans restent à clarifier. |
