@@ -170,3 +170,17 @@ La présente revue a initialement été réalisée sur le MCD 2.5. Depuis, les a
 - **OPEN-016 reste ouvert** pour les pièces recevables, l'identification et la vérification des signataires, les modalités de consultation, les coordonnées supplémentaires éventuellement nécessaires, la conservation et la traçabilité des cas exceptionnels.
 
 Cette mise à jour ne ferme pas les autres points structurels mentionnés dans REV-MCD-001 et ne vaut pas validation du MCD complet. Aucun MLD, SQL, schéma Prisma ni contrat OpenAPI n'est autorisé par DEC-061.
+
+
+## 13. Mise à jour de cadrage après DEC-062 — 22 décembre 2026
+
+Le retour du porteur de projet a demandé de limiter l'élargissement du MVP. DEC-062 applique ce principe au contrôle du droit :
+
+- les trois qualités déclarées dans PRO-01 et le contrôle humain de chaque annonce sont conservés ;
+- le contrôle identifie le proposant et le titulaire, avec un seul champ qualite_examinee ;
+- les deux attributs détaillés et les métadonnées spécialisées du mandat sont retirés du MCD ;
+- aucune entité ni aucun workflow autonome de gestion des mandats n'est ajouté ;
+- les pièces restent vérifiées manuellement, sans téléversement ou stockage de copie ;
+- le MCD et l'UML passent en version 2.8.
+
+Cette simplification ne retire aucun écran fonctionnel Figma du périmètre décidé par DEC-054. Elle limite la profondeur des données et des automatismes aux besoins de la V1.0. OPEN-016 / OPEN-045 restent les références des questions juridiques et opérationnelles avant production.
