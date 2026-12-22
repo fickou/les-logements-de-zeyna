@@ -1,11 +1,11 @@
 # Proposition d'arbitrages structurels — identité, parties et références métier
 
 **Référence :** PROP-MCD-001  
-**Version :** 1.1  
+**Version :** 1.2  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition mise à jour après DEC-061 — les autres arbitrages restent ouverts  
+**Statut :** Proposition simplifiée après DEC-062 — les autres arbitrages restent ouverts  
 **Branche de travail :** `docs/visit-request-workflow`  
-**MCD de référence :** MCD-MVP-002, version 2.7
+**MCD de référence :** MCD-MVP-002, version 2.8
 
 ## 1. Objet de la note
 
@@ -170,9 +170,9 @@ La forme exacte de PARTIE et de ses sous-types dépend donc de l'arbitrage MCD-O
 | DATA-OPEN-02 — identifiant de connexion | Ouvert ; décision distincte à prendre |
 | DATA-OPEN-06 — demandes successives d'un même candidat | Ouvert ; dépend du processus de rapprochement |
 | MCD-OPEN-09 — nature du titulaire du droit | Résolu pour la V1.0 par DEC-060 ; personne physique dans le parcours standard, cas particuliers examinés manuellement |
-| DATA-OPEN-07 — organisation du contrôle par logement | Résolu par DEC-061 ; `qualite_proposant` et `nature_droit_titulaire` distingués dans le MCD 2.7 |
+| DATA-OPEN-07 — contrôle du droit par logement | Résolu par DEC-061/062 ; qualité examinée unique, contrôle manuel dans le MCD 2.8 |
 | OPEN-016 — justificatifs, signataires et conservation | Ouvert ; pièces recevables, vérification et traçabilité à préciser |
 | MCD-OPEN-02 — références des échanges et événements | Ouvert ; solution adaptée par type d'objet |
 | MCD-OPEN-08 — contreparties financières | Ouvert ; dépend de la représentation des PARTIE |
 
-**Le périmètre du titulaire du droit est fixé par DEC-060 et l'organisation du contrôle par logement est fixée par DEC-061.** Le MCD 2.7 et son diagramme UML intègrent ces décisions. MCD-OPEN-01/02/08, DATA-OPEN-02/06 et OPEN-016 restent ouverts ; PROP-MCD-001 ne vaut pas validation des autres options de modélisation.
+**Le périmètre du titulaire du droit est fixé par DEC-060, la séparation demande/contrôle par DEC-061 et le niveau minimal de modélisation par DEC-062.** Le MCD 2.8 et son diagramme UML conservent uniquement les informations nécessaires au contrôle manuel. MCD-OPEN-01/02/08 et DATA-OPEN-02/06 restent ouverts ; OPEN-016/045 portent les précisions juridiques et opérationnelles.
