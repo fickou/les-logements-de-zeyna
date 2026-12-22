@@ -309,6 +309,7 @@ Ces objets ne seront pas ajoutés pour anticiper une version ultérieure.
 | DATA-OPEN-03 | PUB-03 / BAI-04 | La fiche publique affiche les charges et la durée minimale, mais les quatre étapes de dépôt BAI-04 relevées ne montrent pas de champs correspondants. | Ne pas ajouter ces attributs comme champs obligatoires tant que les écrans de saisie ne sont pas alignés. |
 | DATA-OPEN-04 | BAI-04 | DEC-037 distingue le bâtiment de l'unité locative, mais le formulaire ne montre pas de champ explicite de référence d'unité. | Confirmer comment identifier deux logements distincts d'un même bâtiment. |
 | DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans présentent plusieurs créneaux et des actions successives côté bailleur, ZEYNA et étudiant. | Confirmer l'ordre exact de proposition, sélection et confirmation avant de fixer les statuts de CRENEAU_VISITE. |
+| DATA-OPEN-06 | PRO-01 / ADM-04 | DEC-051 autorise une nouvelle demande après refus. | Déterminer comment rapprocher plusieurs demandes d'un même candidat sans exiger un compte bailleur avant acceptation ; ne pas créer d'entité supplémentaire avant d'avoir vérifié la solution la plus simple. |
 
 Ces points sont ajoutés au registre [points-a-arbitrer.md](../02-specifications/points-a-arbitrer.md). Ils sont les seules divergences Figma–données relevées qui empêchent de finaliser certains attributs ou transitions.
 
