@@ -23,11 +23,12 @@ Tous les écrans fonctionnels de FIGMA-INV-001 sont inclus par DEC-054. Les ment
 | Code | Acteur | Description et limites |
 |---|---|---|
 | A01 | Visiteur / demandeur non connecté | Consulte les logements publics et peut soumettre une demande de visite sans compte. Il peut ensuite créer un compte étudiant et rattacher sa demande après vérification de son adresse e-mail. |
-| A02 | Étudiant connecté | Dispose d'un compte étudiant. Il consulte ses demandes de visite rattachées et répond aux propositions de créneaux dans son espace. |
+| A02 | Étudiant connecté | Dispose d'un compte étudiant. Il consulte ses demandes de visite, envoie un avis après visite et initie explicitement une demande de location lorsqu'il souhaite poursuivre. |
 | A03 | Candidat bailleur | Personne qui soumet une demande pour proposer un logement. Sa demande est étudiée par ZEYNA ; elle ne lui donne pas immédiatement accès à un espace bailleur. |
-| A04 | Bailleur validé | Candidat dont la demande a été acceptée et dont l'espace a été activé. Il gère ses annonces et répond aux demandes de visite relayées par ZEYNA. |
-| A05 | Membre ZEYNA habilité | Membre de l'équipe autorisé à traiter des demandes de bailleurs, modérer des annonces et/ou coordonner des visites selon les permissions qui lui sont attribuées. |
-| A06 | Service de courrier électronique | Système externe secondaire qui transporte les codes de vérification et les notifications transactionnelles par e-mail. Il ne prend aucune décision métier. |
+| A04 | Bailleur validé | Candidat dont la demande a été acceptée et dont l'espace a été activé. Il gère ses annonces, répond aux demandes relayées par ZEYNA et participe aux opérations de location et de fin de location prévues, sans échange direct avec l'étudiant. |
+| A05 | Membre ZEYNA habilité | Membre de l'équipe autorisé à valider des bailleurs, modérer des annonces, coordonner des visites, traiter les demandes de location, suivre les locations et paiements, décider des retenues de caution et instruire les réclamations selon ses permissions. |
+| A06 | Services de communication | Services externes secondaires utilisés pour les notifications WhatsApp et e-mail actives dans la maquette. Ils transportent les messages et accusés disponibles, sans prendre de décision métier ; SMS reste inactif dans le prototype. |
+| A07 | Locataire | Étudiant dont la demande de location a été acceptée et dont l'entrée dans les lieux a été confirmée. Il consulte les informations de sa location et reçoit les informations que ZEYNA lui communique. Ce contexte ne crée pas un profil bailleur supplémentaire. |
 
 ### 2.1 Principes concernant les acteurs
 
