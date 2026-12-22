@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.4 (DEC-069)
+title ZEYNA — MCD complet du MVP V1.0, révision 3.5 (DEC-070)
 
 hide circle
 skinparam linetype ortho
@@ -223,6 +223,15 @@ entity "DEMANDE VISITE" as DEMANDE_VISITE {
   date_soumission : date/heure
   date_mise_a_jour : date/heure
 }
+note right of DEMANDE_VISITE
+DEC-070 — Le bailleur sélectionne obligatoirement un motif parmi : logement
+plus disponible, aucun créneau ne convient ou autre raison. Le commentaire
+est facultatif. Une demande de retrait est examinée par ZEYNA et ne retire
+pas automatiquement l'annonce. ZEYNA vérifie la disponibilité et décide
+de la clôture : DECLINED signifie refus de la demande, pas indisponibilité
+du logement. Motif et décision sont historisés dans EVENEMENT_METIER ;
+échanges et messages relayés sont conservés dans ECHANGE_MEDIATION.
+end note
 entity "CRENEAU VISITE" as CRENEAU_VISITE {
   * id_creneau : identifiant
   --
