@@ -148,7 +148,7 @@ Un point ne doit bloquer que le parcours auquel il s'applique. Les éléments no
 
 L'analyse sera considérée comme prête pour la modélisation V1.0 lorsque :
 - chaque écran Figma retenu est relié à un parcours ou à un état d'interface ;
-- les quatre parcours principaux (catalogue, visite, bailleur/annonce, back-office) sont cohérents ;
+- les parcours principaux (catalogue et contact, visite, espace étudiant, bailleur/annonce et back-office) sont cohérents ;
 - les cas d'utilisation correspondent à CU-MVP-001 ;
 - les décisions applicables et les points restant ouverts sont correctement référencés ;
 - aucun processus ou modèle relatif à une fonction hors MVP n'est requis pour implémenter ces parcours.
