@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.7 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.8 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -94,8 +94,7 @@ entity "REEXAMEN DEMANDE BAILLEUR" as REEXAMEN_DEMANDE_BAILLEUR {
 entity "CONTROLE DROIT PROPOSITION" as CONTROLE_DROIT_PROPOSITION {
   * id_controle_droit : identifiant
   --
-  qualite_proposant : enum (PROPRIETAIRE / TITULAIRE_AUTRE_DROIT / REPRESENTANT_MANDATE)
-  nature_droit_titulaire : enum (PROPRIETE / AUTRE_DROIT)
+  qualite_examinee : enum (PROPRIETAIRE / TITULAIRE_AUTRE_DROIT / REPRESENTANT_MANDATE)
   resultat : attribut
   date_controle : attribut
   motif : attribut
@@ -109,12 +108,7 @@ entity "JUSTIFICATIF DROIT PROPOSITION" as JUSTIFICATIF_DROIT_PROPOSITION {
   categorie : attribut
   type_document : attribut
   emetteur : attribut
-  reference_document : attribut facultatif
-  date_emission : date facultative
-  date_signature : date facultative
-  date_debut_validite : date facultative
-  date_fin_validite : date facultative
-  actes_autorises : attribut facultatif
+  dates_utiles : attribut facultatif
   resultat : attribut
   note : aucune copie ou pièce jointe sensible en V1.0
 }
@@ -710,20 +704,18 @@ applicables au logement précis (DEC-011).
 end note
 
 note right of CONTROLE_DROIT_PROPOSITION
-Le contrôle vise une version et un logement
-précis via VERSION_ANNONCE → ANNONCE → LOGEMENT.
-qualite_proposant décrit la personne qui propose ;
-nature_droit_titulaire décrit le droit du titulaire.
+Le contrôle vise une version et un logement précis.
+qualite_examinee indique la qualité sous laquelle
+le proposant justifie son droit (DEC-062).
 Le proposant et le titulaire sont des personnes
 physiques dans le parcours standard (DEC-060).
-Ils sont identifiés séparément et peuvent être
-la même personne (DEC-061).
-Pour un mandat, les métadonnées sont portées par
-JUSTIFICATIF_DROIT_PROPOSITION dans ce contrôle :
-référence, signature, validité et actes autorisés.
-Aucune copie de pièce n'est stockée en V1.0.
+Ils peuvent être la même personne ou deux personnes
+distinctes si le proposant est représentant.
+ZEYNA vérifie les justificatifs manuellement.
+Aucun cycle de vie de mandat ni fichier sensible
+n'est modélisé en V1.0.
 Les personnes morales, indivisions et successions
-relèvent d'un examen manuel, sans PERSONNE fictive.
+relèvent d'un examen manuel sans PERSONNE fictive.
 Une décision favorable est exigée avant publication.
 end note
 
@@ -742,13 +734,10 @@ profil étudiant reste actif (DEC-058).
 end note
 
 note right of JUSTIFICATIF_DROIT_PROPOSITION
-Pour un mandat : référence, date de signature,
-dates de validité et actes autorisés sont des
-métadonnées du contrôle concerné.
-L'identification du ou des signataires, les
-pièces recevables et les règles de conservation
-restent soumises à OPEN-016.
-Aucun fichier sensible n'est stocké en V1.0.
+La pièce est tracée de manière générique :
+catégorie/type, émetteur, dates utiles et résultat.
+ZEYNA effectue la vérification manuellement.
+Pas de stockage de fichier ou de gestion de mandat.
 end note
 
 note right of EVENEMENT_SECURITE
