@@ -886,3 +886,30 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - ADM-06, BAI-03 et LOC-02 doivent être alignés sur cette séquence dans les variantes Desktop, Tablette et Mobile par le responsable frontend. Cette décision ne modifie pas directement les fichiers Figma.
 - **Limites :** Cette décision ne modifie pas les règles distinctes de refus (DEC-053), d'annulation (VIS-OPEN-06), de relance manuelle ni les canaux et contenus de notification encore suivis dans les points ouverts correspondants.
 - **Livrables concernés :** ADM-06, BAI-03, LOC-02, DEMANDE_VISITE, CRENEAU_VISITE, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-070 — Motifs de refus d'une visite et décision de retrait d'annonce
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-053 avait fixé le principe d'un refus communiqué exclusivement à ZEYNA et d'une clôture décidée par ZEYNA. VIS-OPEN-03 restait ouvert sur la liste des motifs, le commentaire et l'effet de la demande de retrait d'annonce.
+- **Décision — réponse du bailleur :**
+  - Le bailleur qui décline une demande de visite doit sélectionner obligatoirement l'un des trois motifs proposés dans BAI-03 : **« Logement plus disponible »**, **« Aucun créneau ne convient »** ou **« Autre raison »**.
+  - Le commentaire complémentaire est facultatif, quel que soit le motif sélectionné.
+  - La réponse et son motif sont adressés à ZEYNA uniquement ; le bailleur ne communique pas directement avec l'étudiant.
+- **Décision — demande éventuelle de retrait de l'annonce :**
+  - L'option de retrait présentée dans BAI-03 constitue une demande adressée à ZEYNA ; elle ne retire jamais automatiquement l'annonce.
+  - ZEYNA vérifie la disponibilité réelle du logement et les éventuels risques qui justifieraient un retrait, puis prend la décision correspondante conformément à DEC-016.
+  - Si le logement est confirmé comme indisponible, ou si un autre motif de retrait immédiat prévu par DEC-016 est établi, ZEYNA applique le retrait correspondant et en conserve la cause.
+  - Si le logement est toujours disponible et qu'aucun risque relevant de DEC-016 n'est établi, le refus d'une demande — y compris pour incompatibilité de créneaux ou « autre raison » — ne retire pas l'annonce du catalogue.
+- **Décision — clôture et information de l'étudiant :**
+  - Le refus du bailleur ne clôt pas à lui seul la demande. Un compte disposant du rôle ADMINISTRATEUR actif chez ZEYNA examine la réponse et décide de la clôture.
+  - Le statut final `DECLINED` désigne le refus de la demande de visite après décision de ZEYNA ; il ne signifie pas que le logement est indisponible.
+  - ZEYNA décide de l'information communicable à l'étudiant et peut reformuler le motif. Le motif interne du bailleur, les notes internes et les données confidentielles ne sont pas transmis automatiquement.
+- **Traçabilité et conséquences :**
+  - Le motif sélectionné, le commentaire éventuel, la demande éventuelle de retrait, la décision de ZEYNA, son auteur et sa date sont conservés dans l'historique du dossier.
+  - Les échanges reçus et les informations relayées sont tracés conformément à DEC-002 ; les événements et décisions sont historisés dans les structures existantes du dossier.
+  - VIS-OPEN-03 est résolu pour le MVP V1.0. Aucun nouveau parcours, écran, rôle, table ou attribut n'est ajouté par cette décision.
+  - Les règles de contenu, de ciblage et de déclenchement des notifications restent dans OPEN-040 ; aucun texte-type ni délai supplémentaire n'est fixé ici.
+- **Livrables concernés :** BAI-03, DEMANDE_VISITE, ANNONCE, ECHANGE_MEDIATION, EVENEMENT_METIER, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001 et registre des points à arbitrer.
