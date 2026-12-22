@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.5 — tableau de bord et navigation administrateur précisés, MCD toujours à valider  
+**Version :** 2.6 — périmètre des titulaires du droit limité aux personnes physiques dans le parcours standard (DEC-060)  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -212,14 +212,14 @@ Attributs proposés :
 - identifiant ;
 - version d'annonce concernée ;
 - personne proposant le logement (candidat bailleur ou représentant) ;
-- personne titulaire du droit sur le logement (propriétaire ou titulaire du droit), qui peut être la même personne que celle qui propose ;
+- personne physique titulaire du droit sur le logement (propriétaire ou titulaire d'un autre droit autorisant la mise en location), qui peut être la même personne que celle qui propose ;
 - qualité examinée : propriétaire, titulaire d'un autre droit ou représentant mandaté ;
 - résultat du contrôle ;
 - motif et réserve ;
 - compte de l'administrateur ZEYNA vérificateur ;
 - date de vérification.
 
-Le contrôle est réalisé pour l'unité locative précise. Il identifie séparément la personne qui propose le logement et la personne qui détient le droit lorsque le candidat agit comme représentant. Dans ce dernier cas, le contrôle porte également sur l'identité du mandant et sur un mandat écrit, signé et vérifiable qui couvre le logement et les actes nécessaires à sa mise en location (DEC-011).
+Le contrôle est réalisé pour l'unité locative précise. Dans le parcours standard V1.0, le proposant et le titulaire du droit sont des personnes physiques représentées par PERSONNE ; ces rôles sont identifiés séparément lorsqu'ils sont occupés par deux personnes différentes. Si le candidat agit comme représentant, le titulaire représenté est également une personne physique et le contrôle porte sur l'identité du mandant ainsi que sur un mandat écrit, signé et vérifiable couvrant le logement et les actes nécessaires à sa mise en location (DEC-011 et DEC-060). Les personnes morales, indivisions et successions sont orientées vers un examen manuel par l'équipe ZEYNA ; elles ne sont pas représentées par une PERSONNE fictive ni validées automatiquement. La manière de tracer dans l'application un cas exceptionnel ayant reçu un avis humain favorable reste à définir dans OPEN-016.
 
 **Distinction obligatoire :** l'acceptation de la DEMANDE_BAILLEUR autorise l'accès au profil bailleur ; elle ne confère aucun droit général sur tous les logements. Chaque version d'annonce doit disposer d'un contrôle de droit favorable portant sur le logement précis avant sa publication.
 
@@ -993,7 +993,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | COMPTE — REEXAMEN_DEMANDE_BAILLEUR | Administrateur 0..N réexamens ; réexamen 1 compte réviseur | Le réviseur est un autre compte Administrateur que l'auteur du refus lorsque cela est possible. |
 | VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles ; contrôle 1 version | Le contrôle est rattaché à la version ; par le lien VERSION_ANNONCE → ANNONCE → LOGEMENT → BATIMENT, il vise l'unité exacte. Un contrôle favorable applicable est obligatoire avant publication (DEC-011). |
 | PERSONNE — CONTROLE_DROIT_PROPOSITION (personne proposant) | Personne 0..N contrôles ; contrôle 1 personne proposant | Identifie le candidat bailleur ou le représentant qui propose le logement. |
-| PERSONNE — CONTROLE_DROIT_PROPOSITION (titulaire du droit / mandant) | Personne 0..N contrôles ; contrôle 1 titulaire du droit | Identifie le propriétaire ou le titulaire du droit ; peut être la même personne que la personne proposant. Pour un représentant, il s'agit du mandant (DEC-011). |
+| PERSONNE — CONTROLE_DROIT_PROPOSITION (titulaire du droit / mandant) | Personne physique 0..N contrôles ; contrôle 1 titulaire du droit | Identifie le propriétaire ou le titulaire d'un autre droit autorisant la mise en location ; peut être la même personne que la personne proposant. Dans le parcours standard, le mandant représenté est une personne physique (DEC-011 et DEC-060). Les personnes morales et situations collectives sont traitées manuellement, hors de ce modèle standard. |
 | CONTROLE_DROIT_PROPOSITION — JUSTIFICATIF_DROIT_PROPOSITION | Contrôle 0..N justificatifs | Plusieurs preuves peuvent être nécessaires. |
 
 ### 4.3 Offre immobilière et publication
@@ -1244,7 +1244,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Les entités et relations sont précisées en version 2.4 ; restent à arbitrer les modèles obligatoires, variables, conditions, habilitations, tests, accusés, statuts normalisés, reprises et durées de conservation. |
 | OPEN-047 / OPEN-048 | Tableau de bord et navigation | Le tableau de bord est une vue agrégée et le menu ne crée pas d'entités ; les règles de calcul/priorisation et les destinations absentes des écrans restent à clarifier. |
 | OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
-| MCD-OPEN-09 | Nature du titulaire du droit sur le logement | Le titulaire du droit doit-il toujours être une personne physique, ou faut-il représenter aussi une personne morale (société, association) ou une situation collective (indivision, succession) ? Définir la représentation de son identité et du mandataire sans réduire ces cas à une PERSONNE physique. | PERSONNE, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION | Modèle du titulaire du droit et mandat |
+| MCD-OPEN-09 | Nature du titulaire du droit sur le logement | **Résolu pour la V1.0 par DEC-060 :** personne physique (PERSONNE) dans le parcours standard ; les personnes morales, indivisions et successions sont orientées vers un examen manuel au cas par cas, hors parcours standard automatisé. Aucun supertype PARTIE ni entité ORGANISATION/COLLECTIF n'est ajouté au MCD V1.0. | PERSONNE, CONTROLE_DROIT_PROPOSITION | Périmètre du titulaire fixé ; traitement et traçabilité des cas exceptionnels suivis dans OPEN-016 |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
 | FIN-OPEN-02 | Périmètre des mouvements réels dans la V1.0 | Réconcilier la portée de DEC-014 (« aucun encaissement ni reversement dans le MVP ») avec PER-MVP-001 et SPEC-FIN-001, qui incluent ces processus, sous réserve de validation avant collecte réelle. |
 
