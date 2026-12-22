@@ -71,7 +71,7 @@ DEC-011 distingue trois qualités du proposant :
 - titulaire d'un autre droit autorisant effectivement la mise en location ;
 - représentant muni d'un mandat écrit et vérifiable.
 
-Le contrôle porte sur le logement exact. La personne qui propose le logement et le titulaire du droit peuvent être différents. Dans le parcours standard V1.0, les deux sont des personnes physiques rattachées à PERSONNE. Les cas de personne morale, d'indivision ou de succession sont traités manuellement, sans représentation automatique dans le MCD V1.0. Le MCD 2.6 formalise cette limite conformément à DEC-060.
+Le contrôle porte sur le logement exact. La personne qui propose le logement et le titulaire du droit peuvent être différents. Dans le parcours standard V1.0, les deux sont des personnes physiques rattachées à PERSONNE. Les cas de personne morale, d'indivision ou de succession sont traités manuellement, sans représentation automatique dans le MCD V1.0. Le MCD 2.8 formalise cette limite conformément à DEC-060 et applique le niveau minimal de contrôle décidé par DEC-062.
 
 ### 3.2 Options
 
@@ -95,21 +95,16 @@ La structure élargie ci-dessous est une piste historique non retenue pour la V1
 - **ORGANISATION** : sous-type de PARTIE représentant une personne morale, y compris ZEYNA lorsqu'elle intervient comme partie financière ;
 - **COLLECTIF** : sous-type éventuel représentant une indivision, une succession ou une autre pluralité de titulaires, uniquement si ce cas entre effectivement dans le périmètre accepté.
 
-Dans CONTROLE_DROIT_PROPOSITION, il faudrait alors distinguer explicitement :
-- la PERSONNE qui dépose ou propose l'annonce ;
-- la PARTIE titulaire du droit ;
-- la PERSONNE représentante, lorsqu'il y en a une ;
-- le mandat examiné, avec ses informations de validité et de portée.
-
-Le mandat ne doit pas être confondu avec le justificatif de propriété ou avec l'identité du titulaire. Sa représentation (attributs du contrôle ou entité MANDAT_REPRESENTATION) dépendra du nombre de mandats, de leurs renouvellements et des écrans réellement nécessaires. La règle actuelle de non-stockage des copies de justificatifs reste applicable tant qu'elle n'est pas modifiée explicitement.
+Dans cette piste d'évolution, CONTROLE_DROIT_PROPOSITION pourrait référencer une PARTIE titulaire et la PERSONNE représentante. Cette analyse ne constitue pas une décision d'ajout au MVP. La gestion structurée du mandat (validité détaillée, renouvellement, révocation, signataires ou portée réutilisable) est explicitement hors du périmètre V1.0 par DEC-062. Aucune entité MANDAT_REPRESENTATION ni aucun champ dédié à son cycle de vie ne doivent être ajoutés au MCD 2.8.
 
 ### 3.4 Points encore ouverts
 
-DEC-060 a résolu le choix de périmètre : personnes morales, indivisions et successions restent hors du parcours standard automatisé. Restent toutefois à définir :
+DEC-060 a résolu le choix de périmètre : personnes morales, indivisions et successions restent hors du parcours standard automatisé. Restent toutefois à définir hors du modèle structurel minimal :
 
-1. les champs de PRO-01 distinguant le proposant, le titulaire personne physique et le représentant (DATA-OPEN-07) ;
-2. les justificatifs recevables, leur vérification, leur conservation et la procédure d'examen manuel des cas exceptionnels (OPEN-016) ;
-3. la manière de tracer dans l'application un cas exceptionnel qui aurait reçu une validation humaine favorable, sans inventer de PERSONNE fictive.
+1. les justificatifs recevables, leur vérification, leur conservation et la procédure d'examen manuel des cas exceptionnels (OPEN-016) ;
+2. la manière de tracer dans l'application un cas exceptionnel qui aurait reçu une validation humaine favorable, sans inventer de PERSONNE fictive.
+
+DATA-OPEN-07 est résolu pour la V1.0 par DEC-061 et DEC-062.
 
 
 ## 4. Références métier : échanges et historiques
@@ -156,7 +151,7 @@ La forme exacte de PARTIE et de ses sous-types dépend donc de l'arbitrage MCD-O
 
 1. **Valider le périmètre des parties** : personnes physiques, personnes morales, collectifs ; préciser la place de ZEYNA.
 2. **Valider l'identité et la connexion** : procédure de rapprochement PERSONNE, identifiant de connexion et traitement des demandes successives sans compte.
-3. **Valider le contrôle du droit** : proposer, titulaire, représentant et données minimales du mandat.
+3. **Ne pas élargir le contrôle du droit** au-delà du contrôle humain minimal fixé par DEC-061/062 ; les pièces juridiques restent dans OPEN-016.
 4. **Inventorier les cibles du journal** : déterminer les objets réellement concernés par les historiques avant de choisir entre références typées et dossier commun.
 5. **Mettre à jour MCD et UML ensemble** : seulement après les arbitrages, réviser les entités, relations, cardinalités et contraintes conceptuelles.
 6. **Préparer le MLD** : clés étrangères, unicités, contraintes d'exclusivité, nullabilité et stratégie de rapprochement ; ne pas générer SQL ou Prisma avant validation du MCD.
