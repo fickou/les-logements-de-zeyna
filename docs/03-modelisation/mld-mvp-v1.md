@@ -9,7 +9,7 @@
 
 ## 1. Objectif et limites
 
-Ce document traduit le MCD-MVP-002 v2.9 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
+Ce document traduit le MCD-MVP-002 v3.0 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
 
 Cette version reste une proposition logique. Elle ne constitue ni le schéma physique PostgreSQL, ni un modèle Prisma, ni des migrations. Les tailles, types SQL, index physiques et stratégies de stockage seront fixés après validation du présent MLD.
 
@@ -373,7 +373,7 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 - `id_echeance_caution` **FK? → ECHEANCE_CAUTION**
 - `id_caution_location` **FK? → CAUTION_LOCATION**
 - `id_sortie_location` **FK? → SORTIE_LOCATION**
-- `type_mouvement`, `nature_partie_source` (ZEYNA ou PERSONNE), `nature_partie_destinataire` (ZEYNA ou PERSONNE)
+- `type_mouvement`, `nature_partie_source` (obligatoire, valeur contrôlée ZEYNA ou PERSONNE), `nature_partie_destinataire` (obligatoire, valeur contrôlée ZEYNA ou PERSONNE)
 - `id_personne_source` **FK? → PERSONNE** (obligatoire si nature source PERSONNE, nul si ZEYNA)
 - `id_personne_destinataire` **FK? → PERSONNE** (obligatoire si nature destinataire PERSONNE, nul si ZEYNA)
 - `id_compte_enregistreur` **FK → COMPTE**, obligatoire
@@ -530,7 +530,7 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | Une demande de location et la location issue de son acceptation concernent la même personne et le même logement. | Contrôle de cohérence relationnelle sur les identifiants de personne et de logement entre DEMANDE_LOCATION et LOCATION ; les colonnes correspondantes sont déjà présentes. |
 | Chaque échange de médiation concerne exactement un dossier métier parmi les six contextes. | Exactement une des six FK contextuelles de ECHANGE_MEDIATION est renseignée (DEC-063). |
 | Chaque événement métier concerne exactement un dossier métier racine parmi les six contextes. | Exactement une des six FK contextuelles de EVENEMENT_METIER est renseignée (DEC-063) ; les objets enfants sont historisés sur leur dossier racine. |
-| La source et le destinataire d'un mouvement sont chacun ZEYNA ou une PERSONNE. | Si nature_partie_source/destinataire = PERSONNE, la FK correspondante vers PERSONNE est non nulle ; si la valeur = ZEYNA, la FK correspondante est nulle (DEC-064). |
+| La source et le destinataire d'un mouvement sont chacun ZEYNA ou une PERSONNE. | Les deux natures sont obligatoires et prennent une valeur contrôlée parmi ZEYNA/PERSONNE ; si la nature = PERSONNE, la FK vers PERSONNE est non nulle ; si la nature = ZEYNA, la FK est nulle (DEC-064). |
 
 Les cardinalités minimales et les règles de publication (ex. contrôle favorable du droit, photos conformes et contrôles de prix) restent des contrôles métier transactionnels lorsque leur vérification ne peut pas être exprimée par une simple FK ou contrainte d'unicité.
 
@@ -540,28 +540,30 @@ Les couples à rendre uniques pour permettre ces références sont : LOGEMENT(id
 
 La cohérence entre MOUVEMENT_FINANCIER.id_location et l'objet financier associé doit également être vérifiée : l'échéance, la caution ou la sortie référencée doit appartenir à la même LOCATION. Pour les objets qui portent directement id_location (ECHEANCE_LOYER, CAUTION_LOCATION et SORTIE_LOCATION), cette cohérence peut être garantie par une FK composée après ajout des couples uniques correspondants ; pour ECHEANCE_CAUTION, elle nécessite un contrôle transitif via CAUTION_LOCATION. La traduction exacte (FK composée ou contrôle transactionnel) dépendra de la structure finale des clés composites. Les quatre FK d'objet restent mutuellement exclusives, conformément à la règle de rattachement.
 
+Les six références de dossier d'ECHANGE_MEDIATION et d'EVENEMENT_METIER sont mutuellement exclusives ; une contrainte de contrôle garantit qu'exactement une FK est renseignée dans chaque enregistrement. Les événements relatifs à un objet enfant sont rattachés à la ligne racine du dossier concerné.
+
 Deux cycles de FK sont inhérents aux références de version conservées dans le MCD : ANNONCE pointe vers ses versions publiée/candidate tandis que VERSION_ANNONCE pointe vers ANNONCE ; CONTRAT_LOCATION pointe vers sa version finale tandis que VERSION_CONTRAT pointe vers CONTRAT_LOCATION. Le chargement initial et la modification de ces références devront tenir compte de cette dépendance circulaire au moment du modèle physique.
 
 ## 5. Points qui restent explicitement ouverts
 
-Cette première traduction ne tranche pas les arbitrages non validés du référentiel :
+Cette version intègre les arbitrages structurels DEC-063 à DEC-065. Les points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
 
 1. **DATA-OPEN-02.** L'identifiant de connexion reste à fixer ; aucune hypothèse n'est imposée sur e-mail, téléphone ou pseudonyme.
-4. **DATA-OPEN-03 / DATA-OPEN-04.** Les charges, durée minimale et modalités fines d'identification du bâtiment/logement restent conditionnelles aux décisions correspondantes.
-5. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
-6. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
-7. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
-8. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
+2. **DATA-OPEN-03 / DATA-OPEN-04.** Les charges, durée minimale et modalités fines d'identification du bâtiment/logement restent conditionnelles aux décisions correspondantes.
+3. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
+4. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
+5. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
+6. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
 
-Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 2.9, mais elles restent provisoires et ne doivent pas déclencher une collecte ou un traitement avant les arbitrages cités. PIECE_RECLAMATION reste également soumise à OPEN-037.
+Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 3.0, mais elles restent provisoires et ne doivent pas déclencher une collecte ou un traitement avant les arbitrages cités. PIECE_RECLAMATION reste également soumise à OPEN-037.
 
 DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT référence exclusivement PERSONNE. Aucun lien direct vers COMPTE n'est requis dans le MLD.
 
 ## 6. Vérifications de cohérence de cette version
 
-- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v2.9.
+- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v3.0.
 - Chaque relation possède une PK.
-- Les clés étrangères listées correspondent aux relations décrites dans le MCD ; les références polymorphes ouvertes sont explicitement signalées.
+- Les clés étrangères listées correspondent aux relations décrites dans le MCD ; ECHANGE_MEDIATION et EVENEMENT_METIER utilisent les six FK typées exclusives de DEC-063.
 - Les instantanés métier sont conservés dans les relations concernées.
 - Aucune entité, aucun écran, aucun parcours et aucune règle métier nouvelle n'est introduit.
 - Aucun type SQL, schéma Prisma, script SQL ou migration n'est livré dans cette version.
@@ -569,9 +571,9 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 ## 7. Validation requise avant le modèle physique
 
 La revue de cette version doit porter sur :
-- la correspondance des relations et des FK avec le MCD 2.9 ;
+- la correspondance des relations et des FK avec le MCD 3.0 ;
 - les contraintes d'unicité et les relations 1–1 ;
-- le traitement des deux points MCD-OPEN-02 et MCD-OPEN-08 ;
+- la traduction des décisions DEC-063 à DEC-065 dans les relations et les contraintes ;
 - le maintien hors activation des éléments encore provisoires.
 
 **Le modèle physique PostgreSQL, les migrations et Prisma ne commencent qu'après validation explicite de ce MLD.**
