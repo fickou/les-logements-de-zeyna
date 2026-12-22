@@ -1,7 +1,7 @@
 # Périmètre produit — ZEYNA V1.0 (MVP)
 
 **Référence :** PER-MVP-001  
-**Version :** 2.0 — couverture exhaustive de Figma  
+**Version :** 2.1 — couverture Figma avec principe de simplicité du MVP  
 **Date :** 22 décembre 2026  
 **Statut :** Périmètre élargi accepté conformément à DEC-054  
 **Décisions de référence :** DEC-049 (cadrage initial, remplacé sur le périmètre) / DEC-054  
@@ -22,6 +22,7 @@ La V1.0 doit fournir la plateforme ZEYNA telle qu'elle est représentée dans la
 - **Opérations manuelles possibles :** lorsque Figma prévoit un traitement par ZEYNA (par exemple réception de réclamation par WhatsApp ou téléphone), le MVP peut enregistrer une saisie opérateur sans construire un canal externe non représenté.
 - **Responsive :** les écrans disponibles pour chaque appareil sont obligatoires. Les pages absentes d'une déclinaison doivent recevoir une spécification responsive ; elles ne sont pas réputées inexistantes fonctionnellement.
 - **Sécurité et conformité :** les flux financiers, le contrat, les données personnelles et les justificatifs doivent respecter les validations juridiques et réglementaires préalables à la production.
+- **Simplicité du MVP :** couvrir les écrans Figma ne signifie pas construire un workflow automatisé pour chaque cas particulier. Une vérification ou une opération peut rester manuelle dans le back-office ; ne créer une entité, un écran ou un processus détaillé que si le parcours V1.0 en a réellement besoin. Les cas rares et les capacités d'administration avancées sont reportés.
 
 ## 3. Fonctionnalités incluses dans la V1.0
 
