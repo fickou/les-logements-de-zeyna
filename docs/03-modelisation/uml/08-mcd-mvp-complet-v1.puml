@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.9 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 2.0 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -273,10 +273,12 @@ entity "DEMANDE LOCATION" as DEMANDE_LOCATION {
   * id_demande_location : identifiant
   --
   reference : attribut
-  date_entree_souhaitee : attribut
-  loyer_reference : attribut
-  caution_reference : attribut
+  date_entree_souhaitee : date
+  loyer_reference : montant FCFA
+  caution_reference : montant FCFA
   statut : attribut
+  date_soumission : date/heure
+  date_mise_a_jour : date/heure
 }
 entity "PIECE DEMANDE LOCATION" as PIECE_DEMANDE_LOCATION {
   * id_piece_location : identifiant
@@ -288,10 +290,12 @@ entity "PIECE DEMANDE LOCATION" as PIECE_DEMANDE_LOCATION {
 entity "DECISION DEMANDE LOCATION" as DECISION_DEMANDE_LOCATION {
   * id_decision_location : identifiant
   --
+  type_action : attribut
   decision : attribut
   motif_interne : attribut
   message_communicable : attribut
-  date_decision : attribut
+  retour_bailleur_relaye : attribut
+  date_decision : date/heure
 }
 entity "LOCATION" as LOCATION {
   * id_location : identifiant
@@ -691,6 +695,11 @@ note right of DEMANDE_LOCATION
 La demande de location est distincte
 de la demande de visite et de l'avis
 post-visite (DEC-018).
+Plusieurs demandes peuvent viser un
+même logement. Une demande validée
+peut conduire à une LOCATION distincte.
+La validation n'est pas la confirmation
+de l'entrée effective dans les lieux.
 end note
 
 note right of MOUVEMENT_FINANCIER
