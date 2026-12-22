@@ -260,10 +260,10 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Lorsque moins de cinq références fiables sont disponibles, ZEYNA ne produit pas de médiane présentée comme fiable : le contrôle est réalisé manuellement et l'incertitude est documentée.
 - **Décision — seuils d'alerte sur le loyer :**
   - Jusqu'à **25 % au-dessus de la médiane**, le dossier suit le contrôle ordinaire.
-  - Au-delà de **25 %** et jusqu'à **40 % au-dessus de la médiane**, une alerte est présentée au modérateur et une justification peut être demandée au bailleur.
+  - Au-delà de **25 %** et jusqu'à **40 % au-dessus de la médiane**, une alerte est présentée à l'administrateur ZEYNA et une justification peut être demandée au bailleur.
   - Au-delà de **40 % au-dessus de la médiane**, une vérification renforcée et une validation humaine sont requises.
   - Ces seuils sont des seuils internes d'aide à la modération ; ils ne constituent pas des plafonds légaux.
-  - Un écart ne provoque jamais à lui seul un refus automatique. Le modérateur examine les caractéristiques particulières du logement et les justificatifs ou explications fournis (surface, emplacement, équipements, état, prestations, etc.).
+  - Un écart ne provoque jamais à lui seul un refus automatique. L'administrateur ZEYNA examine les caractéristiques particulières du logement et les justificatifs ou explications fournis (surface, emplacement, équipements, état, prestations, etc.).
 - **Décision — séparation de la marge ZEYNA :**
   - Le contrôle du marché porte sur le **loyer demandé par le bailleur avant ajout de la marge ZEYNA**.
   - La marge éventuelle et le prix final affiché à l'étudiant sont contrôlés dans le processus de publication ; aucun encaissement ni reversement n'est réalisé dans le MVP.
@@ -274,7 +274,7 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les règles applicables à chaque catégorie de bail et leur articulation doivent faire l'objet d'une validation juridique avant toute automatisation ou activation des flux de caution.
 - **Décision — traçabilité du contrôle :**
   - Pour chaque contrôle de loyer, ZEYNA conserve le loyer demandé avant marge, la médiane de référence si elle est calculable, le nombre et la date des références, les critères de comparabilité, l'écart calculé, les justifications éventuelles ainsi que l'auteur, la date et le résultat de la décision humaine.
-  - Pour la caution, ZEYNA conserve le montant demandé, le loyer de référence, le régime de contrôle appliqué, les éventuelles alertes et la décision du modérateur.
+  - Pour la caution, ZEYNA conserve le montant demandé, le loyer de référence, le régime de contrôle appliqué, les éventuelles alertes et la décision de l'administrateur ZEYNA.
 - **Conséquences :**
   - Le back-office doit distinguer le contrôle du loyer bailleur, le calcul de la marge ZEYNA et le prix final affiché à l'étudiant.
   - Le référentiel de comparaison doit être daté, traçable et actualisable ; les contrôles réalisés doivent pouvoir être expliqués.
