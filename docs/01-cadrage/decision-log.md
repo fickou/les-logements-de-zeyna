@@ -940,3 +940,28 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les modalités d'information de ZEYNA après confirmation et les vues de suivi associées doivent rester cohérentes avec le parcours existant ; aucun nouveau canal de communication n'est décidé ici.
 - **Limites :** Cette décision ne définit pas de délai d'annulation, de pénalité, de frais, de politique de remboursement ni de contenu-type de notification. Les contenus, destinataires et déclencheurs de notification restent soumis à OPEN-040.
 - **Livrables concernés :** LOC-02, ADM-06, DEMANDE_VISITE, CRENEAU_VISITE, EVENEMENT_METIER, ECHANGE_MEDIATION, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-072 — Demandes de visite multiples et demandeur unique
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** VIS-OPEN-09 devait préciser la coexistence de plusieurs demandes de visite d'une même personne pour une même version publiée d'annonce et déterminer si un dossier pouvait représenter plusieurs visiteurs.
+- **Décision — unicité d'une demande active :**
+  - Une même PERSONNE ne peut avoir qu'une seule DEMANDE_VISITE active pour une même VERSION_ANNONCE publiée.
+  - Tant que cette demande existe et n'est pas dans un état terminal (annulée, refusée ou clôturée), une nouvelle tentative pour le même couple PERSONNE/VERSION_ANNONCE ne crée pas de second dossier. Le demandeur est orienté vers sa demande déjà existante dans son espace « Mes demandes ».
+  - Après l'annulation, le refus ou la clôture de la demande, une nouvelle demande est possible si la même version d'annonce est toujours publiée et disponible. La nouvelle demande reçoit un nouvel identifiant ; le dossier précédent n'est ni réouvert ni supprimé.
+  - Une visite enregistrée comme effectuée ne clôture pas automatiquement la demande : le dossier conserve son suivi post-visite jusqu'à sa clôture selon le processus applicable.
+- **Décision — identité utilisée pour le contrôle :**
+  - La règle s'applique à l'identifiant de PERSONNE déjà associé à DEMANDE_VISITE.
+  - Conformément à l'exclusion de rapprochement de MCD-OPEN-01, aucun mécanisme de détection, de rapprochement ou de fusion de deux fiches PERSONNE distinctes n'est ajouté. Deux fiches PERSONNE distinctes ne sont donc pas automatiquement reconnues comme une seule personne, même si certaines coordonnées se ressemblent.
+- **Décision — demandeur et accompagnants :**
+  - Une DEMANDE_VISITE représente un seul demandeur principal.
+  - La V1.0 ne gère pas de liste de visiteurs accompagnants, de comptes supplémentaires ni de coordonnées propres à ces personnes. Les accompagnants éventuels ne sont pas enregistrés comme participants du dossier.
+- **Conséquences :**
+  - VIS-OPEN-09 est résolu pour le MVP V1.0.
+  - Le contrôle d'unicité repose sur les identifiants existants id_personne_demandeuse et id_version_annonce ainsi que sur le statut déjà porté par DEMANDE_VISITE. Il s'agit d'une contrainte d'unicité conditionnelle sur les demandes actives ; aucun attribut, aucune entité ni aucune table supplémentaire n'est ajouté.
+  - PUB-03 conserve les champs de demandeur existants. Aucun champ « accompagnants » ou formulaire de groupe n'est ajouté.
+- **Limites :** Cette décision ne définit ni un nombre de personnes admises physiquement lors d'une visite ni une règle de rapprochement de fiches PERSONNE. Le contrôle anti-doublon ne dépasse pas l'identité PERSONNE effectivement liée au dossier.
+- **Livrables concernés :** PUB-03, LOC-00, LOC-01, DEMANDE_VISITE, PERSONNE, VERSION_ANNONCE, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
