@@ -1,6 +1,6 @@
 # Journal des décisions — Les Logements de ZEYNA
 
-Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisions historiques dont le périmètre a ensuite évolué. Les identifiants ne sont pas renumérotés. Toute nouvelle décision doit être datée, traçable et reliée aux livrables concernés. DEC-054 étend le périmètre initial de DEC-049.
+Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisions historiques dont le périmètre a ensuite évolué. Les identifiants ne sont pas renumérotés. Toute nouvelle décision doit être datée, traçable et reliée aux livrables concernés. DEC-054 étend le périmètre initial de DEC-049 ; DEC-055 précise l'unicité du compte par personne.
 
 ## DEC-001 — Exclusivité des profils étudiant et bailleur
 
@@ -556,3 +556,21 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le développement est subordonné à la spécification des flux manquants, notamment la création d'une demande de location, la génération et la signature du contrat, le cycle de location, les échéances, les mouvements financiers, la restitution de caution et le traitement complet des réclamations.
 - **Référence d'inventaire :** [FIGMA-INV-001 — Inventaire exhaustif des écrans Figma](./inventaire-ecrans-figma-v1.md).
 - **Précisions à arbitrer :** Les éléments absents de Figma (parcours d'entrée d'une demande de location, signature du contrat, tableaux financiers transverses, gestion avancée des utilisateurs/permissions, réglages et pages légales) ne sont pas assimilés à des écrans existants. Leur nécessité exacte pour exécuter les écrans présents est à documenter dans OPEN-MVP-001.
+
+
+## DEC-055 — Un seul compte ZEYNA au maximum par personne
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La revue du domaine Identité et accès devait préciser si une même personne pouvait créer plusieurs comptes, notamment pour contourner l'exclusivité des profils étudiant et bailleur définie par DEC-001.
+- **Décision :**
+  - Une PERSONNE peut ne posséder aucun compte ou posséder un seul compte ZEYNA au maximum.
+  - Chaque COMPTE est rattaché à une et une seule PERSONNE.
+  - Une personne ne peut pas créer un second compte pour disposer d'un autre profil opérationnel. Le profil étudiant et le profil bailleur restent mutuellement exclusifs sur ce compte conformément à DEC-001.
+  - Un changement d'adresse e-mail ou de numéro de téléphone ne justifie pas la création d'un deuxième compte pour la même personne ; les modalités de mise à jour et de vérification des coordonnées restent à spécifier.
+- **Conséquences :**
+  - La cardinalité PERSONNE — COMPTE est fixée à « personne 0..1 compte ; compte 1 personne ».
+  - Le MLD devra garantir l'unicité de la référence PERSONNE portée par COMPTE.
+  - MCD-OPEN-01 reste ouvert uniquement pour définir les critères fiables de rapprochement de deux fiches PERSONNE et le traitement des coordonnées partagées ou modifiées. Il ne remet pas en cause la règle d'un seul compte par personne.
+- **Livrables concernés :** MCD-MVP-002, diagramme PlantUML du MCD et futur MLD.
