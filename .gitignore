@@ -19,6 +19,7 @@ yarn-debug.log*
 pnpm-debug.log*
 
 # Prisma
+prisma/generated/
 prisma/*.db
 prisma/*.db-journal
 
