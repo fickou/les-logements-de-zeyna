@@ -59,7 +59,7 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 | DATA-OPEN-04 | BAI-04 — étapes 1 et 2 | Les écrans actuels ne montrent ni sélection/création et réutilisation d'un bâtiment, ni rattachement facultatif à un ensemble immobilier, ni identifiant local de l'unité. Définir les champs et interactions permettant de réutiliser un même bâtiment pour plusieurs logements et de distinguer sans ambiguïté chaque unité (numéro, étage, porte, chambre ou « maison entière »). | Ensemble immobilier, bâtiment, logement, annonce | À résoudre avant MLD et adaptation du formulaire |
 | DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans ne décrivent pas une séquence cohérente : ADM-06 envoie trois créneaux au bailleur qui en choisit un ; BAI-03 montre l'acceptation d'un créneau déjà choisi ou une contre-proposition ; LOC-02 montre l'étudiant sélectionnant parmi plusieurs créneaux. Déterminer l'origine des créneaux, l'ordre des choix, les confirmations nécessaires et les statuts. | CRENEAU_VISITE, DEMANDE_VISITE | À arbitrer avant MLD |
 | DATA-OPEN-06 | PRO-01 / ADM-04 | DEC-051 autorise plusieurs demandes successives après un refus. Comment reconnaître qu'elles concernent le même candidat et conserver leur historique, alors qu'aucun compte bailleur n'est nécessaire avant acceptation ? | Identité du candidat, demandes successives, historique | À résoudre avant MLD |
-| DATA-OPEN-07 | PRO-01 / DEC-011 / DEC-061 | **Résolu pour la V1.0 par DEC-061 :** PRO-01 recueille la qualité générale déclarée du candidat (propriétaire, titulaire d'un autre droit, représentant mandaté), sans titulaire unique pour tout son parc. L'identité du titulaire et les informations du mandat sont recueillies dans le contrôle de chaque logement/version ; le proposant et le titulaire sont identifiés séparément. Le MCD distingue `qualite_proposant` et `nature_droit_titulaire`. | DEMANDE_BAILLEUR, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION, PRO-01 | Structure conceptuelle fixée ; détails des pièces, signataires, contacts et conservation suivis dans OPEN-016 |
+| DATA-OPEN-07 | PRO-01 / DEC-011 / DEC-061 / DEC-062 | **Résolu pour la V1.0 :** PRO-01 conserve trois qualités déclarées ; avant publication, ZEYNA contrôle manuellement chaque logement/version et identifie séparément le proposant et le titulaire si nécessaire. Un seul champ qualite_examinee décrit la qualité contrôlée. Aucun sous-système de gestion de mandat n'est ajouté. | DEMANDE_BAILLEUR, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION, PRO-01 | Règle et structure minimale fixées ; détails juridiques de contrôle suivis dans OPEN-016 / OPEN-045 |
 | DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 | Où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment le compte existant est-il associé à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur, interface | Parcours d'entrée à concevoir avant implémentation |
 
 ## 5. Règle de gestion
@@ -128,7 +128,7 @@ Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garant
 
 | Référence | Sujet | Question à résoudre | Entités concernées | Impact |
 |---|---|---|---|---|
-| MCD-OPEN-01 | Rapprochement fiable des fiches PERSONNE | DEC-055 fixe déjà un seul COMPTE au maximum par PERSONNE. Quels critères permettent de rapprocher deux fiches PERSONNE sans fusionner à tort des personnes partageant un téléphone, une adresse e-mail ou un nom ? Comment traiter les changements de coordonnées ? | PERSONNE, COMPTE, DEMANDE_BAILLEUR, DEMANDE_VISITE, DEMANDE_LOCATION, RECLAMATION | Unicité et historique d'identité |
+| MCD-OPEN-01 | Rapprochement fiable des fiches PERSONNE | **Clôturé pour la V1.0 par décision de périmètre :** aucun mécanisme de détection, rapprochement, fusion ou traitement manuel des doublons n'est prévu. Les éventuels doublons sont tolérés dans le MVP. | PERSONNE, COMPTE | Hors périmètre fonctionnel V1.0 ; ne bloque pas le MLD |
 | MCD-OPEN-02 | Références aux dossiers métier | Pour les échanges médiatisés et le journal transversal, faut-il des clés étrangères typées, un dossier commun ou des historiques spécialisés par domaine ? Éviter une référence polymorphe impossible à contrôler par FK. | ECHANGE_MEDIATION, EVENEMENT_METIER | Intégrité référentielle du MLD |
 | MCD-OPEN-03 | Dossier documentaire de candidature locative | Les pièces de dossier sont-elles réellement exigées dans la V1.0 ? Lesquelles, à quelles étapes et selon quelles durées de conservation ? | DEMANDE_LOCATION, PIECE_DEMANDE_LOCATION | Entité et attributs conditionnels |
 | MCD-OPEN-04 | Paiement direct au bailleur | Quelle information et quelle preuve suffisent pour marquer une échéance payée lorsque la marge sur le loyer est nulle sans créer de mouvement d'encaissement ZEYNA ? | ECHEANCE_LOYER, DECLARATION_PAIEMENT_DIRECT | Statut de l'échéance et preuve |
@@ -139,7 +139,7 @@ Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garant
 | MCD-OPEN-09 | Nature du titulaire du droit sur le logement | **Résolu pour la V1.0 par DEC-060 :** le titulaire du droit dans le parcours standard est une personne physique (PERSONNE). Les personnes morales, indivisions et successions sont traitées au cas par cas par examen manuel ZEYNA, hors parcours standard automatisé ; aucune entité ORGANISATION/COLLECTIF/PARTIE ni PERSONNE fictive n'est ajoutée au MCD V1.0. | PERSONNE, CONTROLE_DROIT_PROPOSITION | Périmètre du modèle du titulaire du droit fixé pour la V1.0 ; traçabilité des exceptions à préciser dans OPEN-016 |
 
 
-Les MCD-OPEN-01 à MCD-OPEN-06 et MCD-OPEN-08 doivent être résolus avant de figer les clés, contraintes et associations correspondantes dans le MLD. MCD-OPEN-07 est résolu par DEC-057 ; MCD-OPEN-09 est résolu pour la V1.0 par DEC-060.
+MCD-OPEN-01 est clôturé par exclusion du périmètre V1.0. MCD-OPEN-07 est résolu par DEC-057 et MCD-OPEN-09 par DEC-060. Les autres points structurels encore ouverts restent consignés comme réserves à examiner uniquement lorsqu'ils conditionnent une clé, une cardinalité ou une référence du MLD ; ils ne permettent pas d'ajouter des entités ou fonctionnalités au MVP.
 
 
 ## 8. Arbitrages complémentaires sur la tarification et les flux financiers
@@ -157,7 +157,7 @@ Ces points ne remettent pas en cause les règles déjà établies : la marge de 
 La revue du MCD 2.5 confirme que les domaines Figma sont représentés au niveau conceptuel, mais que plusieurs points peuvent encore modifier les clés, contraintes, cardinalités ou références du futur MLD. D'autres questions bloquent surtout le parcours, l'implémentation ou la production.
 
 **Sujets prioritaires avant le gel du MLD :**
-- identité et titulaire du droit : MCD-OPEN-01, DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016 ; MCD-OPEN-09 est résolu par DEC-060 ;
+- identité et titulaire du droit : DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016 ; MCD-OPEN-01 est clôturé hors périmètre V1.0 et MCD-OPEN-09 est résolu par DEC-060 ;
 - intégrité des références et des contreparties : MCD-OPEN-02 et MCD-OPEN-08 ;
 - logement et visites : DATA-OPEN-01, DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 ;
 - demande de location et contrat : OPEN-022 à OPEN-028 ;
@@ -166,7 +166,7 @@ La revue du MCD 2.5 confirme que les domaines Figma sont représentés au niveau
 
 **Conditions distinctes avant mise en production :** OPEN-019, OPEN-020 et OPEN-045 doivent être traités avec FIN-OPEN-02. Les points responsive, navigation, liens de prototype et tableau de bord (OPEN-043, OPEN-044, OPEN-047, OPEN-048) ne justifient pas automatiquement de nouvelles entités MCD.
 
-**Points résolus à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-06 et MCD-OPEN-07 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059. DEC-054 remplace les exclusions initiales de DEC-049.
+**Points résolus ou clôturés à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-01 par exclusion du périmètre V1.0 ; MCD-OPEN-06 et MCD-OPEN-07 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059. DEC-054 remplace les exclusions initiales de DEC-049.
 
 DATA-OPEN-05 et VIS-OPEN-02 sont deux références au même problème de séquence des créneaux. MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. DATA-OPEN-07 et OPEN-016 restent liés pour distinguer dans PRO-01 le proposant, le titulaire personne physique et le représentant, ainsi que pour définir les justificatifs et le traitement manuel des cas exceptionnels.
 
@@ -178,14 +178,14 @@ La revue détaillée, les dépendances et l'ordre recommandé de résolution son
 ## 10. Proposition d'arbitrages structurels — PROP-MCD-001
 
 La note [PROP-MCD-001](./proposition-arbitrages-structurels-identite-et-parties.md) détaille les options et impacts MLD pour :
-- MCD-OPEN-01 et DATA-OPEN-06 : rapprochement des fiches PERSONNE sans fusion automatique ;
+- DATA-OPEN-06 : demandes successives d'une même personne ; le rapprochement ou la fusion des fiches PERSONNE reste hors périmètre V1.0 (MCD-OPEN-01 clôturé) ;
 - DATA-OPEN-02 : identifiant de connexion, à distinguer des coordonnées de contact ;
 - DATA-OPEN-07 (résolu par DEC-061) et OPEN-016 (toujours ouvert) : distinction entre proposant et titulaire, informations du mandat, justificatifs et traitement manuel des cas exceptionnels ;
 - MCD-OPEN-09 : résolu pour la V1.0 par DEC-060 ;
 - MCD-OPEN-02 : références contrôlées pour ECHANGE_MEDIATION et EVENEMENT_METIER ;
 - MCD-OPEN-08 : parties source et destinataire des mouvements financiers.
 
-Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-09 est résolu pour la V1.0 par DEC-060 et DATA-OPEN-07 par DEC-061** ; MCD-OPEN-01/02/08, DATA-OPEN-02/06 et OPEN-016 restent à traiter. Les autres options de modélisation ne sont pas réputées acceptées.
+Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-09 est résolu pour la V1.0 par DEC-060 et DATA-OPEN-07 par DEC-061** ; MCD-OPEN-02/08, DATA-OPEN-02/06 et OPEN-016 restent à examiner selon leur nécessité pour le MLD ou la production ; MCD-OPEN-01 est clôturé hors périmètre V1.0. Les autres options de modélisation ne sont pas réputées acceptées.
 
 ## 11. Arbitrage de DATA-OPEN-07 — SPEC-PRO-001 / DEC-061
 
@@ -194,8 +194,8 @@ La spécification [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./pr
 - PRO-01 recueille la qualité générale du candidat parmi les trois qualités de DEC-011 ;
 - la demande générale ne rattache aucun titulaire unique à tout le parc annoncé ;
 - l'identité du titulaire et les informations du mandat sont recueillies et contrôlées pour chaque logement/version concerné ;
-- le modèle distingue `qualite_proposant` et `nature_droit_titulaire` dans CONTROLE_DROIT_PROPOSITION ;
-- les métadonnées du mandat sont portées par JUSTIFICATIF_DROIT_PROPOSITION, sans création d'une entité MANDAT autonome ;
+- le contrôle utilise un seul champ `qualite_examinee`, avec les deux personnes (proposante et titulaire) identifiées lorsque nécessaire ;
+- JUSTIFICATIF_DROIT_PROPOSITION conserve uniquement une trace générique des justificatifs examinés ;
 - aucune copie ou pièce jointe sensible n'est stockée dans le cadre de cette décision.
 
-**DATA-OPEN-07 est résolu pour la V1.0 par DEC-061.** Les pièces exactes, l'identification des signataires, les contrôles, les coordonnées complémentaires et la conservation restent suivis dans OPEN-016.
+**DATA-OPEN-07 est résolu pour la V1.0 par DEC-061 et DEC-062.** Les pièces exactes, la vérification humaine et les règles de conservation restent suivies dans OPEN-016 / OPEN-045 ; elles ne créent pas de nouveaux objets MCD pour la V1.0.

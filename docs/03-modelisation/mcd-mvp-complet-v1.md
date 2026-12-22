@@ -1,11 +1,11 @@
-# MCD complet proposé — MVP V1.0 de ZEYNA
+# MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.7 — séparation de la demande générale et du contrôle du droit par logement (DEC-061)  
+**Version :** 2.9 — clôture du MCD pour passage au MLD  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
+**Statut :** Référentiel conceptuel V1.0 clôturé et validé comme base de passage au MLD. Les points explicitement reportés restent hors des choix structurels non validés ; aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
-**Périmètre :** PER-MVP-001 v2.0 / DEC-054  
+**Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
 **Branche :** `docs/visit-request-workflow`
 
@@ -24,6 +24,7 @@ Les principes utilisés sont les suivants :
 5. **Tracer les échanges médiatisés.** Les échanges étudiant–bailleur passent par ZEYNA (DEC-002). Les messages relayés, les décisions, les opérations financières et les notifications doivent pouvoir être reconstitués.
 6. **Ne pas assimiler un flux direct à un encaissement ZEYNA.** Un loyer payé directement au bailleur lorsque la marge est nulle ne devient pas un mouvement reçu par ZEYNA ; la caution passe toujours par ZEYNA.
 7. **Garder les règles incertaines ouvertes.** Une entité ou une relation indiquée comme provisoire doit être confirmée par l'arbitrage associé avant la conception physique.
+8. **Limiter la profondeur au MVP.** Les validations humaines peuvent être consignées par un résultat, une date et un motif sans créer un sous-système pour chaque cas particulier (DEC-062).
 
 ### 1.1 Échelle de lecture des cardinalités
 
@@ -72,7 +73,7 @@ Attributs proposés :
 - adresse e-mail de contact ;
 - dates de création et de mise à jour.
 
-Une même personne peut être à l'origine d'une demande de visite, d'une demande bailleur, d'une demande de location ou être concernée par une réclamation. La règle de rapprochement de deux fiches personne (homonymie, changement de téléphone/e-mail, adresse partagée) reste à confirmer : DATA-OPEN-06 et MCD-OPEN-01.
+Une même personne peut être à l'origine d'une demande de visite, d'une demande bailleur, d'une demande de location ou être concernée par une réclamation. Pour la V1.0, aucun mécanisme de détection, de rapprochement ou de fusion de fiches PERSONNE n'est prévu. Les éventuels doublons sont tolérés et ne déclenchent ni procédure manuelle ni fonctionnalité dédiée. MCD-OPEN-01 est donc clôturé par exclusion du périmètre MVP.
 
 #### 2. COMPTE
 
@@ -213,8 +214,7 @@ Attributs proposés :
 - version d'annonce concernée ;
 - personne proposant le logement (candidat bailleur ou représentant) ;
 - personne physique titulaire du droit sur le logement (propriétaire ou titulaire d'un autre droit autorisant effectivement la mise en location) ;
-- qualité du proposant (`qualite_proposant`) : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE ;
-- nature du droit détenu par le titulaire (`nature_droit_titulaire`) : PROPRIETE ou AUTRE_DROIT ;
+- qualité examinée (`qualite_examinee`) : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE ;
 - résultat du contrôle ;
 - motif et réserve ;
 - compte de l'administrateur ZEYNA vérificateur ;
@@ -222,9 +222,7 @@ Attributs proposés :
 
 Les deux rôles PERSONNE sont obligatoirement identifiés dans le contrôle, mais peuvent désigner la même personne. Lorsque le proposant agit comme représentant, les deux personnes sont distinctes dans le parcours standard V1.0 : le représentant est la personne proposante et le mandant est le titulaire du droit (DEC-060 et DEC-061).
 
-La qualité du proposant et la nature du droit détenu par le titulaire sont deux informations différentes. Par exemple, un représentant peut agir pour un propriétaire ou pour une personne titulaire d'un autre droit dont la portée permet la mise en location. L'information générale recueillie dans DEMANDE_BAILLEUR ne remplace jamais ce contrôle propre à chaque VERSION_ANNONCE.
-
-Le contrôle porte sur l'unité locative précise. Si un mandat est nécessaire, les métadonnées du document examiné sont rattachées à JUSTIFICATIF_DROIT_PROPOSITION dans ce contrôle : référence, date de signature, dates de validité et actes autorisés. Le lien avec VERSION_ANNONCE identifie le logement concerné. Les pièces exactes, l'identification détaillée du ou des signataires et les règles de conservation restent à préciser dans OPEN-016.
+La qualité examinée décrit la manière dont la personne proposante justifie son droit pour ce logement précis. L'information générale de DEMANDE_BAILLEUR ne remplace jamais ce contrôle. Les deux personnes sont distinguées, mais une même PERSONNE peut occuper les deux rôles. Pour un représentant, ZEYNA contrôle manuellement le mandat et le droit du titulaire ; le MCD ne modélise pas le cycle de vie du mandat ni ses clauses détaillées (DEC-062).
 
 Les personnes morales, indivisions et successions relèvent d'un examen manuel au cas par cas ; elles ne sont pas représentées par une PERSONNE fictive et ne sont pas validées automatiquement dans le parcours standard (DEC-060). La manière de tracer une éventuelle décision humaine favorable reste à préciser dans OPEN-016.
 
@@ -238,17 +236,11 @@ Attributs proposés :
 - identifiant ;
 - contrôle concerné ;
 - catégorie et type du justificatif examiné ;
-- référence ou désignation du document, si disponible ;
 - émetteur ou autorité d'origine, si pertinent ;
-- date d'émission du justificatif, lorsqu'elle est disponible ;
-- date de signature lorsqu'il s'agit d'un mandat ;
-- dates de début et de fin de validité lorsqu'elles existent ;
-- actes autorisés par le mandat, lorsqu'ils sont applicables ;
+- dates utiles, lorsqu'elles sont disponibles ;
 - résultat de vérification et commentaire interne.
 
-Pour un mandat, ces métadonnées sont enregistrées dans le contrôle relatif au logement/version concerné. Le titulaire et le représentant sont déjà identifiés par les deux relations PERSONNE de CONTROLE_DROIT_PROPOSITION. L'identification détaillée du ou des signataires, les pièces recevables et les exigences de vérification restent soumises à OPEN-016.
-
-**Règle V1.0 :** l'application ne reçoit ni ne stocke la copie, le scan ou le fichier du justificatif. Elle conserve uniquement la trace minimale du contrôle et les métadonnées utiles, conformément à OPEN-016. Aucun chemin de fichier ni contenu de pièce sensible n'est prévu dans cette entité.
+L'entité conserve uniquement la trace générique du justificatif examiné. Elle ne gère pas les versions, renouvellements ou révocations d'un mandat. **Règle V1.0 :** l'application ne reçoit ni ne stocke la copie, le scan ou le fichier du justificatif ; aucune pièce sensible n'est téléversée (DEC-062).
 
 ### 3.3 Bâtiments, logements et annonces
 
@@ -1311,16 +1303,8 @@ Ce document ne constitue pas une validation :
 
 Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doivent être dérivés de ce document avant sa validation et la résolution des points bloquants associés.
 
-## 10. Étape suivante
+## 10. Clôture du MCD et passage au MLD
 
-La revue de cohérence transversale et la hiérarchisation des points ouverts sont consignées dans [REV-MCD-001 — Revue transversale du MCD et des points ouverts](../02-specifications/revue-transversale-mcd-et-points-ouverts.md). Le MCD reste une proposition tant que les questions touchant les clés, les cardinalités, les références et le périmètre financier ne sont pas arbitrées.
+Le MCD-MVP-002 version 2.9 constitue le référentiel conceptuel de départ pour le MLD. Les décisions déjà validées sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
-## 10. Étape suivante
-
-1. Examiner le modèle par domaine et corriger les entités ou cardinalités inutiles/manquantes.
-2. Résoudre les points qui modifient la structure du modèle, notamment identité de personne, dossier locatif, contrat/signature et suivi des flux financiers.
-3. Valider formellement le MCD complet.
-4. Produire ensuite le MLD avec clés, contraintes d'unicité, clés étrangères et règles de suppression.
-5. Après validation du MLD, traduire le modèle en schéma PostgreSQL/Prisma et contrats OpenAPI.
-
-Le MCD doit couvrir tous les écrans Figma, mais ne doit pas anticiper des fonctionnalités qui ne sont pas représentées ni nécessaires au fonctionnement de ces écrans.
+La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.

@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 1.5  
+**Version :** 1.6 — contrôle du droit simplifié selon DEC-062  
 **Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037, DEC-038, DEC-060 et DEC-061
+**Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037, DEC-038, DEC-060, DEC-061 et DEC-062
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
@@ -51,39 +51,24 @@ Avant de créer une annonce :
 
 Le principe de vérification est fixé par **DEC-011** et précisé pour le périmètre V1.0 par **DEC-060** et **DEC-061** : avant toute publication, ZEYNA doit établir que le proposant est propriétaire, titulaire d'un autre droit dont la portée permet la mise en location ou représentant mandaté. Dans le parcours standard, le titulaire du droit et le représentant sont des personnes physiques représentées par PERSONNE. PRO-01 recueille la qualité générale déclarée du candidat ; le contrôle du droit identifie séparément le proposant et le titulaire pour chaque logement/version. Les pièces exactes et les modalités de contrôle restent soumises à OPEN-016.
 
-### 3.1 Vérification du droit à proposer le logement
+### 3.1 Vérification du droit à proposer le logement — DEC-011, DEC-060 et DEC-062
 
-Le dossier doit permettre de classer la personne proposante dans l'une des situations suivantes. Conformément à DEC-037 et DEC-061, le contrôle porte sur le droit de proposer l'unité locative précisément décrite dans la version d'annonce ; une pièce portant sur le bâtiment peut être utilisée lorsque sa portée établit également le droit de louer cette unité :
+Avant toute publication, ZEYNA vérifie manuellement que la personne qui propose le logement peut effectivement le mettre en location. Le contrôle est réalisé pour chaque annonce/version et porte sur le logement précis.
 
-| Situation déclarée | Éléments à demander et à vérifier |
-|---|---|
-| Propriétaire | Pièce d'identité et document officiel établissant le droit de propriété sur le logement. Lorsque cela est pertinent et disponible, un état des droits réels récent peut compléter le contrôle en renseignant sur le titulaire inscrit, le bien et les charges éventuelles. |
-| Titulaire d'un autre droit | Pièce d'identité et document établissant le droit invoqué (par exemple, selon le cas, bail, droit de superficie ou autorisation d'occuper). ZEYNA doit vérifier la portée exacte de ce droit et établir qu'il permet effectivement de proposer le logement à la location. |
-| Représentant mandaté | Pièce d'identité du représentant personne physique, justificatif du droit détenu par la personne physique représentée et mandat écrit, signé et vérifiable. Le mandat identifie les parties et le logement, précise sa durée et autorise explicitement la publicité du logement, l'organisation des visites et sa mise en location. Si le titulaire représenté est une personne morale ou une situation collective, le dossier sort du parcours standard et relève d'un examen manuel (DEC-060). |
+Le dossier conserve seulement :
+- la personne qui propose le logement ;
+- la personne titulaire du droit (elle peut être la même personne) ;
+- la qualité examinée : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE ;
+- le résultat, la date, le motif/commentaire et l'administrateur vérificateur ;
+- la trace générique des justificatifs examinés.
 
-**Distinction validée par DEC-061 — qualité du proposant / nature du droit du titulaire :**
+Lorsque le proposant est représentant, ZEYNA identifie le titulaire et vérifie manuellement le mandat ainsi que le droit du titulaire. Les pièces exactes et la portée juridique sont examinées par l'équipe ; elles ne donnent lieu ni à un workflow automatique ni à un registre détaillé de mandat dans la V1.0.
 
-- La qualité du proposant (`qualite_proposant`) est PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE.
-- La nature du droit du titulaire (`nature_droit_titulaire`) est PROPRIETE ou AUTRE_DROIT.
-- Si le proposant est lui-même titulaire, les deux rôles sont rattachés à la même PERSONNE ; s'il est mandataire, les deux PERSONNE sont identifiées séparément.
-- Pour un mandataire, les métadonnées du mandat (référence, date de signature, validité, actes autorisés) sont examinées dans le contrôle de chaque version d'annonce. Le lien du contrôle vers VERSION_ANNONCE identifie l'unité concernée.
-- La déclaration générale de PRO-01 ne remplace jamais ce contrôle spécifique et ne donne aucun droit global sur le parc du candidat.
+Les personnes morales, indivisions et successions restent hors du parcours standard et sont examinées manuellement au cas par cas (DEC-060). Aucune PERSONNE fictive n'est créée.
 
-Les métadonnées sont conservées dans JUSTIFICATIF_DROIT_PROPOSITION ; aucun fichier ou scan de pièce n'est stocké par cette décision. L'identification détaillée du ou des signataires, les pièces recevables et les modalités de conservation restent dans OPEN-016.
+**Limites V1.0 :** aucune entité MANDAT, aucun suivi structuré des versions/renouvellements/révocations, aucun registre de signataires, aucune automatisation de la vérification et aucun stockage de copie de justificatif ne sont prévus. Le contrôle humain favorable reste obligatoire avant publication. Les règles exactes de pièces et de vérification légale restent suivies dans OPEN-016 / OPEN-045.
 
-Un même profil bailleur peut proposer plusieurs logements situés dans un ou plusieurs bâtiments. Cette capacité de dépôt multiple ne vaut pas reconnaissance automatique d'un droit global sur l'ensemble de son parc : le contrôle du droit porte sur chaque unité précisément proposée et sur la version soumise à publication (DEC-011). Si le bailleur agit pour le compte d'un tiers, le titulaire du droit et le mandataire restent identifiés séparément ; dans le parcours standard, ils sont tous deux des personnes physiques (DEC-060).
 
-**Limite du parcours standard — DEC-060 :** les dossiers dans lesquels le titulaire du droit est une société, une association, une indivision ou une succession ne sont pas instruits par le parcours standard automatisé. Ils sont orientés vers un examen manuel au cas par cas par l'équipe ZEYNA avant toute décision de publication. Aucun automatisme ne peut valider ou publier ces annonces sans examen humain favorable. Le MCD V1.0 ne crée pas de PERSONNE fictive pour représenter ces titulaires. La manière de tracer dans l'application un cas exceptionnel validé manuellement reste à définir dans OPEN-016.
-
-**Issues du contrôle :**
-
-- **Dossier recevable :** la qualité déclarée et le pouvoir de proposer le logement sont suffisamment établis ; le contrôle peut être marqué comme validé.
-- **Dossier incomplet :** ZEYNA demande des pièces ou précisions complémentaires ; l'annonce ne peut pas être publiée tant que le contrôle n'est pas validé.
-- **Droit ou mandat non vérifiable / insuffisant :** la publication est bloquée.
-- **Titulaire personne morale ou situation collective :** le dossier est sorti du parcours standard automatisé et orienté vers un examen manuel par l'équipe ZEYNA, au cas par cas (DEC-060). Aucune validation ni publication automatique n'est possible ; la traçabilité d'une éventuelle décision humaine favorable reste à préciser dans OPEN-016.
-- **Situation complexe ou contradictoire :** le dossier est orienté vers un examen humain renforcé, notamment en présence de droits concurrents ou d'une portée incertaine du droit invoqué.
-
-Un bail, un droit de superficie ou une autorisation d'occuper ne doit pas être considéré automatiquement comme un titre de propriété ni comme une autorisation générale de louer ou de sous-louer. La portée du document doit être examinée au cas par cas. La liste exhaustive des pièces recevables, les vérifications à effectuer auprès des autorités ou émetteurs et les durées de conservation doivent faire l'objet d'une revue juridique et de protection des données avant la mise en production.
 
 ## 4. Données à renseigner dans l'annonce
 

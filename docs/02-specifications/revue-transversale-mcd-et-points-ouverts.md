@@ -157,7 +157,7 @@ La note [PROP-MCD-001 — Identité, parties et références métier](./proposit
 
 ## 11. Proposition de spécification de PRO-01 — SPEC-PRO-001
 
-La note [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./processus-demande-bailleur-et-controle-du-droit.md) compare PRO-01 sur Desktop, Tablette et Mobile et propose de distinguer la demande générale du candidat du contrôle du droit propre à chaque annonce. Elle identifie l'option manquante « Titulaire d'un autre droit », prévoit que le proposant et le titulaire sont deux rôles distincts lorsque nécessaire et décrit les informations de mandat à vérifier par logement. **DATA-OPEN-07 reste ouvert** : les champs et l'ajustement MCD doivent être validés avant toute modification du MCD/UML ou préparation du MLD.
+La première version de SPEC-PRO-001 avait proposé une séparation plus détaillée des qualités et des métadonnées de mandat. Cette proposition a ensuite été arbitrée : DEC-061 a fixé la séparation entre PRO-01 et le contrôle par logement, puis DEC-062 a limité le modèle au seul champ qualite_examinee et à une vérification humaine. **DATA-OPEN-07 est désormais résolu** ; la version de référence est SPEC-PRO-001 v1.2 et le MCD courant est en version 2.8.
 
  
 ## 12. Mise à jour après DEC-061 — 22 décembre 2026
@@ -170,3 +170,24 @@ La présente revue a initialement été réalisée sur le MCD 2.5. Depuis, les a
 - **OPEN-016 reste ouvert** pour les pièces recevables, l'identification et la vérification des signataires, les modalités de consultation, les coordonnées supplémentaires éventuellement nécessaires, la conservation et la traçabilité des cas exceptionnels.
 
 Cette mise à jour ne ferme pas les autres points structurels mentionnés dans REV-MCD-001 et ne vaut pas validation du MCD complet. Aucun MLD, SQL, schéma Prisma ni contrat OpenAPI n'est autorisé par DEC-061.
+
+
+## 13. Mise à jour de cadrage après DEC-062 — 22 décembre 2026
+
+Le retour du porteur de projet a demandé de limiter l'élargissement du MVP. DEC-062 applique ce principe au contrôle du droit :
+
+- les trois qualités déclarées dans PRO-01 et le contrôle humain de chaque annonce sont conservés ;
+- le contrôle identifie le proposant et le titulaire, avec un seul champ qualite_examinee ;
+- les deux attributs détaillés et les métadonnées spécialisées du mandat sont retirés du MCD ;
+- aucune entité ni aucun workflow autonome de gestion des mandats n'est ajouté ;
+- les pièces restent vérifiées manuellement, sans téléversement ou stockage de copie ;
+- le MCD et l'UML passent en version 2.8.
+
+Cette simplification ne retire aucun écran fonctionnel Figma du périmètre décidé par DEC-054. Elle limite la profondeur des données et des automatismes aux besoins de la V1.0. OPEN-016 / OPEN-045 restent les références des questions juridiques et opérationnelles avant production.
+
+
+## 14. Clôture du MCD — 22 décembre 2026
+
+Le MCD-MVP-002 version 2.9 est retenu comme référentiel conceptuel de départ pour le MLD. **MCD-OPEN-01 est clôturé pour la V1.0 par exclusion du périmètre** : aucun mécanisme de détection, de rapprochement, de fusion ou de traitement manuel des doublons PERSONNE n'est prévu ; les éventuels doublons sont tolérés. Cette clôture n'ajoute aucune entité, aucun écran et aucune fonctionnalité.
+
+Les autres points ouverts sont conservés dans le registre. Ils ne doivent être approfondis que s'ils sont indispensables à la traduction logique des entités et relations déjà présentes ou à une validation préalable à la production. Aucune hypothèse ne doit être transformée en nouvelle fonctionnalité. Le passage au MLD est autorisé sur cette base, avec signalement explicite des seules contraintes qui ne peuvent être déterminées sans arbitrage.
