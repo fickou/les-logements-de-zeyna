@@ -122,5 +122,7 @@ Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garant
 | MCD-OPEN-05 | Échéancier légal de caution | Comment représenter l'échéancier effectivement applicable au contrat et les éventuelles dérogations ou régimes différents, une fois la validation juridique effectuée ? | CAUTION_LOCATION, ECHEANCE_CAUTION, MOUVEMENT_FINANCIER | Cardinalités et calculs de caution |
 | MCD-OPEN-06 | Contexte principal d'une réclamation | Une réclamation peut-elle être reliée à plusieurs objets (par exemple visite et location) ou à un seul objet principal ? La maquette suggère un seul lien à la fois. | RECLAMATION, DEMANDE_VISITE, ANNONCE, LOCATION | Cardinalité de rattachement |
 | MCD-OPEN-07 | Profil opérationnel et rôles internes | Quel est le catalogue minimal des rôles internes et quelles actions exigent une séparation entre saisie, validation et restitution de fonds ? | COMPTE, PROFIL_COMPTE, ROLE_INTERNE, AFFECTATION_ROLE_INTERNE | Habilitations et séparation des tâches |
+| MCD-OPEN-08 | Contreparties des mouvements financiers | Comment représenter proprement ZEYNA comme partie interne d'un mouvement ainsi que la personne externe source/destinataire, sans référence polymorphe non contrôlée ? | MOUVEMENT_FINANCIER, PERSONNE, COMPTE | Intégrité et audit des mouvements |
+
 
 Les MCD-OPEN-01 à MCD-OPEN-07 doivent être résolus avant de figer les clés, contraintes et associations correspondantes dans le MLD.
