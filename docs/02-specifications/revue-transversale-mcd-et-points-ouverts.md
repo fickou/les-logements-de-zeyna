@@ -148,3 +148,7 @@ Le MCD 2.5 peut continuer à servir de référentiel conceptuel de travail. Avan
 - conserver les questions uniquement opérationnelles ou de production dans le registre, sans les transformer artificiellement en entités.
 
 Aucune décision nouvelle n'est créée par cette revue. Aucun MLD, schéma PostgreSQL, modèle Prisma, SQL ou contrat OpenAPI ne découle automatiquement de cette analyse.
+
+## 10. Proposition d'arbitrages structurels
+
+La note [PROP-MCD-001 — Identité, parties et références métier](./proposition-arbitrages-structurels-identite-et-parties.md) formalise les options pour MCD-OPEN-01, MCD-OPEN-02, MCD-OPEN-08, MCD-OPEN-09, DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016. Elle recommande un rapprochement contrôlé des fiches PERSONNE et examine un supertype PARTIE pour distinguer personnes physiques, organisations et éventuels collectifs. Elle compare également les références typées, le dossier métier commun et les historiques spécialisés. Cette note ne crée aucun DEC et ne modifie pas le MCD 2.5 ; les arbitrages restent à valider.
