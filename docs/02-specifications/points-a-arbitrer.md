@@ -57,6 +57,7 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 | DATA-OPEN-04 | BAI-04 | DEC-037 distingue le bâtiment de l'unité locative, mais BAI-04 ne montre pas de référence explicite d'unité. | Logement, bâtiment, unicité | À confirmer avant MLD |
 | DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans présentent plusieurs créneaux et des actions successives côté bailleur, ZEYNA et étudiant. Quel est l'ordre exact de proposition, sélection et confirmation ? | Créneaux et statuts de visite | À confirmer avant MLD |
 | DATA-OPEN-06 | PRO-01 / ADM-04 | DEC-051 autorise plusieurs demandes successives après un refus. Comment reconnaître qu'elles concernent le même candidat et conserver leur historique, alors qu'aucun compte bailleur n'est nécessaire avant acceptation ? | Identité du candidat, demandes successives, historique | À résoudre avant MLD |
+| DATA-OPEN-07 | PRO-01 / DEC-011 | Le formulaire PRO-01 distingue propriétaire et mandataire, alors que DEC-011 reconnaît aussi le titulaire d'un autre droit autorisant la mise en location. Comment recueillir cette troisième qualité et adapter les champs/justificatifs ? | Demande bailleur, contrôle du droit, interface PRO-01 | À aligner avant MLD et réalisation du formulaire |
 
 ## 5. Règle de gestion
 
