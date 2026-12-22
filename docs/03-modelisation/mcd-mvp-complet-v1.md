@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.2 — sortie, retenues et restitution de caution précisées, MCD toujours à valider  
+**Version :** 2.3 — réclamations et incidents précisés, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -796,27 +796,35 @@ Une location possède au plus une sortie finale dans le périmètre de la premi�
 
 #### 43. RECLAMATION
 
-Représente un dossier saisi par ZEYNA à la suite d'un signalement reçu par WhatsApp, téléphone ou formulaire.
+Représente un dossier créé manuellement par un membre ZEYNA à la suite d'un signalement reçu par WhatsApp, téléphone ou formulaire. Le formulaire « Nouvelle réclamation » d'ADM-10 est un outil interne de saisie ; il ne constitue pas un formulaire étudiant ou bailleur.
 
 Attributs proposés :
 - identifiant et référence ;
-- personne concernée ;
+- personne concernée (obligatoire dans ADM-10) ;
 - type de réclamation ;
 - description d'origine ;
-- canal d'entrée ;
-- contexte lié : visite, annonce ou location ;
+- message ou verbatim initial, lorsqu'il est conservé ;
+- canal d'entrée : WhatsApp, téléphone ou formulaire ;
+- contexte métier lié, facultatif : une visite, une annonce ou une location ;
 - statut ;
-- date de réception ;
-- compte ayant saisi le signalement ;
-- compte responsable ;
-- dates de prise en charge et de clôture ;
-- décision et motif de clôture.
+- date et heure de réception ;
+- compte Administrateur ayant créé/saisi le dossier ;
+- compte Administrateur responsable de son traitement ;
+- date de prise en charge ;
+- décision / issue de traitement ;
+- motif de décision ou de clôture ;
+- date de résolution, si applicable ;
+- date de clôture.
 
-Une réclamation peut être saisie sans que le déclarant possède un compte. Le contexte lié est facultatif si le signalement ne concerne pas un objet déjà identifié.
+La liste ADM-10 expose les libellés de statut « Ouverte », « En cours » et « Résolue ». ADM-11 présente cinq jalons : réception, prise en charge, échanges, décision et clôture. Ces libellés et étapes décrivent l'interface ; les transitions complètes, les délais, les motifs normalisés et la réouverture restent à arbitrer dans OPEN-035.
+
+La création est une saisie manuelle par ZEYNA. Les champs Type, Personne concernée et Description sont obligatoires dans la fenêtre ADM-10 ; le champ « Lié à » est facultatif et propose un contexte unique (visite, location ou annonce). Le canal d'entrée est indiqué séparément. Le mécanisme de création d'une nouvelle fiche PERSONNE si la personne concernée n'existe pas encore n'est pas décrit par Figma.
+
+Une réclamation peut concerner un étudiant ou un bailleur et être traitée même si la personne concernée ne possède pas de compte ZEYNA. Une réclamation peut être non liée à un objet métier précis.
 
 #### 44. PIECE_RECLAMATION
 
-Représente une photo, un document ou une autre preuve associée à une réclamation.
+Entité provisoire destinée à représenter une photo, un document ou une autre preuve associée à une réclamation, uniquement si le parcours de collecte et de conservation est confirmé.
 
 Attributs proposés :
 - identifiant ;
@@ -824,23 +832,24 @@ Attributs proposés :
 - référence de fichier ;
 - type de pièce ;
 - description ;
+- auteur / source de dépôt, si applicable ;
 - date de dépôt.
 
-Les règles d'accès, conservation et formats restent à confirmer (OPEN-037).
+Aucun champ d'ajout de fichier ou de pièce jointe n'a été identifié dans la fenêtre de création ADM-10 ou dans la fiche de traitement ADM-11. L'existence de cette entité ne signifie donc pas que l'interface V1.0 permet déjà de téléverser des pièces. Les formats, tailles, sources d'import, contrôle d'accès, conservation et purge restent ouverts (OPEN-037 / OPEN-045).
 
 #### 45. NOTE_INTERNE_RECLAMATION
 
-Conserve une note visible uniquement par les membres ZEYNA autorisés.
+Conserve une note rédigée dans le panneau « Note interne » d'ADM-11, explicitement visible uniquement par l'équipe ZEYNA.
 
 Attributs proposés :
 - identifiant ;
 - réclamation concernée ;
-- auteur (compte interne) ;
+- auteur (compte Administrateur) ;
 - contenu ;
 - date de création ;
 - visibilité interne.
 
-Une note interne ne doit jamais être envoyée telle quelle à un étudiant ou un bailleur.
+Une réclamation peut recevoir plusieurs notes internes successives. Une note interne n'est pas un échange de médiation, ne doit jamais être envoyée telle quelle à un étudiant ou un bailleur et ne doit pas être intégrée au message d'origine.
 
 ### 3.9 Notifications et historique
 
@@ -1055,11 +1064,12 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 
 | Relation | Cardinalité | Règle |
 |---|---|---|
-| PERSONNE — RECLAMATION | Personne 0..N réclamations ; réclamation 1 personne concernée | Le déclarant peut ne pas posséder de compte. |
-| COMPTE — RECLAMATION | Compte 0..N saisies/traitements | L'opérateur ayant saisi et pris en charge le dossier est historisé. |
-| DEMANDE_VISITE / ANNONCE / LOCATION — RECLAMATION | Chaque objet 0..N réclamations ; réclamation 0..1 objet lié de ces types | Une réclamation peut être non liée ; au plus un contexte métier principal. |
-| RECLAMATION — PIECE_RECLAMATION | Réclamation 0..N pièces | Les pièces sont conservées sous contrôle d'accès. |
+| PERSONNE — RECLAMATION | Personne 0..N réclamations ; réclamation 1 personne concernée | ADM-10 rend la personne concernée obligatoire ; elle peut être étudiante ou bailleresse et ne nécessite pas un compte ZEYNA. |
+| COMPTE — RECLAMATION | Compte 0..N saisies/traitements ; réclamation 1 compte créateur et 0..1 compte responsable | Les comptes Administrateur créateur/saisissant et responsable du traitement sont distingués ; la prise en charge et les étapes suivantes sont historisées. |
+| DEMANDE_VISITE / ANNONCE / LOCATION — RECLAMATION | Chaque objet 0..N réclamations ; réclamation 0..1 objet lié parmi ces types | Le champ unique « Lié à » d'ADM-10 est un sélecteur facultatif : une réclamation peut ne viser aucun objet, ou un seul contexte parmi visite, location et annonce. |
+| RECLAMATION — PIECE_RECLAMATION | Réclamation 0..N pièces éventuelles | Entité conditionnelle : aucun téléversement de pièce n'est visible dans ADM-10/ADM-11 ; ne pas activer sans arbitrage OPEN-037. |
 | RECLAMATION — NOTE_INTERNE_RECLAMATION | Réclamation 0..N notes | Notes réservées à l'équipe. |
+| RECLAMATION — ECHANGE_MEDIATION | Réclamation 0..N échanges | Les contacts avec l'étudiant et le bailleur sont tracés comme échanges médiatisés, distincts du message initial et des notes internes (DEC-002). |
 | COMPTE interne — NOTE_INTERNE_RECLAMATION | Compte 0..N notes rédigées | L'auteur est historisé. |
 | COMPTE — VERSION_MODELE_NOTIFICATION | Compte 0..N versions éditées | L'auteur de chaque modification du modèle est conservé. |
 | PERSONNE — NOTIFICATION | Personne 0..N notifications reçues | Le destinataire et ses coordonnées au moment de l'envoi sont historisés. |
