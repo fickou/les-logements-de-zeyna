@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.5 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.6 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -123,7 +123,8 @@ entity "ENSEMBLE IMMOBILIER" as ENSEMBLE_IMMOBILIER {
 entity "BATIMENT" as BATIMENT {
   * id_batiment : identifiant
   --
-  adresse : attribut
+  designation_batiment : attribut
+  adresse_reference : attribut
   quartier : attribut
   repere_geographique : attribut
 }
@@ -131,7 +132,12 @@ entity "LOGEMENT" as LOGEMENT {
   * id_logement : identifiant
   --
   designation_unite : attribut
+  identifiant_local_unique : attribut
   type_unite : attribut
+  surface : attribut
+  nombre_pieces : attribut
+  meuble : attribut
+  equipements_privatifs : attribut
 }
 entity "ANNONCE" as ANNONCE {
   * id_annonce : identifiant
@@ -144,6 +150,10 @@ entity "VERSION ANNONCE" as VERSION_ANNONCE {
   --
   numero_version : attribut
   titre : attribut
+  instantane_type_meuble_surface_pieces : attribut
+  description_et_equipements : attribut
+  quartier_adresse_snapshot : attribut
+  disponibilite : attribut
   loyer_bailleur : attribut
   marge_zeyna : attribut
   prix_affiche : attribut
@@ -472,7 +482,7 @@ PERSONNE ||--o{ CONTROLE_DROIT_PROPOSITION : personne qui propose
 PERSONNE ||--o{ CONTROLE_DROIT_PROPOSITION : titulaire du droit / mandant
 COMPTE ||--o{ CONTROLE_DROIT_PROPOSITION : administrateur vérificateur
 CONTROLE_DROIT_PROPOSITION ||--o{ JUSTIFICATIF_DROIT_PROPOSITION : pièces
-ENSEMBLE_IMMOBILIER |o--o{ BATIMENT : regroupe
+ENSEMBLE_IMMOBILIER |o--|{ BATIMENT : regroupe (minimum 2, voir note)
 BATIMENT ||--|{ LOGEMENT : contient
 LOGEMENT ||--o{ ANNONCE : offres successives
 PROFIL_COMPTE ||--o{ ANNONCE : bailleur déposant
@@ -576,8 +586,41 @@ avec un compte individuel chacun (DEC-057).
 Les affectations successives sont historisées.
 end note
 
+note right of ENSEMBLE_IMMOBILIER
+Un ensemble regroupe au moins deux bâtiments
+(DEC-038). Le diagramme indique 1..N par
+notation crow's foot ; le minimum métier exact
+de deux est imposé par cette règle.
+end note
+
+note right of BATIMENT
+Un bâtiment peut contenir plusieurs logements.
+Il peut être réutilisé pour plusieurs unités.
+Son rattachement à un ensemble est facultatif
+et limité à un seul ensemble (DEC-037/038).
+end note
+
+note right of LOGEMENT
+Chaque logement appartient à un seul bâtiment.
+Son identifiant local distingue les unités du
+même bâtiment. Un logement correspond à une
+offre autonome, éventuellement au bâtiment
+entier si celui-ci constitue une seule offre
+indivisible (DEC-037).
+end note
+
+note right of PROFIL_COMPTE
+Un profil bailleur actif peut déposer plusieurs
+annonces pour des logements de plusieurs
+bâtiments. Le lien conserve le déposant ; il
+ne confère pas un droit général sur le parc.
+Chaque version doit faire l'objet des contrôles
+applicables au logement précis (DEC-011).
+end note
+
 note right of CONTROLE_DROIT_PROPOSITION
-Le contrôle vise le logement précis.
+Le contrôle vise le logement précis via
+VERSION_ANNONCE → ANNONCE → LOGEMENT.
 La personne qui propose et le titulaire
 du droit / mandant sont identifiés séparément.
 Ils peuvent être une seule et même personne.
@@ -604,6 +647,8 @@ note right of VERSION_ANNONCE
 Un logement ne peut avoir qu'une annonce
 PUBLIÉE à la fois (DEC-036).
 Une annonce possède des versions immuables.
+Chaque version conserve un instantané des
+caractéristiques et de la localisation affichées.
 end note
 
 note right of DEMANDE_LOCATION
