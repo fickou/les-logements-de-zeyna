@@ -174,3 +174,14 @@ DATA-OPEN-05 et VIS-OPEN-02 sont deux références au même problème de séquen
 
 La revue détaillée, les dépendances et l'ordre recommandé de résolution sont documentés dans [REV-MCD-001 — Revue transversale du MCD et des points ouverts](./revue-transversale-mcd-et-points-ouverts.md). Aucun point n'est résolu automatiquement par cette synthèse et aucun nouveau DEC n'est créé.
 
+
+## 10. Proposition d'arbitrages structurels — PROP-MCD-001
+
+La note [PROP-MCD-001](./proposition-arbitrages-structurels-identite-et-parties.md) détaille les options et impacts MLD pour :
+- MCD-OPEN-01 et DATA-OPEN-06 : rapprochement des fiches PERSONNE sans fusion automatique ;
+- DATA-OPEN-02 : identifiant de connexion, à distinguer des coordonnées de contact ;
+- MCD-OPEN-09, DATA-OPEN-07 et OPEN-016 : personne physique, personne morale ou collectif, proposant, titulaire du droit et représentant ;
+- MCD-OPEN-02 : références contrôlées pour ECHANGE_MEDIATION et EVENEMENT_METIER ;
+- MCD-OPEN-08 : parties source et destinataire des mouvements financiers.
+
+Cette note est une proposition technique et métier à examiner. **Aucun point n'est fermé** et aucune modification du MCD/UML n'est autorisée avant validation explicite des arbitrages.
