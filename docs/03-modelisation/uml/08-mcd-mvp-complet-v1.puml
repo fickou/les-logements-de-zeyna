@@ -198,7 +198,10 @@ entity "REFERENCE COMPARAISON LOYER" as REFERENCE_COMPARAISON_LOYER {
 entity "CONTROLE CAUTION" as CONTROLE_CAUTION {
   * id_controle_caution : identifiant
   --
-  montant_propose : attribut
+  caution_base_bailleur : montant FCFA
+  marge_caution_zeyna : montant FCFA
+  caution_totale_affichee : montant FCFA
+  assiette_reglementaire_examinee : attribut
   regime_examine : attribut
   resultat : attribut
   date_controle : attribut
@@ -339,13 +342,14 @@ entity "CAUTION LOCATION" as CAUTION_LOCATION {
   --
   caution_base_bailleur : montant FCFA
   marge_caution_zeyna : montant FCFA
-  montant_total_percu_etudiant : montant FCFA
-  montant_du_bailleur : montant FCFA
+  montant_total_a_regler : montant FCFA
+  montant_exigible_entree : montant FCFA
+  montant_restant_echelonne : montant FCFA
+  montant_cumule_percu : montant FCFA
+  montant_base_transfere_bailleur : montant FCFA
   montant_marge_conservee : montant FCFA
   montant_base_restituable : montant FCFA
   regime_juridique : attribut
-  montant_entree : montant FCFA
-  montant_echelonne : montant FCFA
   statut : attribut
 }
 entity "ECHEANCE CAUTION" as ECHEANCE_CAUTION {
