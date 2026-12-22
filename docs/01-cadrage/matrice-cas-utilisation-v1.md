@@ -109,7 +109,6 @@ Les cas marqués **Inclus V1.0** appartiennent au périmètre approuvé. Les men
 | UC-VIS-09 | Confirmer le rendez-vous et informer séparément les parties | Membre ZEYNA habilité | Rendez-vous confirmé après retour du bailleur ; notifications adressées séparément à l'étudiant et au bailleur | LOC-02, ADM-06 | Inclus V1.0 |
 | UC-VIS-10 | Traiter un refus, une indisponibilité ou une annulation | Membre ZEYNA habilité | Demande mise à jour, partie concernée informée et historique conservé | LOC-02, ADM-05, ADM-06 | Inclus V1.0 |
 | UC-NOT-01 | Déclencher et suivre une notification transactionnelle | Système, membre ZEYNA habilité | E-mail essentiel envoyé ; résultat de transmission consultable ou traçable | ADM-07 — résultat d'envoi | Inclus minimal |
-| UC-NOT-02 | Gérer les modèles de notification | Membre ZEYNA habilité | Modification du contenu et de la configuration des modèles | ADM-07 — modèles | À confirmer ; édition avancée non requise par défaut |
 
 ### 3.5 Services automatisés transversaux
 
