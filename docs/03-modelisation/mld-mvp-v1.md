@@ -1,15 +1,15 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.4 — contrainte unique de l'identifiant de connexion (DEC-066) intégrée  
+**Version :** 0.5 — charges et durée minimale intégrées (DEC-067)  
 **Date :** 22 décembre 2026  
 **Statut :** MLD validé pour le MVP V1.0 comme base du modèle physique. Cette validation ne lève pas les points explicitement ouverts en section 5, n'active pas les éléments provisoires et n'autorise aucun mouvement financier réel.  
-**Source :** [MCD-MVP-002 v3.1](./mcd-mvp-complet-v1.md)  
+**Source :** [MCD-MVP-002 v3.2](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
 ## 1. Objectif et limites
 
-Ce document traduit le MCD-MVP-002 v3.0 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
+Ce document traduit le MCD-MVP-002 v3.2 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
 
 Cette version reste une proposition logique. Elle ne constitue ni le schéma physique PostgreSQL, ni un modèle Prisma, ni des migrations. Les tailles, types SQL, index physiques et stratégies de stockage seront fixés après validation du présent MLD.
 
@@ -165,7 +165,7 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 - `distance_ugb`, `disponible_a_partir_du`
 - `loyer_mensuel_bailleur`, `marge_mensuelle_zeyna`, `loyer_mensuel_affiche`
 - `caution_bailleur`, `marge_zeyna_caution`, `caution_totale_affichee`
-- `charges`, `duree_minimale` (facultatives tant que DATA-OPEN-03 n'est pas résolu)
+- `charges` (texte facultatif décrivant les charges comprises), `duree_minimale` (nombre entier de mois, facultatif) — DEC-067
 - `etat_traitement`, `date_creation`, `date_soumission`, `date_decision`
 
 **PHOTO_ANNONCE**  
@@ -548,9 +548,9 @@ Deux cycles de FK sont inhérents aux références de version conservées dans l
 
 ## 5. Points qui restent explicitement ouverts
 
-Cette version intègre les arbitrages structurels DEC-063 à DEC-065 ainsi que la règle d'identifiant de connexion DEC-066. Les points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
+Cette version intègre les arbitrages structurels DEC-063 à DEC-067, dont les attributs facultatifs de charges et de durée minimale. Les points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
 
-1. **DATA-OPEN-03 / DATA-OPEN-04.** Les charges, durée minimale et modalités fines d'identification du bâtiment/logement restent conditionnelles aux décisions correspondantes.
+1. **DATA-OPEN-04.** Les modalités fines d'identification et de réutilisation du bâtiment/logement restent à préciser.
 2. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
 3. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
 4. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
