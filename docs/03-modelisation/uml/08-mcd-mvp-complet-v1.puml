@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.4 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.5 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -98,6 +98,9 @@ entity "CONTROLE DROIT PROPOSITION" as CONTROLE_DROIT_PROPOSITION {
   resultat : attribut
   date_controle : attribut
   motif : attribut
+  --
+  personne_proposante : attribut
+  personne_titulaire_droit_mandant : attribut
 }
 entity "JUSTIFICATIF DROIT PROPOSITION" as JUSTIFICATIF_DROIT_PROPOSITION {
   * id_justificatif_droit : identifiant
@@ -464,9 +467,10 @@ COMPTE |o--o{ DEMANDE_BAILLEUR : compte candidat lié (facultatif)
 COMPTE |o--o{ DEMANDE_BAILLEUR : administrateur décisionnaire
 DEMANDE_BAILLEUR ||--o| REEXAMEN_DEMANDE_BAILLEUR : réexamen unique
 COMPTE ||--o{ REEXAMEN_DEMANDE_BAILLEUR : membre réviseur
-VERSION_ANNONCE ||--o{ CONTROLE_DROIT_PROPOSITION : droit vérifié
-PERSONNE ||--o{ CONTROLE_DROIT_PROPOSITION : titulaire/représentant
-COMPTE ||--o{ CONTROLE_DROIT_PROPOSITION : vérificateur
+VERSION_ANNONCE ||--o{ CONTROLE_DROIT_PROPOSITION : contrôle du logement exact
+PERSONNE ||--o{ CONTROLE_DROIT_PROPOSITION : personne qui propose
+PERSONNE ||--o{ CONTROLE_DROIT_PROPOSITION : titulaire du droit / mandant
+COMPTE ||--o{ CONTROLE_DROIT_PROPOSITION : administrateur vérificateur
 CONTROLE_DROIT_PROPOSITION ||--o{ JUSTIFICATIF_DROIT_PROPOSITION : pièces
 ENSEMBLE_IMMOBILIER |o--o{ BATIMENT : regroupe
 BATIMENT ||--|{ LOGEMENT : contient
@@ -570,6 +574,15 @@ Le seul type de rôle est ADMINISTRATEUR.
 Il peut être affecté à plusieurs membres
 avec un compte individuel chacun (DEC-057).
 Les affectations successives sont historisées.
+end note
+
+note right of CONTROLE_DROIT_PROPOSITION
+Le contrôle vise le logement précis.
+La personne qui propose et le titulaire
+du droit / mandant sont identifiés séparément.
+Ils peuvent être une seule et même personne.
+Une décision favorable est exigée avant
+la publication de chaque annonce (DEC-011).
 end note
 
 note right of DEMANDE_BAILLEUR
