@@ -1,10 +1,10 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.3 — arbitrages relationnels DEC-063 à DEC-065 intégrés, revue finale effectuée  
+**Version :** 0.4 — contrainte unique de l'identifiant de connexion (DEC-066) intégrée  
 **Date :** 22 décembre 2026  
 **Statut :** MLD validé pour le MVP V1.0 comme base du modèle physique. Cette validation ne lève pas les points explicitement ouverts en section 5, n'active pas les éléments provisoires et n'autorise aucun mouvement financier réel.  
-**Source :** [MCD-MVP-002 v3.0](./mcd-mvp-complet-v1.md)  
+**Source :** [MCD-MVP-002 v3.1](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
 ## 1. Objectif et limites
@@ -47,7 +47,7 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 `COMPTE(`  
 - `id_compte` **PK**
 - `id_personne` **FK → PERSONNE**, **UQ**, obligatoire
-- `identifiant_connexion`, `empreinte_secret`, `etat`
+- `identifiant_connexion` **UQ**, obligatoire ; `empreinte_secret`, `etat`
 - `date_creation`, `date_activation`, `date_suspension`, `date_derniere_authentification` (facultative)
 
 **PROFIL_COMPTE**  
@@ -505,6 +505,7 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | Contrainte | Traduction logique |
 |---|---|
 | Une PERSONNE possède au maximum un COMPTE (DEC-055). | Unicité de COMPTE.id_personne. |
+| Chaque COMPTE possède un identifiant de connexion obligatoire, unique et indépendant des coordonnées e-mail/téléphone (DEC-066). | Unicité de COMPTE.identifiant_connexion ; valeur obligatoire. |
 | Un compte n'a qu'un seul profil actif à la fois. | Unicité conditionnelle de PROFIL_COMPTE.id_compte pour les profils actifs. |
 | Une affectation ADMINISTRATEUR active par compte au maximum. | Unicité conditionnelle de AFFECTATION_ROLE_INTERNE.id_compte pour les affectations actives ; l'exclusivité avec un profil opérationnel actif implique aussi un contrôle transversal. |
 | Un seul réexamen par demande refusée (DEC-052). | Unicité de REEXAMEN_DEMANDE_BAILLEUR.id_demande_bailleur. |
@@ -546,14 +547,13 @@ Deux cycles de FK sont inhérents aux références de version conservées dans l
 
 ## 5. Points qui restent explicitement ouverts
 
-Cette version intègre les arbitrages structurels DEC-063 à DEC-065. Les points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
+Cette version intègre les arbitrages structurels DEC-063 à DEC-065 ainsi que la règle d'identifiant de connexion DEC-066. Les points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
 
-1. **DATA-OPEN-02.** L'identifiant de connexion reste à fixer ; aucune hypothèse n'est imposée sur e-mail, téléphone ou pseudonyme.
-2. **DATA-OPEN-03 / DATA-OPEN-04.** Les charges, durée minimale et modalités fines d'identification du bâtiment/logement restent conditionnelles aux décisions correspondantes.
-3. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
-4. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
-5. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
-6. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
+1. **DATA-OPEN-03 / DATA-OPEN-04.** Les charges, durée minimale et modalités fines d'identification du bâtiment/logement restent conditionnelles aux décisions correspondantes.
+2. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
+3. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
+4. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
+5. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
 
 Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 3.0 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
 
@@ -570,16 +570,17 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 
 ## 7. Validation finale du MLD
 
-La revue finale de la version 0.3 est effectuée sur la branche de travail. Les contrôles donnent les résultats suivants :
+La revue de la version 0.4 est effectuée sur la branche de travail après intégration de DEC-066. Les contrôles donnent les résultats suivants :
 
-- Correspondance exacte entre les 52 entités du MCD 3.0 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
+- Correspondance exacte entre les 52 entités du MCD 3.1 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
 - 52 clés primaires déclarées, soit une par relation.
 - 118 références de clés étrangères ; chacune cible une relation existante dans le MLD.
 - DEC-063 est appliquée : les six références typées et exclusives sont présentes dans ECHANGE_MEDIATION et EVENEMENT_METIER.
 - DEC-064 est appliquée : les natures ZEYNA/PERSONNE et les références conditionnelles vers PERSONNE sont présentes pour la source et le destinataire de MOUVEMENT_FINANCIER.
 - DEC-065 est appliquée : DECLARATION_PAIEMENT_DIRECT référence PERSONNE, sans lien direct supplémentaire vers COMPTE.
+- DEC-066 est appliquée : COMPTE.identifiant_connexion est obligatoire, unique et indépendant des coordonnées de contact.
 - Les contraintes d'unicité, les relations 1–1 et les contrôles d'intégrité décrits en section 4 sont conservés.
 - Les points non résolus et les éléments provisoires de la section 5 restent explicitement signalés ; cette validation ne vaut pas arbitrage de ces sujets.
 - Aucun élément du modèle physique n'est créé dans ce document : pas de SQL PostgreSQL, de schéma Prisma ni de migration.
 
-**Le MLD-MVP-001 version 0.3 est validé comme base du modèle physique du MVP V1.0.**
+**Le MLD-MVP-001 version 0.4 est validé comme base du modèle physique du MVP V1.0.**
