@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.4 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -31,13 +31,17 @@ entity "PROFIL COMPTE" as PROFIL_COMPTE {
   * id_profil : identifiant
   --
   type_profil : attribut
-  date_activation : attribut
+  statut : attribut
+  date_debut : attribut
+  date_fin : attribut
 }
 entity "ROLE INTERNE" as ROLE_INTERNE {
   * id_role : identifiant
   --
   code : attribut
   libelle : attribut
+  --
+  seule valeur : ADMINISTRATEUR (ZEYNA)
 }
 entity "AFFECTATION ROLE INTERNE" as AFFECTATION_ROLE_INTERNE {
   * id_affectation : identifiant
@@ -49,6 +53,7 @@ entity "CODE VERIFICATION EMAIL" as CODE_VERIFICATION_EMAIL {
   * id_code : identifiant
   --
   email_cible : attribut
+  finalite : attribut
   hash_code : attribut
   expire_at : attribut
   tentatives : attribut
@@ -57,6 +62,7 @@ entity "CODE VERIFICATION EMAIL" as CODE_VERIFICATION_EMAIL {
 entity "EVENEMENT SECURITE" as EVENEMENT_SECURITE {
   * id_evenement_securite : identifiant
   --
+  id_session_pseudonymisee : attribut
   type_evenement : attribut
   horodatage : attribut
   resultat : attribut
@@ -69,7 +75,10 @@ entity "DEMANDE BAILLEUR" as DEMANDE_BAILLEUR {
   * id_demande_bailleur : identifiant
   --
   reference : attribut
+  nature_demande : attribut
+  compte_candidat : attribut (facultatif)
   qualite_declaree : attribut
+  compte_decisionnaire : attribut (facultatif)
   statut : attribut
   date_depot : attribut
   motif : attribut
@@ -94,9 +103,11 @@ entity "JUSTIFICATIF DROIT PROPOSITION" as JUSTIFICATIF_DROIT_PROPOSITION {
   * id_justificatif_droit : identifiant
   --
   categorie : attribut
-  reference_fichier : attribut
-  validite : attribut
+  type_document : attribut
+  emetteur : attribut
+  dates_validite : attribut
   resultat : attribut
+  note : aucune copie ou pièce jointe sensible en V1.0
 }
 }
 
@@ -443,13 +454,14 @@ entity "EVENEMENT METIER" as EVENEMENT_METIER {
 ' Relations conceptuelles — les cardinalités et règles conditionnelles
 ' sont détaillées dans mcd-mvp-complet-v1.md.
 PERSONNE ||--o| COMPTE : possède
-COMPTE ||--o| PROFIL_COMPTE : profil opérationnel
-COMPTE ||--o{ AFFECTATION_ROLE_INTERNE : reçoit
-ROLE_INTERNE ||--o{ AFFECTATION_ROLE_INTERNE : est attribué
+COMPTE ||--o{ PROFIL_COMPTE : historique des profils, un seul actif
+COMPTE ||--o{ AFFECTATION_ROLE_INTERNE : affectations successives
+ROLE_INTERNE ||--o{ AFFECTATION_ROLE_INTERNE : ADMINISTRATEUR attribuable à plusieurs membres
 COMPTE ||--o{ CODE_VERIFICATION_EMAIL : reçoit
-COMPTE ||--o{ EVENEMENT_SECURITE : événements du compte/session
+COMPTE |o--o{ EVENEMENT_SECURITE : événements du compte (compte facultatif)
 PERSONNE ||--o{ DEMANDE_BAILLEUR : dépose
-DEMANDE_BAILLEUR ||--o| COMPTE : compte après validation
+COMPTE |o--o{ DEMANDE_BAILLEUR : compte candidat lié (facultatif)
+COMPTE |o--o{ DEMANDE_BAILLEUR : administrateur décisionnaire
 DEMANDE_BAILLEUR ||--o| REEXAMEN_DEMANDE_BAILLEUR : réexamen unique
 COMPTE ||--o{ REEXAMEN_DEMANDE_BAILLEUR : membre réviseur
 VERSION_ANNONCE ||--o{ CONTROLE_DROIT_PROPOSITION : droit vérifié
@@ -463,12 +475,12 @@ PROFIL_COMPTE ||--o{ ANNONCE : bailleur déposant
 ANNONCE ||--|{ VERSION_ANNONCE : versions
 VERSION_ANNONCE ||--o{ PHOTO_ANNONCE : photos
 VERSION_ANNONCE ||--o{ DECISION_MODERATION : décisions
-COMPTE ||--o{ DECISION_MODERATION : modérateur
+COMPTE ||--o{ DECISION_MODERATION : administrateur ZEYNA
 VERSION_ANNONCE ||--o{ CONTROLE_LOYER : contrôle du loyer
-COMPTE ||--o{ CONTROLE_LOYER : vérificateur
+COMPTE ||--o{ CONTROLE_LOYER : administrateur ZEYNA
 CONTROLE_LOYER ||--o{ REFERENCE_COMPARAISON_LOYER : comparables
 VERSION_ANNONCE ||--o{ CONTROLE_CAUTION : contrôle distinct
-COMPTE ||--o{ CONTROLE_CAUTION : vérificateur
+COMPTE ||--o{ CONTROLE_CAUTION : administrateur ZEYNA
 VERSION_ANNONCE ||--o{ DEMANDE_VISITE : demandes
 PERSONNE ||--o{ DEMANDE_VISITE : demandeur
 COMPTE ||--o{ DEMANDE_VISITE : rattachement après vérification
@@ -538,10 +550,41 @@ PERSONNE ||--o{ ECHANGE_MEDIATION : personne externe
 COMPTE ||--o{ ECHANGE_MEDIATION : opérateur ZEYNA
 PERSONNE ||--o{ EVENEMENT_METIER : auteur externe
 
+note right of COMPTE
+Une PERSONNE possède au maximum
+un seul COMPTE ZEYNA (DEC-055).
+Chaque compte appartient à une personne.
+end note
+
 note right of PROFIL_COMPTE
-Un compte possède au plus un profil
-opérationnel : ETUDIANT ou BAILLEUR.
-Les rôles internes sont indépendants.
+Les profils successifs d'un compte sont
+historisés (DEC-058).
+Un seul profil est actif à un instant donné :
+ETUDIANT ou BAILLEUR, jamais les deux.
+Une affectation ADMINISTRATEUR active
+est également exclusive d'un profil actif.
+end note
+
+note right of AFFECTATION_ROLE_INTERNE
+Le seul type de rôle est ADMINISTRATEUR.
+Il peut être affecté à plusieurs membres
+avec un compte individuel chacun (DEC-057).
+Les affectations successives sont historisées.
+end note
+
+note right of DEMANDE_BAILLEUR
+Un étudiant peut demander le changement
+vers BAILLEUR. Après acceptation, l'ancien
+profil est clôturé et le nouveau est activé
+sur le même compte. En cas de refus, le
+profil étudiant reste actif (DEC-058).
+end note
+
+note right of EVENEMENT_SECURITE
+L'association à COMPTE est facultative.
+La session est identifiée par un identifiant
+pseudonymisé pour journaliser les parcours
+anonymes et les échecs avant connexion.
 end note
 
 note right of VERSION_ANNONCE

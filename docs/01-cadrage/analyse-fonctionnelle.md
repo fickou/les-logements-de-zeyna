@@ -1,6 +1,6 @@
 # Analyse fonctionnelle — MVP V1.0 de ZEYNA
 
-**Version :** 5.0 — couverture exhaustive des écrans Figma  
+**Version :** 5.1 — administrateurs multiples et changement de profil  
 **Date :** 22 décembre 2026  
 **Références :** PER-MVP-001 / DEC-054 / FIGMA-INV-001  
 **Source principale :** fichier Figma « Les Logements de ZEYNA », pages Documentation & Références, Desktop, Tablette, Mobile, Design System et Charte graphique.  
@@ -50,14 +50,14 @@ Les fonctions d'entrée dont aucun écran dédié n'est visible — notamment le
 | Acteur | Responsabilité |
 |---|---|
 | Visiteur | Parcourir le catalogue, contacter ZEYNA et demander une visite sans compte. |
-| Étudiant | Gérer son compte, ses demandes de visite, son profil et son avis post-visite ; initier explicitement une demande de location s'il souhaite poursuivre. |
-| Candidat bailleur | Soumettre une demande d'accès et attendre l'examen ZEYNA. |
+| Étudiant | Gérer son compte, ses demandes de visite, son profil et son avis post-visite ; initier une demande de location et demander, si nécessaire, le passage au profil bailleur sur le même compte après acceptation ZEYNA. |
+| Candidat bailleur | Soumettre une demande d'accès, soit sans compte, soit depuis un compte étudiant pour demander un changement de profil, et attendre l'examen ZEYNA. |
 | Bailleur validé | Gérer ses annonces, répondre aux demandes relayées par ZEYNA, participer au parcours locatif et aux étapes de fin de location prévues. |
 | Locataire | Étudiant dont une demande de location a été acceptée et qui est partie à une location en cours ; il reste soumis aux permissions propres à cette location. |
-| Membre ZEYNA habilité | Valider les bailleurs, modérer les annonces, coordonner les visites, instruire les demandes de location, suivre les locations, traiter les mouvements financiers et les réclamations selon ses permissions. |
+| Administrateur ZEYNA | Membre de l'équipe doté de son propre compte et du rôle ADMINISTRATEUR. Plusieurs membres peuvent détenir ce même rôle et exercent les mêmes permissions internes ; les actions sont tracées individuellement. |
 | Services de communication | Transporter les notifications par les canaux réellement activés ; la maquette montre WhatsApp et e-mail actifs, SMS « bientôt disponible ». |
 
-Le profil opérationnel étudiant et le profil opérationnel bailleur restent exclusifs sur un même compte (DEC-001). Le contexte « locataire » décrit une relation contractuelle et ne signifie pas qu'un compte étudiant cumule un rôle bailleur.
+Un compte ne peut avoir qu'un seul profil opérationnel actif à la fois. Un étudiant peut demander le passage au profil bailleur ; après acceptation seulement, le profil étudiant est clôturé et le profil bailleur est activé sur le même compte (DEC-058). Le rôle ADMINISTRATEUR peut être attribué à plusieurs membres, chacun avec son propre compte, mais ne se cumule pas avec un profil étudiant ou bailleur actif (DEC-057). Le contexte « locataire » décrit une relation contractuelle et ne signifie pas qu'un compte cumule plusieurs profils.
 
 ## 5. Parcours fonctionnels
 
@@ -97,6 +97,14 @@ Le profil opérationnel étudiant et le profil opérationnel bailleur restent ex
 6. Le formulaire étudiant, les justificatifs, les critères de décision et les états ne sont pas entièrement représentés dans Figma ; ils doivent être spécifiés avant développement.
 
 La demande de location ne peut pas être créée automatiquement à partir d'un avis ou d'une visite effectuée (DEC-018).
+
+### Parcours complémentaire — changement de profil étudiant vers bailleur
+
+1. Un étudiant connecté peut déposer une DEMANDE_BAILLEUR pour demander à devenir bailleur.
+2. La demande est reliée à son compte actuel ; aucune création de deuxième compte n'est autorisée.
+3. Le profil étudiant reste actif pendant l'examen et en cas de refus.
+4. Après acceptation définitive, le profil étudiant est clôturé et un profil bailleur est activé sur le même compte. L'historique des deux périodes est conservé.
+5. Le point d'entrée de ce parcours et ses états visibles restent à concevoir dans OPEN-046 / DATA-OPEN-08.
 
 ### 5.5 Générer et gérer le contrat
 

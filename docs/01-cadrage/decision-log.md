@@ -1,6 +1,6 @@
 # Journal des décisions — Les Logements de ZEYNA
 
-Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisions historiques dont le périmètre a ensuite évolué. Les identifiants ne sont pas renumérotés. Toute nouvelle décision doit être datée, traçable et reliée aux livrables concernés. DEC-054 étend le périmètre initial de DEC-049.
+Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisions historiques dont le périmètre a ensuite évolué. Les identifiants ne sont pas renumérotés. Toute nouvelle décision doit être datée, traçable et reliée aux livrables concernés. DEC-054 étend le périmètre initial de DEC-049 ; DEC-055 précise l'unicité du compte par personne.
 
 ## DEC-001 — Exclusivité des profils étudiant et bailleur
 
@@ -13,7 +13,7 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le système doit empêcher qu'un compte soit activé simultanément comme étudiant et bailleur.
   - La demande de devenir bailleur doit être contrôlée par rapport au profil opérationnel déjà attribué au compte.
   - Le modèle doit distinguer identité, profil métier, statut du compte et rôles d'autorisation internes.
-- **Points non tranchés :** Cette décision ne définit pas le cumul éventuel avec un rôle interne ZEYNA (administrateur, opérateur, gestionnaire). Les rôles internes seront précisés dans la matrice RBAC.
+- **Évolution :** le cumul avec un rôle interne est interdit. DEC-057 précise que le rôle ADMINISTRATEUR peut être attribué à plusieurs membres, chacun disposant de son compte distinct ; DEC-058 autorise le passage du profil étudiant au profil bailleur sur le même compte après acceptation, sans activation simultanée des deux profils.
 
 ## DEC-002 — ZEYNA comme intermédiaire obligatoire entre étudiant et bailleur
 
@@ -260,10 +260,10 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Lorsque moins de cinq références fiables sont disponibles, ZEYNA ne produit pas de médiane présentée comme fiable : le contrôle est réalisé manuellement et l'incertitude est documentée.
 - **Décision — seuils d'alerte sur le loyer :**
   - Jusqu'à **25 % au-dessus de la médiane**, le dossier suit le contrôle ordinaire.
-  - Au-delà de **25 %** et jusqu'à **40 % au-dessus de la médiane**, une alerte est présentée au modérateur et une justification peut être demandée au bailleur.
+  - Au-delà de **25 %** et jusqu'à **40 % au-dessus de la médiane**, une alerte est présentée à l'administrateur ZEYNA et une justification peut être demandée au bailleur.
   - Au-delà de **40 % au-dessus de la médiane**, une vérification renforcée et une validation humaine sont requises.
   - Ces seuils sont des seuils internes d'aide à la modération ; ils ne constituent pas des plafonds légaux.
-  - Un écart ne provoque jamais à lui seul un refus automatique. Le modérateur examine les caractéristiques particulières du logement et les justificatifs ou explications fournis (surface, emplacement, équipements, état, prestations, etc.).
+  - Un écart ne provoque jamais à lui seul un refus automatique. L'administrateur ZEYNA examine les caractéristiques particulières du logement et les justificatifs ou explications fournis (surface, emplacement, équipements, état, prestations, etc.).
 - **Décision — séparation de la marge ZEYNA :**
   - Le contrôle du marché porte sur le **loyer demandé par le bailleur avant ajout de la marge ZEYNA**.
   - La marge éventuelle et le prix final affiché à l'étudiant sont contrôlés dans le processus de publication ; aucun encaissement ni reversement n'est réalisé dans le MVP.
@@ -274,7 +274,7 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les règles applicables à chaque catégorie de bail et leur articulation doivent faire l'objet d'une validation juridique avant toute automatisation ou activation des flux de caution.
 - **Décision — traçabilité du contrôle :**
   - Pour chaque contrôle de loyer, ZEYNA conserve le loyer demandé avant marge, la médiane de référence si elle est calculable, le nombre et la date des références, les critères de comparabilité, l'écart calculé, les justifications éventuelles ainsi que l'auteur, la date et le résultat de la décision humaine.
-  - Pour la caution, ZEYNA conserve le montant demandé, le loyer de référence, le régime de contrôle appliqué, les éventuelles alertes et la décision du modérateur.
+  - Pour la caution, ZEYNA conserve le montant demandé, le loyer de référence, le régime de contrôle appliqué, les éventuelles alertes et la décision de l'administrateur ZEYNA.
 - **Conséquences :**
   - Le back-office doit distinguer le contrôle du loyer bailleur, le calcul de la marge ZEYNA et le prix final affiché à l'étudiant.
   - Le référentiel de comparaison doit être daté, traçable et actualisable ; les contrôles réalisés doivent pouvoir être expliqués.
@@ -556,3 +556,89 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le développement est subordonné à la spécification des flux manquants, notamment la création d'une demande de location, la génération et la signature du contrat, le cycle de location, les échéances, les mouvements financiers, la restitution de caution et le traitement complet des réclamations.
 - **Référence d'inventaire :** [FIGMA-INV-001 — Inventaire exhaustif des écrans Figma](./inventaire-ecrans-figma-v1.md).
 - **Précisions à arbitrer :** Les éléments absents de Figma (parcours d'entrée d'une demande de location, signature du contrat, tableaux financiers transverses, gestion avancée des utilisateurs/permissions, réglages et pages légales) ne sont pas assimilés à des écrans existants. Leur nécessité exacte pour exécuter les écrans présents est à documenter dans OPEN-MVP-001.
+
+
+## DEC-055 — Un seul compte ZEYNA au maximum par personne
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La revue du domaine Identité et accès devait préciser si une même personne pouvait créer plusieurs comptes, notamment pour contourner l'exclusivité des profils étudiant et bailleur définie par DEC-001.
+- **Décision :**
+  - Une PERSONNE peut ne posséder aucun compte ou posséder un seul compte ZEYNA au maximum.
+  - Chaque COMPTE est rattaché à une et une seule PERSONNE.
+  - Une personne ne peut pas créer un second compte pour disposer d'un autre profil opérationnel. Le profil étudiant et le profil bailleur restent mutuellement exclusifs sur ce compte conformément à DEC-001.
+  - Un changement d'adresse e-mail ou de numéro de téléphone ne justifie pas la création d'un deuxième compte pour la même personne ; les modalités de mise à jour et de vérification des coordonnées restent à spécifier.
+- **Conséquences :**
+  - La cardinalité PERSONNE — COMPTE est fixée à « personne 0..1 compte ; compte 1 personne ».
+  - Le MLD devra garantir l'unicité de la référence PERSONNE portée par COMPTE.
+  - MCD-OPEN-01 reste ouvert uniquement pour définir les critères fiables de rapprochement de deux fiches PERSONNE et le traitement des coordonnées partagées ou modifiées. Il ne remet pas en cause la règle d'un seul compte par personne.
+- **Livrables concernés :** MCD-MVP-002, diagramme PlantUML du MCD et futur MLD.
+- **Évolution :** DEC-058 autorise une demande de passage étudiant vers bailleur en réutilisant le même compte ; aucun deuxième compte n'est créé.
+
+
+## DEC-056 — Rôle interne unique Administrateur ZEYNA et absence de cumul
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La revue du domaine Identité et accès devait préciser les rôles internes nécessaires au MVP ainsi que leur compatibilité avec les profils étudiant et bailleur.
+- **Décision :**
+  - Le seul rôle interne du MVP V1.0 est **ADMINISTRATEUR**, porté par ZEYNA.
+  - Le compte Administrateur ZEYNA est dédié à l'administration de la plateforme ; aucun rôle interne distinct d'opérateur, modérateur, gestionnaire ou responsable financier n'est créé dans la V1.0.
+  - Le compte Administrateur ZEYNA ne peut pas cumuler ce rôle avec un profil opérationnel étudiant ou bailleur.
+  - Un compte étudiant ou bailleur ne peut pas recevoir le rôle Administrateur.
+  - Le principe d'un seul compte au maximum par personne reste applicable conformément à DEC-055. Il est interdit de créer plusieurs comptes pour contourner l'exclusivité des profils ou le rôle interne.
+- **Conséquences :**
+  - Le catalogue des rôles internes est limité à la valeur ADMINISTRATEUR.
+  - Le MCD limite à une seule l'affectation du rôle Administrateur ZEYNA et impose son exclusivité avec PROFIL_COMPTE.
+  - L'accès aux écrans internes ADM-00 à ADM-14 est réservé au compte Administrateur ZEYNA.
+  - Les décisions, modifications et opérations sensibles restent historisées. Les obligations de double validation ou autres contrôles imposés par le cadre légal/comptable restent à vérifier dans OPEN-045 ; elles ne justifient pas la création de rôles internes supplémentaires dans le modèle métier.
+- **Livrables concernés :** MCD-MVP-002, diagramme PlantUML, matrice des cas d'utilisation, points à arbitrer et spécifications d'accès au back-office.
+- **Évolution :** DEC-057 remplace la limite à un seul compte/une seule affectation Administrateur pour toute l'équipe. Le rôle ADMINISTRATEUR reste l'unique type de rôle interne et demeure incompatible avec un profil opérationnel actif.
+
+
+## DEC-057 — Affectation du rôle ADMINISTRATEUR à plusieurs membres ZEYNA
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le réexamen d'une décision de refus de candidature bailleur doit pouvoir être confié à un autre membre de l'équipe lorsque cela est possible (DEC-052). La règle antérieure limitant l'affectation ADMINISTRATEUR à un seul compte ne permettait pas ce fonctionnement.
+- **Décision :**
+  - Le catalogue des rôles internes conserve un seul type de rôle : **ADMINISTRATEUR**.
+  - Ce rôle peut être attribué à plusieurs membres de l'équipe ZEYNA.
+  - Chaque membre dispose de son propre compte, rattaché à sa propre PERSONNE. Aucun compte partagé entre plusieurs membres n'est utilisé.
+  - Le principe d'un seul compte au maximum par personne demeure applicable (DEC-055).
+  - Un compte ne peut pas détenir simultanément une affectation ADMINISTRATEUR active et un profil opérationnel étudiant ou bailleur actif.
+  - Pour une même personne, une seule affectation ADMINISTRATEUR peut être active à un instant donné ; les affectations successives sont historisées.
+  - Lorsqu'un autre administrateur est disponible, le réexamen d'un refus est confié à un compte différent de celui qui a pris la décision initiale (DEC-052).
+- **Conséquences :**
+  - ROLE_INTERNE conserve une seule valeur ADMINISTRATEUR ; AFFECTATION_ROLE_INTERNE peut relier plusieurs comptes à ce rôle.
+  - Les écrans internes ADM-00 à ADM-14 sont accessibles aux comptes ayant une affectation ADMINISTRATEUR active.
+  - L'auteur des décisions, contrôles et réexamens est enregistré au moyen de son compte personnel.
+  - Les règles de contrôle financier et de double validation requises par le droit ou la comptabilité restent suivies dans OPEN-045 ; elles ne créent pas d'autres types de rôle interne.
+- **Portée :** DEC-057 remplace les clauses de DEC-056 qui limitaient à un seul compte ou à une seule affectation Administrateur pour toute l'équipe. Il ne modifie ni l'unicité du type de rôle ADMINISTRATEUR ni l'interdiction de cumul avec un profil opérationnel actif.
+- **Livrables concernés :** MCD-MVP-002, diagramme PlantUML, journal des décisions, points à arbitrer, matrice des cas d'utilisation et analyse fonctionnelle.
+
+## DEC-058 — Demande de passage du profil étudiant au profil bailleur
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Une personne déjà titulaire d'un compte étudiant peut être propriétaire d'un logement ou disposer d'un autre droit lui permettant de proposer un logement. L'interdiction de cumul des profils ne doit pas l'empêcher de demander à devenir bailleur.
+- **Décision :**
+  - Un étudiant disposant déjà d'un compte ZEYNA peut déposer une DEMANDE_BAILLEUR pour demander le passage du profil étudiant au profil bailleur.
+  - Cette demande est instruite selon les mêmes contrôles de candidature et de droit à proposer que toute autre demande bailleur ; elle ne vaut pas acceptation automatique.
+  - Tant que la demande est en examen, refusée ou en réexamen, le profil étudiant reste actif et le compte existant demeure inchangé.
+  - Après acceptation définitive, le profil étudiant est clôturé et un profil bailleur est activé sur le **même compte**. Les deux profils ne sont jamais actifs simultanément.
+  - Aucun deuxième compte ne peut être créé pour effectuer ce changement (DEC-055).
+  - Pour une personne qui ne possède pas encore de compte, l'accès bailleur est créé après acceptation, dans le respect de la limite d'un seul compte par personne.
+  - Une nouvelle demande après refus reste distincte et suit DEC-051 ; le réexamen unique de la décision de refus reste distinct et suit DEC-052.
+- **Conséquences :**
+  - DEMANDE_BAILLEUR enregistre la nature du parcours (activation initiale ou changement du profil étudiant vers bailleur) et, le cas échéant, le compte existant concerné.
+  - PROFIL_COMPTE conserve l'historique des périodes de profil, avec une seule période active à la fois.
+  - En cas d'acceptation, l'ancien profil est marqué terminé avec une date de fin ; un nouvel enregistrement de profil BAILLEUR est créé sur le même compte.
+  - En cas de refus, aucun changement de profil n'est effectué.
+  - Le point d'entrée dans l'interface et les états de confirmation doivent être conçus et sont suivis dans OPEN-046 / DATA-OPEN-08.
+- **Limites :** DEC-058 ne décide pas d'un parcours de changement inverse du profil bailleur vers étudiant ; ce cas nécessitera une décision distincte s'il devient nécessaire.
+- **Livrables concernés :** MCD-MVP-002, diagramme PlantUML, état du compte bailleur, matrice des cas d'utilisation, analyse fonctionnelle et points à arbitrer.

@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.0 — première proposition complète couvrant les écrans Figma  
+**Version :** 1.4 — administrateurs multiples et changement de profil étudiant vers bailleur, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -17,7 +17,7 @@ Le MCD doit représenter les données nécessaires à tous les écrans fonctionn
 
 Les principes utilisés sont les suivants :
 
-1. **Séparer l'identité du compte.** Une personne peut être connue de ZEYNA sans posséder de compte (visiteur, candidat bailleur, personne concernée par une réclamation). Le compte authentifie cette personne ; le profil décrit son rôle opérationnel.
+1. **Séparer l'identité du compte.** Une personne peut être connue de ZEYNA sans posséder de compte (visiteur, candidat bailleur, personne concernée par une réclamation). Une personne possède au maximum un compte ZEYNA ; chaque compte appartient à une seule personne (DEC-055). Le compte authentifie cette personne ; le profil décrit son rôle opérationnel.
 2. **Conserver les dossiers successifs.** Une demande de bailleur refusée, une nouvelle demande et un réexamen sont trois objets/événements distincts conformément à DEC-051 et DEC-052.
 3. **Conserver les versions.** Les annonces et les contrats générés ont des versions historiques ; une décision porte sur une version précise.
 4. **Séparer les processus.** Demande de visite, avis post-visite, demande de location, location, contrat, échéances, caution, mouvements financiers et réclamation ont chacun leur propre cycle de vie.
@@ -75,7 +75,7 @@ Une même personne peut être à l'origine d'une demande de visite, d'une demand
 
 #### 2. COMPTE
 
-Représente les moyens d'authentification d'une personne.
+Représente les moyens d'authentification d'une personne. Chaque compte est rattaché à une seule PERSONNE et une PERSONNE ne peut posséder qu'un seul COMPTE au maximum (DEC-055). Cette règle reste vraie même si la personne change d'adresse e-mail ou de téléphone ; ces changements ne justifient pas la création d'un deuxième compte.
 
 Attributs proposés :
 - identifiant de compte ;
@@ -90,16 +90,19 @@ L'identifiant de connexion exact reste ouvert dans DATA-OPEN-02. Le compte baill
 
 #### 3. PROFIL_COMPTE
 
-Représente le profil opérationnel unique du compte.
+Représente une période pendant laquelle un compte possède un type de profil opérationnel. Les changements de profil sont historisés ; les anciennes périodes ne sont pas écrasées.
 
 Attributs proposés :
 - identifiant de profil ;
 - compte associé ;
 - type de profil : étudiant ou bailleur ;
-- date d'activation ;
-- informations propres au profil qui ne sont pas déjà portées par PERSONNE.
+- état du profil : ACTIF ou TERMINE ;
+- date de début d'activation ;
+- date de fin (facultative tant que le profil est actif).
 
-Un compte possède au plus un profil opérationnel. Le type étudiant et le type bailleur sont exclusifs sur un même compte conformément à DEC-001. Le terme « locataire » désigne le contexte d'une personne associée à une LOCATION ; il ne constitue pas un troisième profil opérationnel.
+Aucun champ générique « informations propres au profil » n'est retenu. Les attributs spécifiques à l'étudiant ou au bailleur ne seront ajoutés que s'ils sont nécessaires à un écran ou à une règle métier identifiée, et seront alors nommés explicitement.
+
+Un compte peut posséder plusieurs enregistrements PROFIL_COMPTE au cours de son existence, mais **un seul profil peut être actif à un instant donné**. Le type étudiant et le type bailleur ne sont jamais actifs simultanément (DEC-001). Un étudiant peut demander le passage au profil bailleur ; le changement n'intervient qu'après acceptation de la DEMANDE_BAILLEUR et se fait sur le même compte (DEC-058). Le terme « locataire » désigne le contexte d'une personne associée à une LOCATION ; il ne constitue pas un troisième profil opérationnel.
 
 #### 4. ROLE_INTERNE
 
@@ -112,7 +115,7 @@ Attributs proposés :
 - description ;
 - état actif/inactif.
 
-Les rôles précis (validation bailleur, modération, visite, gestion locative, finances, réclamations, administration) doivent être définis dans la matrice RBAC.
+Le seul type de rôle interne de la V1.0 est ADMINISTRATEUR. Il peut être attribué à plusieurs membres de l'équipe ZEYNA, chacun avec son propre COMPTE rattaché à sa propre PERSONNE (DEC-057). Aucun rôle distinct d'opérateur, modérateur, gestionnaire ou responsable financier n'est prévu. Un compte ayant une affectation ADMINISTRATEUR active ne peut pas avoir simultanément un profil opérationnel étudiant ou bailleur actif.
 
 #### 5. AFFECTATION_ROLE_INTERNE
 
@@ -125,7 +128,7 @@ Attributs proposés :
 - compte ayant effectué l'attribution ;
 - dates de début et de fin de validité.
 
-Cette entité permet de ne pas confondre le profil opérationnel étudiant/bailleur avec les autorisations internes ZEYNA.
+Cette entité historise les affectations du rôle ADMINISTRATEUR aux membres de l'équipe ZEYNA. Plusieurs comptes peuvent recevoir ce rôle ; chaque membre utilise son propre compte personnel et une PERSONNE conserve au maximum un compte (DEC-055 et DEC-057). Pour un même compte, une seule affectation ADMINISTRATEUR peut être active à un instant donné. Un compte ne peut pas avoir simultanément une affectation ADMINISTRATEUR active et un profil opérationnel étudiant ou bailleur actif.
 
 #### 6. CODE_VERIFICATION_EMAIL
 
@@ -135,6 +138,7 @@ Attributs proposés :
 - identifiant ;
 - compte destinataire ;
 - adresse e-mail ciblée ;
+- finalité du code (parcours de vérification concerné, notamment le rattachement d'une demande de visite) ;
 - empreinte/hash du code (jamais le code en clair) ;
 - date d'émission ;
 - date d'expiration ;
@@ -150,34 +154,38 @@ Conserve les événements nécessaires à la sécurité du parcours de vérifica
 
 Attributs proposés :
 - identifiant ;
-- compte ou session concernée, selon disponibilité ;
+- compte associé, facultatif ;
+- identifiant de session pseudonymisé, facultatif ;
 - type d'événement (demande de code, échec, CAPTCHA, suspension, validation) ;
 - horodatage ;
 - empreinte pseudonymisée de l'origine technique ;
 - résultat ;
 - date de purge prévue.
 
-Les journaux de sécurité sont conservés 90 jours selon DEC-010. Les codes et secrets ne sont jamais consignés en clair.
+Un événement peut être rattaché à un compte, à une session pseudonymisée ou aux deux ; il ne doit pas être rendu impossible par l'absence de compte, notamment avant la connexion ou après un échec de CAPTCHA. Les événements de session restent pseudonymisés. Les journaux de sécurité sont conservés 90 jours selon DEC-010. Les codes et secrets ne sont jamais consignés en clair.
 
 ### 3.2 Candidature et validation du bailleur
 
 #### 8. DEMANDE_BAILLEUR
 
-Représente chaque demande pour devenir bailleur, soumise sans compte préalable dans PRO-01.
+Représente chaque demande pour devenir bailleur. Elle peut être déposée par une personne sans compte ou par un étudiant connecté qui demande le changement de son profil vers BAILLEUR.
 
 Attributs proposés :
 - identifiant et référence de demande ;
 - personne candidate ;
-- type de qualité déclaré : propriétaire ou mandataire ;
+- compte existant concerné, facultatif au dépôt (compte étudiant à convertir, le cas échéant) ;
+- nature de la demande : activation initiale d'un accès bailleur ou changement du profil étudiant vers bailleur ;
+- type de qualité déclaré : propriétaire, titulaire d'un autre droit autorisant effectivement la mise en location, ou représentant mandaté (DEC-011) ;
 - nombre de logements envisagés ;
 - quartier principal ;
 - message facultatif ;
 - consentement à être recontacté ;
 - statut ;
 - dates de dépôt, de prise en charge et de décision ;
+- compte de l'administrateur ZEYNA ayant pris la décision initiale ;
 - motif interne et motif communicable, conservés distinctement.
 
-Une personne peut déposer plusieurs demandes successives ; chaque dossier possède son propre identifiant et son historique (DEC-051). Une demande acceptée peut conduire à l'activation d'un compte/profil bailleur ; le lien vers le compte créé doit être conservé sans réutiliser l'identifiant d'une candidature refusée.
+Une personne peut déposer plusieurs demandes successives ; chaque dossier possède son propre identifiant et son historique (DEC-051). Si la personne possède déjà un compte étudiant, la demande lui est liée et, en cas d'acceptation, le profil étudiant est clôturé puis un profil bailleur est activé sur ce même compte. Tant que la demande est en cours ou refusée, le profil étudiant reste actif. Si la personne ne possède aucun compte, un seul compte lui est créé après acceptation. Dans les deux cas, aucun second compte n'est créé pour contourner DEC-055 (DEC-058).
 
 #### 9. REEXAMEN_DEMANDE_BAILLEUR
 
@@ -189,10 +197,11 @@ Attributs proposés :
 - personne à l'origine du réexamen ;
 - motivation ;
 - statut et dates ;
-- compte du membre ZEYNA chargé du réexamen ;
+- compte de l'administrateur ZEYNA chargé du réexamen ;
+- compte de l'administrateur ayant pris la décision initiale, via la demande concernée ;
 - décision et motif du réexamen.
 
-Une demande refusée peut être liée à au plus un réexamen conformément à DEC-052. Le réexamen ne crée pas une nouvelle candidature et ne réécrit pas la décision initiale.
+Une demande refusée peut être liée à au plus un réexamen conformément à DEC-052. Le réexamen ne crée pas une nouvelle candidature et ne réécrit pas la décision initiale. Lorsqu'un autre administrateur ZEYNA est disponible, le réexamen est attribué à un compte différent de celui ayant pris la décision initiale (DEC-052 et DEC-057).
 
 #### 10. CONTROLE_DROIT_PROPOSITION
 
@@ -217,13 +226,12 @@ Référence chaque justificatif examiné dans le cadre du contrôle.
 Attributs proposés :
 - identifiant ;
 - contrôle concerné ;
-- catégorie de justificatif ;
-- référence ou émetteur du document ;
+- catégorie et type du justificatif examiné ;
+- émetteur ou autorité d'origine, si pertinent ;
 - dates utiles (émission, validité) lorsque disponibles ;
-- référence sécurisée du fichier si son stockage est légalement autorisé ;
-- résultat de vérification et commentaire.
+- résultat de vérification et commentaire interne.
 
-La conservation des copies de pièces sensibles, leur durée et leur accès restent soumis à une validation juridique et de protection des données (OPEN-016). Le MCD ne présume pas que les fichiers seront nécessairement stockés dans l'application.
+**Règle V1.0 :** l'application ne reçoit ni ne stocke la copie, le scan ou le fichier du justificatif. Elle conserve uniquement la trace minimale du contrôle effectué par ZEYNA et du résultat, conformément à OPEN-016. Aucun chemin de fichier ni contenu de pièce sensible n'est prévu dans cette entité.
 
 ### 3.3 Bâtiments, logements et annonces
 
@@ -329,7 +337,7 @@ Conserve chaque décision de modération portant sur une version d'annonce.
 Attributs proposés :
 - identifiant ;
 - version examinée ;
-- compte du modérateur ;
+- compte de l'administrateur ZEYNA ;
 - résultat : publication, correction demandée ou refus ;
 - motif interne ;
 - motif/commentaire communiqué au bailleur ;
@@ -352,7 +360,7 @@ Attributs proposés :
 - écart calculé ;
 - justification du bailleur ;
 - résultat et motif du contrôle humain ;
-- compte du modérateur et date.
+- compte de l'administrateur ZEYNA et date.
 
 Le contrôle suit DEC-014 ; une médiane n'est considérée que si au moins cinq logements suffisamment comparables sont disponibles.
 
@@ -520,7 +528,7 @@ Attributs proposés :
 - résultat ou retour du bailleur relayé ;
 - date de décision.
 
-Plusieurs événements/décisions peuvent être historisés ; la décision finale ne doit pas écraser les examens antérieurs. Les rôles exacts et les motifs restent à préciser (OPEN-025 et OPEN-042).
+Plusieurs événements/décisions peuvent être historisés ; la décision finale ne doit pas écraser les examens antérieurs. L'administrateur ZEYNA est l'acteur interne responsable du traitement ; les motifs et règles de décision restent à préciser (OPEN-025).
 
 ### 3.6 Location, contrat et échéances
 
@@ -873,21 +881,22 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 
 | Relation | Cardinalité | Règle |
 |---|---|---|
-| PERSONNE — COMPTE | Personne 0..1 compte ; compte 1 personne | Une personne peut être connue sans compte. |
-| COMPTE — PROFIL_COMPTE | Compte 0..1 profil ; profil 1 compte | Un seul profil opérationnel étudiant ou bailleur (DEC-001). |
-| COMPTE — AFFECTATION_ROLE_INTERNE | Compte 0..N affectations | Un compte peut posséder plusieurs rôles internes. |
-| ROLE_INTERNE — AFFECTATION_ROLE_INTERNE | Rôle 0..N affectations | Historisation de la distribution des rôles. |
+| PERSONNE — COMPTE | Personne 0..1 compte ; compte 1 personne | Une personne peut être connue sans compte et ne peut posséder qu'un seul compte au maximum (DEC-055). |
+| COMPTE — PROFIL_COMPTE | Compte 0..N profils historiques ; profil 1 compte | Un seul profil peut être actif à la fois ; le passage ETUDIANT vers BAILLEUR est historisé (DEC-058). |
+| COMPTE — AFFECTATION_ROLE_INTERNE | Compte 0..N affectations historiques ; affectation 1 compte | Plusieurs membres peuvent être Administrateurs ; un seul rôle actif par compte (DEC-057). |
+| ROLE_INTERNE — AFFECTATION_ROLE_INTERNE | Rôle 0..N affectations ; affectation 1 rôle | Le catalogue ne contient que ADMINISTRATEUR, attribuable à plusieurs comptes distincts. |
 | COMPTE — CODE_VERIFICATION_EMAIL | Compte 0..N codes | Un compte peut recevoir plusieurs codes successifs. |
-| COMPTE/session — EVENEMENT_SECURITE | 0..N événements | Les événements peuvent concerner une session sans compte, selon le parcours. |
+| COMPTE — EVENEMENT_SECURITE | Compte 0..N événements ; événement 0..1 compte | L'association au compte est facultative. |
+| SESSION pseudonymisée — EVENEMENT_SECURITE | Session 0..N événements ; événement 0..1 session | L'identifiant de session est pseudonymisé ; un événement peut être sans compte. |
 
 ### 4.2 Candidature et droit à proposer
 
 | Relation | Cardinalité | Règle |
-|---|---|---|
-| DEMANDE_BAILLEUR — COMPTE | Demande acceptée 0..1 compte créé ; compte 0..1 demande d'origine | Le compte n'est créé/activé qu'après acceptation ; la demande initiale reste historisée. |
-|---|---|---|
+| DEMANDE_BAILLEUR — COMPTE candidat | Demande 0..1 compte concerné ; compte 0..N demandes successives | Le compte étudiant existant est réutilisé lors d'un changement de profil ; si aucun compte n'existe, un compte unique est créé après acceptation (DEC-055 et DEC-058). |
+| COMPTE — DEMANDE_BAILLEUR décisionnaire | Administrateur 0..N décisions ; demande 0..1 compte décisionnaire | Le compte individuel de l'administrateur ayant traité la demande est conservé. |
 | PERSONNE — DEMANDE_BAILLEUR | Personne 0..N demandes ; demande 1 personne | Permet les demandes successives (DEC-051). |
 | DEMANDE_BAILLEUR — REEXAMEN_DEMANDE_BAILLEUR | Demande 0..1 réexamen ; réexamen 1 demande refusée | Au plus un réexamen pour un refus donné (DEC-052). |
+| COMPTE — REEXAMEN_DEMANDE_BAILLEUR | Administrateur 0..N réexamens ; réexamen 1 compte réviseur | Le réviseur est un autre compte Administrateur que l'auteur du refus lorsque cela est possible. |
 | VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles | Le droit est contrôlé pour l'unité et le dossier précis. |
 | PERSONNE — CONTROLE_DROIT_PROPOSITION | Personne 0..N contrôles | Le droit examiné appartient à une personne ou est détenu par le mandant. |
 | CONTROLE_DROIT_PROPOSITION — JUSTIFICATIF_DROIT_PROPOSITION | Contrôle 0..N justificatifs | Plusieurs preuves peuvent être nécessaires. |
@@ -903,8 +912,8 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | ANNONCE — VERSION_ANNONCE | Annonce 1..N versions ; version 1 annonce | Les versions soumises ne sont pas écrasées (DEC-015/016). |
 | VERSION_ANNONCE — PHOTO_ANNONCE | Version 3..15 photos conformes avant publication ; photo 1 version | Photos attachées à une version précise (DEC-013). |
 | VERSION_ANNONCE — DECISION_MODERATION | Version 0..N décisions ; décision 1 version | Les décisions successives sont conservées. |
-| COMPTE — DECISION_MODERATION | Compte 0..N décisions | Un membre ZEYNA prend les décisions de modération. |
-| COMPTE — CONTROLE_LOYER / CONTROLE_CAUTION | Compte 0..N contrôles | Le membre qui réalise le contrôle est conservé. |
+| COMPTE — DECISION_MODERATION | Compte Administrateur ZEYNA 0..N décisions | L'administrateur ZEYNA prend les décisions de modération. |
+| COMPTE — CONTROLE_LOYER / CONTROLE_CAUTION | Compte Administrateur ZEYNA 0..N contrôles | L'administrateur ZEYNA réalise et signe le contrôle. |
 | VERSION_ANNONCE — CONTROLE_LOYER | Version 0..N contrôles ; contrôle 1 version | Contrôle du loyer avant marge (DEC-014). |
 | CONTROLE_LOYER — REFERENCE_COMPARAISON_LOYER | Contrôle 0..N références ; référence 1 contrôle | La médiane et l'écart restent explicables. |
 | VERSION_ANNONCE — CONTROLE_CAUTION | Version 0..N contrôles ; contrôle 1 version | Contrôle juridique distinct du loyer. |
@@ -993,8 +1002,10 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 
 - Une personne peut exister sans compte.
 - Un compte appartient à une personne.
-- Un compte porte au plus un profil opérationnel ; étudiant et bailleur sont exclusifs (DEC-001).
-- Les rôles internes sont attribués séparément du profil opérationnel.
+- Une personne possède au maximum un compte (DEC-055).
+- Un compte conserve l'historique de ses profils ; un seul profil opérationnel est actif à la fois et étudiant/bailleur ne sont jamais cumulés (DEC-001 et DEC-058).
+- Une personne étudiante peut demander le passage au profil bailleur ; le profil ne change qu'après acceptation et la transition utilise le même compte (DEC-058).
+- Une affectation ADMINISTRATEUR active et un profil étudiant/bailleur actif sont mutuellement exclusifs (DEC-056/057).
 - Une demande de bailleur refusée reste conservée ; une nouvelle demande a un nouvel identifiant (DEC-051).
 - Un réexamen motivé est distinct d'une nouvelle demande et limité à un par décision de refus (DEC-052).
 
@@ -1070,6 +1081,8 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | DATA-OPEN-04 | Identification de l'unité dans BAI-04 | Attributs/contrainte d'identification du LOGEMENT à confirmer. |
 | DATA-OPEN-05 | Ordre exact de proposition, choix et confirmation des créneaux | États et règles de CRENEAU_VISITE à stabiliser. |
 | DATA-OPEN-06 | Rapprochement d'un même candidat bailleur lors de demandes successives | Règle d'identité et dédoublonnage de PERSONNE à décider. |
+| DATA-OPEN-07 | PRO-01 / DEC-011 | Le formulaire PRO-01 distingue propriétaire et mandataire, alors que DEC-011 reconnaît aussi le titulaire d'un autre droit autorisant la mise en location. Comment recueillir cette troisième qualité et adapter les champs/justificatifs ? | Demande bailleur, contrôle du droit, interface PRO-01 | À aligner avant MLD et réalisation du formulaire |
+| DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 | Où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment le compte existant est-il associé à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur, interface | Parcours d'entrée à concevoir avant implémentation |
 | OPEN-022 à OPEN-025 | Entrée, pièces, concurrence et décisions d'une demande de location | Attributs et cardinalités de DEMANDE_LOCATION, PIECE_DEMANDE_LOCATION et DECISION_DEMANDE_LOCATION. |
 | OPEN-026 / OPEN-027 | Contenu du contrat et méthode de signature | Structure exacte de CONTRAT_LOCATION, VERSION_CONTRAT et SIGNATURE_CONTRAT. |
 | OPEN-028 | Calendrier et périodicité de location | Attributs et génération des ECHEANCE_LOYER. |
@@ -1078,7 +1091,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | OPEN-035 à OPEN-037 | Types, cycles, preuves et conservation des réclamations | Attributs et cardinalités de RECLAMATION, PIECE_RECLAMATION et NOTE_INTERNE_RECLAMATION. |
 | OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE et de DEMANDE_VISITE. |
 | OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Relations et statuts de notification à compléter. |
-| OPEN-042 | Permissions internes et séparation des tâches | Catalogue des rôles et cardinalités d'AFFECTATION_ROLE_INTERNE. |
+| OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
 
 ### 7.1 Entités provisoires à ne pas figer sans arbitrage
@@ -1086,14 +1099,18 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 - PIECE_DEMANDE_LOCATION : dépend de la liste des justificatifs réellement nécessaires (OPEN-023).
 - DECLARATION_PAIEMENT_DIRECT : dépend du suivi choisi pour les échéances payées directement au bailleur (OPEN-031).
 - Les attributs d'identification de PERSONNE : dépendent de DATA-OPEN-06 et des règles de rapprochement.
-- Les détails des rôles internes : dépendent d'OPEN-042.
+- La collecte de la qualité « titulaire d'un autre droit autorisant la mise en location » doit être alignée dans PRO-01 (DATA-OPEN-07).
+- Le parcours de connexion des comptes Administrateur ZEYNA reste à spécifier (CU-OPEN-05) ; le catalogue des rôles internes est fixé par DEC-056/057.
+- L'écran et le parcours d'entrée d'une demande de changement de profil étudiant vers bailleur restent à concevoir (OPEN-046 / DATA-OPEN-08).
 
 ## 8. Contrôles de cohérence du modèle
 
 Avant validation, vérifier que :
 
 - chaque écran fonctionnel du référentiel FIGMA-INV-001 est relié à au moins une entité ou à un comportement sans persistance ;
-- chaque relation a une justification dans DEC-001 à DEC-054, une règle métier ou un écran Figma ;
+- chaque relation a une justification dans DEC-001 à DEC-056, une règle métier ou un écran Figma ;
+- les justificatifs du droit à proposer sont tracés sans dépôt de copie ou fichier sensible dans la V1.0 (OPEN-016) ;
+- les profils successifs et les affectations administrateur sont historisés ; aucun compte ne cumule un profil opérationnel actif et le rôle Administrateur actif ;
 - une demande de location, une location, un contrat, une échéance et un mouvement financier ne sont jamais confondus ;
 - un encaissement et un reversement restent deux mouvements distincts ;
 - un paiement direct au bailleur lorsque la marge est nulle n'est jamais enregistré comme un encaissement ZEYNA ;
@@ -1101,6 +1118,8 @@ Avant validation, vérifier que :
 - chaque retenue proposée est liée à une décision ZEYNA et à ses justificatifs ;
 - les échanges et notes internes ne sont pas exposés comme des messages publics ;
 - les références polymorphes EVENEMENT_METIER et ECHANGE_MEDIATION reçoivent une solution d'intégrité référentielle au MLD ;
+- une PERSONNE ne possède pas plus d'un COMPTE et un COMPTE appartient à une seule PERSONNE (DEC-055) ;
+- les événements de sécurité restent enregistrables sans compte grâce à l'identifiant de session pseudonymisé ;
 - les cardinalités concurrentes (plusieurs demandes de location, versions et annonces successives) respectent les règles de DEC-015/016/036.
 
 ## 9. Ce qui n'est pas encore décidé
