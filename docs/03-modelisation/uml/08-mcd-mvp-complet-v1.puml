@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.3 (à valider)
+title ZEYNA — MCD complet proposé du MVP V1.0, révision 1.4 (à valider)
 
 hide circle
 skinparam linetype ortho
@@ -31,7 +31,9 @@ entity "PROFIL COMPTE" as PROFIL_COMPTE {
   * id_profil : identifiant
   --
   type_profil : attribut
-  date_activation : attribut
+  statut : attribut
+  date_debut : attribut
+  date_fin : attribut
 }
 entity "ROLE INTERNE" as ROLE_INTERNE {
   * id_role : identifiant
@@ -73,7 +75,10 @@ entity "DEMANDE BAILLEUR" as DEMANDE_BAILLEUR {
   * id_demande_bailleur : identifiant
   --
   reference : attribut
+  nature_demande : attribut
+  compte_candidat : attribut (facultatif)
   qualite_declaree : attribut
+  compte_decisionnaire : attribut (facultatif)
   statut : attribut
   date_depot : attribut
   motif : attribut
@@ -449,13 +454,14 @@ entity "EVENEMENT METIER" as EVENEMENT_METIER {
 ' Relations conceptuelles — les cardinalités et règles conditionnelles
 ' sont détaillées dans mcd-mvp-complet-v1.md.
 PERSONNE ||--o| COMPTE : possède
-COMPTE ||--o| PROFIL_COMPTE : profil opérationnel
-COMPTE ||--o| AFFECTATION_ROLE_INTERNE : compte ZEYNA dédié
-ROLE_INTERNE ||--o| AFFECTATION_ROLE_INTERNE : ADMINISTRATEUR unique
+COMPTE ||--o{ PROFIL_COMPTE : historique des profils, un seul actif
+COMPTE ||--o{ AFFECTATION_ROLE_INTERNE : affectations successives
+ROLE_INTERNE ||--o{ AFFECTATION_ROLE_INTERNE : ADMINISTRATEUR attribuable à plusieurs membres
 COMPTE ||--o{ CODE_VERIFICATION_EMAIL : reçoit
 COMPTE |o--o{ EVENEMENT_SECURITE : événements du compte (compte facultatif)
 PERSONNE ||--o{ DEMANDE_BAILLEUR : dépose
-DEMANDE_BAILLEUR ||--o| COMPTE : compte après validation
+COMPTE |o--o{ DEMANDE_BAILLEUR : compte candidat lié (facultatif)
+COMPTE |o--o{ DEMANDE_BAILLEUR : administrateur décisionnaire
 DEMANDE_BAILLEUR ||--o| REEXAMEN_DEMANDE_BAILLEUR : réexamen unique
 COMPTE ||--o{ REEXAMEN_DEMANDE_BAILLEUR : membre réviseur
 VERSION_ANNONCE ||--o{ CONTROLE_DROIT_PROPOSITION : droit vérifié
@@ -551,17 +557,27 @@ Chaque compte appartient à une personne.
 end note
 
 note right of PROFIL_COMPTE
-Un compte possède au plus un profil
-opérationnel : ETUDIANT ou BAILLEUR.
-Un compte ADMINISTRATEUR ZEYNA ne
-peut posséder aucun profil opérationnel.
-Aucun cumul n'est autorisé (DEC-056).
+Les profils successifs d'un compte sont
+historisés (DEC-058).
+Un seul profil est actif à un instant donné :
+ETUDIANT ou BAILLEUR, jamais les deux.
+Une affectation ADMINISTRATEUR active
+est également exclusive d'un profil actif.
 end note
 
 note right of AFFECTATION_ROLE_INTERNE
-Le seul rôle interne est ADMINISTRATEUR,
-réservé au compte dédié de ZEYNA.
-Une seule affectation est prévue en V1.0.
+Le seul type de rôle est ADMINISTRATEUR.
+Il peut être affecté à plusieurs membres
+avec un compte individuel chacun (DEC-057).
+Les affectations successives sont historisées.
+end note
+
+note right of DEMANDE_BAILLEUR
+Un étudiant peut demander le changement
+vers BAILLEUR. Après acceptation, l'ancien
+profil est clôturé et le nouveau est activé
+sur le même compte. En cas de refus, le
+profil étudiant reste actif (DEC-058).
 end note
 
 note right of EVENEMENT_SECURITE
