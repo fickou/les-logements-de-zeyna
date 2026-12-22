@@ -1,7 +1,7 @@
 # Revue transversale du MCD et des points ouverts — MVP V1.0
 
 **Référence :** REV-MCD-001  
-**Version :** 1.4 — intégration de la décision DEC-072 sur les demandes multiples de visite  
+**Version :** 1.5 — intégration de la décision DEC-073 sur la visite effectuée et l'avis post-visite  
 **Date :** 22 décembre 2026  
 **Branche analysée :** `docs/visit-request-workflow`  
 **Documents de référence :** journal des décisions, périmètre MVP, registre des points à arbitrer, MCD 2.6, UML 2.6 et spécifications métier des domaines visités.  
@@ -103,8 +103,8 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 | VIS-OPEN-03 | Refus et retrait d'annonce | **Résolu par DEC-070 :** motifs obligatoires, commentaire facultatif, décision de clôture par ZEYNA et contrôle de la disponibilité avant retrait selon DEC-016. |
 | VIS-OPEN-06 | Annulation d'une demande de visite | **Résolu par DEC-071 :** annulation par l'étudiant avant confirmation ; après confirmation, coordination par ZEYNA à la demande de l'étudiant ou du bailleur ; clôture éventuelle par ZEYNA après examen ; aucune annulation rétroactive après visite effectuée. L'historique est conservé. L'état LOC-02 « Annulée » doit être corrigé par le responsable frontend. |
 | VIS-OPEN-09 | Demandes multiples et visiteurs | **Résolu par DEC-072 :** une seule demande active par couple PERSONNE/VERSION_ANNONCE publiée ; nouvelle tentative dirigée vers le dossier existant ; nouveau dossier possible après annulation, refus ou clôture si l'offre reste publiée et disponible. Une demande représente un demandeur principal ; aucun accompagnant n'est enregistré. La règle ne rapproche pas les fiches PERSONNE distinctes. |
-| OPEN-038 / OPEN-039 | Avis post-visite | Visibilité, correction, conservation et acteur qui confirme la réalisation de la visite. |
-| OPEN-044 | Liens du prototype | Enchaînements de navigation à valider entre les écrans ADM-09 et ADM-10/ADM-11. |
+| OPEN-038 | Avis post-visite | **Résolu par DEC-073 :** l'étudiant auteur peut consulter son avis ; les comptes ADMINISTRATEUR actifs peuvent consulter l'avis complet ; aucun accès direct pour le bailleur et aucune publication publique. L'avis envoyé est définitif et non modifiable ; sa conservation reste soumise à OPEN-020. |
+| OPEN-039 | Confirmation de visite effectuée | **Résolu par DEC-073 :** l'étudiant ou le bailleur informe ZEYNA ; un compte ADMINISTRATEUR actif vérifie l'information et enregistre explicitement la visite dans ADM-06. L'auteur, la date et le changement d'état sont tracés dans EVENEMENT_METIER ; aucune confirmation automatique liée à l'heure prévue et aucune preuve téléversée ne sont imposées. L'action d'interface reste à créer par le responsable frontend. |\n| OPEN-044 | Liens du prototype | Enchaînements de navigation à valider entre les écrans ADM-09 et ADM-10/ADM-11. |
 | OPEN-046 | Changement de profil | Point d'entrée et suivi de la demande, alors que la règle métier de DEC-058 est déjà fixée. |
 | OPEN-047 / OPEN-048 | Tableau de bord et menu | Calcul des compteurs/priorités/alertes et destinations de menu sans écran identifié. |
 | OPEN-019 / OPEN-020 / OPEN-045 | Juridique, conservation et conformité | Régime de caution, durées d'accès/conservation, protection des données, obligations juridiques et comptables. Ces sujets peuvent également modifier certains attributs et doivent être traités avant production. |
@@ -122,7 +122,7 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 1. **Clarifier le périmètre financier réel** : traiter FIN-OPEN-02 avec OPEN-045 avant toute mise en production ou automatisation des mouvements.
 2. **Figer l'identité et le droit à proposer** : résoudre MCD-OPEN-01, DATA-OPEN-02, DATA-OPEN-06 et DATA-OPEN-07 ; MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. Préciser encore les coordonnées, les justificatifs et le traitement manuel des exceptions.
 3. **Définir les références et contreparties** : étape réalisée par DEC-063 et DEC-064 ; ne bloque plus la traduction du MLD.
-4. **Aligner les écrans après arbitrage** : transmettre au responsable frontend les corrections Figma de PUB-03, AUTH-02, BAI-04, ADM-06, BAI-03 et LOC-02 liées à DEC-005 et DEC-066 à DEC-071 ; les règles métier correspondantes sont désormais fixées.
+4. **Aligner les écrans après arbitrage** : transmettre au responsable frontend les corrections Figma de PUB-03, AUTH-02, BAI-04, ADM-06, BAI-03 et LOC-02 liées à DEC-005 et DEC-066 à DEC-073 ; les règles métier correspondantes sont désormais fixées.
 5. **Compléter le parcours de location** : préciser OPEN-022 à OPEN-028 sans inventer les champs manquants.
 6. **Sécuriser les flux et la sortie** : préciser MCD-OPEN-04 / MCD-OPEN-05 et OPEN-029 à OPEN-034.
 7. **Compléter les réclamations et notifications** : résoudre OPEN-035 à OPEN-041, en maintenant les pièces conditionnelles tant que leur nécessité n'est pas décidée.
