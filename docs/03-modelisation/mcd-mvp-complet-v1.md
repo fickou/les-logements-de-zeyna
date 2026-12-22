@@ -3,7 +3,8 @@
 **Référence :** MCD-MVP-002  
 **Version :** 1.0 — première proposition complète couvrant les écrans Figma  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade  
+**Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
+**Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.0 / DEC-054  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
 **Branche :** `docs/visit-request-workflow`
@@ -952,6 +953,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | CAUTION_LOCATION — ECHEANCE_CAUTION | Caution 1..N échéances selon le régime ; échéance 1 caution | Permet le paiement échelonné lorsqu'il s'applique. |
 | LOCATION — MOUVEMENT_FINANCIER | Location 0..N mouvements ; mouvement 1 location | Tous les mouvements suivis par ZEYNA sont rattachés à la location. |
 | COMPTE — MOUVEMENT_FINANCIER | Compte 0..N mouvements enregistrés | L'opérateur qui a saisi le mouvement est historisé. |
+| PERSONNE — MOUVEMENT_FINANCIER | Personne 0..N mouvements comme source/destinataire | Les parties externes au mouvement doivent être identifiées ; la partie ZEYNA est représentée par le contexte opérateur/organisation à préciser au MLD. |
 | ECHEANCE_LOYER — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | Encaissements et reversements peuvent être distincts. |
 | ECHEANCE_CAUTION — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | Paiement d'une échéance de caution. |
 | CAUTION_LOCATION — MOUVEMENT_FINANCIER | Caution 0..N mouvements | Mouvement de reversement/remise/restitution. |
@@ -974,7 +976,8 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | RECLAMATION — NOTE_INTERNE_RECLAMATION | Réclamation 0..N notes | Notes réservées à l'équipe. |
 | COMPTE interne — NOTE_INTERNE_RECLAMATION | Compte 0..N notes rédigées | L'auteur est historisé. |
 | COMPTE — VERSION_MODELE_NOTIFICATION | Compte 0..N versions éditées | L'auteur de chaque modification du modèle est conservé. |
-| PERSONNE/COMPTE — NOTIFICATION | Personne/compte 0..N notifications reçues | Le destinataire et ses coordonnées au moment de l'envoi sont historisés. |
+| PERSONNE — NOTIFICATION | Personne 0..N notifications reçues | Le destinataire et ses coordonnées au moment de l'envoi sont historisés. |
+| COMPTE — NOTIFICATION | Compte 0..N notifications reçues | Le compte est associé lorsque le destinataire est inscrit. |
 | COMPTE/PERSONNE — EVENEMENT_METIER | Compte/personne 0..N événements créés | L'auteur de l'événement métier est conservé. |
 | MODELE_NOTIFICATION — VERSION_MODELE_NOTIFICATION | Modèle 1..N versions | Les modifications n'altèrent pas les envois précédents. |
 | VERSION_MODELE_NOTIFICATION — CONTENU_MODELE_NOTIFICATION | Version 1..N contenus par canal | Le texte dépend du canal. |
