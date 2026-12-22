@@ -30,6 +30,7 @@ rectangle "Plateforme Les Logements de ZEYNA — V1.0" {
     usecase "UC-PUB-02\nConsulter le catalogue" as PUB02
     usecase "UC-PUB-03\nRechercher et filtrer\nles logements" as PUB03
     usecase "UC-PUB-04\nConsulter une fiche\nlogement" as PUB04
+    usecase "UC-PUB-05\nEnvoyer un message à ZEYNA" as PUB05
   }
 
   package "Demandes de visite et espace étudiant" {
@@ -68,6 +69,7 @@ Visiteur --> PUB01
 Visiteur --> PUB02
 Visiteur --> PUB03
 Visiteur --> PUB04
+Visiteur --> PUB05
 Visiteur --> VIS01
 Visiteur --> VIS02
 

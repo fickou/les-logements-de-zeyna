@@ -1,6 +1,6 @@
 # Journal des décisions — Les Logements de ZEYNA
 
-Ce journal conserve uniquement les décisions applicables au MVP V1.0. Les identifiants ne sont pas renumérotés : les numéros absents correspondent à des décisions relatives à des domaines retirés du périmètre actif du dépôt. Toute nouvelle décision doit être datée, traçable et reliée aux livrables concernés.
+Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisions historiques dont le périmètre a ensuite évolué. Les identifiants ne sont pas renumérotés. Toute nouvelle décision doit être datée, traçable et reliée aux livrables concernés. DEC-054 étend le périmètre initial de DEC-049.
 
 ## DEC-001 — Exclusivité des profils étudiant et bailleur
 
@@ -29,7 +29,7 @@ Ce journal conserve uniquement les décisions applicables au MVP V1.0. Les ident
   - Les coordonnées personnelles de l'étudiant et du bailleur ne doivent pas être échangées directement par défaut. Les modalités précises de visibilité des coordonnées restent à spécifier.
   - Les échanges et leurs relais doivent être traçables afin que ZEYNA puisse suivre les dossiers et justifier les décisions.
   - Les écrans de l'espace étudiant et de l'espace bailleur doivent présenter ZEYNA comme interlocuteur et ne pas créer de canal de communication directe entre les deux parties.
-- **Points non tranchés :** La médiation sera-t-elle effectuée manuellement par l'équipe ZEYNA, automatiquement par la plateforme, ou selon un fonctionnement mixte ? Les canaux de transmission (messagerie interne, téléphone, WhatsApp, e-mail ou combinaison) et les règles de divulgation des coordonnées doivent encore être définis. Les opérations financières ne font pas partie du MVP V1.0 et ne modifient pas cette règle de communication.
+- **Points non tranchés :** La médiation sera-t-elle effectuée manuellement par l'équipe ZEYNA, automatiquement par la plateforme, ou selon un fonctionnement mixte ? Les canaux de transmission (messagerie interne, téléphone, WhatsApp, e-mail ou combinaison) et les règles de divulgation des coordonnées doivent encore être définis. Les opérations financières sont désormais incluses dans le MVP par DEC-054 ; les échanges associés entre étudiant et bailleur restent soumis à cette règle de médiation.
 
 ## DEC-004 — Demande de visite sans compte et rattachement ultérieur
 
@@ -534,3 +534,25 @@ Ce journal conserve uniquement les décisions applicables au MVP V1.0. Les ident
   - Les écrans et notifications du bailleur doivent adresser sa réponse à ZEYNA ; les écrans et notifications de l'étudiant doivent présenter uniquement l'information validée par ZEYNA.
   - Le back-office doit permettre à ZEYNA d'examiner le motif, de décider de la clôture et de consigner le motif communicable ainsi que l'envoi de l'information.
 - **Points restant à préciser dans VIS-OPEN-03 :** La liste normalisée des motifs, les éventuels motifs prédéfinis et commentaires requis, les formulations types destinées à l'étudiant et les règles détaillées d'habilitation de clôture restent à spécifier. Aucun délai de réponse ou de notification n'est fixé par cette décision.
+
+
+## DEC-054 — Prise en compte exhaustive des écrans Figma dans le MVP V1.0
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le premier périmètre V1.0 (DEC-049) avait limité le produit au catalogue, aux annonces et aux visites. La revue exhaustive des pages Desktop, Tablette et Mobile de Figma a confirmé que la maquette comporte également les parcours de demande de location, gestion locative, contrat, paiements, cautions, réclamations/incidents et avis post-visite.
+- **Décision :**
+  - Tous les écrans fonctionnels présents dans les pages Desktop, Tablette et Mobile du fichier Figma « Les Logements de ZEYNA », y compris leurs états de chargement, vide, erreur, confirmation, refus et variantes, sont pris en compte dans le MVP V1.0.
+  - Les domaines ADM-09 à ADM-14 (locations, réclamations/incidents, gestion de fin de location et restitution de caution, paiements et caution) sont inclus dans le MVP, tout comme les écrans LOC-02 de visite effectuée et d'avis post-visite.
+  - Les parcours incomplets ou les écrans sans prototype relié restent dans le périmètre. Leur enchaînement, leurs règles et leurs contrats doivent être spécifiés avant implémentation ; une absence de lien dans Figma ne vaut pas exclusion.
+  - Les fonctionnalités nécessaires pour rendre un écran opérationnel, même si leur formulaire ou leur écran d'entrée manque dans Figma, doivent être identifiées comme lacunes de conception et arbitrées. Elles ne doivent pas être inventées silencieusement.
+  - Les déclinaisons responsive existantes sont obligatoires. Lorsqu'un domaine est dessiné uniquement sur Desktop, les comportements Tablette et Mobile doivent être spécifiés à partir des composants et règles responsive du Design System, sans prétendre qu'un écran y existe déjà.
+  - Les règles financières et de médiation présentées dans la documentation Figma sont à formaliser dans les processus dédiés, sous réserve des validations juridiques et réglementaires nécessaires avant production.
+- **Portée par rapport à DEC-049 :** DEC-054 élargit et remplace la décision de périmètre restrictive de DEC-049. DEC-049 est conservée dans le journal comme historique du cadrage initial, mais ses exclusions relatives à la location, aux contrats, aux paiements, aux cautions, aux réclamations et au post-visite ne sont plus applicables.
+- **Conséquences :**
+  - PER-MVP-001, l'analyse fonctionnelle, la matrice des cas d'utilisation, le registre des points à arbitrer, les spécifications métier et le MCD doivent être réalignés sur l'inventaire Figma complet.
+  - Le MCD initial centré sur les annonces et les visites n'est plus suffisant et ne peut pas servir à produire le MLD.
+  - Le développement est subordonné à la spécification des flux manquants, notamment la création d'une demande de location, la génération et la signature du contrat, le cycle de location, les échéances, les mouvements financiers, la restitution de caution et le traitement complet des réclamations.
+- **Référence d'inventaire :** [FIGMA-INV-001 — Inventaire exhaustif des écrans Figma](./inventaire-ecrans-figma-v1.md).
+- **Précisions à arbitrer :** Les éléments absents de Figma (parcours d'entrée d'une demande de location, signature du contrat, tableaux financiers transverses, gestion avancée des utilisateurs/permissions, réglages et pages légales) ne sont pas assimilés à des écrans existants. Leur nécessité exacte pour exécuter les écrans présents est à documenter dans OPEN-MVP-001.

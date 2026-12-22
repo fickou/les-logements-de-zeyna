@@ -1,12 +1,12 @@
 # Les Logements de ZEYNA
 
-Plateforme de découverte de logements étudiants autour de l'Université Gaston Berger (UGB) et de Saint-Louis, avec vérification des annonces et organisation des visites par ZEYNA.
+Plateforme de découverte de logements étudiants autour de l'Université Gaston Berger (UGB) et de Saint-Louis, avec annonces vérifiées, visites, demandes de location, gestion locative et financière et médiation des échanges par ZEYNA.
 
 ## État du projet
 
-Le projet est en phase de cadrage fonctionnel du **MVP V1.0**. Le périmètre est approuvé par DEC-049 et décrit dans [PER-MVP-001](docs/01-cadrage/perimetre-mvp-v1.md).
+Le projet est en phase de cadrage fonctionnel du **MVP V1.0**. Le périmètre exhaustif est désormais fixé par DEC-054 et décrit dans [PER-MVP-001](docs/01-cadrage/perimetre-mvp-v1.md), à partir des 210 plans de travail relevés dans [FIGMA-INV-001](docs/01-cadrage/inventaire-ecrans-figma-v1.md). DEC-049 est conservée comme historique du cadrage initial, mais ses exclusions ont été remplacées.
 
-La V1.0 couvre uniquement le parcours visible et nécessaire dans Figma : consultation du catalogue, annonces vérifiées, espace étudiant minimal, espace bailleur, modération par ZEYNA et organisation des visites. Elle s'arrête à la confirmation du rendez-vous.
+La V1.0 couvre tous les domaines représentés dans Figma : site public, authentification, parcours étudiant et post-visite, bailleurs et annonces, back-office, demandes de location, contrats, gestion locative, paiements, cautions, réclamations/incidents et notifications.
 
 ## Référence de conception
 
@@ -40,18 +40,27 @@ Le détail et l'historique des décisions applicables sont dans le [journal des 
 ## Documentation du MVP
 
 - [Périmètre produit V1.0](docs/01-cadrage/perimetre-mvp-v1.md) — référence normative du contenu du MVP.
+- [Inventaire exhaustif Figma](docs/01-cadrage/inventaire-ecrans-figma-v1.md) — 210 plans de travail Desktop, Tablette et Mobile.
 - [Analyse fonctionnelle issue de Figma](docs/01-cadrage/analyse-fonctionnelle.md) — écrans, acteurs et parcours de la V1.0.
 - [Matrice des cas d'utilisation](docs/01-cadrage/matrice-cas-utilisation-v1.md) — services attendus par acteur et scénarios prioritaires.
 - [Journal des décisions](docs/01-cadrage/decision-log.md) — décisions métier applicables au MVP.
 - [Points à arbitrer](docs/02-specifications/points-a-arbitrer.md) — questions encore nécessaires à la réalisation de la V1.0.
 - [Processus de publication d'une annonce](docs/02-specifications/processus-publication-annonce.md).
 - [Processus de demande et d'organisation d'une visite](docs/02-specifications/processus-demande-visite.md).
+- [Processus de visite effectuée et avis post-visite](docs/02-specifications/processus-avis-post-visite.md).
+- [Processus de demande de location](docs/02-specifications/processus-demande-location.md).
+- [Gestion d'une location et du contrat](docs/02-specifications/processus-gestion-location-et-contrat.md).
+- [Paiements, loyers et cautions](docs/02-specifications/processus-paiements-et-caution.md).
+- [Réclamations et incidents](docs/02-specifications/processus-reclamations-incidents.md).
+- [Notifications et journal d'envoi](docs/02-specifications/processus-notifications.md).
+- [MCD complet proposé V1.0](docs/03-modelisation/mcd-mvp-complet-v1.md) — proposition couvrant tous les domaines Figma, à valider avant le MLD.
+- [MCD v0.1 historique](docs/03-modelisation/mcd-mvp-v1.md) — ancienne proposition partielle, supersédée.
 - [Diagrammes UML V1.0](docs/03-modelisation/uml/README.md).
 - [Méthode de travail](docs/CONTRIBUTING.md).
 
 ## Limites du MVP
 
-La V1.0 ne comporte pas de candidature à la location, réservation, contrat, gestion locative, encaissement/reversement, gestion opérationnelle des cautions, colocation, réclamation ni retour post-visite. Ces fonctions ne sont pas spécifiées dans ce dépôt MVP.
+Les fonctionnalités visibles dans Figma sont incluses conformément à DEC-054. Les fonctions non représentées (notamment colocation, automatisations avancées, campagnes marketing et tableau de bord financier analytique) ne sont pas ajoutées sans décision explicite. Les lacunes des parcours déjà représentés sont listées et doivent être spécifiées.
 
 ## Méthode
 

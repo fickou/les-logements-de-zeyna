@@ -1,7 +1,7 @@
 # Points à arbitrer — MVP V1.0 de ZEYNA
 
 **Référence :** OPEN-MVP-001  
-**Périmètre :** PER-MVP-001 / DEC-049  
+**Périmètre :** PER-MVP-001 / DEC-054  
 **Règle :** ce registre ne conserve que les questions qui peuvent influencer les écrans ou les parcours retenus dans Figma pour la V1.0. Les fonctions reportées ne font pas l'objet de spécifications détaillées dans ce dépôt.
 
 ## 1. Questions générales du MVP
@@ -41,10 +41,88 @@
 - DEC-001 et DEC-002 — profils et intermédiation.
 - DEC-004 à DEC-010 — demande sans compte et rattachement sécurisé.
 - DEC-011 à DEC-017 — contrôle et publication des annonces.
-- DEC-018 — séparation entre la demande de visite et toute démarche ultérieure ; la V1.0 s'arrête à la confirmation du rendez-vous.
+- DEC-018 — séparation entre la demande de visite et la demande de location ; les deux sont incluses dans la V1.0 mais restent des processus distincts.
 - DEC-036 à DEC-038 — unicité de publication et structure de l'offre immobilière.
 - DEC-049 à DEC-053 — périmètre MVP, compte bailleur et refus d'une demande de visite.
 
-## 4. Règle de gestion
+## 4. Questions de cohérence Figma–modèle de données
+
+Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils doivent être résolus avant de figer le MCD et le MLD ; ils ne justifient pas l'ajout de fonctions hors MVP.
+
+| Référence | Écrans | Question à résoudre | Impact | État |
+|---|---|---|---|---|
+| DATA-OPEN-01 | PUB-03 / AUTH-02 | DEC-005 exige l'e-mail pour rattacher une demande de visite, mais PUB-03 affiche nom, téléphone et message sans champ e-mail. Faut-il ajouter le champ à Figma ? | Demande visite, rattachement | À résoudre avant MLD |
+| DATA-OPEN-02 | PRO-01 / PRO-02 | L'e-mail du candidat bailleur est facultatif, tandis que PRO-02 demande un « identifiant » sans préciser s'il s'agit de l'e-mail, du téléphone ou d'un nom d'utilisateur. | Compte bailleur, activation, unicité | À résoudre avant MLD |
+| DATA-OPEN-03 | PUB-03 / BAI-04 | La fiche publique affiche les charges et la durée minimale, mais les quatre étapes de dépôt BAI-04 ne montrent pas de champs correspondants. | Version d'annonce, formulaire de dépôt | À résoudre avant de modéliser ces champs |
+| DATA-OPEN-04 | BAI-04 | DEC-037 distingue le bâtiment de l'unité locative, mais BAI-04 ne montre pas de référence explicite d'unité. | Logement, bâtiment, unicité | À confirmer avant MLD |
+| DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans présentent plusieurs créneaux et des actions successives côté bailleur, ZEYNA et étudiant. Quel est l'ordre exact de proposition, sélection et confirmation ? | Créneaux et statuts de visite | À confirmer avant MLD |
+| DATA-OPEN-06 | PRO-01 / ADM-04 | DEC-051 autorise plusieurs demandes successives après un refus. Comment reconnaître qu'elles concernent le même candidat et conserver leur historique, alors qu'aucun compte bailleur n'est nécessaire avant acceptation ? | Identité du candidat, demandes successives, historique | À résoudre avant MLD |
+
+## 5. Règle de gestion
 
 Un point ne bloque que le parcours du MVP auquel il s'applique. Si la maquette ne prévoit pas un écran ou une action et que cette fonction n'est pas nécessaire au parcours, elle n'est pas ajoutée pour combler le vide. Les décisions validées sont conservées dans le journal des décisions ; les éléments non nécessaires au MVP sont retirés du registre actif.
+
+
+## 6. Questions ajoutées après revue exhaustive de Figma — DEC-054
+
+Ces sujets appartiennent au MVP puisqu'ils permettent de rendre opérationnels les écrans de location, de contrat, de paiement, de caution, de réclamation et d'avis post-visite. Ils restent ouverts parce que la maquette n'en décrit pas tous les champs, règles ou enchaînements.
+
+| Référence | Sujet | Question à résoudre | Écrans / processus concernés | Impact |
+|---|---|---|---|---|
+| OPEN-022 | Création d'une demande de location | Où et comment l'étudiant initie-t-il explicitement une demande après une visite ? Définir l'écran, l'entrée, les champs, la référence et l'accusé de réception. | DEC-018, LOC-02, ADM-09 | Parcours d'entrée absent |
+| OPEN-023 | Dossier de candidature locative | Quelles informations, pièces, critères d'éligibilité et contrôles sont nécessaires ? Quelles données le bailleur voit-il et à quel moment ? | UC-LOC-01 à UC-LOC-03, ADM-09 | Données personnelles et décision |
+| OPEN-024 | Plusieurs demandes pour un même logement | ADM-09 affiche plusieurs demandes sur un logement. Définir l'ordre d'étude, les règles de priorité, les conditions de refus des autres dossiers et le retrait temporaire de l'offre de la recherche. | ADM-09 | Concurrence et disponibilité |
+| OPEN-025 | Décisions sur la demande de location | Quels états, motifs de correction/refus, délais et droits de recours s'appliquent ? Quelle part relève de ZEYNA et quelle réponse vient du bailleur via ZEYNA ? | ADM-09 | Cycle de vie et intermédiation |
+| OPEN-026 | Contrat généré par la plateforme | Définir modèle, clauses, champs obligatoires, version, langue, parties, annexes et règles de mise à jour. | ADM-12 | Document contractuel |
+| OPEN-027 | Signature du contrat | Comment chaque partie signe-t-elle ? Signature manuscrite numérisée, signature électronique, ou autre processus ? Quelles preuves et quel horodatage sont nécessaires ? | ADM-12 | Validité juridique, preuve |
+| OPEN-028 | Calendrier de location | Définir dates de début/fin, périodicité, jour d'échéance, prorata, premier/dernier loyer, renouvellement éventuel et clôture anticipée. | ADM-09, ADM-12 | Échéancier et états |
+| OPEN-029 | Encaissement des loyers | Définir les preuves attendues pour les paiements mobile money et espèces, les personnes habilitées à saisir, les corrections/annulations et le traitement d'une erreur de saisie. | ADM-12, ADM-14 | Fiabilité financière |
+| OPEN-030 | Reversement au bailleur | Préciser l'opérateur responsable, la preuve de reversement, les délais, la gestion des reversements partiels/échoués et la clôture du mouvement. | ADM-12, ADM-14 | Traçabilité des fonds |
+| OPEN-031 | Loyers à marge nulle | Définir comment la plateforme expose les loyers payés directement au bailleur sans les enregistrer comme encaissements ZEYNA, et quelles informations minimales restent nécessaires au suivi locatif. | ADM-12, ADM-14 | Séparation des flux |
+| OPEN-032 | Encaissement et reversement de la caution | Définir les preuves, les statuts, les dates et le circuit de la caution, toujours via ZEYNA, avant et après l'entrée dans les lieux. | ADM-12, ADM-13, ADM-14 | Fonds détenus et transfert |
+| OPEN-033 | Retenues sur caution | Définir les motifs recevables, justificatifs, délais de contestation, validation/refus par ZEYNA et communications aux parties. | ADM-13 | Droits des parties |
+| OPEN-034 | Restitution de la caution | Définir la preuve de remise par le bailleur à ZEYNA puis de restitution par ZEYNA à l'étudiant, ainsi que le traitement des montants contestés ou non reçus. | ADM-13, ADM-14 | Clôture financière |
+| OPEN-035 | Réclamations et incidents | Définir les types exhaustifs, les états, les responsables, les délais, les décisions, la clôture et les conditions de réouverture. | ADM-10, ADM-11 | Cycle de traitement |
+| OPEN-036 | Canaux d'entrée d'une réclamation | Confirmer comment ZEYNA reçoit un signalement par WhatsApp, téléphone ou formulaire, et ce qui est enregistré manuellement dans ADM-10. Aucun formulaire étudiant/bailleur absent de Figma n'est supposé exister. | ADM-10 | Saisie et preuve d'origine |
+| OPEN-037 | Preuves d'une réclamation | Définir les formats, limites, conservation, droits d'accès et liens possibles entre preuves, visite, annonce ou location. | ADM-10, ADM-11 | Protection et preuve |
+| OPEN-038 | Avis post-visite | Figma présente deux choix (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif. Définir la visibilité, l'accès interne, la conservation, la modération et les effets sur les recommandations éventuelles. | LOC-02 | Données et confidentialité |
+| OPEN-039 | Confirmation de visite effectuée | Définir qui confirme qu'une visite a eu lieu, les preuves éventuelles et la règle de passage vers l'écran d'avis. | LOC-02 | Transition de statut |
+| OPEN-040 | Modèles de notification | Définir les modèles obligatoires, variables, conditions d'envoi et habilitations de modification. Les canaux montrés comme actifs sont WhatsApp et e-mail ; SMS reste inactif. | ADM-07 | Contenu et gouvernance |
+| OPEN-041 | Résultat d'envoi par canal | Définir les états et accusés de réception propres à WhatsApp et à l'e-mail, les reprises, échecs définitifs et la conservation du journal. | ADM-07 | Fiabilité des communications |
+| OPEN-042 | Accès aux outils financiers et locatifs | Définir les permissions internes minimales pour consulter, valider, enregistrer, reverser et restituer. Les écrans ne doivent pas être accessibles à tout membre ZEYNA sans contrôle. | ADM-09 à ADM-14 | RBAC et séparation des tâches |
+| OPEN-043 | Responsive des écrans Desktop uniquement | Spécifier les parcours Tablette/Mobile pour ADM-07, ADM-09, ADM-13 et le formulaire ADM-14 d'enregistrement d'un paiement, absents de ces pages Figma. | ADM-07, ADM-09, ADM-13, ADM-14 | Couverture responsive |
+| OPEN-044 | Liens du prototype manquants | Créer et valider les enchaînements ADM-09 (locations) et ADM-10/ADM-11 (réclamations), et les relier aux étapes d'entrée et de clôture correspondantes. | ADM-09 à ADM-11 | Continuité du parcours |
+| OPEN-045 | Contrôles juridiques et comptables | Valider le cadre des contrats, signatures, encaissements, reversements, cautions, retenues, remboursements, obligations comptables/fiscales et protection des données avant mise en production. | ADM-09 à ADM-14 | Condition de production |
+
+### 6.1 Points confirmés par les écrans Figma
+
+Les constats suivants ne sont pas des questions ouvertes :
+
+- L'avis post-visite comporte un choix binaire d'intérêt (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif.
+- ADM-09 comporte les états « À valider », « En attente de paiement », « Prête à démarrer », « En cours », « Terminée » et « Annulée » dans les exemples de liste.
+- ADM-09 prévoit une validation de demande et une confirmation distincte de l'entrée dans les lieux.
+- ADM-12 expose les parties, les montants bailleur/marge/prix affiché, les échéances, les paiements, le contrat et l'historique.
+- ADM-13 prévoit la proposition de retenue par le bailleur avec motif et pièces, puis une décision ZEYNA.
+- ADM-14 distingue les encaissements, reversements et mouvements de caution ; le formulaire demande un type, un montant, une date, un mode et, pour mobile money, une référence de transaction si elle existe.
+- Les moyens de paiement montrés sont mobile money et espèces.
+- WhatsApp et e-mail sont montrés comme actifs, tandis que SMS est marqué « bientôt disponible ».
+- Les écrans ADM-10/11 décrivent une saisie interne par ZEYNA des réclamations reçues par WhatsApp, téléphone ou formulaire.
+
+
+## 7. Questions de cohérence propres au MCD complet
+
+Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garantir l'intégrité et de ne pas sur-spécifier les données avant le MLD.
+
+| Référence | Sujet | Question à résoudre | Entités concernées | Impact |
+|---|---|---|---|---|
+| MCD-OPEN-01 | Identité unique d'une personne | Quels critères permettent de rapprocher deux fiches PERSONNE sans fusionner à tort des personnes partageant un téléphone, une adresse e-mail ou un nom ? Comment traiter les changements de coordonnées ? | PERSONNE, COMPTE, DEMANDE_BAILLEUR, DEMANDE_VISITE, DEMANDE_LOCATION, RECLAMATION | Unicité et historique d'identité |
+| MCD-OPEN-02 | Références aux dossiers métier | Pour les échanges médiatisés et le journal transversal, faut-il des clés étrangères typées, un dossier commun ou des historiques spécialisés par domaine ? Éviter une référence polymorphe impossible à contrôler par FK. | ECHANGE_MEDIATION, EVENEMENT_METIER | Intégrité référentielle du MLD |
+| MCD-OPEN-03 | Dossier documentaire de candidature locative | Les pièces de dossier sont-elles réellement exigées dans la V1.0 ? Lesquelles, à quelles étapes et selon quelles durées de conservation ? | DEMANDE_LOCATION, PIECE_DEMANDE_LOCATION | Entité et attributs conditionnels |
+| MCD-OPEN-04 | Paiement direct au bailleur | Quelle information et quelle preuve suffisent pour marquer une échéance payée lorsque la marge sur le loyer est nulle sans créer de mouvement d'encaissement ZEYNA ? | ECHEANCE_LOYER, DECLARATION_PAIEMENT_DIRECT | Statut de l'échéance et preuve |
+| MCD-OPEN-05 | Échéancier légal de caution | Comment représenter l'échéancier effectivement applicable au contrat et les éventuelles dérogations ou régimes différents, une fois la validation juridique effectuée ? | CAUTION_LOCATION, ECHEANCE_CAUTION, MOUVEMENT_FINANCIER | Cardinalités et calculs de caution |
+| MCD-OPEN-06 | Contexte principal d'une réclamation | Une réclamation peut-elle être reliée à plusieurs objets (par exemple visite et location) ou à un seul objet principal ? La maquette suggère un seul lien à la fois. | RECLAMATION, DEMANDE_VISITE, ANNONCE, LOCATION | Cardinalité de rattachement |
+| MCD-OPEN-07 | Profil opérationnel et rôles internes | Quel est le catalogue minimal des rôles internes et quelles actions exigent une séparation entre saisie, validation et restitution de fonds ? | COMPTE, PROFIL_COMPTE, ROLE_INTERNE, AFFECTATION_ROLE_INTERNE | Habilitations et séparation des tâches |
+| MCD-OPEN-08 | Contreparties des mouvements financiers | Comment représenter proprement ZEYNA comme partie interne d'un mouvement ainsi que la personne externe source/destinataire, sans référence polymorphe non contrôlée ? | MOUVEMENT_FINANCIER, PERSONNE, COMPTE | Intégrité et audit des mouvements |
+
+
+Les MCD-OPEN-01 à MCD-OPEN-07 doivent être résolus avant de figer les clés, contraintes et associations correspondantes dans le MLD.
