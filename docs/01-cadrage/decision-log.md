@@ -818,3 +818,23 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - La maquette AUTH-02 présente un écart à corriger par le responsable du frontend : le champ identifiant n'y figure pas encore.
 - **Limites :** Le format exact de l'identifiant (longueur, caractères admis, règles de casse et de normalisation) ainsi que les modalités de modification ne sont pas fixés par cette décision. Ils ne changent pas la règle métier d'unicité et d'indépendance vis-à-vis des coordonnées.
 - **Livrables concernés :** AUTH-01, AUTH-02, PRO-02, COMPTE, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-067 — Charges incluses et durée minimale d'une annonce
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** PUB-03 affiche les charges incluses et la durée minimale de location, mais les étapes de dépôt BAI-04 ne prévoient pas leur saisie. DATA-OPEN-03 suivait cet écart.
+- **Décision :**
+  - `charges` est un attribut facultatif de VERSION_ANNONCE. Il contient une description textuelle des charges comprises dans l'offre (par exemple : eau et électricité incluses).
+  - `duree_minimale` est un attribut facultatif de VERSION_ANNONCE. Lorsqu'elle est renseignée, la durée est exprimée en nombre entier de mois.
+  - Les deux informations sont saisies à l'étape 2 « Localisation et loyer » de BAI-04 et conservées dans chaque version d'annonce.
+  - Les deux informations sont affichées dans PUB-03 à partir de la version publiée correspondante.
+  - Leur caractère facultatif est conservé : aucune valeur par défaut n'est imposée et aucune valeur n'est exigée pour pouvoir déposer l'annonce.
+- **Conséquences :**
+  - DATA-OPEN-03 est résolu pour le MVP V1.0.
+  - Le MCD, le MLD et le diagramme UML précisent les deux attributs de VERSION_ANNONCE ; aucune entité supplémentaire n'est créée.
+  - Les variantes Desktop, Tablette et Mobile de BAI-04 doivent être alignées par le responsable frontend : les deux champs ne figurent pas encore à l'étape 2.
+- **Limites :** Cette décision ne définit ni liste fermée des charges, ni valeur par défaut, ni borne minimale ou maximale autorisée pour la durée ; elle ne fixe pas non plus de règle de calcul ou de facturation des charges.
+- **Livrables concernés :** BAI-04 étape 2, PUB-03, VERSION_ANNONCE, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
