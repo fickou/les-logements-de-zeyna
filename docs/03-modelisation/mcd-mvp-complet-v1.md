@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 3.3 — identification du bâtiment et du logement (DEC-068) après les charges et la durée minimale (DEC-067)  
+**Version :** 3.6 — annulation des demandes de visite (DEC-071) après les règles de refus (DEC-070)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-068 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale et l'identification des unités dans leur bâtiment. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-071 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale, l'identification des unités dans leur bâtiment, la séquence des créneaux, les règles de refus/retrait d'annonce et l'annulation des demandes de visite. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -454,7 +454,7 @@ Attributs proposés :
 - état du créneau et décision associée ;
 - dates de proposition, de sélection par l'étudiant, de validation par le bailleur et de confirmation finale, lorsqu'elles s'appliquent.
 
-Les propositions, réponses, sélections et remplacements sont historisés ; un créneau précédent n'est pas écrasé lorsqu'un autre est proposé. Les écrans ADM-06, BAI-03 et LOC-02 ne concordent pas sur l'ordre exact de ces étapes. Le modèle conserve donc les acteurs et les décisions possibles sans figer leur séquence avant arbitrage (DATA-OPEN-05 / VIS-OPEN-02).
+Conformément à DEC-069, ZEYNA prépare trois créneaux initiaux et les transmet au bailleur. Le bailleur en accepte un ou propose d'autres disponibilités à ZEYNA ; celle-ci relaie les créneaux acceptés à l'étudiant. L'étudiant en confirme un auprès de ZEYNA ou demande un autre moment, que ZEYNA relaie au bailleur pour reprendre la coordination. Un créneau n'est définitivement confirmé que si le bailleur l'a accepté et si l'étudiant confirme le même créneau. Toutes les propositions et décisions sont historisées ; les créneaux remplacés ou devenus caducs ne sont pas écrasés. Aucun échange direct étudiant-bailleur n'est autorisé (DEC-002).
 
 #### 24. AVIS_POST_VISITE
 
@@ -1041,7 +1041,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | VERSION_ANNONCE publiée — DEMANDE_VISITE | Version 0..N demandes ; demande 1 version | Une demande vise l'offre publiée consultée. |
 | PERSONNE — DEMANDE_VISITE | Personne 0..N demandes ; demande 1 personne | Le demandeur existe sans compte préalable. |
 | COMPTE étudiant — DEMANDE_VISITE | Compte 0..N demandes rattachées ; demande 0..1 compte | Rattachement uniquement après vérification (DEC-004/005). |
-| DEMANDE_VISITE — CRENEAU_VISITE | Demande 0..N créneaux ; créneau 1 demande | Conserve les propositions successives, leurs destinataires et les décisions sans écrasement ; l'ordre final reste ouvert (DATA-OPEN-05). |
+| DEMANDE_VISITE — CRENEAU_VISITE | Demande 0..N créneaux ; créneau 1 demande | Conserve les propositions successives, leurs destinataires et les décisions selon DEC-069 ; un créneau confirmé porte l'acceptation du bailleur et la confirmation de l'étudiant sur la même proposition. |
 | COMPTE — CRENEAU_VISITE | Compte 0..N propositions/relais | L'auteur opérateur de la proposition est traçable. |
 | DEMANDE_VISITE — AVIS_POST_VISITE | Demande 0..1 avis ; avis 1 demande | Un retour après visite effective, facultatif tant que non envoyé ; un seul avis est proposé par demande. |
 | COMPTE — AVIS_POST_VISITE | Compte étudiant 0..N avis ; avis 1 compte auteur | Seul le compte étudiant rattaché et autorisé peut envoyer le retour. |
@@ -1177,9 +1177,9 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 - Une demande de visite peut être créée sans compte étudiant ; le rattachement au compte exige la vérification par code e-mail (DEC-004 à DEC-010).
 - Une demande vise une version publiée déterminée de l'annonce ; son contact et son message sont conservés au dépôt.
-- Les propositions de créneaux, réponses et changements sont historisés. Les écrans Figma ne permettent pas encore de figer l'ordre entre la préparation ZEYNA, le choix du bailleur et la confirmation de l'étudiant (DATA-OPEN-05 / VIS-OPEN-02).
-- Le bailleur peut décliner une demande sans proposer de créneau (DEC-053). Les motifs visibles dans BAI-03 sont : logement plus disponible, aucun créneau ne convient ou autre raison ; l'option de retrait de l'annonce doit être transmise à ZEYNA et son effet reste à préciser (VIS-OPEN-03).
-- L'annulation proposée côté LOC-02 ne supprime pas la demande ni son historique. Les droits d'annulation du bailleur et les règles après confirmation restent ouverts (VIS-OPEN-06).
+- Les propositions de créneaux, réponses et changements sont historisés selon la séquence DEC-069 : trois créneaux initiaux préparés par ZEYNA, acceptation ou contre-proposition du bailleur, relais par ZEYNA, puis confirmation de l'étudiant. Une autre demande de moment est relayée au bailleur par ZEYNA et relance la coordination.
+- Le bailleur peut décliner une demande sans proposer de créneau (DEC-053/070) en sélectionnant obligatoirement l'un des trois motifs : logement plus disponible, aucun créneau ne convient ou autre raison ; son commentaire est facultatif. La demande éventuelle de retrait de l'annonce est transmise à ZEYNA, qui vérifie la disponibilité et les éventuels risques avant toute décision selon DEC-016. Si le logement reste disponible et qu'aucun risque n'est établi, le refus de visite ne retire pas l'annonce. ZEYNA seule décide de la clôture de la demande (`DECLINED`) et de l'information communiquée à l'étudiant. Le motif, la décision et la demande de retrait sont historisés dans les événements du dossier ; les échanges reçus et les informations relayées sont conservés par ECHANGE_MEDIATION. Aucun nouvel objet ni attribut n'est ajouté.
+- L'étudiant peut annuler depuis LOC-02 tant qu'aucun créneau n'est définitivement confirmé et qu'aucune visite n'a été effectuée. Après confirmation, il informe ZEYNA ; le bailleur informe également ZEYNA s'il ne peut plus honorer le créneau. ZEYNA assure la médiation, peut coordonner un autre créneau selon DEC-069 ou clôturer la demande après examen. Le bailleur ne clôture jamais directement la demande de l'étudiant. Après visite effectuée, aucune annulation rétroactive n'est possible. La demande et son historique sont conservés ; auteurs, dates, motifs disponibles et décisions sont tracés dans EVENEMENT_METIER, les échanges/relais dans ECHANGE_MEDIATION (DEC-002/071). L'état LOC-02 « Annulée » doit être aligné par le responsable frontend : afficher l'annulation et retirer l'action « Confirmer ce créneau ».
 - Les notes internes d'ADM-06 sont conservées dans NOTE_INTERNE_VISITE ; elles sont distinctes d'ECHANGE_MEDIATION et invisibles aux parties externes.
 - Le retour post-visite n'est possible qu'après une visite enregistrée comme effectuée ; il comporte un intérêt binaire et un commentaire facultatif. Les conditions de confirmation de réalisation et la visibilité de l'avis restent ouvertes (OPEN-038 / OPEN-039).
 - L'avis ne crée pas automatiquement une demande de location (DEC-018). Une demande de location est initiée explicitement et possède sa référence et son cycle de vie propres.
@@ -1251,7 +1251,7 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
 
-**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives) et DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
+**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives), DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment) et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 (séquence des créneaux arbitrée), ainsi que VIS-OPEN-03 par DEC-070 (motifs de refus, clôture par ZEYNA et contrôle d'un retrait d'annonce) et VIS-OPEN-06 par DEC-071 (annulation avant/après confirmation, médiation et historique). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
 
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
@@ -1259,7 +1259,7 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 | DATA-OPEN-02 | Identifiant de connexion du compte | **Résolu par DEC-066 :** l'identifiant est choisi par l'utilisateur, obligatoire et unique parmi tous les comptes ; il est indépendant de l'e-mail et du téléphone de contact. Le champ doit être ajouté au formulaire AUTH-02, qui ne l'affiche pas encore. |
 | DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | **Résolu par DEC-067 :** `charges` est une description textuelle facultative ; `duree_minimale` est un nombre entier de mois facultatif. Les deux attributs sont conservés dans VERSION_ANNONCE. Les champs doivent être ajoutés à BAI-04 étape 2 dans les variantes Desktop, Tablette et Mobile par le responsable frontend. |
 | DATA-OPEN-04 | Identification du bâtiment et de l'unité dans BAI-04 | **Résolu par DEC-068 :** BAI-04 permet de sélectionner ou créer un BATIMENT à partir des champs de localisation existants, avec rattachement facultatif à un ENSEMBLE_IMMOBILIER. Le repère obligatoire de l'unité alimente `LOGEMENT.identifiant_local`, unique dans le bâtiment. Les variantes Desktop, Tablette et Mobile doivent être alignées aux étapes 1 et 2 par le responsable frontend. |
-| DATA-OPEN-05 | Ordre de proposition, sélection et confirmation des créneaux | ADM-06 dit que ZEYNA envoie trois créneaux au bailleur qui en choisit un ; BAI-03 permet au bailleur d'accepter un créneau choisi ou d'en proposer d'autres ; LOC-02 montre l'étudiant sélectionnant parmi plusieurs créneaux. Ne pas figer l'ordre ni les transitions avant arbitrage. |
+| DATA-OPEN-05 | Ordre de proposition, sélection et confirmation des créneaux | **Résolu par DEC-069 :** ZEYNA prépare trois créneaux initiaux pour le bailleur ; le bailleur en accepte un ou propose d'autres disponibilités ; ZEYNA relaie les créneaux acceptés à l'étudiant ; celui-ci en confirme un. Toute demande d'autre moment passe par ZEYNA et relance la coordination. La confirmation finale exige l'accord du bailleur et celui de l'étudiant sur le même créneau. Les écrans concernés restent à aligner par le responsable frontend. |
 | DATA-OPEN-06 | Rapprochement d'un même candidat bailleur lors de demandes successives | **Clos par MCD-OPEN-01 :** aucun mécanisme de détection, rapprochement ou fusion de fiches PERSONNE n'est prévu en V1.0 ; les doublons sont tolérés et ne déclenchent aucune procédure manuelle ou fonctionnalité dédiée. |
 | DATA-OPEN-07 | Qualité déclarée du candidat dans PRO-01 | **Règle métier résolue par DEC-061/062 :** trois choix exclusifs sont requis — PROPRIETAIRE, TITULAIRE_AUTRE_DROIT et REPRESENTANT_MANDATE. Le contrôle par logement/version reste manuel et conserve `qualite_examinee`. **Écart Figma restant :** PRO-01 affiche actuellement seulement « Propriétaire » et « Mandataire » ; les trois choix doivent être représentés dans les variantes Desktop, Tablette et Mobile. |
 | DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 : où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment associe-t-on le compte existant à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur et interface ; parcours à préciser avant implémentation. |
@@ -1272,8 +1272,10 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 | OPEN-029 à OPEN-031 | Preuves des paiements et loyers à marge nulle | Nature des DECLARATION_PAIEMENT_DIRECT et des MOUVEMENT_FINANCIER. |
 | OPEN-032 à OPEN-034 | Caution, retenues, remise et restitution | Structure finale des échéances, mouvements et preuves de CAUTION_LOCATION. |
 | OPEN-035 à OPEN-037 | Types, cycles, preuves et conservation des réclamations | Attributs et cardinalités de RECLAMATION, PIECE_RECLAMATION et NOTE_INTERNE_RECLAMATION. |
-| VIS-OPEN-02 / DATA-OPEN-05 | Préférences, ordre et destinataires des créneaux | La séquence entre les propositions ZEYNA, la réponse du bailleur et le choix de l'étudiant reste à décider. |
-| VIS-OPEN-03 / VIS-OPEN-06 / VIS-OPEN-09 | Refus, annulation et demandes simultanées | Motifs affichés, effet de la demande de retrait d'annonce, droits d'annulation après planification et règle anti-doublon à décider. |
+| VIS-OPEN-02 / DATA-OPEN-05 | Préférences, ordre et destinataires des créneaux | **Résolu par DEC-069 :** séquence entre préparation ZEYNA, acceptation du bailleur, relais à l'étudiant et confirmation finale de celui-ci. Les écrans restent à aligner. |
+| VIS-OPEN-03 | Motifs de refus et retrait d'annonce | **Résolu par DEC-070 :** trois motifs normalisés, commentaire facultatif, décision de clôture par ZEYNA et contrôle de la disponibilité avant tout retrait selon DEC-016. Aucune nouvelle entité ni aucun attribut n'est ajouté. |
+| VIS-OPEN-06 | Annulation d'une demande de visite | **Résolu par DEC-071 :** annulation par l'étudiant avant confirmation ; après confirmation, coordination par ZEYNA à la demande de l'étudiant ou du bailleur ; clôture éventuelle par ZEYNA après examen ; aucune annulation rétroactive après visite effectuée. L'historique est conservé. L'état LOC-02 « Annulée » reste à corriger par le responsable frontend. |
+| VIS-OPEN-09 | Demandes simultanées et visiteurs | Règle anti-doublon et possibilité de plusieurs visiteurs accompagnants à décider. |
 | OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE, statut « visite effectuée », et rôle qui confirme la réalisation. |
 | OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Les entités et relations sont précisées en version 2.4 ; restent à arbitrer les modèles obligatoires, variables, conditions, habilitations, tests, accusés, statuts normalisés, reprises et durées de conservation. |
 | OPEN-047 / OPEN-048 | Tableau de bord et navigation | Le tableau de bord est une vue agrégée et le menu ne crée pas d'entités ; les règles de calcul/priorisation et les destinations absentes des écrans restent à clarifier. |
@@ -1325,8 +1327,8 @@ Ce document ne constitue pas une validation :
 - les conditions, destinataires de test et habilitations de modification des modèles de notification ;
 - les statuts propres aux fournisseurs, accusés de réception, règles de reprise et durée de conservation du journal de notification ;
 - des permissions internes définitives au-delà du rôle unique ADMINISTRATEUR de DEC-057 ;
-- l'ordre exact des propositions, sélections et confirmations de créneaux de visite ;
-- les droits et notifications d'annulation après planification, ainsi que la confirmation de réalisation de la visite ;
+- l'alignement Figma des écrans de proposition, réponse et confirmation des créneaux sur la séquence DEC-069, à réaliser par le responsable frontend ;
+- la confirmation de réalisation de la visite et son acteur ; la correction d'interface de l'état LOC-02 « Annulée » relève du responsable frontend, tandis que les contenus et déclencheurs de notification restent suivis dans OPEN-040 ;
 - des types et états définitifs de réclamation.
 
 - de l'articulation entre les opérations financières incluses dans le périmètre V1.0 et la phrase de DEC-014 qui semble les exclure du MVP (FIN-OPEN-02).
@@ -1335,6 +1337,6 @@ Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doive
 
 ## 10. Clôture du MCD et passage au MLD
 
-Le MCD-MVP-002 version 3.1 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
+Le MCD-MVP-002 version 3.6 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
 La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.

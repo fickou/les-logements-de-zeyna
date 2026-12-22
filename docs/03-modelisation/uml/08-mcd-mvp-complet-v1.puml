@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.3 (DEC-068)
+title ZEYNA — MCD complet du MVP V1.0, révision 3.6 (DEC-071)
 
 hide circle
 skinparam linetype ortho
@@ -223,6 +223,22 @@ entity "DEMANDE VISITE" as DEMANDE_VISITE {
   date_soumission : date/heure
   date_mise_a_jour : date/heure
 }
+note right of DEMANDE_VISITE
+DEC-070 — Le bailleur sélectionne obligatoirement un motif parmi : logement
+plus disponible, aucun créneau ne convient ou autre raison. Le commentaire
+est facultatif. Une demande de retrait est examinée par ZEYNA et ne retire
+pas automatiquement l'annonce. ZEYNA vérifie la disponibilité et décide
+de la clôture : DECLINED signifie refus de la demande, pas indisponibilité
+du logement. Motif et décision sont historisés dans EVENEMENT_METIER ;
+échanges et messages relayés sont conservés dans ECHANGE_MEDIATION.
+DEC-071 — L'étudiant peut annuler avant confirmation du créneau et avant
+la visite effectuée. Après confirmation, l'étudiant ou le bailleur informe
+ZEYNA ; celle-ci coordonne avec l'autre partie et peut clôturer la demande
+après examen. Le bailleur ne clôture pas directement la demande. Aucune
+annulation rétroactive après visite effectuée. L'historique est conservé ;
+les événements sont tracés dans EVENEMENT_METIER et les relais dans
+ECHANGE_MEDIATION. Aucun attribut supplémentaire n'est ajouté.
+end note
 entity "CRENEAU VISITE" as CRENEAU_VISITE {
   * id_creneau : identifiant
   --
@@ -234,8 +250,16 @@ entity "CRENEAU VISITE" as CRENEAU_VISITE {
   date_proposition : date/heure
   date_selection_etudiant : date/heure
   date_validation_bailleur : date/heure
-  date_confirmation_etudiant : date/heure
+  date_confirmation_finale : date/heure
 }
+note right of CRENEAU_VISITE
+DEC-069 — Séquence de visite : ZEYNA prépare trois créneaux initiaux ;
+le bailleur en accepte un ou propose d'autres disponibilités à ZEYNA ;
+ZEYNA relaie les créneaux acceptés à l'étudiant ; l'étudiant en confirme un.
+Une demande d'autre moment repasse par ZEYNA et relance la coordination.
+La confirmation finale exige l'accord du bailleur et de l'étudiant
+sur le même créneau. Toutes les propositions restent historisées.
+end note
 entity "AVIS POST VISITE" as AVIS_POST_VISITE {
   * id_avis : identifiant
   --

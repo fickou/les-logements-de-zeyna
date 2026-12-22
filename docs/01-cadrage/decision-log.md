@@ -861,3 +861,82 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les variantes Desktop, Tablette et Mobile de BAI-04 doivent être alignées par le responsable frontend aux étapes 1 et 2. Cette décision ne modifie pas directement les fichiers Figma.
 - **Limites :** Cette décision ne définit pas de fonction de fusion de doublons de bâtiments, de rapprochement automatique d'adresses, ni de gestion de bâtiments partagés entre plusieurs ensembles. Elle ne modifie pas la portée du contrôle du droit à louer définie par DEC-037.
 - **Livrables concernés :** BAI-04 étapes 1 et 2, LOGEMENT, BATIMENT, ENSEMBLE_IMMOBILIER, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-069 — Séquence de proposition et de confirmation des créneaux de visite
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** ADM-06, BAI-03 et LOC-02 présentent des actions de proposition, de réponse et de confirmation dont l'ordre n'était pas cohérent. DATA-OPEN-05 et VIS-OPEN-02 suivaient ce même arbitrage.
+- **Décision — séquence :**
+  1. L'étudiant soumet sa demande de visite à ZEYNA.
+  2. ZEYNA prépare trois créneaux initiaux et les transmet au bailleur.
+  3. Le bailleur accepte l'un des créneaux proposés ou transmet d'autres disponibilités à ZEYNA. Il peut également décliner la demande conformément à DEC-053.
+  4. ZEYNA transmet à l'étudiant les créneaux acceptés par le bailleur.
+  5. L'étudiant confirme l'un de ces créneaux. S'il souhaite un autre moment, il en informe ZEYNA ; ZEYNA relaie cette demande au bailleur et reprend la coordination.
+  6. Un créneau est définitivement confirmé uniquement lorsque le bailleur l'a accepté et que l'étudiant a confirmé le même créneau auprès de ZEYNA.
+- **Décision — médiation et historique :**
+  - Aucun échange direct entre l'étudiant et le bailleur n'est autorisé. Les propositions, réponses, demandes de changement et confirmations transitent par ZEYNA, conformément à DEC-002.
+  - Chaque proposition et chaque décision reste historisée dans CRENEAU_VISITE. Un créneau remplacé ou devenu caduc n'est pas écrasé.
+  - Lorsqu'un étudiant demande un autre moment, cette demande est relayée par ZEYNA au bailleur ; elle ne vaut pas confirmation et relance le cycle de coordination.
+- **Conséquences :**
+  - DATA-OPEN-05 et VIS-OPEN-02 sont résolus pour le MVP V1.0.
+  - Les attributs déjà prévus dans CRENEAU_VISITE (origine, destinataire, état, auteur et dates de sélection/validation/confirmation) suffisent à porter cette séquence. Aucune entité ni aucun attribut supplémentaire n'est ajouté.
+  - ADM-06, BAI-03 et LOC-02 doivent être alignés sur cette séquence dans les variantes Desktop, Tablette et Mobile par le responsable frontend. Cette décision ne modifie pas directement les fichiers Figma.
+- **Limites :** Cette décision ne modifie pas les règles distinctes de refus (DEC-053), d'annulation (VIS-OPEN-06), de relance manuelle ni les canaux et contenus de notification encore suivis dans les points ouverts correspondants.
+- **Livrables concernés :** ADM-06, BAI-03, LOC-02, DEMANDE_VISITE, CRENEAU_VISITE, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-070 — Motifs de refus d'une visite et décision de retrait d'annonce
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-053 avait fixé le principe d'un refus communiqué exclusivement à ZEYNA et d'une clôture décidée par ZEYNA. VIS-OPEN-03 restait ouvert sur la liste des motifs, le commentaire et l'effet de la demande de retrait d'annonce.
+- **Décision — réponse du bailleur :**
+  - Le bailleur qui décline une demande de visite doit sélectionner obligatoirement l'un des trois motifs proposés dans BAI-03 : **« Logement plus disponible »**, **« Aucun créneau ne convient »** ou **« Autre raison »**.
+  - Le commentaire complémentaire est facultatif, quel que soit le motif sélectionné.
+  - La réponse et son motif sont adressés à ZEYNA uniquement ; le bailleur ne communique pas directement avec l'étudiant.
+- **Décision — demande éventuelle de retrait de l'annonce :**
+  - L'option de retrait présentée dans BAI-03 constitue une demande adressée à ZEYNA ; elle ne retire jamais automatiquement l'annonce.
+  - ZEYNA vérifie la disponibilité réelle du logement et les éventuels risques qui justifieraient un retrait, puis prend la décision correspondante conformément à DEC-016.
+  - Si le logement est confirmé comme indisponible, ou si un autre motif de retrait immédiat prévu par DEC-016 est établi, ZEYNA applique le retrait correspondant et en conserve la cause.
+  - Si le logement est toujours disponible et qu'aucun risque relevant de DEC-016 n'est établi, le refus d'une demande — y compris pour incompatibilité de créneaux ou « autre raison » — ne retire pas l'annonce du catalogue.
+- **Décision — clôture et information de l'étudiant :**
+  - Le refus du bailleur ne clôt pas à lui seul la demande. Un compte disposant du rôle ADMINISTRATEUR actif chez ZEYNA examine la réponse et décide de la clôture.
+  - Le statut final `DECLINED` désigne le refus de la demande de visite après décision de ZEYNA ; il ne signifie pas que le logement est indisponible.
+  - ZEYNA décide de l'information communicable à l'étudiant et peut reformuler le motif. Le motif interne du bailleur, les notes internes et les données confidentielles ne sont pas transmis automatiquement.
+- **Traçabilité et conséquences :**
+  - Le motif sélectionné, le commentaire éventuel, la demande éventuelle de retrait, la décision de ZEYNA, son auteur et sa date sont conservés dans l'historique du dossier.
+  - Les échanges reçus et les informations relayées sont tracés conformément à DEC-002 ; les événements et décisions sont historisés dans les structures existantes du dossier.
+  - VIS-OPEN-03 est résolu pour le MVP V1.0. Aucun nouveau parcours, écran, rôle, table ou attribut n'est ajouté par cette décision.
+  - Les règles de contenu, de ciblage et de déclenchement des notifications restent dans OPEN-040 ; aucun texte-type ni délai supplémentaire n'est fixé ici.
+- **Livrables concernés :** BAI-03, DEMANDE_VISITE, ANNONCE, ECHANGE_MEDIATION, EVENEMENT_METIER, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001 et registre des points à arbitrer.
+
+
+## DEC-071 — Annulation d'une demande de visite et gestion après confirmation
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** VIS-OPEN-06 devait préciser les droits de l'étudiant, du bailleur et de ZEYNA avant et après la confirmation d'un créneau, tout en conservant l'intermédiation prévue par DEC-002 et la séquence de DEC-069.
+- **Décision — avant confirmation d'un créneau :**
+  - L'étudiant peut annuler sa demande depuis l'action déjà présente dans LOC-02 tant qu'aucun créneau n'a été définitivement confirmé et qu'aucune visite n'a été effectuée.
+  - L'annulation conserve DEMANDE_VISITE, ses propositions de créneaux, ses échanges et son historique ; elle ne supprime aucun dossier ni aucune donnée historique.
+- **Décision — après confirmation d'un créneau et avant la visite :**
+  - L'étudiant ne peut pas modifier ou annuler directement le créneau confirmé depuis LOC-02. Il informe ZEYNA de sa demande d'annulation ou de changement.
+  - Le bailleur ne peut pas annuler directement la demande de l'étudiant. S'il ne peut plus honorer un créneau confirmé, il en informe ZEYNA.
+  - ZEYNA assure la médiation avec l'autre partie. Elle peut reprendre la coordination d'un autre créneau selon DEC-069 ou, après examen, clôturer la demande lorsque la visite ne peut pas être maintenue.
+  - Aucun échange direct étudiant–bailleur n'est autorisé. Les demandes, réponses, décisions et relais passent par ZEYNA conformément à DEC-002.
+- **Décision — rôle de ZEYNA et traçabilité :**
+  - Un compte disposant du rôle ADMINISTRATEUR actif peut clôturer la demande depuis le back-office après examen, conformément aux habilitations de DEC-057.
+  - Toute annulation, demande de changement, décision de clôture ou médiation est conservée dans l'historique du dossier avec son auteur, sa date et son motif lorsqu'il est fourni. Les événements sont tracés dans EVENEMENT_METIER et les échanges/relais dans ECHANGE_MEDIATION.
+- **Décision — après visite effectuée :**
+  - Une demande ne peut pas être annulée rétroactivement après que la visite a été enregistrée comme effectuée. Le dossier suit alors le processus post-visite et d'avis prévu, sans réécrire l'historique de la visite.
+- **Conséquences :**
+  - VIS-OPEN-06 est résolu pour le MVP V1.0. Les attributs existants de DEMANDE_VISITE, CRENEAU_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent ; aucune entité ni aucun attribut supplémentaire n'est ajouté.
+  - L'écran LOC-02 « Annulée » doit être corrigé par le responsable frontend : son statut doit refléter l'annulation et il ne doit plus présenter l'action « Confirmer ce créneau ». Cette correction concerne les variantes Desktop, Tablette et Mobile.
+  - Les modalités d'information de ZEYNA après confirmation et les vues de suivi associées doivent rester cohérentes avec le parcours existant ; aucun nouveau canal de communication n'est décidé ici.
+- **Limites :** Cette décision ne définit pas de délai d'annulation, de pénalité, de frais, de politique de remboursement ni de contenu-type de notification. Les contenus, destinataires et déclencheurs de notification restent soumis à OPEN-040.
+- **Livrables concernés :** LOC-02, ADM-06, DEMANDE_VISITE, CRENEAU_VISITE, EVENEMENT_METIER, ECHANGE_MEDIATION, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
