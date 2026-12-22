@@ -5,7 +5,7 @@
 **Périmètre :** PER-MVP-001  
 **Matrice :** CU-MVP-001
 
-Les sources PlantUML de ce dossier représentent uniquement les acteurs, cas d'utilisation et cycles d'état nécessaires aux parcours V1.0. Elles sont conservées sous forme textuelle pour rester modifiables et versionnables.
+Les sources PlantUML de ce dossier représentent les cas d'utilisation, les cycles d'état et une première proposition du modèle conceptuel de données nécessaires aux parcours V1.0. Elles sont conservées sous forme textuelle pour rester modifiables et versionnables. Le MCD reste une proposition à valider avant tout MLD.
 
 ## 1. Diagrammes disponibles
 
