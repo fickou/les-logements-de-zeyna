@@ -53,7 +53,7 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 
 | Référence | Écrans | Question à résoudre | Impact | État |
 |---|---|---|---|---|
-| DATA-OPEN-01 | PUB-03 / AUTH-02 | DEC-005 exige l'e-mail pour rattacher une demande de visite, mais PUB-03 affiche nom, téléphone et message sans champ e-mail. Faut-il ajouter le champ à Figma ? | Demande visite, rattachement | À résoudre avant MLD |
+| DATA-OPEN-01 | PUB-03 | **Règle métier résolue par DEC-005 :** l'adresse e-mail est obligatoire dès le dépôt d'une demande de visite et doit être conservée dans DEMANDE_VISITE. **Écart Figma à transmettre au responsable frontend :** PUB-03 ne présente actuellement pas le champ e-mail ; les variantes Desktop, Tablette et Mobile doivent être alignées sur DEC-005. | Demande visite et rattachement sécurisé | Règle et modèle résolus ; adaptation de PUB-03 à réaliser exclusivement par le responsable frontend |
 | DATA-OPEN-02 | AUTH-01 / AUTH-02 / PRO-02 | **Résolu par DEC-066 :** chaque utilisateur choisit son identifiant lors de la création/activation du compte ; il est obligatoire, unique parmi tous les comptes et indépendant de l'e-mail et du téléphone. AUTH-02 doit être aligné car le formulaire d'inscription étudiant ne présente pas encore ce champ. | COMPTE, inscription, activation et connexion | Règle métier résolue ; alignement de la maquette AUTH-02 à transmettre au responsable frontend |
 | DATA-OPEN-03 | PUB-03 / BAI-04 | La fiche publique affiche les charges et la durée minimale, mais les quatre étapes de dépôt BAI-04 ne montrent pas de champs correspondants. | Version d'annonce, formulaire de dépôt | À résoudre avant de modéliser ces champs |
 | DATA-OPEN-04 | BAI-04 — étapes 1 et 2 | Les écrans actuels ne montrent ni sélection/création et réutilisation d'un bâtiment, ni rattachement facultatif à un ensemble immobilier, ni identifiant local de l'unité. Définir les champs et interactions permettant de réutiliser un même bâtiment pour plusieurs logements et de distinguer sans ambiguïté chaque unité (numéro, étage, porte, chambre ou « maison entière »). | Ensemble immobilier, bâtiment, logement, annonce | À résoudre avant MLD et adaptation du formulaire |
@@ -159,14 +159,14 @@ La revue transversale du MCD complet confirme que les domaines Figma sont repré
 **Sujets prioritaires avant le gel du MLD :**
 - identité et titulaire du droit : DATA-OPEN-06 est clos hors périmètre V1.0, DATA-OPEN-07 est résolu par DEC-061/062, et OPEN-016 reste ouvert pour les justificatifs et vérifications ; DATA-OPEN-02 est résolu par DEC-066 ; MCD-OPEN-09 est résolu par DEC-060 ;
 - intégrité des références et des contreparties : traitée et résolue par DEC-063 et DEC-064 ; elle ne bloque plus le MLD.
-- logement et visites : DATA-OPEN-01, DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 ;
+- logement et visites : DATA-OPEN-04, DATA-OPEN-05 / VIS-OPEN-02 ; DATA-OPEN-01 est résolu par DEC-005, avec un ajustement de PUB-03 à transmettre au responsable frontend ;
 - demande de location et contrat : OPEN-022 à OPEN-028 ;
 - mouvements financiers, paiements directs et caution : MCD-OPEN-04, MCD-OPEN-05, OPEN-029 à OPEN-034 et FIN-OPEN-02 ;
 - réclamations et notifications : OPEN-035 à OPEN-041.
 
 **Conditions distinctes avant mise en production :** OPEN-019, OPEN-020 et OPEN-045 doivent être traités avec FIN-OPEN-02. Les points responsive, navigation, liens de prototype et tableau de bord (OPEN-043, OPEN-044, OPEN-047, OPEN-048) ne justifient pas automatiquement de nouvelles entités MCD.
 
-**Points résolus ou clôturés à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-01 par exclusion du périmètre V1.0 ; MCD-OPEN-02 par DEC-063 ; MCD-OPEN-06 et MCD-OPEN-07 ; MCD-OPEN-08 par DEC-064 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059 ; l'ambiguïté du déclarant par DEC-065 et DATA-OPEN-02 par DEC-066. DEC-054 remplace les exclusions initiales de DEC-049.
+**Points résolus ou clôturés à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-01 par exclusion du périmètre V1.0 ; MCD-OPEN-02 par DEC-063 ; MCD-OPEN-06 et MCD-OPEN-07 ; MCD-OPEN-08 par DEC-064 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059 ; l'ambiguïté du déclarant par DEC-065, DATA-OPEN-02 par DEC-066 et DATA-OPEN-01 par DEC-005. DEC-054 remplace les exclusions initiales de DEC-049.
 
 DATA-OPEN-05 et VIS-OPEN-02 sont deux références au même problème de séquence des créneaux. MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. DATA-OPEN-07 et OPEN-016 restent liés pour distinguer dans PRO-01 le proposant, le titulaire personne physique et le représentant, ainsi que pour définir les justificatifs et le traitement manuel des cas exceptionnels.
 
