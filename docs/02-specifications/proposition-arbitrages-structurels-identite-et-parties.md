@@ -3,7 +3,7 @@
 **Référence :** PROP-MCD-001  
 **Version :** 1.0  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition de modélisation — aucune décision métier créée  
+**Statut :** Proposition de modélisation mise à jour après DEC-060 — les autres arbitrages restent ouverts  
 **Branche de travail :** `docs/visit-request-workflow`  
 **MCD de référence :** MCD-MVP-002, version 2.5
 
@@ -17,7 +17,7 @@ Cette note prépare les arbitrages qui doivent précéder le gel des clés et de
 - MCD-OPEN-02 : intégrité des références d'ECHANGE_MEDIATION et d'EVENEMENT_METIER ;
 - MCD-OPEN-08 : parties source et destinataire d'un mouvement financier.
 
-Les choix présentés sont des options argumentées. Ils ne modifient ni les décisions acceptées ni le MCD 2.5. Aucun attribut, type de partie ou nouveau processus ne doit être considéré comme validé à la seule lecture de cette proposition.
+Les choix présentés étaient des options argumentées. DEC-060 a depuis fixé le périmètre des titulaires du droit dans le parcours standard V1.0. Le MCD de référence est désormais en version 2.6 ; les autres sujets de cette proposition restent ouverts.
 
 ## 2. Identité : PERSONNE, COMPTE et rapprochement des fiches
 
@@ -60,7 +60,10 @@ La manière technique de conserver une fiche fusionnée (identifiant canonique, 
 
 ## 3. Titulaire du droit : personne physique, personne morale ou collectif
 
-### 3.1 Règles existantes
+### 3.1 Règles existantes et arbitrage retenu
+
+**Décision acceptée — DEC-060 (22 décembre 2026) :** pour la V1.0, le titulaire du droit pris en charge dans le parcours standard est une personne physique. Les personnes morales, indivisions et successions sont orientées vers un examen manuel au cas par cas par l'équipe ZEYNA, hors parcours standard automatisé. L'option A ci-dessous est donc retenue pour le périmètre V1.0 ; les options B et C sont écartées pour cette version. La traçabilité d'un éventuel cas exceptionnel approuvé reste à préciser dans OPEN-016.
+
 
 DEC-011 distingue trois qualités du proposant :
 
@@ -68,7 +71,7 @@ DEC-011 distingue trois qualités du proposant :
 - titulaire d'un autre droit autorisant effectivement la mise en location ;
 - représentant muni d'un mandat écrit et vérifiable.
 
-Le contrôle porte sur le logement exact. La personne qui propose le logement et le titulaire du droit peuvent être différents. Les cas complexes, notamment indivision et succession, nécessitent un examen humain renforcé. Le MCD 2.5 rattache actuellement les deux rôles à PERSONNE ; cette représentation ne suffit pas si le titulaire est une organisation ou une entité collective.
+Le contrôle porte sur le logement exact. La personne qui propose le logement et le titulaire du droit peuvent être différents. Dans le parcours standard V1.0, les deux sont des personnes physiques rattachées à PERSONNE. Les cas de personne morale, d'indivision ou de succession sont traités manuellement, sans représentation automatique dans le MCD V1.0. Le MCD 2.6 formalise cette limite conformément à DEC-060.
 
 ### 3.2 Options
 
@@ -78,9 +81,14 @@ Le contrôle porte sur le logement exact. La personne qui propose le logement et
 | B — personne physique et personne morale | Une société ou autre personne morale peut être titulaire ; indivision et succession restent soumises à examen manuel hors représentation collective formalisée | Ajouter une notion de partie juridique et une organisation ; le représentant reste une PERSONNE |
 | C — personne physique, personne morale et collectif | Le modèle représente aussi les indivisions ou successions comme parties distinctes, avec membres ou représentants selon le cas | Modèle plus complet, mais nécessite de définir la composition, le représentant autorisé et les informations strictement nécessaires |
 
-### 3.3 Proposition de structure à examiner
+### 3.3 Modèle retenu pour la V1.0 et options écartées
 
-Pour ne pas faire porter à PERSONNE des concepts qu'elle ne représente pas, examiner un supertype conceptuel **PARTIE** :
+Le modèle retenu pour le titulaire du droit reste celui déjà présent dans le MCD : PERSONNE représente une personne physique. Le proposant et le titulaire du droit sont deux rôles distincts, chacun relié à une PERSONNE ; ils peuvent désigner la même personne.
+
+Le supertype PARTIE et les sous-types ORGANISATION / COLLECTIF décrits ci-dessous ne sont **pas retenus pour le droit à proposer dans la V1.0**. Ils sont conservés uniquement comme analyse d'une éventuelle évolution ultérieure et ne doivent pas être ajoutés au MCD actif sur la base de cette note.
+
+
+La structure élargie ci-dessous est une piste historique non retenue pour la V1.0 :
 
 - **PARTIE** : identité d'un acteur pouvant prendre part à une relation juridique ou financière ;
 - **PERSONNE** : sous-type de PARTIE représentant exclusivement une personne physique ; COMPTE continue de référencer PERSONNE, jamais une organisation ou un collectif ;
@@ -95,14 +103,14 @@ Dans CONTROLE_DROIT_PROPOSITION, il faudrait alors distinguer explicitement :
 
 Le mandat ne doit pas être confondu avec le justificatif de propriété ou avec l'identité du titulaire. Sa représentation (attributs du contrôle ou entité MANDAT_REPRESENTATION) dépendra du nombre de mandats, de leurs renouvellements et des écrans réellement nécessaires. La règle actuelle de non-stockage des copies de justificatifs reste applicable tant qu'elle n'est pas modifiée explicitement.
 
-### 3.4 Arbitrages métier nécessaires
+### 3.4 Points encore ouverts
 
-Avant de modifier le MCD, confirmer :
+DEC-060 a résolu le choix de périmètre : personnes morales, indivisions et successions restent hors du parcours standard automatisé. Restent toutefois à définir :
 
-1. si une personne morale peut être titulaire d'un droit et proposer un logement dans la V1.0 ;
-2. si une indivision ou une succession doit être représentée dans le système, ou seulement orientée vers un examen manuel hors parcours standard ;
-3. si une demande bailleur peut être déposée par une personne agissant au nom d'une organisation, ou si le compte bailleur reste toujours celui d'une personne physique agissant comme représentant ;
-4. quelles informations du mandat doivent être enregistrées pour vérifier sa portée et sa validité, sans stocker inutilement de données sensibles.
+1. les champs de PRO-01 distinguant le proposant, le titulaire personne physique et le représentant (DATA-OPEN-07) ;
+2. les justificatifs recevables, leur vérification, leur conservation et la procédure d'examen manuel des cas exceptionnels (OPEN-016) ;
+3. la manière de tracer dans l'application un cas exceptionnel qui aurait reçu une validation humaine favorable, sans inventer de PERSONNE fictive.
+
 
 ## 4. Références métier : échanges et historiques
 
@@ -134,13 +142,13 @@ ECHANGE_MEDIATION et EVENEMENT_METIER ont des finalités différentes. Le premie
 
 Un mouvement financier possède une source et un destinataire. Ces rôles ne peuvent pas être limités à PERSONNE : ZEYNA peut être l'une des parties, et une organisation peut être la contrepartie. Il faut également conserver le fait qu'un loyer payé directement au bailleur à marge nulle n'est pas un encaissement ZEYNA.
 
-Si le supertype PARTIE est accepté, MOUVEMENT_FINANCIER pourrait référencer deux PARTIE distinctes :
+La question MCD-OPEN-08 reste indépendante de DEC-060 : ZEYNA comme contrepartie interne ne se confond pas avec le titulaire du droit sur un logement. La représentation des mouvements financiers doit être arbitrée séparément. Le supertype PARTIE n'est donc pas adopté par la seule décision DEC-060.
 - `partie_source_id` ;
 - `partie_destinataire_id`.
 
 ZEYNA serait enregistrée comme ORGANISATION ; les personnes physiques seraient des PERSONNE ; les organisations externes seraient des ORGANISATION. Cette approche permet des clés étrangères réelles et distingue l'acteur juridique de l'utilisateur COMPTE qui saisit ou enregistre le mouvement.
 
-Si PARTIE n'est pas retenu, il faudra une autre représentation typée des contreparties. Il ne faut pas remplacer le problème par deux champs texte libres ou une association polymorphe non contrôlée.
+Une solution de clés étrangères contrôlées ou de relations typées restera nécessaire ; il ne faut pas remplacer le problème par deux champs texte libres ou une association polymorphe non contrôlée.
 
 La forme exacte de PARTIE et de ses sous-types dépend donc de l'arbitrage MCD-OPEN-09. Les mouvements eux-mêmes restent aussi conditionnés par FIN-OPEN-02 et OPEN-045 ; cette proposition ne donne aucune autorisation d'encaisser ou de reverser des fonds.
 
@@ -161,9 +169,9 @@ La forme exacte de PARTIE et de ses sous-types dépend donc de l'arbitrage MCD-O
 | MCD-OPEN-01 — rapprochement des PERSONNE | Ouvert ; proposition de rapprochement contrôlé |
 | DATA-OPEN-02 — identifiant de connexion | Ouvert ; décision distincte à prendre |
 | DATA-OPEN-06 — demandes successives d'un même candidat | Ouvert ; dépend du processus de rapprochement |
-| MCD-OPEN-09 — nature du titulaire du droit | Ouvert ; modèle PARTIE proposé à examiner |
+| MCD-OPEN-09 — nature du titulaire du droit | Résolu pour la V1.0 par DEC-060 ; personne physique dans le parcours standard, cas particuliers examinés manuellement |
 | DATA-OPEN-07 / OPEN-016 — proposant, titulaire, mandat et justificatifs | Ouverts ; rôles à distinguer avant le MLD |
 | MCD-OPEN-02 — références des échanges et événements | Ouvert ; solution adaptée par type d'objet |
 | MCD-OPEN-08 — contreparties financières | Ouvert ; dépend de la représentation des PARTIE |
 
-**Aucun arbitrage n'est réputé accepté par cette note.** Le MCD 2.5 et son diagramme UML ne sont pas modifiés par PROP-MCD-001. Les points ouverts ne peuvent être fermés qu'après validation explicite du porteur du projet et mise à jour du journal des décisions si une règle métier est arrêtée.
+**L'arbitrage de périmètre du titulaire du droit est désormais accepté et consigné dans DEC-060.** Le MCD 2.6 et son diagramme UML intègrent cette règle. Les autres points de la note restent ouverts ; PROP-MCD-001 ne vaut pas validation de leurs options.
