@@ -1,7 +1,7 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 1.3  
+**Version :** 1.4  
 **Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
 **Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037 et DEC-038
@@ -220,7 +220,7 @@ La marge de loyer est définie par ZEYNA comme un **montant fixe mensuel en FCFA
 - Lorsque ZEYNA n'applique aucune marge sur le loyer, l'étudiant paie directement le bailleur.
 - La caution passe toujours par ZEYNA, indépendamment de la marge appliquée au loyer.
 
-La tarification de publication ne réalise pas elle-même les mouvements financiers. La ventilation d'un loyer encaissé et son reversement relèvent de SPEC-FIN-001 et restent conditionnés aux validations OPEN-045. La marge éventuellement applicable à la caution demeure ouverte dans FIN-OPEN-01 ; elle ne doit pas être confondue avec la marge mensuelle du loyer.
+La tarification de publication ne réalise pas elle-même les mouvements financiers. La ventilation d'un loyer encaissé et son reversement relèvent de SPEC-FIN-001 et restent conditionnés aux validations OPEN-045. Selon DEC-059, une marge distincte est également appliquée à la caution : elle augmente le montant demandé à l'étudiant, est conservée par ZEYNA et n'est pas comprise dans la restitution à l'étudiant. Cette marge de caution ne doit pas être confondue avec la marge mensuelle du loyer.
 
 #### Contrôle du loyer et de la caution — DEC-014
 
@@ -250,7 +250,7 @@ La marge ZEYNA est contrôlée séparément. Elle ne doit pas être incluse dans
 
 **Contrôle distinct de la caution**
 
-La caution n'est pas estimée à partir de la médiane des loyers comparables. Elle est contrôlée séparément en fonction du loyer et du régime juridique applicable au bail. La ligne de caution visible dans ADM-02 est distincte de la ligne de loyer. Le champ de marge sur caution montré à zéro ne constitue pas, à lui seul, une décision autorisant une marge positive ; la règle de marge et de restitution de la caution reste soumise à FIN-OPEN-01.
+La caution n'est pas estimée à partir de la médiane des loyers comparables. Elle est contrôlée séparément en fonction du loyer et du régime juridique applicable au bail. Selon DEC-059, trois montants sont conservés : la caution de base demandée par le bailleur, la marge ZEYNA sur caution et le total affiché à l'étudiant (caution de base + marge). À la sortie, la marge ZEYNA n'est pas comprise dans la somme restituée ; seules la caution de base et les retenues acceptées entrent dans le calcul de la restitution. La qualification juridique de la marge et l'assiette réglementaire à contrôler restent soumises à OPEN-019 et OPEN-045.
 
 Pour les baux d'habitation dont le loyer mensuel est inférieur ou égal à **500 000 FCFA**, le décret n° 2023-382 du 24 février 2023 prévoit :
 - une caution qui ne peut dépasser l'équivalent de **deux mois de loyer** ;
@@ -496,7 +496,6 @@ Les points suivants sont enregistrés dans le registre global :
 - **OPEN-017 — Délais de modération :** préciser le calendrier de référence des jours ouvrables, les canaux de notification des retards et le niveau de détail du suivi bailleur. Les objectifs de prise en charge, de décision, de relance et d'escalade sont fixés par DEC-012.
 - **OPEN-018 — Règles techniques des photos :** préciser les profils de redimensionnement, les formats et niveaux de compression finaux ainsi que les modalités d'échantillonnage/modération. Les exigences fonctionnelles sont fixées par DEC-013.
 - **OPEN-019 — Contrôle des prix et assiette de la caution :** préciser la collecte, le dédoublonnage, la gouvernance et la mise à jour du référentiel, les critères de comparabilité pondérés, le traitement des loyers anormalement bas, l'assiette de contrôle de la caution et les régimes applicables selon le bail, notamment au-delà de 500 000 FCFA. La méthode statistique et les seuils d'alerte sont fixés par DEC-014.
-- **FIN-OPEN-01 — Marge sur la caution :** déterminer si une marge positive est autorisée sur la caution, alors qu'ADM-02 montre une saisie à zéro et que la restitution est indiquée « hors marge ».
 - **FIN-OPEN-02 — Périmètre des encaissements/reversements :** réconcilier la phrase de DEC-014 avec le périmètre financier V1.0 de PER-MVP-001 et SPEC-FIN-001. Les flux réels restent bloqués jusqu'à validation OPEN-045.
 - **OPEN-020 — Historique et conservation :** préciser les durées de conservation des versions, justificatifs, photos, décisions et journaux, les rôles habilités à consulter chaque élément ainsi que les règles d'archivage et d'effacement. Les règles métier de correction, de refus et de versionnement sont fixées par DEC-015.
 - **OPEN-021 — Modification d'une annonce publiée :** préciser la classification exhaustive des attributs purement internes/techniques et les transitions détaillées de retrait, suspension et remise en ligne. Les règles de déclenchement, de maintien de la version publiée et de validation de la candidate sont fixées par DEC-016.
