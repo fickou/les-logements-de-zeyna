@@ -861,3 +861,28 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les variantes Desktop, Tablette et Mobile de BAI-04 doivent être alignées par le responsable frontend aux étapes 1 et 2. Cette décision ne modifie pas directement les fichiers Figma.
 - **Limites :** Cette décision ne définit pas de fonction de fusion de doublons de bâtiments, de rapprochement automatique d'adresses, ni de gestion de bâtiments partagés entre plusieurs ensembles. Elle ne modifie pas la portée du contrôle du droit à louer définie par DEC-037.
 - **Livrables concernés :** BAI-04 étapes 1 et 2, LOGEMENT, BATIMENT, ENSEMBLE_IMMOBILIER, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-069 — Séquence de proposition et de confirmation des créneaux de visite
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** ADM-06, BAI-03 et LOC-02 présentent des actions de proposition, de réponse et de confirmation dont l'ordre n'était pas cohérent. DATA-OPEN-05 et VIS-OPEN-02 suivaient ce même arbitrage.
+- **Décision — séquence :**
+  1. L'étudiant soumet sa demande de visite à ZEYNA.
+  2. ZEYNA prépare trois créneaux initiaux et les transmet au bailleur.
+  3. Le bailleur accepte l'un des créneaux proposés ou transmet d'autres disponibilités à ZEYNA. Il peut également décliner la demande conformément à DEC-053.
+  4. ZEYNA transmet à l'étudiant les créneaux acceptés par le bailleur.
+  5. L'étudiant confirme l'un de ces créneaux. S'il souhaite un autre moment, il en informe ZEYNA ; ZEYNA relaie cette demande au bailleur et reprend la coordination.
+  6. Un créneau est définitivement confirmé uniquement lorsque le bailleur l'a accepté et que l'étudiant a confirmé le même créneau auprès de ZEYNA.
+- **Décision — médiation et historique :**
+  - Aucun échange direct entre l'étudiant et le bailleur n'est autorisé. Les propositions, réponses, demandes de changement et confirmations transitent par ZEYNA, conformément à DEC-002.
+  - Chaque proposition et chaque décision reste historisée dans CRENEAU_VISITE. Un créneau remplacé ou devenu caduc n'est pas écrasé.
+  - Lorsqu'un étudiant demande un autre moment, cette demande est relayée par ZEYNA au bailleur ; elle ne vaut pas confirmation et relance le cycle de coordination.
+- **Conséquences :**
+  - DATA-OPEN-05 et VIS-OPEN-02 sont résolus pour le MVP V1.0.
+  - Les attributs déjà prévus dans CRENEAU_VISITE (origine, destinataire, état, auteur et dates de sélection/validation/confirmation) suffisent à porter cette séquence. Aucune entité ni aucun attribut supplémentaire n'est ajouté.
+  - ADM-06, BAI-03 et LOC-02 doivent être alignés sur cette séquence dans les variantes Desktop, Tablette et Mobile par le responsable frontend. Cette décision ne modifie pas directement les fichiers Figma.
+- **Limites :** Cette décision ne modifie pas les règles distinctes de refus (DEC-053), d'annulation (VIS-OPEN-06), de relance manuelle ni les canaux et contenus de notification encore suivis dans les points ouverts correspondants.
+- **Livrables concernés :** ADM-06, BAI-03, LOC-02, DEMANDE_VISITE, CRENEAU_VISITE, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
