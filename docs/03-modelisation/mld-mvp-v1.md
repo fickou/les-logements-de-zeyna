@@ -1,10 +1,10 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.11 — confirmation de visite et avis post-visite selon DEC-073, sans modification structurelle des relations  
+**Version :** 0.12 — intégration de DEC-074/075 et contraintes d'idempotence des notifications, sans ajout d'entité ni d'attribut  
 **Date :** 22 décembre 2026  
-**Statut :** MLD validé pour le MVP V1.0 comme base du modèle physique. Cette validation ne lève pas les points explicitement ouverts en section 5, n'active pas les éléments provisoires et n'autorise aucun mouvement financier réel.  
-**Source :** [MCD-MVP-002 v3.8](./mcd-mvp-complet-v1.md)  
+**Statut :** MLD validé pour le MVP V1.0 comme base du modèle physique. DEC-075 précise les contraintes d'unicité des notifications et tentatives à partir des attributs déjà présents. Cette validation ne lève pas les points explicitement ouverts en section 5, n'active pas les éléments provisoires et n'autorise aucun mouvement financier réel.  
+**Source :** [MCD-MVP-002 v3.9](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
 ## 1. Objectif et limites
@@ -501,6 +501,8 @@ Pour la confirmation de réalisation (DEC-073), l'événement DEMANDE_VISITE con
 - `code_erreur`, `message_erreur`, `date_remise`, `date_lecture`
 - `date_mise_a_jour_resultat`
 
+La séquence `numero_tentative` est propre à chaque couple notification/canal. Les reprises sont uniquement manuelles après échec définitif confirmé ; une issue incertaine entraîne une vérification du statut fournisseur sans nouvel envoi (DEC-075).
+
 **NOTE_INTERNE_SORTIE**  
 `NOTE_INTERNE_SORTIE(`  
 - `id_note_sortie` **PK**
@@ -532,7 +534,8 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | Une sortie au maximum par location. | Unicité de SORTIE_LOCATION.id_location. |
 | Une réclamation peut viser zéro ou un seul contexte parmi visite, annonce et location. | Au plus une des trois FK de RECLAMATION est renseignée. |
 | Un mouvement est rattaché à un seul objet financier. | Une et une seule FK parmi ECHEANCE_LOYER, ECHEANCE_CAUTION, CAUTION_LOCATION et SORTIE_LOCATION est renseignée. |
-| Les tentatives d'une notification sont ordonnées. | Unicité composée de TENTATIVE_ENVOI_NOTIFICATION(id_notification, numero_tentative). |
+| Une notification logique ne doit pas être créée deux fois pour le même événement, modèle et destinataire. | Unicité composée de NOTIFICATION(id_evenement_metier, id_modele_notification, id_personne_destinataire) (DEC-075). |
+| Les tentatives d'une notification sont ordonnées indépendamment par canal. | Unicité composée de TENTATIVE_ENVOI_NOTIFICATION(id_notification, canal, numero_tentative) (DEC-075). |
 | Une version de modèle appartient à un modèle ; un contenu appartient à une version. | FK obligatoires ; unicité composée de VERSION_MODELE_NOTIFICATION(id_modele_notification, numero_version) et de CONTENU_MODELE_NOTIFICATION(id_version_modele_notification, canal). |
 | Une version publiée/candidate d'annonce appartient à l'annonce qui la référence. | FK composée entre ANNONCE(id_annonce, id_version_publiee/candidate) et VERSION_ANNONCE(id_annonce, id_version_annonce). |
 | Une version finale de contrat appartient au contrat qui la référence. | FK composée entre CONTRAT_LOCATION(id_contrat_location, id_version_finale) et VERSION_CONTRAT(id_contrat_location, id_version_contrat). |
@@ -559,11 +562,11 @@ Deux cycles de FK sont inhérents aux références de version conservées dans l
 
 ## 5. Points qui restent explicitement ouverts
 
-Cette version intègre les arbitrages DEC-063 à DEC-073, dont les attributs facultatifs de charges et de durée minimale, l'identification du bâtiment et du logement, la séquence des créneaux, le traitement du refus/retrait d'annonce et les règles d'annulation de visite. DEC-069 à DEC-073 ne nécessitent aucune modification structurelle des relations : les attributs existants de CRENEAU_VISITE, DEMANDE_VISITE, AVIS_POST_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
+Cette version intègre les arbitrages DEC-063 à DEC-075, dont les références métier, les règles de visite, la gouvernance des modèles de notification et les résultats d'envoi. DEC-069 à DEC-074 ne nécessitent aucune modification structurelle des relations. DEC-075 précise deux contraintes d'unicité sur les attributs déjà présents de NOTIFICATION et TENTATIVE_ENVOI_NOTIFICATION ; aucune entité ni aucun attribut n'est ajouté. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
 
 1. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
 2. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
-3. **OPEN-035 à OPEN-037 / OPEN-040 à OPEN-041.** Les types de réclamation, pièces, gouvernance des notifications, accusés de livraison et conservation des notifications restent soumis aux points ouverts existants. OPEN-038 et OPEN-039 sont résolus par DEC-073.
+3. **OPEN-035 à OPEN-037.** Les types de réclamation, leurs transitions et les pièces éventuelles restent soumis aux arbitrages correspondants. OPEN-038 et OPEN-039 sont résolus par DEC-073 ; OPEN-040 et OPEN-041 sont résolus par DEC-074/075. Le choix des fournisseurs et les durées de conservation des notifications restent hors de ces décisions, selon OPEN-020.
 
 Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation MCD 3.8 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
 
@@ -571,7 +574,7 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 
 ## 6. Vérifications de cohérence de cette version
 
-- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v3.8.
+- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v3.9.
 - Chaque relation possède une PK.
 - Les clés étrangères listées correspondent aux relations décrites dans le MCD ; ECHANGE_MEDIATION et EVENEMENT_METIER utilisent les six FK typées exclusives de DEC-063.
 - Les instantanés métier sont conservés dans les relations concernées.
@@ -580,7 +583,7 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 
 ## 7. Validation finale du MLD
 
-La revue de la version 0.11 est effectuée sur la branche de travail après intégration de DEC-073. Les contrôles donnent les résultats suivants :
+La revue de la version 0.12 est effectuée sur la branche de travail après intégration de DEC-074/075. Les contrôles donnent les résultats suivants :
 
 - Correspondance exacte entre les 52 entités du MCD 3.8 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
 - 52 clés primaires déclarées, soit une par relation.
@@ -595,8 +598,10 @@ La revue de la version 0.11 est effectuée sur la branche de travail après int�
 - DEC-071 est appliquée : l'annulation avant confirmation et la médiation après confirmation utilisent le statut existant de DEMANDE_VISITE et les structures d'historique existantes ; aucune nouvelle colonne n'est ajoutée.
 - DEC-072 est appliquée : l'unicité conditionnelle des demandes actives utilise les deux clés existantes PERSONNE et VERSION_ANNONCE ; aucune nouvelle colonne n'est ajoutée. Le contrôle ne rapproche pas des fiches PERSONNE distinctes.
 - DEC-073 est appliquée : la confirmation de visite et l'accès à l'avis utilisent les acteurs, dates et états déjà conservés dans EVENEMENT_METIER, ECHANGE_MEDIATION et AVIS_POST_VISITE ; aucune nouvelle colonne n'est ajoutée. La durée de conservation reste soumise à OPEN-020.
+- DEC-074 est appliquée : les neuf modèles actifs, les destinataires/déclencheurs, les canaux et les variables autorisées sont définis ; les tests sont adressés uniquement à l'administrateur déclencheur et ne créent pas de notification métier.
+- DEC-075 est appliquée : NOTIFICATION est unique par événement/modèle/personne ; TENTATIVE_ENVOI_NOTIFICATION est unique par notification/canal/numéro. Les statuts normalisés, l'agrégation globale et les reprises manuelles après échec définitif sont définis sans ajout d'attribut.
 - Les contraintes d'unicité, les relations 1–1 et les contrôles d'intégrité décrits en section 4 sont conservés.
 - Les points non résolus et les éléments provisoires de la section 5 restent explicitement signalés ; cette validation ne vaut pas arbitrage de ces sujets.
 - Aucun élément du modèle physique n'est créé dans ce document : pas de SQL PostgreSQL, de schéma Prisma ni de migration.
 
-**Le MLD-MVP-001 version 0.11 est validé comme base du modèle physique du MVP V1.0.**
+**Le MLD-MVP-001 version 0.12 est validé comme base du modèle physique du MVP V1.0.**
