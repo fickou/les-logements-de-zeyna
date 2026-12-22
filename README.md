@@ -19,7 +19,7 @@ La règle de travail est : **écran Figma → parcours → règle métier indisp
 - **Frontend :** React / Next.js / TypeScript
 - **Backend :** Node.js / NestJS / TypeScript
 - **Base de données :** PostgreSQL
-- **ORM :** Prisma
+- **ORM :** Drizzle ORM
 - **Conteneurisation :** Docker / Docker Compose
 - **Contrats API :** OpenAPI 3.1
 
