@@ -58,6 +58,7 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 | DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans présentent plusieurs créneaux et des actions successives côté bailleur, ZEYNA et étudiant. Quel est l'ordre exact de proposition, sélection et confirmation ? | Créneaux et statuts de visite | À confirmer avant MLD |
 | DATA-OPEN-06 | PRO-01 / ADM-04 | DEC-051 autorise plusieurs demandes successives après un refus. Comment reconnaître qu'elles concernent le même candidat et conserver leur historique, alors qu'aucun compte bailleur n'est nécessaire avant acceptation ? | Identité du candidat, demandes successives, historique | À résoudre avant MLD |
 | DATA-OPEN-07 | PRO-01 / DEC-011 | Le formulaire PRO-01 distingue propriétaire et mandataire, alors que DEC-011 reconnaît aussi le titulaire d'un autre droit autorisant la mise en location. Comment recueillir cette troisième qualité et adapter les champs/justificatifs ? | Demande bailleur, contrôle du droit, interface PRO-01 | À aligner avant MLD et réalisation du formulaire |
+| DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 | Où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment le compte existant est-il associé à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur, interface | Parcours d'entrée à concevoir avant implémentation |
 
 ## 5. Règle de gestion
 
@@ -94,6 +95,7 @@ Ces sujets appartiennent au MVP puisqu'ils permettent de rendre opérationnels l
 | OPEN-043 | Responsive des écrans Desktop uniquement | Spécifier les parcours Tablette/Mobile pour ADM-07, ADM-09, ADM-13 et le formulaire ADM-14 d'enregistrement d'un paiement, absents de ces pages Figma. | ADM-07, ADM-09, ADM-13, ADM-14 | Couverture responsive |
 | OPEN-044 | Liens du prototype manquants | Créer et valider les enchaînements ADM-09 (locations) et ADM-10/ADM-11 (réclamations), et les relier aux étapes d'entrée et de clôture correspondantes. | ADM-09 à ADM-11 | Continuité du parcours |
 | OPEN-045 | Contrôles juridiques et comptables | Valider le cadre des contrats, signatures, encaissements, reversements, cautions, retenues, remboursements, obligations comptables/fiscales et protection des données avant mise en production. | ADM-09 à ADM-14 | Condition de production |
+| OPEN-046 | Parcours de changement de profil étudiant vers bailleur | Définir le point d'entrée depuis l'espace étudiant, les champs et confirmations, le suivi du dossier et les états visibles ; le changement ne doit intervenir qu'après acceptation et sur le même compte (DEC-058). | LOC-03, PRO-01, AUTH-01 | Interface et continuité du parcours |
 
 ### 6.1 Points confirmés par les écrans Figma
 
@@ -126,6 +128,5 @@ Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garant
 | MCD-OPEN-08 | Contreparties des mouvements financiers | Comment représenter proprement ZEYNA comme partie interne d'un mouvement ainsi que la personne externe source/destinataire, sans référence polymorphe non contrôlée ? | MOUVEMENT_FINANCIER, PERSONNE, COMPTE | Intégrité et audit des mouvements |
 
 
-Les MCD-OPEN-01 à MCD-OPEN-06 et MCD-OPEN-08 doivent être résolus avant de figer les clés, contraintes et associations correspondantes dans le MLD. MCD-OPEN-07 est résolu par DEC-056.
+Les MCD-OPEN-01 à MCD-OPEN-06 et MCD-OPEN-08 doivent être résolus avant de figer les clés, contraintes et associations correspondantes dans le MLD. MCD-OPEN-07 est résolu par DEC-057.
 
-| OPEN-046 | Parcours de changement de profil étudiant vers bailleur | Définir le point d'entrée depuis l'espace étudiant, les champs et confirmations, le suivi du dossier et les états visibles ; le changement ne doit intervenir qu'après acceptation et sur le même compte (DEC-058). | LOC-03, PRO-01, AUTH-01 | Interface et continuité du parcours |
