@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.3 (DEC-068)
+title ZEYNA — MCD complet du MVP V1.0, révision 3.4 (DEC-069)
 
 hide circle
 skinparam linetype ortho
@@ -234,8 +234,16 @@ entity "CRENEAU VISITE" as CRENEAU_VISITE {
   date_proposition : date/heure
   date_selection_etudiant : date/heure
   date_validation_bailleur : date/heure
-  date_confirmation_etudiant : date/heure
+  date_confirmation_finale : date/heure
 }
+note right of CRENEAU_VISITE
+DEC-069 — Séquence de visite : ZEYNA prépare trois créneaux initiaux ;
+le bailleur en accepte un ou propose d'autres disponibilités à ZEYNA ;
+ZEYNA relaie les créneaux acceptés à l'étudiant ; l'étudiant en confirme un.
+Une demande d'autre moment repasse par ZEYNA et relance la coordination.
+La confirmation finale exige l'accord du bailleur et de l'étudiant
+sur le même créneau. Toutes les propositions restent historisées.
+end note
 entity "AVIS POST VISITE" as AVIS_POST_VISITE {
   * id_avis : identifiant
   --
