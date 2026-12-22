@@ -20,7 +20,7 @@
 | OPEN-016 | Droit à proposer un logement | DEC-011 définit déjà les trois situations et les familles de pièces à examiner : propriétaire (identité + preuve officielle de propriété), titulaire d'un autre droit (identité + preuve que ce droit autorise la mise en location), représentant (identité du représentant + preuve du droit du mandant + mandat écrit vérifiable). Restent à fixer les pièces exactes recevables, les contrôles auprès des émetteurs, la validité/actualité et la conservation légale. L'application V1.0 conserve la trace du contrôle sans stocker les copies sensibles. | Validation bailleur et conformité documentaire |
 | OPEN-017 | Délais de modération | Comment appliquer concrètement les objectifs de prise en charge et de décision de DEC-012 (calendrier des jours ouvrables et suivi manuel) ? | Traitement des annonces |
 | OPEN-018 | Photos d'annonce | Quels profils techniques définitifs de redimensionnement et de compression utiliser pour les variantes d'affichage prévues par DEC-013 ? | Dépôt et catalogue |
-| OPEN-019 | Contrôle du prix | Quelles sources et quels critères simples permettent à ZEYNA d'appliquer manuellement la méthode de contrôle prévue par DEC-014 lorsque les références sont limitées ? | Publication d'annonce |
+| OPEN-019 | Contrôle du prix et assiette de la caution | Quelles sources et quels critères simples permettent d'appliquer DEC-014 lorsque les références sont limitées ? Confirmer aussi l'assiette de contrôle de la caution (loyer bailleur ou loyer affiché incluant la marge), le régime applicable selon le bail et le traitement des cas au-delà de 500 000 FCFA. | Publication d'annonce, contrôle juridique de la caution |
 | OPEN-020 | Conservation et accès | Quelles durées et quels accès appliquer aux photos, versions d'annonces, décisions et journaux minimaux du MVP ? | Données, confidentialité |
 | OPEN-021 | Modification d'une annonce publiée | Quels champs publics déclenchent une nouvelle vérification et quels états présenter dans l'interface lors d'une modification ? Les principes sont fixés par DEC-016. | Bailleur, catalogue |
 
@@ -131,3 +131,12 @@ Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garant
 
 Les MCD-OPEN-01 à MCD-OPEN-06, MCD-OPEN-08 et MCD-OPEN-09 doivent être résolus avant de figer les clés, contraintes et associations correspondantes dans le MLD. MCD-OPEN-07 est résolu par DEC-057.
 
+
+## 8. Arbitrages complémentaires sur la tarification et les flux financiers
+
+Ces points ne remettent pas en cause les règles déjà établies : la marge de loyer est un montant fixe mensuel défini par ZEYNA ; le paiement du loyer passe par ZEYNA si cette marge est positive et directement au bailleur si elle est nulle ; la caution passe toujours par ZEYNA. Ils isolent les ambiguïtés que les écrans ADM-02 et les documents existants ne permettent pas encore de résoudre.
+
+| Référence | Sujet | Question à résoudre | Impact | État |
+|---|---|---|---|---|
+| FIN-OPEN-01 | Marge sur la caution | ADM-02 affiche une ligne de marge sur caution à 0 et un champ de saisie, mais la même maquette indique « 0 sur la caution » et « caution hors marge » pour la restitution. Décider si la marge sur caution est toujours nulle ou si un montant distinct peut exister ; dans ce second cas, définir sa base, son caractère remboursable ou non et son traitement à l'entrée/sortie. En attendant, aucune marge positive sur caution n'est supposée ni appliquée. | VERSION_ANNONCE, CONTROLE_CAUTION, CAUTION_LOCATION, MOUVEMENT_FINANCIER, ADM-02/ADM-12/ADM-13/ADM-14 | À arbitrer avant MLD et toute tarification de caution |
+| FIN-OPEN-02 | Périmètre des encaissements et reversements de la V1.0 | PER-MVP-001 et SPEC-FIN-001 incluent les encaissements, reversements et mouvements de caution dans les parcours du MVP, tandis que DEC-014 contient la phrase « aucun encaissement ni reversement n'est réalisé dans le MVP ». Confirmer si cette phrase vise uniquement l'étape de publication ou si elle exclut réellement les opérations financières du MVP ; mettre ensuite les documents en cohérence. Dans tous les cas, aucune collecte réelle de fonds n'est activée avant les validations OPEN-045. | PER-MVP-001, DEC-014, SPEC-FIN-001, MCD, ADM-12 à ADM-14 | À résoudre avant l'implémentation des flux financiers |
