@@ -540,6 +540,7 @@ La mise en œuvre du processus métier validé devra respecter les critères d'a
   Ces références apportent un contexte sur les documents fonciers ; elles ne suffisent pas, à elles seules, à établir qu'un document d'occupation autorise la mise en location. La portée de chaque droit et les pièces exigibles doivent être validées juridiquement avant la mise en production.
   - [Journal officiel du Sénégal n° 7605 du 28 février 2023 — décret n° 2023-382](https://www.vie-publique.sn/docs/88565ead-78c6-439f-8a43-0077f140871c/JO-7605-du-28-fevrier-2023.pdf) : fixe notamment la règle de caution et son échéancier pour les loyers mensuels inférieurs ou égaux à 500 000 FCFA.
   - [Décret n° 77-527 du 23 juin 1977 — article 7](https://www.lexenegal.sn/code/decret-77-527-montant-loyer-locaux-usage-habitation/art-7) : prévoit une règle relative au cautionnement et aux loyers versés d'avance à titre de garantie. Son articulation avec le régime de 2023 pour les différentes catégories de baux doit être confirmée par une revue juridique avant automatisation.
+- Formulaire initial de candidature bailleur PRO-01 et articulation avec le contrôle par logement : [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./processus-demande-bailleur-et-controle-du-droit.md).
 - Décisions applicables : [Journal des décisions](../01-cadrage/decision-log.md).
 - Sujets ouverts : [Points à arbitrer](./points-a-arbitrer.md).
 - Contexte global : [Analyse fonctionnelle](../01-cadrage/analyse-fonctionnelle.md).
