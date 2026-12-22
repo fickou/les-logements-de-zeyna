@@ -9,7 +9,7 @@
 
 ## 1. Conclusion générale
 
-Le MCD-MVP-002 v3.9 couvre les domaines identifiés dans les écrans fonctionnels Figma, conformément à DEC-054. Il conserve **52 entités et 102 relations conceptuelles**. Le tableau de bord ADM-00 et le menu ADM-08 sont décrits comme des vues de lecture et de navigation : ils n'ajoutent pas d'entité métier dédiée.
+Le MCD-MVP-002 v3.9 couvre les domaines identifiés dans les écrans fonctionnels Figma, conformément à DEC-054. Il conserve **52 entités et 106 associations conceptuelles distinctes**, alignées sur les couples d'entités du diagramme UML. Le tableau de bord ADM-00 et le menu ADM-08 sont décrits comme des vues de lecture et de navigation : ils n'ajoutent pas d'entité métier dédiée.
 
 Le référentiel conceptuel courant est le MCD-MVP-002 v3.9, traduit en MLD-MVP-001 v0.12. Les questions encore ouvertes sont suivies dans le registre ; certaines concernent les données ou les cardinalités des domaines non clos, d'autres les processus, l'expérience, la conformité ou la mise en production. La présence d'un MLD cohérent ne signifie pas que tous les prérequis V1.0 sont clos ni que l'implémentation peut commencer.
 
@@ -139,8 +139,9 @@ Au dernier contrôle du dépôt sur la branche analysée :
 
 - MCD : 52 entités proposées ;
 - UML : 52 alias, sans doublon ;
-- relations UML : 102 ;
-- extrémités de relations : aucune manquante ;
+- déclarations d'associations UML : 109 ;
+- couples d'entités distincts représentés : 106 ; les trois couples répétés correspondent à des rôles distincts (compte candidat/décisionnaire, personne proposant/titulaire du droit, personne source/destinataire d'un mouvement financier) ;
+- correspondance MCD–UML : 106 associations distinctes de chaque côté, aucune association manquante ou supplémentaire ;
 - balises `@startuml` et `@enduml` : une paire ;
 - blocs de notes PlantUML : équilibrés ;
 - MLD 0.12 : 52 relations, 52 clés primaires et 118 références de clés étrangères ;
