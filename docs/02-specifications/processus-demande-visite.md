@@ -4,7 +4,7 @@
 **Version :** 1.0
 **Statut :** Brouillon de spécification — soumission sans compte, rattachement par code e-mail et séparation avec la demande de location validés ; autres règles à valider  
 **Date :** 22 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010 et DEC-018
+**Décisions applicables :** DEC-001, DEC-002, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-018 et DEC-054
 
 > Ce document transforme le parcours de demande de visite observé dans Figma en un processus métier lisible. Il distingue les règles déjà validées des propositions de fonctionnement qui nécessitent encore un arbitrage. Les propositions ne deviennent pas des décisions métier tant qu'elles n'ont pas été approuvées.
 
