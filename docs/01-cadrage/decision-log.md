@@ -965,3 +965,33 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - PUB-03 conserve les champs de demandeur existants. Aucun champ « accompagnants » ou formulaire de groupe n'est ajouté.
 - **Limites :** Cette décision ne définit ni un nombre de personnes admises physiquement lors d'une visite ni une règle de rapprochement de fiches PERSONNE. Le contrôle anti-doublon ne dépasse pas l'identité PERSONNE effectivement liée au dossier.
 - **Livrables concernés :** PUB-03, LOC-00, LOC-01, DEMANDE_VISITE, PERSONNE, VERSION_ANNONCE, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-073 — Confirmation de visite effectuée et gouvernance de l'avis post-visite
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** OPEN-038 et OPEN-039 devaient préciser la visibilité et le caractère définitif de l'avis post-visite, ainsi que l'acteur autorisé à constater qu'une visite a réellement eu lieu.
+- **Décision — constat de la visite effectuée :**
+  - L'étudiant ou le bailleur peut informer ZEYNA que la visite a eu lieu, en utilisant les échanges médiatisés existants. Aucun échange direct étudiant–bailleur n'est autorisé (DEC-002).
+  - Un compte disposant du rôle ADMINISTRATEUR actif examine l'information reçue et enregistre explicitement la visite comme effectuée depuis le back-office.
+  - La date et le compte auteur de la confirmation, ainsi que le changement d'état avant/après, sont consignés dans EVENEMENT_METIER. Les déclarations et échanges reçus sont conservés dans ECHANGE_MEDIATION.
+  - L'écoulement de la date ou de l'heure prévue du créneau ne suffit jamais à déclarer automatiquement la visite effectuée. En cas d'information contradictoire ou insuffisante, la visite reste à vérifier et l'avis post-visite n'est pas ouvert.
+  - Aucune pièce justificative supplémentaire ni aucun nouveau mécanisme de preuve n'est imposé par cette décision.
+- **Décision — visibilité de l'avis post-visite :**
+  - L'avis comporte les deux réponses prévues par LOC-02 (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif adressé à ZEYNA.
+  - L'étudiant auteur peut consulter son avis après envoi depuis le suivi de sa demande.
+  - Les comptes disposant du rôle ADMINISTRATEUR actif peuvent consulter l'intégralité de l'avis dans le cadre du traitement interne.
+  - Le bailleur ne dispose pas d'un accès direct à l'avis complet ni au commentaire. Aucun avis n'est publié dans le catalogue ou rendu public.
+- **Décision — caractère définitif et conservation :**
+  - Après envoi, l'avis est définitif et ne peut pas être modifié par l'étudiant depuis l'application.
+  - L'avis reste rattaché à DEMANDE_VISITE et son auteur ainsi que sa date d'envoi sont conservés.
+  - Aucune nouvelle durée de conservation n'est fixée ici : les durées, règles d'accès, d'archivage et de suppression restent soumises à OPEN-020 et aux validations applicables avant production.
+- **Conséquences :**
+  - OPEN-038 et OPEN-039 sont résolus pour le MVP V1.0.
+  - Les attributs existants de DEMANDE_VISITE, AVIS_POST_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent ; aucune entité, colonne ou pièce justificative nouvelle n'est ajoutée.
+  - ADM-06 doit présenter une action explicite et distincte de la clôture permettant à l'administrateur d'enregistrer la visite comme effectuée. LOC-02 ne donne accès à l'avis qu'après cette confirmation.
+  - Les variantes Desktop, Tablette et Mobile de LOC-02 qui présentent « Visite effectuée (variante à arbitrer) » doivent être alignées sur le statut et le parcours post-visite validés. Le responsable frontend réalise ces adaptations ; le présent arbitrage ne modifie pas directement Figma.
+- **Limites :** Cette décision ne fixe aucune durée de conservation, ne crée aucun formulaire de téléversement de preuve, ne rend pas l'avis visible au bailleur ou au public et ne crée pas de nouvelle procédure de réclamation en cas de désaccord.
+- **Livrables concernés :** ADM-06, LOC-01, LOC-02, DEMANDE_VISITE, AVIS_POST_VISITE, EVENEMENT_METIER, ECHANGE_MEDIATION, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
