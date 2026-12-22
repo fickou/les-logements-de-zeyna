@@ -563,7 +563,7 @@ Cette version intègre les arbitrages DEC-063 à DEC-073, dont les attributs fac
 
 1. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
 2. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
-3. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
+3. **OPEN-035 à OPEN-037 / OPEN-040 à OPEN-041.** Les types de réclamation, pièces, gouvernance des notifications, accusés de livraison et conservation des notifications restent soumis aux points ouverts existants. OPEN-038 et OPEN-039 sont résolus par DEC-073.
 
 Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation MCD 3.8 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
 
