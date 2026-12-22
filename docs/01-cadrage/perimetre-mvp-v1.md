@@ -189,5 +189,6 @@ Le MVP peut être livré lorsque :
 - [Paiements et caution](../02-specifications/processus-paiements-et-caution.md)
 - [Réclamations et incidents](../02-specifications/processus-reclamations-incidents.md)
 - [Notifications](../02-specifications/processus-notifications.md)
-- [MCD v0.1 partiel et supersédé](../03-modelisation/mcd-mvp-v1.md) — ne pas utiliser pour produire le MLD
+- [MCD complet proposé V1.0](../03-modelisation/mcd-mvp-complet-v1.md) — 50 entités proposées, à valider avant le MLD
+- [MCD v0.1 partiel et supersédé](../03-modelisation/mcd-mvp-v1.md) — conservé comme historique
 - [Diagrammes UML](../03-modelisation/uml/README.md)
