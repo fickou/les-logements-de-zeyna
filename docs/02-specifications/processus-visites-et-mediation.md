@@ -1,11 +1,11 @@
 # Processus des visites et médiation — MVP V1.0
 
 **Référence :** SPEC-VIS-001  
-**Version :** 1.1 — séquence des créneaux arbitrée par DEC-069  
+**Version :** 1.2 — refus de visite et retrait d'annonce arbitrés par DEC-070  
 **Date :** 22 décembre 2026  
 **Statut :** Spécification de travail ; les points signalés comme ouverts ne sont pas figés pour le MLD.  
 **Écrans couverts :** PUB-03, LOC-00 à LOC-02, BAI-02, BAI-03, ADM-05 et ADM-06.  
-**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-018, DEC-053, DEC-057 et DEC-069.
+**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-016, DEC-018, DEC-053, DEC-057, DEC-069 et DEC-070.
 
 ## 1. Objectif et périmètre
 
@@ -65,16 +65,22 @@ Chaque proposition de créneau est enregistrée séparément avec son intervalle
 
 ## 6. Refus du bailleur — BAI-03
 
-Conformément à DEC-053, le bailleur peut décliner une demande sans proposer de créneau. Le refus est communiqué à ZEYNA uniquement ; ZEYNA décide de la formulation et du relais vers l'étudiant.
+Conformément à DEC-053 et DEC-070, le bailleur peut décliner une demande sans proposer de créneau. Il adresse sa réponse à ZEYNA uniquement ; aucun refus ni message relatif à la demande n'est communiqué directement à l'étudiant par le bailleur.
 
-Les choix visibles dans Figma sont :
-- logement plus disponible ;
-- aucun des créneaux ne convient ;
-- autre raison.
+Le bailleur doit obligatoirement sélectionner l'un des trois motifs normalisés déjà présentés dans BAI-03 :
+- **Logement plus disponible** ;
+- **Aucun créneau ne convient** ;
+- **Autre raison**.
 
-Un message complémentaire est facultatif. Le formulaire présente aussi une option demandant de retirer l'annonce de la publication. Cette option doit être enregistrée comme une demande adressée à ZEYNA ; elle ne doit pas être traitée comme un retrait direct automatique sans application des règles de disponibilité et de publication.
+Le commentaire complémentaire est facultatif, quel que soit le motif. La réponse, le motif sélectionné et le commentaire éventuel sont conservés dans l'historique du dossier. Le refus du bailleur ne clôt pas directement la demande : un compte disposant du rôle ADMINISTRATEUR actif chez ZEYNA examine la réponse et décide de la clôture. Le statut final `DECLINED` désigne le refus de la demande de visite après cette décision ; il ne signifie pas que le logement est indisponible.
 
-Un refus de demande n'est pas équivalent à un logement indisponible. Le motif « logement plus disponible » peut entraîner le contrôle de l'état de l'annonce, mais un refus pour incompatibilité de créneaux ou pour autre motif ne doit pas rendre automatiquement le logement indisponible.
+### Demande de retrait de l'annonce
+
+L'option BAI-03 demandant le retrait de l'annonce constitue une demande adressée à ZEYNA, jamais un retrait automatique. ZEYNA vérifie la disponibilité réelle du logement et les éventuels risques relevant de DEC-016 avant de décider :
+- si le logement est confirmé comme indisponible ou si un autre motif de retrait immédiat prévu par DEC-016 est établi, ZEYNA applique le retrait et en conserve la cause ;
+- si le logement reste disponible et qu'aucun risque de retrait n'est établi, le refus de visite — y compris pour incompatibilité de créneaux ou autre raison — ne retire pas l'annonce du catalogue.
+
+ZEYNA décide de l'information à communiquer à l'étudiant et peut reformuler le motif. Le motif interne, les notes et les données confidentielles ne sont jamais transmis automatiquement. Les contenus et déclencheurs des notifications restent soumis à OPEN-040.
 
 ## 7. Attente, relance et annulation
 
@@ -112,7 +118,7 @@ Les cardinalités, contraintes d'unicité et transitions finales sont à confirm
 **DATA-OPEN-01 est résolu par DEC-005 :** l'adresse e-mail est obligatoire au dépôt de la demande et conservée dans DEMANDE_VISITE. Le champ manquant dans PUB-03 est un ajustement de maquette relevant exclusivement du responsable frontend ; aucune règle métier supplémentaire n'est à arbitrer.
 
 - **DATA-OPEN-05 / VIS-OPEN-02 :** résolus par DEC-069. Seul l'alignement des écrans ADM-06, BAI-03 et LOC-02 sur Desktop, Tablette et Mobile reste à réaliser par le responsable frontend.
-- **VIS-OPEN-03 :** portée des motifs et effet de l'option de retrait d'annonce.
+- **VIS-OPEN-03 :** résolu par DEC-070. Les règles de motif, de décision de clôture et de retrait sont fixées ; les contenus et déclencheurs de notification restent suivis dans OPEN-040.
 - **VIS-OPEN-06 :** annulations par les différents acteurs, notamment après planification.
 - **VIS-OPEN-09 :** demandes simultanées du même demandeur et éventuels visiteurs accompagnants.
 - **OPEN-038 :** visibilité et conservation de l'avis post-visite.
@@ -127,6 +133,6 @@ VIS-OPEN-10 est résolu par DEC-057 : le rôle ADMINISTRATEUR unique couvre le t
 - Une demande créée sans compte n'est rattachée qu'après vérification e-mail.
 - Les créneaux et les relais sont historisés, sans écrasement silencieux ; un créneau n'est confirmé qu'après acceptation du bailleur et confirmation de l'étudiant (DEC-069).
 - Les notes internes restent séparées des messages communicables.
-- Le refus d'une demande ne rend pas automatiquement le logement indisponible.
+- Un refus de demande de visite ne rend pas automatiquement le logement indisponible et une demande de retrait du bailleur ne retire jamais automatiquement l'annonce ; ZEYNA vérifie les faits et décide selon DEC-016 (DEC-070).
 - L'avis post-visite n'est possible qu'après la visite effectuée et ne crée pas de demande de location.
 - La séquence des créneaux suit DEC-069 ; les contenus et déclencheurs détaillés des notifications restent soumis aux règles de notification encore ouvertes.
