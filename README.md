@@ -46,6 +46,7 @@ Le détail et l'historique des décisions applicables sont dans le [journal des 
 - [Points à arbitrer](docs/02-specifications/points-a-arbitrer.md) — questions encore nécessaires à la réalisation de la V1.0.
 - [Processus de publication d'une annonce](docs/02-specifications/processus-publication-annonce.md).
 - [Processus de demande et d'organisation d'une visite](docs/02-specifications/processus-demande-visite.md).
+- [MCD proposé V1.0](docs/03-modelisation/mcd-mvp-v1.md) — première proposition de modèle conceptuel, à valider avant le MLD.
 - [Diagrammes UML V1.0](docs/03-modelisation/uml/README.md).
 - [Méthode de travail](docs/CONTRIBUTING.md).
 
