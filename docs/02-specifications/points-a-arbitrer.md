@@ -61,3 +61,49 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 ## 5. Règle de gestion
 
 Un point ne bloque que le parcours du MVP auquel il s'applique. Si la maquette ne prévoit pas un écran ou une action et que cette fonction n'est pas nécessaire au parcours, elle n'est pas ajoutée pour combler le vide. Les décisions validées sont conservées dans le journal des décisions ; les éléments non nécessaires au MVP sont retirés du registre actif.
+
+
+## 6. Questions ajoutées après revue exhaustive de Figma — DEC-054
+
+Ces sujets appartiennent au MVP puisqu'ils permettent de rendre opérationnels les écrans de location, de contrat, de paiement, de caution, de réclamation et d'avis post-visite. Ils restent ouverts parce que la maquette n'en décrit pas tous les champs, règles ou enchaînements.
+
+| Référence | Sujet | Question à résoudre | Écrans / processus concernés | Impact |
+|---|---|---|---|---|
+| OPEN-022 | Création d'une demande de location | Où et comment l'étudiant initie-t-il explicitement une demande après une visite ? Définir l'écran, l'entrée, les champs, la référence et l'accusé de réception. | DEC-018, LOC-02, ADM-09 | Parcours d'entrée absent |
+| OPEN-023 | Dossier de candidature locative | Quelles informations, pièces, critères d'éligibilité et contrôles sont nécessaires ? Quelles données le bailleur voit-il et à quel moment ? | UC-LOC-01 à UC-LOC-03, ADM-09 | Données personnelles et décision |
+| OPEN-024 | Plusieurs demandes pour un même logement | ADM-09 affiche plusieurs demandes sur un logement. Définir l'ordre d'étude, les règles de priorité, les conditions de refus des autres dossiers et le retrait temporaire de l'offre de la recherche. | ADM-09 | Concurrence et disponibilité |
+| OPEN-025 | Décisions sur la demande de location | Quels états, motifs de correction/refus, délais et droits de recours s'appliquent ? Quelle part relève de ZEYNA et quelle réponse vient du bailleur via ZEYNA ? | ADM-09 | Cycle de vie et intermédiation |
+| OPEN-026 | Contrat généré par la plateforme | Définir modèle, clauses, champs obligatoires, version, langue, parties, annexes et règles de mise à jour. | ADM-12 | Document contractuel |
+| OPEN-027 | Signature du contrat | Comment chaque partie signe-t-elle ? Signature manuscrite numérisée, signature électronique, ou autre processus ? Quelles preuves et quel horodatage sont nécessaires ? | ADM-12 | Validité juridique, preuve |
+| OPEN-028 | Calendrier de location | Définir dates de début/fin, périodicité, jour d'échéance, prorata, premier/dernier loyer, renouvellement éventuel et clôture anticipée. | ADM-09, ADM-12 | Échéancier et états |
+| OPEN-029 | Encaissement des loyers | Définir les preuves attendues pour les paiements mobile money et espèces, les personnes habilitées à saisir, les corrections/annulations et le traitement d'une erreur de saisie. | ADM-12, ADM-14 | Fiabilité financière |
+| OPEN-030 | Reversement au bailleur | Préciser l'opérateur responsable, la preuve de reversement, les délais, la gestion des reversements partiels/échoués et la clôture du mouvement. | ADM-12, ADM-14 | Traçabilité des fonds |
+| OPEN-031 | Loyers à marge nulle | Définir comment la plateforme expose les loyers payés directement au bailleur sans les enregistrer comme encaissements ZEYNA, et quelles informations minimales restent nécessaires au suivi locatif. | ADM-12, ADM-14 | Séparation des flux |
+| OPEN-032 | Encaissement et reversement de la caution | Définir les preuves, les statuts, les dates et le circuit de la caution, toujours via ZEYNA, avant et après l'entrée dans les lieux. | ADM-12, ADM-13, ADM-14 | Fonds détenus et transfert |
+| OPEN-033 | Retenues sur caution | Définir les motifs recevables, justificatifs, délais de contestation, validation/refus par ZEYNA et communications aux parties. | ADM-13 | Droits des parties |
+| OPEN-034 | Restitution de la caution | Définir la preuve de remise par le bailleur à ZEYNA puis de restitution par ZEYNA à l'étudiant, ainsi que le traitement des montants contestés ou non reçus. | ADM-13, ADM-14 | Clôture financière |
+| OPEN-035 | Réclamations et incidents | Définir les types exhaustifs, les états, les responsables, les délais, les décisions, la clôture et les conditions de réouverture. | ADM-10, ADM-11 | Cycle de traitement |
+| OPEN-036 | Canaux d'entrée d'une réclamation | Confirmer comment ZEYNA reçoit un signalement par WhatsApp, téléphone ou formulaire, et ce qui est enregistré manuellement dans ADM-10. Aucun formulaire étudiant/bailleur absent de Figma n'est supposé exister. | ADM-10 | Saisie et preuve d'origine |
+| OPEN-037 | Preuves d'une réclamation | Définir les formats, limites, conservation, droits d'accès et liens possibles entre preuves, visite, annonce ou location. | ADM-10, ADM-11 | Protection et preuve |
+| OPEN-038 | Avis post-visite | Figma présente deux choix (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif. Définir la visibilité, l'accès interne, la conservation, la modération et les effets sur les recommandations éventuelles. | LOC-02 | Données et confidentialité |
+| OPEN-039 | Confirmation de visite effectuée | Définir qui confirme qu'une visite a eu lieu, les preuves éventuelles et la règle de passage vers l'écran d'avis. | LOC-02 | Transition de statut |
+| OPEN-040 | Modèles de notification | Définir les modèles obligatoires, variables, conditions d'envoi et habilitations de modification. Les canaux montrés comme actifs sont WhatsApp et e-mail ; SMS reste inactif. | ADM-07 | Contenu et gouvernance |
+| OPEN-041 | Résultat d'envoi par canal | Définir les états et accusés de réception propres à WhatsApp et à l'e-mail, les reprises, échecs définitifs et la conservation du journal. | ADM-07 | Fiabilité des communications |
+| OPEN-042 | Accès aux outils financiers et locatifs | Définir les permissions internes minimales pour consulter, valider, enregistrer, reverser et restituer. Les écrans ne doivent pas être accessibles à tout membre ZEYNA sans contrôle. | ADM-09 à ADM-14 | RBAC et séparation des tâches |
+| OPEN-043 | Responsive des écrans Desktop uniquement | Spécifier les parcours Tablette/Mobile pour ADM-07, ADM-09, ADM-13 et le formulaire ADM-14 d'enregistrement d'un paiement, absents de ces pages Figma. | ADM-07, ADM-09, ADM-13, ADM-14 | Couverture responsive |
+| OPEN-044 | Liens du prototype manquants | Créer et valider les enchaînements ADM-09 (locations) et ADM-10/ADM-11 (réclamations), et les relier aux étapes d'entrée et de clôture correspondantes. | ADM-09 à ADM-11 | Continuité du parcours |
+| OPEN-045 | Contrôles juridiques et comptables | Valider le cadre des contrats, signatures, encaissements, reversements, cautions, retenues, remboursements, obligations comptables/fiscales et protection des données avant mise en production. | ADM-09 à ADM-14 | Condition de production |
+
+### 6.1 Points confirmés par les écrans Figma
+
+Les constats suivants ne sont pas des questions ouvertes :
+
+- L'avis post-visite comporte un choix binaire d'intérêt (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif.
+- ADM-09 comporte les états « À valider », « En attente de paiement », « Prête à démarrer », « En cours », « Terminée » et « Annulée » dans les exemples de liste.
+- ADM-09 prévoit une validation de demande et une confirmation distincte de l'entrée dans les lieux.
+- ADM-12 expose les parties, les montants bailleur/marge/prix affiché, les échéances, les paiements, le contrat et l'historique.
+- ADM-13 prévoit la proposition de retenue par le bailleur avec motif et pièces, puis une décision ZEYNA.
+- ADM-14 distingue les encaissements, reversements et mouvements de caution ; le formulaire demande un type, un montant, une date, un mode et, pour mobile money, une référence de transaction si elle existe.
+- Les moyens de paiement montrés sont mobile money et espèces.
+- WhatsApp et e-mail sont montrés comme actifs, tandis que SMS est marqué « bientôt disponible ».
+- Les écrans ADM-10/11 décrivent une saisie interne par ZEYNA des réclamations reçues par WhatsApp, téléphone ou formulaire.
