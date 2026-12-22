@@ -1,4 +1,4 @@
-# MCD complet proposé — MVP V1.0 de ZEYNA
+# MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
 **Version :** 2.9 — clôture du MCD pour passage au MLD  
