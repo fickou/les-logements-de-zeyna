@@ -1,10 +1,10 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.2 — revue de cohérence relationnelle du MCD-MVP-002 v2.9  
+**Version :** 0.3 — arbitrages relationnels DEC-063 à DEC-065 intégrés  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition de travail après revue structurelle ; validation finale requise avant schéma SQL, Prisma ou migration.  
-**Source :** [MCD-MVP-002 v2.9](./mcd-mvp-complet-v1.md)  
+**Statut :** Proposition de travail après intégration des arbitrages MCD-OPEN-02 et MCD-OPEN-08 ; revue finale requise avant schéma SQL, Prisma ou migration.  
+**Source :** [MCD-MVP-002 v3.0](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
 ## 1. Objectif et limites
@@ -373,7 +373,9 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 - `id_echeance_caution` **FK? → ECHEANCE_CAUTION**
 - `id_caution_location` **FK? → CAUTION_LOCATION**
 - `id_sortie_location` **FK? → SORTIE_LOCATION**
-- `type_mouvement`, `partie_source`, `partie_destinataire`
+- `type_mouvement`, `nature_partie_source` (ZEYNA ou PERSONNE), `nature_partie_destinataire` (ZEYNA ou PERSONNE)
+- `id_personne_source` **FK? → PERSONNE** (obligatoire si nature source PERSONNE, nul si ZEYNA)
+- `id_personne_destinataire` **FK? → PERSONNE** (obligatoire si nature destinataire PERSONNE, nul si ZEYNA)
 - `id_compte_enregistreur` **FK → COMPTE**, obligatoire
 - `montant_brut`, `montant_marge_loyer`, `montant_marge_caution`, `montant_net`
 - `mode`, `date_prevue`, `date_effective`, `reference_transaction`, `statut`
@@ -456,7 +458,12 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 **EVENEMENT_METIER**  
 `EVENEMENT_METIER(`  
 - `id_evenement_metier` **PK**
-- `type_objet`, `id_objet` *(référence polymorphe sans FK dans cette version)*
+- `id_demande_bailleur` **FK? → DEMANDE_BAILLEUR**
+- `id_annonce` **FK? → ANNONCE**
+- `id_demande_visite` **FK? → DEMANDE_VISITE**
+- `id_demande_location` **FK? → DEMANDE_LOCATION**
+- `id_location` **FK? → LOCATION**
+- `id_reclamation` **FK? → RECLAMATION**
 - `type_evenement`
 - `id_compte_auteur` **FK? → COMPTE**
 - `id_personne_auteur` **FK? → PERSONNE**
@@ -521,7 +528,9 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | La version d'annonce d'une demande de location correspond au logement demandé. | FK composée entre DEMANDE_LOCATION(id_version_annonce, id_logement) et VERSION_ANNONCE(id_version_annonce, id_logement), lorsque la version est renseignée. |
 | Le compte associé à une personne destinataire/locataire appartient bien à cette personne. | FK composée entre LOCATION(id_compte_locataire, id_personne_locataire) et COMPTE(id_compte, id_personne), et entre NOTIFICATION(id_compte_destinataire, id_personne_destinataire) et COMPTE(id_compte, id_personne), lorsque le compte est renseigné. |
 | Une demande de location et la location issue de son acceptation concernent la même personne et le même logement. | Contrôle de cohérence relationnelle sur les identifiants de personne et de logement entre DEMANDE_LOCATION et LOCATION ; les colonnes correspondantes sont déjà présentes. |
-| Chaque échange de médiation concerne un seul dossier métier parmi les six contextes du MCD. | Option relationnelle à valider : exactement une des six FK contextuelles de ECHANGE_MEDIATION est renseignée (MCD-OPEN-02). |
+| Chaque échange de médiation concerne exactement un dossier métier parmi les six contextes. | Exactement une des six FK contextuelles de ECHANGE_MEDIATION est renseignée (DEC-063). |
+| Chaque événement métier concerne exactement un dossier métier racine parmi les six contextes. | Exactement une des six FK contextuelles de EVENEMENT_METIER est renseignée (DEC-063) ; les objets enfants sont historisés sur leur dossier racine. |
+| La source et le destinataire d'un mouvement sont chacun ZEYNA ou une PERSONNE. | Si nature_partie_source/destinataire = PERSONNE, la FK correspondante vers PERSONNE est non nulle ; si la valeur = ZEYNA, la FK correspondante est nulle (DEC-064). |
 
 Les cardinalités minimales et les règles de publication (ex. contrôle favorable du droit, photos conformes et contrôles de prix) restent des contrôles métier transactionnels lorsque leur vérification ne peut pas être exprimée par une simple FK ou contrainte d'unicité.
 
@@ -537,9 +546,7 @@ Deux cycles de FK sont inhérents aux références de version conservées dans l
 
 Cette première traduction ne tranche pas les arbitrages non validés du référentiel :
 
-1. **MCD-OPEN-02 — références génériques.** Pour ECHANGE_MEDIATION, les six FK contextuelles listées ci-dessus constituent une option relationnelle proposée : exactement une serait renseignée. Cette option doit être revue avant de figer la contrainte. Pour EVENEMENT_METIER, la paire type_objet/id_objet reste polymorphe et ne garantit pas l'intégrité de la cible par FK ; aucune entité générique supplémentaire n'est créée.
-2. **MCD-OPEN-08 — contreparties financières.** Les parties source et destinataire de MOUVEMENT_FINANCIER sont conservées comme éléments métier, mais leur représentation relationnelle contrôlée n'est pas tranchée ici. Aucune entité ZEYNA/PARTIE n'est ajoutée.
-3. **DATA-OPEN-02.** L'identifiant de connexion reste à fixer ; aucune hypothèse n'est imposée sur e-mail, téléphone ou pseudonyme.
+1. **DATA-OPEN-02.** L'identifiant de connexion reste à fixer ; aucune hypothèse n'est imposée sur e-mail, téléphone ou pseudonyme.
 4. **DATA-OPEN-03 / DATA-OPEN-04.** Les charges, durée minimale et modalités fines d'identification du bâtiment/logement restent conditionnelles aux décisions correspondantes.
 5. **DATA-OPEN-05 / VIS-OPEN-02.** L'ordre des propositions, sélections et confirmations de créneaux n'est pas déduit par le MLD.
 6. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
@@ -548,7 +555,7 @@ Cette première traduction ne tranche pas les arbitrages non validés du référ
 
 Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 2.9, mais elles restent provisoires et ne doivent pas déclencher une collecte ou un traitement avant les arbitrages cités. PIECE_RECLAMATION reste également soumise à OPEN-037.
 
-Un point de correspondance reste à clarifier dans le MCD source : la fiche d'entité DECLARATION_PAIEMENT_DIRECT identifie une PERSONNE déclarante, tandis que le tableau des relations mentionne PERSONNE/COMPTE. Le présent MLD ne crée donc pas de FK de compte supplémentaire ; la relation devra être harmonisée à partir du choix déjà contenu dans le référentiel, sans ajouter de parcours ou de champ non demandé.
+DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT référence exclusivement PERSONNE. Aucun lien direct vers COMPTE n'est requis dans le MLD.
 
 ## 6. Vérifications de cohérence de cette version
 
