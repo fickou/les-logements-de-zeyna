@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.1
+title ZEYNA — MCD complet du MVP V1.0, révision 3.2 (DEC-067)
 
 hide circle
 skinparam linetype ortho
@@ -160,6 +160,8 @@ entity "VERSION ANNONCE" as VERSION_ANNONCE {
   caution_bailleur : montant FCFA
   marge_caution_zeyna : montant FCFA
   caution_affichee : montant FCFA
+  charges : texte facultatif (DEC-067)
+  duree_minimale : entier en mois, facultatif (DEC-067)
   statut : attribut
 }
 entity "PHOTO ANNONCE" as PHOTO_ANNONCE {
