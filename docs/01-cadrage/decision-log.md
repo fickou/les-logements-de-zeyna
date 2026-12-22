@@ -13,7 +13,7 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le système doit empêcher qu'un compte soit activé simultanément comme étudiant et bailleur.
   - La demande de devenir bailleur doit être contrôlée par rapport au profil opérationnel déjà attribué au compte.
   - Le modèle doit distinguer identité, profil métier, statut du compte et rôles d'autorisation internes.
-- **Points non tranchés :** Cette décision ne définit pas le cumul éventuel avec un rôle interne ZEYNA (administrateur, opérateur, gestionnaire). Les rôles internes seront précisés dans la matrice RBAC.
+- **Évolution :** le cumul avec un rôle interne et la nature du compte administrateur sont tranchés par DEC-056 : le seul rôle interne de la V1.0 est Administrateur ZEYNA, sans cumul avec un profil étudiant ou bailleur.
 
 ## DEC-002 — ZEYNA comme intermédiaire obligatoire entre étudiant et bailleur
 
@@ -574,3 +574,23 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le MLD devra garantir l'unicité de la référence PERSONNE portée par COMPTE.
   - MCD-OPEN-01 reste ouvert uniquement pour définir les critères fiables de rapprochement de deux fiches PERSONNE et le traitement des coordonnées partagées ou modifiées. Il ne remet pas en cause la règle d'un seul compte par personne.
 - **Livrables concernés :** MCD-MVP-002, diagramme PlantUML du MCD et futur MLD.
+
+
+## DEC-056 — Rôle interne unique Administrateur ZEYNA et absence de cumul
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** La revue du domaine Identité et accès devait préciser les rôles internes nécessaires au MVP ainsi que leur compatibilité avec les profils étudiant et bailleur.
+- **Décision :**
+  - Le seul rôle interne du MVP V1.0 est **ADMINISTRATEUR**, porté par ZEYNA.
+  - Le compte Administrateur ZEYNA est dédié à l'administration de la plateforme ; aucun rôle interne distinct d'opérateur, modérateur, gestionnaire ou responsable financier n'est créé dans la V1.0.
+  - Le compte Administrateur ZEYNA ne peut pas cumuler ce rôle avec un profil opérationnel étudiant ou bailleur.
+  - Un compte étudiant ou bailleur ne peut pas recevoir le rôle Administrateur.
+  - Le principe d'un seul compte au maximum par personne reste applicable conformément à DEC-055. Il est interdit de créer plusieurs comptes pour contourner l'exclusivité des profils ou le rôle interne.
+- **Conséquences :**
+  - Le catalogue des rôles internes est limité à la valeur ADMINISTRATEUR.
+  - Le MCD limite à une seule l'affectation du rôle Administrateur ZEYNA et impose son exclusivité avec PROFIL_COMPTE.
+  - L'accès aux écrans internes ADM-00 à ADM-14 est réservé au compte Administrateur ZEYNA.
+  - Les décisions, modifications et opérations sensibles restent historisées. Les obligations de double validation ou autres contrôles imposés par le cadre légal/comptable restent à vérifier dans OPEN-045 ; elles ne justifient pas la création de rôles internes supplémentaires dans le modèle métier.
+- **Livrables concernés :** MCD-MVP-002, diagramme PlantUML, matrice des cas d'utilisation, points à arbitrer et spécifications d'accès au back-office.
