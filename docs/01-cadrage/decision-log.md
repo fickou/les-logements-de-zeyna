@@ -1069,3 +1069,23 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - La notification logique, le journal des événements métier et les tentatives techniques restent trois notions distinctes. Aucune entité, aucun attribut ni canal supplémentaire n'est ajouté.
 - **Limites :** Les codes bruts, accusés disponibles et délais de mise à jour dépendent du fournisseur WhatsApp ou e-mail retenu. Aucune capacité de lecture n'est garantie avant vérification technique.
 - **Livrables concernés :** ADM-07, NOTIFICATION, TENTATIVE_ENVOI_NOTIFICATION, SPEC-NOT-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-076 — Séparation du périmètre financier fonctionnel et de son activation réelle
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-014 indiquait qu'aucun encaissement ni reversement n'était réalisé dans le MVP, tandis que DEC-054 inclut les écrans financiers ADM-12 à ADM-14 et que PER-MVP-001 / SPEC-FIN-001 décrivent les parcours associés. Il faut distinguer la présence des fonctions dans le périmètre de l'autorisation d'exécuter des mouvements réels.
+- **Décision :**
+  1. Les parcours financiers et les écrans ADM-12, ADM-13 et ADM-14 restent inclus dans le périmètre fonctionnel de la V1.0, conformément à DEC-054.
+  2. Aucune opération réelle de collecte, détention, transfert ou reversement de loyers ou de cautions, aucune remise effective de caution et aucun remboursement réel ne peuvent être activés en production avant la validation écrite des exigences juridiques, comptables, fiscales et réglementaires suivies dans OPEN-045.
+  3. Avant cette validation, les vérifications et essais des parcours financiers sont limités à un environnement hors production et à des données fictives ; aucun mouvement réel de fonds ne doit être exécuté.
+  4. La règle selon laquelle la caution passe par ZEYNA, ainsi que la marge distincte sur caution définie par DEC-059, demeure la cible fonctionnelle ; elle ne constitue pas une autorisation d'encaissement réel.
+  5. Le paiement direct du loyer au bailleur lorsque la marge est nulle reste distinct du registre des encaissements ZEYNA. Les modalités de déclaration et de preuve restent suivies dans OPEN-031.
+  6. Le régime juridique de la caution et l'assiette de sa marge restent suivis dans OPEN-019. OPEN-045 demeure un prérequis de mise en production et n'est pas clôturé par la présente décision.
+- **Conséquences :**
+  - La phrase de DEC-014 relative à l'absence d'encaissement/reversement dans le MVP doit être comprise comme l'absence d'exécution réelle autorisée avant conformité, et non comme l'exclusion des écrans et parcours financiers du périmètre fonctionnel.
+  - Les spécifications peuvent décrire les états et opérations cibles sans permettre leur activation en production avant levée du prérequis OPEN-045.
+  - Aucun prestataire, compte de cantonnement, moyen de paiement ou dispositif réglementaire n'est réputé sélectionné ou validé par cette décision.
+  - Aucun nouvel écran, processus métier, attribut ou entité n'est ajouté.
