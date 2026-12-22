@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.6 — clarification de la hiérarchie immobilière et des unités multiples, MCD toujours à valider  
+**Version :** 1.7 — tarification mensuelle et caution séparées, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -314,15 +314,19 @@ Attributs proposés :
 - référence du LOGEMENT et du BATIMENT concernés ;
 - distance à l'UGB ;
 - disponibilité à partir du ;
-- loyer mensuel demandé par le bailleur ;
-- montant de marge ZEYNA ;
-- prix affiché à l'étudiant ;
-- montant de caution proposé ;
+- loyer mensuel demandé par le bailleur, en FCFA ;
+- montant fixe de marge de loyer ZEYNA par mois, en FCFA ;
+- loyer mensuel affiché à l'étudiant, en FCFA (loyer bailleur + marge de loyer) ;
+- montant de caution proposé par le bailleur, en FCFA ;
 - charges et durée minimale (facultatives tant que DATA-OPEN-03 n'est pas résolu) ;
 - état de traitement ;
 - dates de création, soumission et décision.
 
 Les caractéristiques physiques courantes sont portées par LOGEMENT, mais leurs valeurs utilisées dans l'annonce sont figées dans chaque VERSION_ANNONCE. L'adresse de référence est portée par BATIMENT ; la localisation présentée dans une version est également conservée comme instantané afin qu'une correction ultérieure de l'adresse ne réécrive pas l'historique. Les champs charges et durée minimale sont affichés sur PUB-03 mais ne sont pas clairement collectés dans BAI-04.
+
+**Règle de tarification — DEC-014 :** le loyer affiché correspond au loyer mensuel demandé par le bailleur augmenté d'une marge ZEYNA définie comme un montant fixe mensuel en FCFA. Le pourcentage éventuellement affiché dans ADM-02 est indicatif ; il n'est pas une seconde valeur de marge à stocker. Les valeurs de base, de marge et de loyer affiché sont conservées dans la VERSION_ANNONCE publiée.
+
+**Caution :** elle est stockée séparément du loyer et reste soumise à son contrôle juridique distinct. Aucun attribut de marge sur caution n'est figé dans cette version du MCD : ADM-02 affiche un champ de marge sur caution à zéro, mais le texte « caution hors marge » et les règles de restitution ne permettent pas de conclure qu'une marge positive est autorisée. Cet arbitrage reste ouvert dans FIN-OPEN-01.
 
 #### 17. PHOTO_ANNONCE
 
@@ -405,7 +409,7 @@ Attributs proposés :
 - alerte, résultat et motif ;
 - compte vérificateur et date.
 
-Le contrôle de la caution est distinct du contrôle statistique du loyer (DEC-014). Les règles applicables selon les catégories de bail doivent être validées juridiquement avant automatisation.
+Le contrôle de la caution est distinct du contrôle statistique du loyer (DEC-014). Le régime et l'assiette juridique à appliquer doivent être confirmés, notamment selon le montant mensuel du loyer et la portée de la marge de loyer ; les règles applicables selon les catégories de bail doivent être validées juridiquement avant automatisation (OPEN-019 / OPEN-045).
 
 ### 3.4 Demandes de visite, créneaux et avis
 
@@ -689,7 +693,7 @@ Attributs proposés :
 - partie source et partie destinataire ;
 - compte ayant enregistré le mouvement ;
 - montant brut ;
-- marge, lorsqu'applicable ;
+- montant de marge de loyer, lorsqu'applicable ;
 - montant net destiné à l'autre partie ;
 - mode (mobile money, espèces ou autre mode validé) ;
 - date prévue et date effective ;
@@ -1027,7 +1031,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 - Un logement peut avoir plusieurs annonces successives, mais au plus une annonce publiée simultanément (DEC-036).
 - Les versions d'une annonce sont immuables et les décisions de modération portent sur une version déterminée (DEC-015/016).
 - Une publication exige un contrôle du droit du bailleur, au moins trois photos conformes et le contrôle des prix/caution selon DEC-011 à DEC-014.
-- Le prix affiché est le loyer demandé par le bailleur augmenté de la marge ZEYNA ; le contrôle marché porte sur le loyer avant marge (DEC-014).
+- Le loyer affiché est égal au loyer mensuel demandé par le bailleur augmenté du montant fixe mensuel de marge ZEYNA ; le contrôle marché porte sur le loyer de base avant marge (DEC-014). Le pourcentage visible éventuellement dans ADM-02 est indicatif et dérivé, non une seconde marge à enregistrer.
 
 ### 5.3 Visites et demandes de location
 
@@ -1105,6 +1109,8 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
 | MCD-OPEN-09 | Nature du titulaire du droit sur le logement | Le titulaire du droit doit-il toujours être une personne physique, ou faut-il représenter aussi une personne morale (société, association) ou une situation collective (indivision, succession) ? Définir la représentation de son identité et du mandataire sans réduire ces cas à une PERSONNE physique. | PERSONNE, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION | Modèle du titulaire du droit et mandat |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
+| FIN-OPEN-01 | Marge éventuellement appliquée à la caution | ADM-02 affiche un champ dédié, mais aussi « 0 sur la caution » et « caution hors marge » ; aucun attribut de marge sur caution n'est figé avant arbitrage. |
+| FIN-OPEN-02 | Périmètre des mouvements réels dans la V1.0 | Réconcilier la portée de DEC-014 (« aucun encaissement ni reversement dans le MVP ») avec PER-MVP-001 et SPEC-FIN-001, qui incluent ces processus, sous réserve de validation avant collecte réelle. |
 
 ### 7.1 Entités provisoires à ne pas figer sans arbitrage
 
