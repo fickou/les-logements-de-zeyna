@@ -128,7 +128,7 @@ Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garant
 
 | Référence | Sujet | Question à résoudre | Entités concernées | Impact |
 |---|---|---|---|---|
-| MCD-OPEN-01 | Rapprochement fiable des fiches PERSONNE | DEC-055 fixe déjà un seul COMPTE au maximum par PERSONNE. Quels critères permettent de rapprocher deux fiches PERSONNE sans fusionner à tort des personnes partageant un téléphone, une adresse e-mail ou un nom ? Comment traiter les changements de coordonnées ? | PERSONNE, COMPTE, DEMANDE_BAILLEUR, DEMANDE_VISITE, DEMANDE_LOCATION, RECLAMATION | Unicité et historique d'identité |
+| MCD-OPEN-01 | Rapprochement fiable des fiches PERSONNE | **Clôturé pour la V1.0 par décision de périmètre :** aucun mécanisme de détection, rapprochement, fusion ou traitement manuel des doublons n'est prévu. Les éventuels doublons sont tolérés dans le MVP. | PERSONNE, COMPTE | Hors périmètre fonctionnel V1.0 ; ne bloque pas le MLD |
 | MCD-OPEN-02 | Références aux dossiers métier | Pour les échanges médiatisés et le journal transversal, faut-il des clés étrangères typées, un dossier commun ou des historiques spécialisés par domaine ? Éviter une référence polymorphe impossible à contrôler par FK. | ECHANGE_MEDIATION, EVENEMENT_METIER | Intégrité référentielle du MLD |
 | MCD-OPEN-03 | Dossier documentaire de candidature locative | Les pièces de dossier sont-elles réellement exigées dans la V1.0 ? Lesquelles, à quelles étapes et selon quelles durées de conservation ? | DEMANDE_LOCATION, PIECE_DEMANDE_LOCATION | Entité et attributs conditionnels |
 | MCD-OPEN-04 | Paiement direct au bailleur | Quelle information et quelle preuve suffisent pour marquer une échéance payée lorsque la marge sur le loyer est nulle sans créer de mouvement d'encaissement ZEYNA ? | ECHEANCE_LOYER, DECLARATION_PAIEMENT_DIRECT | Statut de l'échéance et preuve |
@@ -139,7 +139,7 @@ Ces points ne retirent aucun écran du MVP. Ils concernent la manière de garant
 | MCD-OPEN-09 | Nature du titulaire du droit sur le logement | **Résolu pour la V1.0 par DEC-060 :** le titulaire du droit dans le parcours standard est une personne physique (PERSONNE). Les personnes morales, indivisions et successions sont traitées au cas par cas par examen manuel ZEYNA, hors parcours standard automatisé ; aucune entité ORGANISATION/COLLECTIF/PARTIE ni PERSONNE fictive n'est ajoutée au MCD V1.0. | PERSONNE, CONTROLE_DROIT_PROPOSITION | Périmètre du modèle du titulaire du droit fixé pour la V1.0 ; traçabilité des exceptions à préciser dans OPEN-016 |
 
 
-Les MCD-OPEN-01 à MCD-OPEN-06 et MCD-OPEN-08 doivent être résolus avant de figer les clés, contraintes et associations correspondantes dans le MLD. MCD-OPEN-07 est résolu par DEC-057 ; MCD-OPEN-09 est résolu pour la V1.0 par DEC-060.
+MCD-OPEN-01 est clôturé par exclusion du périmètre V1.0. MCD-OPEN-07 est résolu par DEC-057 et MCD-OPEN-09 par DEC-060. Les autres points structurels encore ouverts restent consignés comme réserves à examiner uniquement lorsqu'ils conditionnent une clé, une cardinalité ou une référence du MLD ; ils ne permettent pas d'ajouter des entités ou fonctionnalités au MVP.
 
 
 ## 8. Arbitrages complémentaires sur la tarification et les flux financiers
@@ -166,7 +166,7 @@ La revue du MCD 2.5 confirme que les domaines Figma sont représentés au niveau
 
 **Conditions distinctes avant mise en production :** OPEN-019, OPEN-020 et OPEN-045 doivent être traités avec FIN-OPEN-02. Les points responsive, navigation, liens de prototype et tableau de bord (OPEN-043, OPEN-044, OPEN-047, OPEN-048) ne justifient pas automatiquement de nouvelles entités MCD.
 
-**Points résolus à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-06 et MCD-OPEN-07 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059. DEC-054 remplace les exclusions initiales de DEC-049.
+**Points résolus ou clôturés à ne pas rouvrir sans nouveau besoin :** OPEN-010 et OPEN-042 par DEC-056/057 ; MCD-OPEN-01 par exclusion du périmètre V1.0 ; MCD-OPEN-06 et MCD-OPEN-07 ; VIS-OPEN-10 par DEC-057 ; FIN-OPEN-01 par DEC-059. DEC-054 remplace les exclusions initiales de DEC-049.
 
 DATA-OPEN-05 et VIS-OPEN-02 sont deux références au même problème de séquence des créneaux. MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. DATA-OPEN-07 et OPEN-016 restent liés pour distinguer dans PRO-01 le proposant, le titulaire personne physique et le représentant, ainsi que pour définir les justificatifs et le traitement manuel des cas exceptionnels.
 
@@ -185,7 +185,7 @@ La note [PROP-MCD-001](./proposition-arbitrages-structurels-identite-et-parties.
 - MCD-OPEN-02 : références contrôlées pour ECHANGE_MEDIATION et EVENEMENT_METIER ;
 - MCD-OPEN-08 : parties source et destinataire des mouvements financiers.
 
-Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-09 est résolu pour la V1.0 par DEC-060 et DATA-OPEN-07 par DEC-061** ; MCD-OPEN-01/02/08, DATA-OPEN-02/06 et OPEN-016 restent à traiter. Les autres options de modélisation ne sont pas réputées acceptées.
+Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-09 est résolu pour la V1.0 par DEC-060 et DATA-OPEN-07 par DEC-061** ; MCD-OPEN-02/08, DATA-OPEN-02/06 et OPEN-016 restent à examiner selon leur nécessité pour le MLD ou la production ; MCD-OPEN-01 est clôturé hors périmètre V1.0. Les autres options de modélisation ne sont pas réputées acceptées.
 
 ## 11. Arbitrage de DATA-OPEN-07 — SPEC-PRO-001 / DEC-061
 
