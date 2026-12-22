@@ -908,7 +908,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | VERSION_ANNONCE — PHOTO_ANNONCE | Version 3..15 photos conformes avant publication ; photo 1 version | Photos attachées à une version précise (DEC-013). |
 | VERSION_ANNONCE — DECISION_MODERATION | Version 0..N décisions ; décision 1 version | Les décisions successives sont conservées. |
 | COMPTE — DECISION_MODERATION | Compte Administrateur ZEYNA 0..N décisions | L'administrateur ZEYNA prend les décisions de modération. |
-| COMPTE — CONTROLE_LOYER / CONTROLE_CAUTION | Compte 0..N contrôles | Le membre qui réalise le contrôle est conservé. |
+| COMPTE — CONTROLE_LOYER / CONTROLE_CAUTION | Compte Administrateur ZEYNA 0..N contrôles | L'administrateur ZEYNA réalise et signe le contrôle. |
 | VERSION_ANNONCE — CONTROLE_LOYER | Version 0..N contrôles ; contrôle 1 version | Contrôle du loyer avant marge (DEC-014). |
 | CONTROLE_LOYER — REFERENCE_COMPARAISON_LOYER | Contrôle 0..N références ; référence 1 contrôle | La médiane et l'écart restent explicables. |
 | VERSION_ANNONCE — CONTROLE_CAUTION | Version 0..N contrôles ; contrôle 1 version | Contrôle juridique distinct du loyer. |
