@@ -449,6 +449,7 @@ ROLE_INTERNE ||--o{ AFFECTATION_ROLE_INTERNE : est attribué
 COMPTE ||--o{ CODE_VERIFICATION_EMAIL : reçoit
 COMPTE ||--o{ EVENEMENT_SECURITE : événements du compte/session
 PERSONNE ||--o{ DEMANDE_BAILLEUR : dépose
+DEMANDE_BAILLEUR ||--o| COMPTE : compte après validation
 DEMANDE_BAILLEUR ||--o| REEXAMEN_DEMANDE_BAILLEUR : réexamen unique
 COMPTE ||--o{ REEXAMEN_DEMANDE_BAILLEUR : membre réviseur
 VERSION_ANNONCE ||--o{ CONTROLE_DROIT_PROPOSITION : droit vérifié
@@ -464,13 +465,17 @@ VERSION_ANNONCE ||--o{ PHOTO_ANNONCE : photos
 VERSION_ANNONCE ||--o{ DECISION_MODERATION : décisions
 COMPTE ||--o{ DECISION_MODERATION : modérateur
 VERSION_ANNONCE ||--o{ CONTROLE_LOYER : contrôle du loyer
+COMPTE ||--o{ CONTROLE_LOYER : vérificateur
 CONTROLE_LOYER ||--o{ REFERENCE_COMPARAISON_LOYER : comparables
 VERSION_ANNONCE ||--o{ CONTROLE_CAUTION : contrôle distinct
+COMPTE ||--o{ CONTROLE_CAUTION : vérificateur
 VERSION_ANNONCE ||--o{ DEMANDE_VISITE : demandes
 PERSONNE ||--o{ DEMANDE_VISITE : demandeur
 COMPTE ||--o{ DEMANDE_VISITE : rattachement après vérification
 DEMANDE_VISITE ||--o{ CRENEAU_VISITE : propositions
+COMPTE ||--o{ CRENEAU_VISITE : auteur/relais
 DEMANDE_VISITE ||--o| AVIS_POST_VISITE : avis
+COMPTE ||--o{ AVIS_POST_VISITE : étudiant auteur
 PERSONNE ||--o{ MESSAGE_CONTACT : expéditeur
 DEMANDE_BAILLEUR ||--o{ ECHANGE_MEDIATION : échanges
 ANNONCE ||--o{ ECHANGE_MEDIATION : échanges
@@ -480,6 +485,7 @@ LOCATION ||--o{ ECHANGE_MEDIATION : échanges
 RECLAMATION ||--o{ ECHANGE_MEDIATION : échanges
 PERSONNE ||--o{ DEMANDE_LOCATION : demandeur
 LOGEMENT ||--o{ DEMANDE_LOCATION : logement demandé
+VERSION_ANNONCE ||--o{ DEMANDE_LOCATION : offre consultée
 DEMANDE_VISITE |o--o{ DEMANDE_LOCATION : origine facultative
 DEMANDE_LOCATION ||--o{ PIECE_DEMANDE_LOCATION : pièces éventuelles
 DEMANDE_LOCATION ||--o{ DECISION_DEMANDE_LOCATION : examens/décisions
@@ -494,9 +500,11 @@ VERSION_CONTRAT ||--o{ SIGNATURE_CONTRAT : signatures
 PERSONNE ||--o{ SIGNATURE_CONTRAT : signataire
 LOCATION ||--o{ ECHEANCE_LOYER : échéancier
 ECHEANCE_LOYER ||--o{ DECLARATION_PAIEMENT_DIRECT : déclaration si marge nulle
+PERSONNE ||--o{ DECLARATION_PAIEMENT_DIRECT : déclarant
 LOCATION ||--o| CAUTION_LOCATION : caution
 CAUTION_LOCATION ||--|{ ECHEANCE_CAUTION : échéances éventuelles
 LOCATION ||--o{ MOUVEMENT_FINANCIER : mouvements
+COMPTE ||--o{ MOUVEMENT_FINANCIER : opérateur saisie
 ECHEANCE_LOYER |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 ECHEANCE_CAUTION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 CAUTION_LOCATION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
@@ -506,19 +514,26 @@ PROFIL_COMPTE ||--o{ RETENUE_CAUTION : bailleur proposant
 COMPTE ||--o{ RETENUE_CAUTION : ZEYNA décide
 RETENUE_CAUTION ||--o{ JUSTIFICATIF_RETENUE : preuves
 LOCATION ||--o| SORTIE_LOCATION : sortie
+COMPTE ||--o{ SORTIE_LOCATION : acteur
 PERSONNE ||--o{ RECLAMATION : personne concernée
+COMPTE ||--o{ RECLAMATION : saisie/traitement
 DEMANDE_VISITE |o--o{ RECLAMATION : contexte possible
 ANNONCE |o--o{ RECLAMATION : contexte possible
 LOCATION |o--o{ RECLAMATION : contexte possible
 RECLAMATION ||--o{ PIECE_RECLAMATION : pièces
 RECLAMATION ||--o{ NOTE_INTERNE_RECLAMATION : notes internes
 COMPTE ||--o{ NOTE_INTERNE_RECLAMATION : auteur
+COMPTE ||--o{ VERSION_MODELE_NOTIFICATION : éditeur
+PERSONNE ||--o{ NOTIFICATION : destinataire
 MODELE_NOTIFICATION ||--|{ VERSION_MODELE_NOTIFICATION : versions
 VERSION_MODELE_NOTIFICATION ||--|{ CONTENU_MODELE_NOTIFICATION : contenu par canal
 MODELE_NOTIFICATION ||--o{ NOTIFICATION : notifications créées
 EVENEMENT_METIER ||--o{ NOTIFICATION : déclenche
 NOTIFICATION ||--o{ TENTATIVE_ENVOI_NOTIFICATION : tentatives
 COMPTE ||--o{ EVENEMENT_METIER : auteur du journal
+PERSONNE ||--o{ ECHANGE_MEDIATION : personne externe
+COMPTE ||--o{ ECHANGE_MEDIATION : opérateur ZEYNA
+PERSONNE ||--o{ EVENEMENT_METIER : auteur externe
 
 note right of PROFIL_COMPTE
 Un compte possède au plus un profil
@@ -550,6 +565,14 @@ note right of ECHANGE_MEDIATION
 Chaque échange est associé à un seul
 dossier métier. Aucun échange direct
 étudiant-bailleur n'est autorisé (DEC-002).
+La relation vers les six contextes
+est exclusive : une seule est renseignée.
+end note
+
+note right of RECLAMATION
+Une réclamation peut être reliée à zéro
+ou un seul contexte principal : visite,
+annonce ou location.
 end note
 
 note bottom of EVENEMENT_METIER
