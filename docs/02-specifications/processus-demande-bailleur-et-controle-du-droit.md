@@ -150,7 +150,7 @@ Si le titulaire du droit déclaré relève de l'une de ces situations :
 - aucune PERSONNE fictive ne doit être créée pour contourner le modèle ;
 - la manière de tracer une éventuelle décision humaine favorable dans l'application reste ouverte dans OPEN-016.
 
-## 6. Correspondance avec le MCD 2.6
+## 6. Correspondance avec le MCD 2.7
 
 Les entités existantes couvrent déjà une partie importante du besoin :
 
@@ -165,7 +165,7 @@ Les entités existantes couvrent déjà une partie importante du besoin :
 
 **Aucune nouvelle entité n'est ajoutée par DEC-061.** Le MCD 2.7 remplace l'attribut ambigu « qualité examinée » par `qualite_proposant` et `nature_droit_titulaire`. Les métadonnées du mandat sont portées par JUSTIFICATIF_DROIT_PROPOSITION, rattaché au contrôle du logement/version. Aucune entité MANDAT_REPRESENTATION autonome n'est créée dans le périmètre actuel ; un besoin futur de gérer des versions, renouvellements, révocations ou une portée indépendante devra faire l'objet d'un nouvel arbitrage.
 
-Cette proposition n'applique pas encore ces ajustements au MCD/UML 2.6 : elle doit d'abord être validée.
+Les ajustements conceptuels de DEC-061 sont intégrés au MCD/UML 2.7. Les autres précisions documentaires et opérationnelles restent suivies dans OPEN-016.
 
 ## 7. Résultat de l'arbitrage DATA-OPEN-07
 
