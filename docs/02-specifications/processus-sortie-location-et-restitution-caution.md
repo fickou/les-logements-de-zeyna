@@ -181,3 +181,5 @@ Une sortie peut comporter plusieurs propositions de retenue et plusieurs justifi
 - **OPEN-045 :** conformité juridique, comptable, fiscale et protection des données avant opérations réelles.
 
 Aucune méthode de retenue, aucun délai de préavis, aucune procédure d'état des lieux, ni aucun délai légal de restitution n'est inventé dans cette version. Les éléments absents de Figma restent explicitement ouverts.
+
+Les éventuels signalements liés à la sortie et à la caution sont enregistrés selon [SPEC-ADM-001 — Processus de réclamations et incidents](./processus-reclamations-et-incidents.md) ; ils restent des dossiers distincts du processus de restitution.
