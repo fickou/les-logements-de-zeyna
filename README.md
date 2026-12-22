@@ -26,10 +26,10 @@ L'architecture est organisée en quatre couches indépendantes. Le découpage te
 - Pré-rendu au build des pages publiques concernées pour limiter le poids et améliorer l'affichage sur mobile.
 - Le frontend communique exclusivement avec l'API REST ; il n'accède jamais directement à PostgreSQL.
 
-### 2. API — Node.js
+### 2. API — Node.js, NestJS et NodeAdapter
 
-- API REST Node.js ; le choix entre Fastify et NestJS reste à arbitrer.
-- Schémas de validation Zod servant de source aux contrats OpenAPI ; génération d'un client typé consommé par le frontend.
+- API REST construite avec NestJS et exécutée avec NodeAdapter ; Fastify n'est pas retenu.
+- Schémas Zod comme source de vérité pour la validation et les types ; génération du contrat OpenAPI à partir de ces schémas avec l'intégration Zod de `@nestjs/swagger`, puis génération d'un client typé consommé par le frontend.
 - Authentification par cookie de session `httpOnly`, contrôle des rôles sur chaque route, validation des entrées et application des règles métier.
 - Réception des webhooks, vérification de leur signature puis mise en file pour traitement différé.
 
