@@ -250,7 +250,7 @@ La marge ZEYNA est contrôlée séparément. Elle ne doit pas être incluse dans
 
 **Contrôle distinct de la caution**
 
-La caution n'est pas estimée à partir de la médiane des loyers comparables. Elle est contrôlée séparément en fonction du loyer et du régime juridique applicable au bail. Selon DEC-059, trois montants sont conservés : la caution de base demandée par le bailleur, la marge ZEYNA sur caution et le total affiché à l'étudiant (caution de base + marge). À la sortie, la marge ZEYNA n'est pas comprise dans la somme restituée ; seules la caution de base et les retenues acceptées entrent dans le calcul de la restitution. La qualification juridique de la marge et l'assiette réglementaire à contrôler restent soumises à OPEN-019 et OPEN-045.
+La caution n'est pas estimée à partir de la médiane des loyers comparables. Elle est contrôlée séparément en fonction du loyer et du régime juridique applicable au bail. Selon DEC-059, trois montants sont conservés : la caution de base demandée par le bailleur, la marge ZEYNA sur caution et le total affiché à l'étudiant (caution de base + marge). Les dates et montants effectivement exigibles suivent le régime et l'échéancier applicables ; le total affiché n'implique pas que tout soit payable à l'entrée. À la sortie, la marge ZEYNA n'est pas comprise dans la somme restituée ; seules la caution de base et les retenues acceptées entrent dans le calcul de la restitution. La qualification juridique de la marge et l'assiette réglementaire à contrôler restent soumises à OPEN-019 et OPEN-045.
 
 Pour les baux d'habitation dont le loyer mensuel est inférieur ou égal à **500 000 FCFA**, le décret n° 2023-382 du 24 février 2023 prévoit :
 - une caution qui ne peut dépasser l'équivalent de **deux mois de loyer** ;
