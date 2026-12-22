@@ -1,7 +1,7 @@
 # Processus des paiements, loyers et cautions
 
 **Référence :** SPEC-FIN-001  
-**Version :** 1.1 — distinction de la marge de loyer et de la caution, arbitrages financiers ouverts  
+**Version :** 1.2 — marge sur caution appliquée selon DEC-059  
 **Date :** 22 décembre 2026  
 **Écrans :** ADM-12, ADM-13 et ADM-14  
 **Décisions :** DEC-014, DEC-054
@@ -26,12 +26,12 @@ La marge est distincte du loyer de base demandé par le bailleur. Les règles de
 ### 2.2 Caution
 
 - La caution passe toujours par ZEYNA, quelle que soit la marge appliquée au loyer.
-- ZEYNA encaisse la caution puis la reverse au bailleur à l'entrée dans les lieux.
-- À la sortie, le bailleur peut proposer des retenues motivées et justifiées.
-- ZEYNA examine chaque retenue et décide de la valider ou de la refuser.
-- Le bailleur remet à ZEYNA le montant destiné à être restitué à l'étudiant.
-- La maquette de ADM-02 affiche une ligne de marge sur caution à zéro, mais indique également « caution hors marge » pour la restitution. Cette interface ne permet pas de conclure qu'une marge positive sur caution est autorisée.
-- Jusqu'à l'arbitrage FIN-OPEN-01, aucune marge positive n'est appliquée à la caution et aucune marge n'est déduite de son montant lors de la restitution ; le montant restitué correspond à la caution encaissée, diminuée uniquement des retenues validées et autres ajustements légalement confirmés.
+- La tarification distingue le montant de caution demandé par le bailleur, la marge ZEYNA sur caution et le montant total payé par l'étudiant : **caution affichée = caution de base + marge sur caution** (DEC-059).
+- La marge sur caution est un montant distinct, appliqué une seule fois à la caution. Un pourcentage éventuel dans ADM-02 est indicatif ; le montant en FCFA est la valeur conservée.
+- À l'entrée, ZEYNA encaisse le total, distingue la caution de base et sa marge, puis reverse au bailleur la part de caution de base qui lui revient. La marge de caution reste à ZEYNA.
+- À la sortie, le bailleur peut proposer des retenues motivées et justifiées. ZEYNA les examine et décide de les valider ou de les refuser.
+- La marge de caution conservée par ZEYNA n'est pas restituée à l'étudiant. Le bailleur remet à ZEYNA la caution de base nette des retenues acceptées ; ZEYNA la remet ensuite à l'étudiant.
+- La qualification juridique de la marge, son assiette réglementaire et son articulation avec les plafonds et l'échéancier légaux doivent être validées avant toute collecte réelle (OPEN-019 / OPEN-045).
 
 ### 2.3 Moyens de paiement
 
@@ -73,7 +73,8 @@ Le formulaire montre :
 - date de réception ;
 - mode de paiement : mobile money ou espèces ;
 - référence de transaction mobile money lorsque disponible ;
-- répartition entre montant à reverser au bailleur et marge de loyer ZEYNA, lorsqu'il s'agit d'un encaissement de loyer. La caution reste un mouvement séparé ; aucune marge de caution n'est retenue avant FIN-OPEN-01.
+- pour le loyer, répartition entre le montant à reverser au bailleur et la marge de loyer ZEYNA ;
+- pour la caution, répartition entre la caution de base destinée au bailleur et la marge ZEYNA sur caution, appliquée selon DEC-059.
 
 La maquette indique qu'une tâche de reversement au bailleur est créée à l'enregistrement du paiement. Le mécanisme réel d'exécution et de confirmation du reversement reste à préciser.
 
@@ -96,7 +97,7 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 2. Le bailleur peut proposer une retenue avec montant, motif et justificatifs (par exemple photos).
 3. ZEYNA examine la retenue.
 4. ZEYNA valide ou refuse la retenue ; la décision et son auteur sont historisés.
-5. Le montant à restituer est calculé à partir de la caution et des retenues acceptées. Aucune marge sur caution n'est déduite avant arbitrage de FIN-OPEN-01 ; le calcul final doit aussi respecter le régime juridique applicable.
+5. Le montant à restituer est calculé à partir de la caution de base revenant à l'étudiant, diminuée des retenues acceptées. La marge ZEYNA sur caution est exclue de la restitution conformément à DEC-059. Le calcul final doit aussi respecter le régime juridique applicable.
 
 ### Remise et restitution
 1. Le bailleur remet à ZEYNA le montant net dû à l'étudiant.
@@ -111,7 +112,8 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 - Une même réception ne doit pas pouvoir être enregistrée deux fois par erreur ; les règles d'idempotence et de correction doivent être définies.
 - Une opération de reversement ne peut être considérée comme terminée sans une preuve ou une confirmation conforme à la procédure retenue.
 - Les cautions ne peuvent jamais être traitées comme un loyer ou comme une marge de loyer.
-- Aucune marge positive sur caution n'est appliquée ou déduite à la restitution tant que FIN-OPEN-01 n'a pas été arbitrée.
+- La marge de caution est distincte de la marge de loyer ; les deux montants doivent être enregistrés et suivis séparément.
+- La marge sur caution est conservée par ZEYNA et n'est pas incluse dans la restitution à l'étudiant, selon DEC-059.
 - Les parcours financiers sont prévus dans le périmètre V1.0, mais la phrase de DEC-014 sur l'absence d'encaissement/reversement dans le MVP doit être clarifiée via FIN-OPEN-02 ; aucune collecte réelle n'est activée avant OPEN-045.
 - La restitution ne peut être finalisée avant la décision sur les retenues et la réception de la remise du bailleur.
 - Les mouvements corrigés ou annulés restent traçables ; aucune écriture historique n'est écrasée sans piste d'audit.
@@ -128,7 +130,6 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 - OPEN-034 : remise et restitution finale.
 - OPEN-042 : habilitations et séparation des tâches.
 - OPEN-045 : validations juridiques et comptables préalables.
-- FIN-OPEN-01 : marge sur la caution et calcul de restitution.
 - FIN-OPEN-02 : articulation du périmètre financier V1.0 avec la phrase d'exclusion de DEC-014.
 
 ## 9. Critères d'acceptation provisoires
@@ -136,7 +137,7 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 - La règle de routage du loyer dépend de la marge.
 - Un loyer à marge nulle n'est pas inscrit comme encaissement ZEYNA.
 - La caution passe toujours par ZEYNA.
-- La caution est séparée de la marge mensuelle du loyer ; aucune marge positive sur caution n'est présumée avant arbitrage.
+- La marge appliquée à la caution est distincte de la marge mensuelle du loyer et n'est pas restituée à l'étudiant (DEC-059).
 - Le formulaire enregistre le type, le montant, la date, le mode et la référence lorsqu'elle existe.
 - Le registre distingue encaissements, reversements, cautions détenues et restitutions.
 - Les retenues sont proposées par le bailleur et décidées par ZEYNA.
