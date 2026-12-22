@@ -585,7 +585,7 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 
 La revue de la version 0.12 est effectuée sur la branche de travail après intégration de DEC-074/075. Les contrôles donnent les résultats suivants :
 
-- Correspondance exacte entre les 52 entités du MCD 3.8 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
+- Correspondance exacte entre les 52 entités du MCD 3.9 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
 - 52 clés primaires déclarées, soit une par relation.
 - 118 références de clés étrangères ; chacune cible une relation existante dans le MLD.
 - DEC-063 est appliquée : les six références typées et exclusives sont présentes dans ECHANGE_MEDIATION et EVENEMENT_METIER.
