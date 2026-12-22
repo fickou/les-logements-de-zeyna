@@ -100,7 +100,8 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 | OPEN-008 / OPEN-013 / OPEN-015 | Coordonnées et médiation | Coordonnées officielles ZEYNA, canaux utilisés par l'équipe et gestion d'une adresse e-mail inaccessible ou modifiée. |
 | OPEN-009 / OPEN-043 | Responsive | Actions et écrans réservés à Desktop ou à adapter ; respecter les variantes déjà présentes. |
 | OPEN-012 / OPEN-017 / OPEN-018 / OPEN-021 | Formulaires, délais, photos, modification | Validation des champs, calendrier opérationnel, paramètres de traitement d'image et champs déclenchant une nouvelle vérification. |
-| VIS-OPEN-03 / VIS-OPEN-06 / VIS-OPEN-09 | Refus et annulation de visite | Motifs relayés, effets d'une demande de retrait d'annonce, droits d'annulation, doublons et visiteurs accompagnants. |
+| VIS-OPEN-03 | Refus et retrait d'annonce | **Résolu par DEC-070 :** motifs obligatoires, commentaire facultatif, décision de clôture par ZEYNA et contrôle de la disponibilité avant retrait selon DEC-016. |
+| VIS-OPEN-06 / VIS-OPEN-09 | Annulation et demandes multiples | Droits d'annulation, règles après planification, doublons et visiteurs accompagnants. |
 | OPEN-038 / OPEN-039 | Avis post-visite | Visibilité, correction, conservation et acteur qui confirme la réalisation de la visite. |
 | OPEN-044 | Liens du prototype | Enchaînements de navigation à valider entre les écrans ADM-09 et ADM-10/ADM-11. |
 | OPEN-046 | Changement de profil | Point d'entrée et suivi de la demande, alors que la règle métier de DEC-058 est déjà fixée. |
@@ -120,7 +121,7 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 1. **Clarifier le périmètre financier réel** : traiter FIN-OPEN-02 avec OPEN-045 avant toute mise en production ou automatisation des mouvements.
 2. **Figer l'identité et le droit à proposer** : résoudre MCD-OPEN-01, DATA-OPEN-02, DATA-OPEN-06 et DATA-OPEN-07 ; MCD-OPEN-09 est résolu pour la V1.0 par DEC-060. Préciser encore les coordonnées, les justificatifs et le traitement manuel des exceptions.
 3. **Définir les références et contreparties** : étape réalisée par DEC-063 et DEC-064 ; ne bloque plus la traduction du MLD.
-4. **Aligner les écrans après arbitrage** : transmettre au responsable frontend les corrections Figma de PUB-03, AUTH-02, BAI-04, ADM-06, BAI-03 et LOC-02 liées à DEC-005 et DEC-066 à DEC-069 ; les règles métier correspondantes sont désormais fixées.
+4. **Aligner les écrans après arbitrage** : transmettre au responsable frontend les corrections Figma de PUB-03, AUTH-02, BAI-04, ADM-06, BAI-03 et LOC-02 liées à DEC-005 et DEC-066 à DEC-070 ; les règles métier correspondantes sont désormais fixées.
 5. **Compléter le parcours de location** : préciser OPEN-022 à OPEN-028 sans inventer les champs manquants.
 6. **Sécuriser les flux et la sortie** : préciser MCD-OPEN-04 / MCD-OPEN-05 et OPEN-029 à OPEN-034.
 7. **Compléter les réclamations et notifications** : résoudre OPEN-035 à OPEN-041, en maintenant les pièces conditionnelles tant que leur nécessité n'est pas décidée.
