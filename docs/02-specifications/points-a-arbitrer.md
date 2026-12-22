@@ -28,11 +28,13 @@
 
 | Référence | Sujet | Question restante | Impact |
 |---|---|---|---|
-| VIS-OPEN-02 | Préférences de créneaux | Le demandeur indique-t-il ses disponibilités dès l'envoi, ou répond-il seulement aux créneaux proposés par ZEYNA après la réponse du bailleur ? | Formulaire, médiation |
-| VIS-OPEN-03 | Motifs de refus | La possibilité de refus sans créneau, le motif obligatoire et le contrôle/relai par ZEYNA sont décidés par DEC-053. Restent la liste simple des motifs et les formulations communicables à l'étudiant. | Refus, notifications |
-| VIS-OPEN-06 | Annulation | Quels comportements minimum appliquer lorsqu'un étudiant ou un bailleur annule, notamment après confirmation d'un créneau ? | États et notifications |
-| VIS-OPEN-09 | Demandes multiples | Quelle règle simple appliquer aux demandes simultanées d'un même étudiant pour un même logement, et une demande concerne-t-elle un seul visiteur ? | Doublons, données |
-| VIS-OPEN-10 | Traitement par ZEYNA | Quelles permissions minimales permettent à un membre ZEYNA de consulter, traiter ou clôturer une demande ? À coordonner avec OPEN-010. | Back-office |
+| VIS-OPEN-02 | Préférences et ordre des créneaux | LOC-00 annonce que ZEYNA prépare des créneaux ; ADM-06 montre l'envoi de trois créneaux au bailleur ; BAI-03 permet au bailleur d'accepter un créneau choisi ou d'en proposer d'autres ; LOC-02 montre l'étudiant qui choisit un créneau. Déterminer l'ordre des propositions, les acteurs qui sélectionnent et les confirmations nécessaires. | Formulaire, médiation, états |
+| VIS-OPEN-03 | Motifs de refus et retrait d'annonce | DEC-053 autorise le refus sans créneau. BAI-03 montre trois motifs (logement plus disponible, aucun créneau ne convient, autre raison), un message facultatif et une option demandant aussi le retrait de l'annonce. Confirmer les motifs définitifs, les formulations relayées et l'effet de la demande de retrait sur la publication. | Refus, publication, notifications |
+| VIS-OPEN-06 | Annulation | LOC-02 expose l'annulation par l'étudiant. Définir aussi les droits du bailleur et de ZEYNA, notamment après la confirmation d'un créneau ou lorsqu'une visite est déjà planifiée ; préciser motifs, conservation de l'historique et notifications. | États et notifications |
+| VIS-OPEN-09 | Demandes multiples et visiteurs | Définir si un même demandeur peut avoir plusieurs demandes actives pour la même version d'annonce, la règle de doublon et si une demande représente une seule personne ou peut couvrir plusieurs visiteurs accompagnants. | Doublons, données, visite |
+
+
+**Point résolu :** VIS-OPEN-10 est couvert par DEC-057 : les comptes disposant d'une affectation ADMINISTRATEUR active peuvent accéder au traitement des demandes de visite ; chaque action de traitement ou de note interne doit conserver l'identité du compte auteur. Aucun rôle métier de visite distinct n'est introduit en V1.0.
 
 **Suivi opérationnel V1.0 :** les demandes de visite sont suivies manuellement par ZEYNA. Aucun délai automatique, relance automatique ou escalade avancée n'est requis par défaut. Le silence d'un bailleur ne vaut ni refus ni confirmation.
 
@@ -43,7 +45,7 @@
 - DEC-011 à DEC-017 — contrôle et publication des annonces.
 - DEC-018 — séparation entre la demande de visite et la demande de location ; les deux sont incluses dans la V1.0 mais restent des processus distincts.
 - DEC-036 à DEC-038 — unicité de publication et structure de l'offre immobilière.
-- DEC-049 à DEC-053 — périmètre MVP, compte bailleur et refus d'une demande de visite.
+- DEC-049 à DEC-053 — périmètre MVP, compte bailleur et refus d'une demande de visite ; DEC-057 — rôle Administrateur unique attribuable à plusieurs membres.
 
 ## 4. Questions de cohérence Figma–modèle de données
 
@@ -55,7 +57,7 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 | DATA-OPEN-02 | PRO-01 / PRO-02 | L'e-mail du candidat bailleur est facultatif, tandis que PRO-02 demande un « identifiant » sans préciser s'il s'agit de l'e-mail, du téléphone ou d'un nom d'utilisateur. | Compte bailleur, activation, unicité | À résoudre avant MLD |
 | DATA-OPEN-03 | PUB-03 / BAI-04 | La fiche publique affiche les charges et la durée minimale, mais les quatre étapes de dépôt BAI-04 ne montrent pas de champs correspondants. | Version d'annonce, formulaire de dépôt | À résoudre avant de modéliser ces champs |
 | DATA-OPEN-04 | BAI-04 — étapes 1 et 2 | Les écrans actuels ne montrent ni sélection/création et réutilisation d'un bâtiment, ni rattachement facultatif à un ensemble immobilier, ni identifiant local de l'unité. Définir les champs et interactions permettant de réutiliser un même bâtiment pour plusieurs logements et de distinguer sans ambiguïté chaque unité (numéro, étage, porte, chambre ou « maison entière »). | Ensemble immobilier, bâtiment, logement, annonce | À résoudre avant MLD et adaptation du formulaire |
-| DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans présentent plusieurs créneaux et des actions successives côté bailleur, ZEYNA et étudiant. Quel est l'ordre exact de proposition, sélection et confirmation ? | Créneaux et statuts de visite | À confirmer avant MLD |
+| DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans ne décrivent pas une séquence cohérente : ADM-06 envoie trois créneaux au bailleur qui en choisit un ; BAI-03 montre l'acceptation d'un créneau déjà choisi ou une contre-proposition ; LOC-02 montre l'étudiant sélectionnant parmi plusieurs créneaux. Déterminer l'origine des créneaux, l'ordre des choix, les confirmations nécessaires et les statuts. | CRENEAU_VISITE, DEMANDE_VISITE | À arbitrer avant MLD |
 | DATA-OPEN-06 | PRO-01 / ADM-04 | DEC-051 autorise plusieurs demandes successives après un refus. Comment reconnaître qu'elles concernent le même candidat et conserver leur historique, alors qu'aucun compte bailleur n'est nécessaire avant acceptation ? | Identité du candidat, demandes successives, historique | À résoudre avant MLD |
 | DATA-OPEN-07 | PRO-01 / DEC-011 | PRO-01 doit proposer les trois qualités prévues par DEC-011 : propriétaire, titulaire d'un autre droit autorisant la mise en location, représentant mandaté. Si le candidat est représentant, comment recueillir séparément l'identité du propriétaire/titulaire du droit et les informations du mandat ? | Demande bailleur, contrôle du droit, interface PRO-01 | À aligner avant MLD et réalisation du formulaire |
 | DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 | Où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment le compte existant est-il associé à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur, interface | Parcours d'entrée à concevoir avant implémentation |
@@ -87,8 +89,8 @@ Ces sujets appartiennent au MVP puisqu'ils permettent de rendre opérationnels l
 | OPEN-035 | Réclamations et incidents | Définir les types exhaustifs, les états, les responsables, les délais, les décisions, la clôture et les conditions de réouverture. | ADM-10, ADM-11 | Cycle de traitement |
 | OPEN-036 | Canaux d'entrée d'une réclamation | Confirmer comment ZEYNA reçoit un signalement par WhatsApp, téléphone ou formulaire, et ce qui est enregistré manuellement dans ADM-10. Aucun formulaire étudiant/bailleur absent de Figma n'est supposé exister. | ADM-10 | Saisie et preuve d'origine |
 | OPEN-037 | Preuves d'une réclamation | Définir les formats, limites, conservation, droits d'accès et liens possibles entre preuves, visite, annonce ou location. | ADM-10, ADM-11 | Protection et preuve |
-| OPEN-038 | Avis post-visite | Figma présente deux choix (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif. Définir la visibilité, l'accès interne, la conservation, la modération et les effets sur les recommandations éventuelles. | LOC-02 | Données et confidentialité |
-| OPEN-039 | Confirmation de visite effectuée | Définir qui confirme qu'une visite a eu lieu, les preuves éventuelles et la règle de passage vers l'écran d'avis. | LOC-02 | Transition de statut |
+| OPEN-038 | Avis post-visite | Figma présente deux choix (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif, envoyés à ZEYNA. Aucun affichage d'avis public n'est montré. Confirmer la visibilité exacte (étudiant auteur / équipe ZEYNA / bailleur), les possibilités de correction et la durée de conservation. | LOC-02 | Données et confidentialité |
+| OPEN-039 | Confirmation de visite effectuée | Figma affiche l'état « Visite effectuée » et autorise ensuite l'avis, mais ne précise pas quel acteur confirme la réalisation ni par quelle action ou preuve. Définir l'acteur habilité, la date enregistrée et le déclenchement du formulaire d'avis. | LOC-02, ADM-06 | Transition de statut |
 | OPEN-040 | Modèles de notification | Définir les modèles obligatoires, variables, conditions d'envoi et habilitations de modification. Les canaux montrés comme actifs sont WhatsApp et e-mail ; SMS reste inactif. | ADM-07 | Contenu et gouvernance |
 | OPEN-041 | Résultat d'envoi par canal | Définir les états et accusés de réception propres à WhatsApp et à l'e-mail, les reprises, échecs définitifs et la conservation du journal. | ADM-07 | Fiabilité des communications |
 | OPEN-042 | Accès aux outils financiers et locatifs | Résolu par DEC-056/057 : accès réservé aux comptes ayant une affectation ADMINISTRATEUR active. Le rôle unique peut être attribué à plusieurs membres ; aucun profil opérationnel actif n'est cumulable. Les contrôles légaux/comptables restent dans OPEN-045. | ADM-00 à ADM-14 | Accès interne unique en type de rôle ; plusieurs titulaires individuels |
@@ -102,6 +104,7 @@ Ces sujets appartiennent au MVP puisqu'ils permettent de rendre opérationnels l
 Les constats suivants ne sont pas des questions ouvertes :
 
 - L'avis post-visite comporte un choix binaire d'intérêt (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif.
+- ADM-06 comprend une zone « Note interne » réservée à l'équipe ZEYNA ; cette donnée doit rester distincte des messages relayés aux parties.
 - ADM-09 comporte les états « À valider », « En attente de paiement », « Prête à démarrer », « En cours », « Terminée » et « Annulée » dans les exemples de liste.
 - ADM-09 prévoit une validation de demande et une confirmation distincte de l'entrée dans les lieux.
 - ADM-12 expose les parties, les montants bailleur/marge/prix affiché, les échéances, les paiements, le contrat et l'historique.
