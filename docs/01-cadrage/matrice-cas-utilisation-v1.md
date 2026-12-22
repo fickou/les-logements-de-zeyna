@@ -95,7 +95,7 @@ Les cas marqués **Inclus V1.0** appartiennent au périmètre approuvé. Les men
 | UC-OPS-05 | Accepter ou refuser une demande de bailleur | Membre ZEYNA habilité | Décision motivée enregistrée ; activation possible après acceptation | ADM-04 | Inclus V1.0 |
 | UC-OPS-06 | Activer ou suspendre un compte bailleur | Membre ZEYNA habilité | Compte opérationnel activé ou accès suspendu selon une décision autorisée | ADM-04 | Inclus V1.0 |
 | UC-OPS-07 | Examiner une annonce et ses photos | Membre ZEYNA habilité | Vérification de la complétude, des informations, du droit à proposer, des photos et des conditions affichées | ADM-01, ADM-02 | Inclus V1.0 |
-| UC-OPS-08 | Enregistrer le contrôle du prix et la marge destinée à l'annonce | Membre ZEYNA habilité | Contrôle du loyer/caution et, lorsque nécessaire, détermination de la marge pour établir le prix affiché | ADM-02, processus annonce, DEC-003/014 | Inclus pour la publication |
+| UC-OPS-08 | Enregistrer le contrôle du prix et la marge destinée à l'annonce | Membre ZEYNA habilité | Contrôle du loyer/caution et, lorsque nécessaire, détermination de la marge pour établir le prix affiché | ADM-02, processus annonce, DEC-014 | Inclus pour la publication |
 | UC-OPS-09 | Demander une correction d'annonce | Membre ZEYNA habilité | Motif et éléments à corriger transmis au bailleur ; annonce non publiée ou version publiée protégée selon DEC-016 | ADM-02 — correction | Inclus V1.0 |
 | UC-OPS-10 | Refuser une annonce | Membre ZEYNA habilité | Refus motivé enregistré et communiqué au bailleur | ADM-02 — refus | Inclus V1.0 |
 | UC-OPS-11 | Publier une annonce vérifiée | Membre ZEYNA habilité | Annonce visible au catalogue après confirmation de publication et respect de l'unicité par logement | ADM-02 — confirmation | Inclus V1.0 |
@@ -175,7 +175,7 @@ Les relations ci-dessous seront représentées dans les diagrammes UML. Le mot �
 
 Le parcours V1.0 se termine à la confirmation du rendez-vous. Aucune démarche de location ni opération post-visite n'est déclenchée automatiquement (DEC-018 et DEC-049).
 
-**Précision prix / finance :** le contrôle du loyer et de la caution déclarés, ainsi que l'établissement du prix affiché et de la marge éventuelle nécessaire à la publication, restent inclus dans le contrôle d'annonce décrit par PER-MVP-001 et DEC-003/DEC-014. En revanche, l'encaissement, le paiement, le reversement, le rapprochement et la restitution de caution ne sont pas des cas d'utilisation de la V1.0.
+**Précision prix / finance :** le contrôle du loyer et de la caution déclarés, ainsi que l'établissement du prix affiché et de la marge éventuelle nécessaire à la publication, restent inclus dans le contrôle d'annonce décrit par PER-MVP-001 et DEC-014. En revanche, l'encaissement, le paiement, le reversement, le rapprochement et la restitution de caution ne sont pas des cas d'utilisation de la V1.0.
 
 ## 6. Scénarios principaux à détailler ensuite
 
