@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.0
+title ZEYNA — MCD complet du MVP V1.0, révision 3.1
 
 hide circle
 skinparam linetype ortho
@@ -23,7 +23,7 @@ entity "PERSONNE" as PERSONNE {
 entity "COMPTE" as COMPTE {
   * id_compte : identifiant
   --
-  identifiant_connexion : attribut
+  identifiant_connexion : attribut obligatoire, unique (DEC-066)
   secret_hash : attribut
   statut : attribut
 }
