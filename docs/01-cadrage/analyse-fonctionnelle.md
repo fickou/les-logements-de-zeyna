@@ -28,7 +28,7 @@ Figma est la référence pour la structure des pages, la hiérarchie de l'inform
 
 | Domaine | Écrans Figma | Comportement attendu dans la V1.0 |
 |---|---|---|
-| Site public | PUB-01 à PUB-05 | Accueil, informations ZEYNA, catalogue, filtres, fiche logement et demande de visite. |
+| Site public | PUB-01 à PUB-05 | Accueil, informations ZEYNA, catalogue, filtres, fiche logement, demande de visite et formulaire de contact. |
 | Authentification | AUTH-01 et AUTH-02 | Connexion et inscription étudiant ; vérification e-mail pour rattacher une demande antérieure. |
 | Étudiant | LOC-00 à LOC-03 | Confirmation de demande, consultation de ses demandes, détail, réponse aux créneaux et profil minimal. |
 | Devenir bailleur | PRO-01 et PRO-02 | Dépôt d'une demande, confirmation, puis activation après validation par ZEYNA. |
