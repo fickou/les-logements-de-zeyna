@@ -950,7 +950,7 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Contexte :** VIS-OPEN-09 devait préciser la coexistence de plusieurs demandes de visite d'une même personne pour une même version publiée d'annonce et déterminer si un dossier pouvait représenter plusieurs visiteurs.
 - **Décision — unicité d'une demande active :**
   - Une même PERSONNE ne peut avoir qu'une seule DEMANDE_VISITE active pour une même VERSION_ANNONCE publiée.
-  - Tant que cette demande existe et n'est pas dans un état terminal (annulée, refusée ou clôturée), une nouvelle tentative pour le même couple PERSONNE/VERSION_ANNONCE ne crée pas de second dossier. Le demandeur est orienté vers sa demande déjà existante dans son espace « Mes demandes ».
+  - Tant que cette demande existe et n'est pas dans un état terminal (annulée, refusée ou clôturée), une nouvelle tentative pour le même couple PERSONNE/VERSION_ANNONCE ne crée pas de second dossier. Si la demande est déjà rattachée à son compte, le demandeur la retrouve dans « Mes demandes ». Sinon, l'accès au dossier suit le rattachement sécurisé par e-mail prévu par DEC-004 à DEC-010 ; la simple connaissance de la référence ne donne aucun accès.
   - Après l'annulation, le refus ou la clôture de la demande, une nouvelle demande est possible si la même version d'annonce est toujours publiée et disponible. La nouvelle demande reçoit un nouvel identifiant ; le dossier précédent n'est ni réouvert ni supprimé.
   - Une visite enregistrée comme effectuée ne clôture pas automatiquement la demande : le dossier conserve son suivi post-visite jusqu'à sa clôture selon le processus applicable.
 - **Décision — identité utilisée pour le contrôle :**
