@@ -11,9 +11,9 @@
 
 Le MCD-MVP-002 v3.9 couvre les domaines identifiés dans les écrans fonctionnels Figma, conformément à DEC-054. Il conserve **52 entités et 102 relations conceptuelles**. Le tableau de bord ADM-00 et le menu ADM-08 sont décrits comme des vues de lecture et de navigation : ils n'ajoutent pas d'entité métier dédiée.
 
-Cette couverture ne signifie pas que le modèle est prêt à être traduit en MLD. Plusieurs questions encore ouvertes changent potentiellement la représentation d'une personne ou du titulaire d'un droit, les liens référentiels, les champs requis, les cycles de vie de la demande de location, les mouvements financiers et certaines cardinalités. D'autres questions n'affectent pas directement la structure du MCD, mais bloquent la définition fonctionnelle, l'implémentation ou la mise en production.
+Le référentiel conceptuel courant est le MCD-MVP-002 v3.9, traduit en MLD-MVP-001 v0.12. Les questions encore ouvertes sont suivies dans le registre ; certaines concernent les données ou les cardinalités des domaines non clos, d'autres les processus, l'expérience, la conformité ou la mise en production. La présence d'un MLD cohérent ne signifie pas que tous les prérequis V1.0 sont clos ni que l'implémentation peut commencer.
 
-**Conclusion : le MCD reste une proposition cohérente de niveau conceptuel, mais il ne doit pas être déclaré définitivement figé ni servir seul à générer le MLD.** Les éléments ci-dessous distinguent les vrais sujets de structure des questions de processus et des conditions de production.
+**Conclusion : le MCD 3.9 et le MLD 0.12 constituent les référentiels de modélisation courants.** Ils conservent explicitement les points non résolus ; leur cohérence structurelle ne vaut ni clôture de toutes les exigences V1.0 ni autorisation de démarrer l'implémentation ou la mise en production.
 
 ## 2. Décisions stabilisées à ne pas rouvrir sans nouveau besoin
 
