@@ -134,9 +134,10 @@ Les MCD-OPEN-01 à MCD-OPEN-06, MCD-OPEN-08 et MCD-OPEN-09 doivent être résolu
 
 ## 8. Arbitrages complémentaires sur la tarification et les flux financiers
 
-Ces points ne remettent pas en cause les règles déjà établies : la marge de loyer est un montant fixe mensuel défini par ZEYNA ; le paiement du loyer passe par ZEYNA si cette marge est positive et directement au bailleur si elle est nulle ; la caution passe toujours par ZEYNA. Ils isolent les ambiguïtés que les écrans ADM-02 et les documents existants ne permettent pas encore de résoudre.
+Ces points ne remettent pas en cause les règles déjà établies : la marge de loyer est un montant fixe mensuel défini par ZEYNA ; la marge sur caution est également appliquée en montant distinct selon DEC-059 ; la caution passe toujours par ZEYNA. Ils isolent les ambiguïtés restant à résoudre dans le périmètre financier.
 
 | Référence | Sujet | Question à résoudre | Impact | État |
 |---|---|---|---|---|
-| FIN-OPEN-01 | Marge sur la caution | ADM-02 affiche une ligne de marge sur caution à 0 et un champ de saisie, mais la même maquette indique « 0 sur la caution » et « caution hors marge » pour la restitution. Décider si la marge sur caution est toujours nulle ou si un montant distinct peut exister ; dans ce second cas, définir sa base, son caractère remboursable ou non et son traitement à l'entrée/sortie. En attendant, aucune marge positive sur caution n'est supposée ni appliquée. | VERSION_ANNONCE, CONTROLE_CAUTION, CAUTION_LOCATION, MOUVEMENT_FINANCIER, ADM-02/ADM-12/ADM-13/ADM-14 | À arbitrer avant MLD et toute tarification de caution |
 | FIN-OPEN-02 | Périmètre des encaissements et reversements de la V1.0 | PER-MVP-001 et SPEC-FIN-001 incluent les encaissements, reversements et mouvements de caution dans les parcours du MVP, tandis que DEC-014 contient la phrase « aucun encaissement ni reversement n'est réalisé dans le MVP ». Confirmer si cette phrase vise uniquement l'étape de publication ou si elle exclut réellement les opérations financières du MVP ; mettre ensuite les documents en cohérence. Dans tous les cas, aucune collecte réelle de fonds n'est activée avant les validations OPEN-045. | PER-MVP-001, DEC-014, SPEC-FIN-001, MCD, ADM-12 à ADM-14 | À résoudre avant l'implémentation des flux financiers |
+
+**Mise à jour :** FIN-OPEN-01 est résolu par DEC-059. La marge ZEYNA est bien appliquée à la caution ; elle est séparée de la caution de base et n'est pas restituée. La qualification juridique et l'assiette réglementaire de la caution restent suivies dans OPEN-019 et OPEN-045.
