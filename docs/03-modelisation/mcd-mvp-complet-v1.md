@@ -1327,7 +1327,7 @@ Ce document ne constitue pas une validation :
 - les conditions, destinataires de test et habilitations de modification des modèles de notification ;
 - les statuts propres aux fournisseurs, accusés de réception, règles de reprise et durée de conservation du journal de notification ;
 - des permissions internes définitives au-delà du rôle unique ADMINISTRATEUR de DEC-057 ;
-- l'ordre exact des propositions, sélections et confirmations de créneaux de visite ;
+- l'alignement Figma des écrans de proposition, réponse et confirmation des créneaux sur la séquence DEC-069, à réaliser par le responsable frontend ;
 - la confirmation de réalisation de la visite et son acteur ; la correction d'interface de l'état LOC-02 « Annulée » relève du responsable frontend, tandis que les contenus et déclencheurs de notification restent suivis dans OPEN-040 ;
 - des types et états définitifs de réclamation.
 
