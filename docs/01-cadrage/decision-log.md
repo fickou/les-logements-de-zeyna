@@ -995,3 +995,77 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les variantes Desktop, Tablette et Mobile de LOC-02 qui présentent « Visite effectuée (variante à arbitrer) » doivent être alignées sur le statut et le parcours post-visite validés. Le responsable frontend réalise ces adaptations ; le présent arbitrage ne modifie pas directement Figma.
 - **Limites :** Cette décision ne fixe aucune durée de conservation, ne crée aucun formulaire de téléversement de preuve, ne rend pas l'avis visible au bailleur ou au public et ne crée pas de nouvelle procédure de réclamation en cas de désaccord.
 - **Livrables concernés :** ADM-06, LOC-01, LOC-02, DEMANDE_VISITE, AVIS_POST_VISITE, EVENEMENT_METIER, ECHANGE_MEDIATION, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+## DEC-074 — Modèles, déclencheurs et gouvernance des notifications
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** OPEN-040 devait fixer les modèles obligatoires, leurs destinataires et déclencheurs, les canaux, les variables, les habilitations d'édition et le traitement des envois de test.
+- **Décision — catalogue V1.0 :**
+  - Les neuf modèles suivants sont actifs : « Compte bailleur validé », « Précisions demandées sur un compte », « Compte bailleur refusé », « Annonce publiée », « Correction demandée sur une annonce », « Demande de visite reçue », « Créneaux proposés », « Créneau confirmé » et « Relance sans réponse ».
+  - Le modèle « Visite effectuée » reste désactivé en V1.0. La confirmation de la visite par ZEYNA ouvre le retour post-visite selon DEC-073, sans déclencher ce modèle.
+  - Les déclencheurs et destinataires sont les suivants :
+    - compte bailleur validé : bailleur, après acceptation et activation du compte ;
+    - précisions demandées sur un compte : bailleur, après enregistrement par ZEYNA d'une demande de complément ;
+    - compte bailleur refusé : bailleur, après décision de refus ;
+    - annonce publiée : bailleur, après publication effective ;
+    - correction demandée sur une annonce : bailleur, après enregistrement de la demande de correction ;
+    - demande de visite reçue : personne ayant déposé la demande, après création réussie de celle-ci ;
+    - créneaux proposés : bailleur, après transmission des créneaux par ZEYNA ;
+    - créneau confirmé : étudiant et bailleur, après confirmation définitive du même créneau par les deux parties selon DEC-069 ;
+    - relance sans réponse : partie dont la réponse est attendue, uniquement après action manuelle d'un compte ADMINISTRATEUR actif ; aucune relance automatique ni aucun délai automatique n'est créé.
+- **Décision — canaux et variables :**
+  - WhatsApp et e-mail sont les seuls canaux actifs de la V1.0. Leur activation reste contrôlée pour chaque contenu de modèle. SMS demeure désactivé et n'est pas utilisé.
+  - Les seules variables de personnalisation autorisées sont celles montrées dans ADM-07 : `{prénom}`, `{logement}`, `{créneaux}` et `{référence}`.
+  - Le prénom provient de la PERSONNE destinataire ; le logement de l'offre liée à l'événement ; les créneaux des CRENEAU_VISITE associés au dossier ; la référence du dossier métier concerné. Ces valeurs sont prises dans les données existantes et autorisées, sans ajout d'attribut.
+  - Un modèle ne peut utiliser que les variables dont la valeur est disponible pour son événement et son destinataire. Si une valeur requise ne peut pas être résolue, la préparation est bloquée et aucun message incomplet ou contenant une valeur inventée n'est envoyé.
+- **Décision — habilitations et versions :**
+  - Tout compte disposant d'une affectation ADMINISTRATEUR active peut consulter, modifier, enregistrer ou désactiver les modèles, conformément aux permissions communes de DEC-057.
+  - Chaque enregistrement crée une nouvelle VERSION_MODELE_NOTIFICATION, avec son numéro, sa date et le compte auteur. Les versions et contenus déjà utilisés restent immuables ; les modifications s'appliquent uniquement aux prochaines notifications.
+- **Décision — envoi de test :**
+  - L'envoi de test est adressé uniquement au membre ADMINISTRATEUR actif qui le déclenche, sur son propre contact disponible pour le canal testé.
+  - Le résultat du test est affiché à ce membre. Le test ne crée pas de NOTIFICATION métier et n'apparaît pas dans le journal normal ADM-07 ; aucune entité ou table de test n'est ajoutée.
+- **Conséquences :**
+  - OPEN-040 est résolu pour le MVP V1.0.
+  - Les échanges étudiant–bailleur restent obligatoirement médiatisés par ZEYNA (DEC-002). Les notes internes ne sont jamais intégrées aux notifications.
+  - Les entités MODELE_NOTIFICATION, VERSION_MODELE_NOTIFICATION, CONTENU_MODELE_NOTIFICATION et NOTIFICATION suffisent ; aucun modèle, canal ou attribut supplémentaire n'est créé.
+- **Limites :** Aucun fournisseur WhatsApp ou e-mail n'est choisi par cette décision. Les capacités réelles de remise et de lecture devront être vérifiées avec le fournisseur retenu. Les durées de conservation restent soumises à OPEN-020.
+- **Livrables concernés :** ADM-07, MODELE_NOTIFICATION, VERSION_MODELE_NOTIFICATION, CONTENU_MODELE_NOTIFICATION, NOTIFICATION, SPEC-NOT-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+## DEC-075 — Statuts, reprises et idempotence des notifications
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** OPEN-041 devait préciser les résultats par canal, les accusés, les tentatives, la prévention des doublons, l'export du journal et la conservation.
+- **Décision — résultats par canal :**
+  - Chaque tentative conserve le résultat brut fourni par le canal et, lorsqu'une correspondance fiable existe, un statut normalisé.
+  - Les statuts normalisés d'une tentative sont :
+    - `EN_ATTENTE` : tentative créée mais pas encore transmise ;
+    - `EN_COURS` : transmission engagée, résultat final non encore confirmé ;
+    - `REMIS` : remise confirmée par le fournisseur ;
+    - `LU` : lecture confirmée explicitement par le fournisseur ;
+    - `ECHEC` : échec définitif confirmé.
+  - Le statut `LU` n'est utilisé que si le fournisseur transmet un accusé de lecture exploitable. Une remise e-mail ne signifie jamais que le message a été lu.
+  - Si le fournisseur ne confirme pas le résultat, la tentative reste en attente de vérification ; aucun succès ni échec n'est inventé.
+  - Le statut global de NOTIFICATION est agrégé à partir des canaux effectivement engagés : `EN_ATTENTE` avant transmission, `EN_COURS` tant qu'au moins un résultat reste indéterminé, `REMIS` lorsque tous les canaux engagés sont remis ou lus, `PARTIEL` lorsqu'au moins un canal est remis/lU et qu'un autre est en échec définitif, et `ECHEC` lorsque tous les canaux engagés sont en échec définitif.
+- **Décision — reprises :**
+  - Aucune reprise automatique n'est réalisée en V1.0.
+  - Un compte ADMINISTRATEUR actif peut déclencher manuellement une nouvelle tentative uniquement après confirmation d'un échec définitif du canal concerné.
+  - Lorsque le résultat est incertain, l'action disponible est la vérification du statut auprès du fournisseur ; aucun nouvel envoi ne doit être déclenché avant clarification.
+  - Chaque reprise manuelle crée une nouvelle TENTATIVE_ENVOI_NOTIFICATION, avec un numéro suivant dans la séquence propre au couple NOTIFICATION/canal. Les tentatives précédentes et leurs résultats restent conservés.
+  - Aucun nombre maximal ni délai automatique de reprise n'est fixé en V1.0 ; toute nouvelle tentative demeure une action manuelle après constat d'un échec définitif.
+- **Décision — idempotence :**
+  - Pour un même EVENEMENT_METIER, un même MODELE_NOTIFICATION et une même PERSONNE destinataire, une seule NOTIFICATION logique peut être créée. Le retraitement technique du même événement ne doit pas créer une notification en double.
+  - Une notification logique peut produire plusieurs tentatives, mais chaque séquence est indépendante par canal. L'unicité de TENTATIVE_ENVOI_NOTIFICATION porte donc sur `(id_notification, canal, numero_tentative)`.
+- **Décision — journal et export :**
+  - Le journal conserve les informations nécessaires au suivi : date/heure, événement, référence métier, destinataire affiché, canal, résultat normalisé et erreur utile.
+  - L'export n'inclut ni adresse de contact complète, ni contenu intégral des messages, ni note interne, ni secret ou jeton fournisseur. Il ne doit pas exposer de données personnelles non nécessaires au suivi.
+  - Les durées de conservation, règles d'archivage et de suppression restent soumises à OPEN-020 ; aucune durée supplémentaire n'est créée ici.
+- **Conséquences :**
+  - OPEN-041 est résolu pour le MVP V1.0.
+  - L'unicité des tentatives est définie par notification et par canal ; l'unicité logique d'une notification est définie par événement, modèle et personne destinataire.
+  - La notification logique, le journal des événements métier et les tentatives techniques restent trois notions distinctes. Aucune entité, aucun attribut ni canal supplémentaire n'est ajouté.
+- **Limites :** Les codes bruts, accusés disponibles et délais de mise à jour dépendent du fournisseur WhatsApp ou e-mail retenu. Aucune capacité de lecture n'est garantie avant vérification technique.
+- **Livrables concernés :** ADM-07, NOTIFICATION, TENTATIVE_ENVOI_NOTIFICATION, SPEC-NOT-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
