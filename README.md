@@ -14,16 +14,39 @@ La maquette et le Design System de référence sont conservés dans [Figma — L
 
 La règle de travail est : **écran Figma → parcours → règle métier indispensable → spécification → modélisation V1.0 → contrat API → implémentation**. Une fonctionnalité ou un écran non nécessaire au MVP n'est pas ajouté au produit.
 
-## Stack cible
+## Architecture technique de référence
 
-- **Frontend :** React / Next.js / TypeScript
-- **Backend :** Node.js / NestJS / TypeScript
-- **Base de données :** PostgreSQL
-- **ORM :** Drizzle ORM
-- **Conteneurisation :** Docker / Docker Compose
-- **Contrats API :** OpenAPI 3.1
+L'architecture est organisée en quatre couches indépendantes. Le découpage technique ne modifie pas le périmètre fonctionnel du MVP V1.0.
 
-Les versions précises seront verrouillées dans les ADR et les fichiers de configuration au démarrage technique, après vérification de compatibilité.
+### 1. Frontend — React, TypeScript et Vite
+
+- Application monopage construite avec React et TypeScript.
+- Navigation avec React Router ; appels et cache de données avec TanStack Query.
+- Tailwind CSS, en utilisant les variables du Design System Figma.
+- Pré-rendu au build des pages publiques concernées pour limiter le poids et améliorer l'affichage sur mobile.
+- Le frontend communique exclusivement avec l'API REST ; il n'accède jamais directement à PostgreSQL.
+
+### 2. API — Node.js
+
+- API REST Node.js ; le choix entre Fastify et NestJS reste à arbitrer.
+- Schémas de validation Zod servant de source aux contrats OpenAPI ; génération d'un client typé consommé par le frontend.
+- Authentification par cookie de session `httpOnly`, contrôle des rôles sur chaque route, validation des entrées et application des règles métier.
+- Réception des webhooks, vérification de leur signature puis mise en file pour traitement différé.
+
+### 3. Worker — processus Node.js séparé
+
+- Processus indépendant de l'API pour les tâches longues ou différées déjà prévues par le produit : génération de PDF, envoi des e-mails, relances, rapports et traitements autorisés.
+- File de tâches avec pg-boss, stockée dans PostgreSQL ; aucun Redis n'est prévu.
+- Les traitements doivent être rejouables et idempotents afin d'éviter les doublons.
+
+### 4. Données — PostgreSQL et stockage objet
+
+- PostgreSQL est l'unique base de données relationnelle.
+- Modélisation et migrations versionnées avec Drizzle ORM.
+- Docker / Docker Compose pour l'environnement local de développement ; le déploiement de production pourra utiliser un service PostgreSQL managé avec sauvegardes automatiques.
+- Photos et PDF conservés dans un stockage objet compatible S3, hors de PostgreSQL.
+
+Les versions précises des dépendances seront verrouillées dans les fichiers de configuration après vérification de compatibilité. Le traitement de paiements réels et l'activation de webhooks de paiement restent soumis aux arbitrages et validations FIN-OPEN-02 et OPEN-045.
 
 ## Principes validés du MVP
 
