@@ -1300,6 +1300,10 @@ Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doive
 
 ## 10. Étape suivante
 
+La revue de cohérence transversale et la hiérarchisation des points ouverts sont consignées dans [REV-MCD-001 — Revue transversale du MCD et des points ouverts](../02-specifications/revue-transversale-mcd-et-points-ouverts.md). Le MCD reste une proposition tant que les questions touchant les clés, les cardinalités, les références et le périmètre financier ne sont pas arbitrées.
+
+## 10. Étape suivante
+
 1. Examiner le modèle par domaine et corriger les entités ou cardinalités inutiles/manquantes.
 2. Résoudre les points qui modifient la structure du modèle, notamment identité de personne, dossier locatif, contrat/signature et suivi des flux financiers.
 3. Valider formellement le MCD complet.
