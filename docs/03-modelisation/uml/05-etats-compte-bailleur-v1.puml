@@ -22,24 +22,19 @@ state "Demande refusée\n[proposition à arbitrer]" as Refusee <<Proposition>>
 state "Compte suspendu" as Suspendu
 
 DemandeRecue --> EnExamen : prise en charge manuelle
-EtudiantActif --> DemandeRecue : demander le passage au profil bailleur
-(même compte, DEC-058)
+EtudiantActif --> DemandeRecue : demander le passage au profil bailleur\n(même compte, DEC-058)
 EnExamen --> AttenteComplement : demander des précisions\n[statut à confirmer]
 AttenteComplement --> EnExamen : complément reçu
 EnExamen --> Acceptee : dossier et droit à proposer validés
 EnExamen --> Refusee : décision négative motivée\n[transition à arbitrer]
-Acceptee --> ActivationEnAttente : candidat sans compte existant
-(créer le compte unique puis activer)
-Acceptee --> Actif : compte étudiant existant
-clôturer le profil ETUDIANT et activer BAILLEUR
-sur le même compte (DEC-058)
+Acceptee --> ActivationEnAttente : candidat sans compte existant\n(créer le compte unique puis activer)
+Acceptee --> Actif : compte étudiant existant\nclôturer le profil ETUDIANT et activer BAILLEUR\nsur le même compte (DEC-058)
 ActivationEnAttente --> Actif : bailleur définit son mot de passe\net active son accès
 
 Actif --> Suspendu : décision de suspension par ZEYNA\n(bloquer accès et nouvelles opérations) (DEC-050)
 Suspendu --> Actif : réactivation explicite\n[conditions et habilitations à arbitrer]
 
-Refusee --> EtudiantActif : compte étudiant existant
-profil étudiant conservé (DEC-058)
+Refusee --> EtudiantActif : compte étudiant existant\nprofil étudiant conservé (DEC-058)
 Refusee --> [*] : candidat sans compte
 
 note right of EnExamen
