@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.3 — réclamations et incidents précisés, MCD toujours à valider  
+**Version :** 2.4 — notifications et historique précisés, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -855,19 +855,21 @@ Une réclamation peut recevoir plusieurs notes internes successives. Une note in
 
 #### 46. MODELE_NOTIFICATION
 
-Représente un modèle de notification associé à un événement métier.
+Définit le message métier à adresser à une ou plusieurs catégories de destinataires lorsqu'un événement se produit. Le modèle porte la règle de ciblage ; les contenus et canaux sont versionnés séparément.
 
 Attributs proposés :
 - identifiant ;
-- code d'événement ;
-- libellé ;
-- type de destinataire ;
+- code de l'événement métier déclencheur ;
+- libellé du modèle ;
+- règle de ciblage du ou des destinataires (par exemple bailleur, étudiant, les deux, ou l'un selon le contexte) ;
 - état actif/inactif ;
-- date de création et de dernière modification.
+- dates de création et de dernière modification.
+
+ADM-07 affiche dix modèles : « Compte bailleur validé », « Précisions demandées sur un compte », « Compte bailleur refusé », « Annonce publiée », « Correction demandée sur une annonce », « Demande de visite reçue », « Créneaux proposés », « Créneau confirmé », « Relance sans réponse » et « Visite effectuée ». Le dernier apparaît désactivé dans l'exemple. L'exhaustivité des modèles obligatoires, les conditions de déclenchement et les règles de ciblage restent à arbitrer (OPEN-040).
 
 #### 47. VERSION_MODELE_NOTIFICATION
 
-Conserve les modifications successives d'un modèle afin que les prochains envois utilisent la version active sans altérer l'historique.
+Conserve les modifications successives d'un modèle afin qu'un envoi passé reste explicable avec le contenu qui était en vigueur au moment de son exécution.
 
 Attributs proposés :
 - identifiant ;
@@ -875,58 +877,65 @@ Attributs proposés :
 - numéro de version ;
 - compte auteur de la modification ;
 - date de création ;
-- état de la version.
+- état de la version (notamment active ou inactive).
+
+La maquette précise que les modifications enregistrées s'appliquent aux prochains envois. Les notifications antérieures conservent la version et le contenu effectivement utilisés ; une modification ne réécrit pas l'historique.
 
 #### 48. CONTENU_MODELE_NOTIFICATION
 
-Conserve le contenu du modèle par canal.
+Conserve le contenu d'une version de modèle pour un canal donné.
 
 Attributs proposés :
 - identifiant ;
 - version de modèle ;
-- canal (WhatsApp ou e-mail actif dans Figma) ;
-- objet e-mail, si applicable ;
+- canal ;
+- objet du message e-mail, si applicable ;
 - corps du message ;
-- variables autorisées ;
-- état d'activation du canal.
+- liste des variables autorisées ;
+- état d'activation du contenu pour ce canal.
 
-SMS reste inactif tant qu'il est indiqué « bientôt disponible » dans la maquette.
+ADM-07 montre WhatsApp et e-mail comme canaux actifs et SMS comme « bientôt disponible ». SMS reste donc inactif dans le périmètre observé. L'écran de modification présente, à titre d'exemple, les variables `{prénom}`, `{logement}`, `{créneaux}` et `{référence}`. La liste exhaustive, les sources de données, le comportement en cas de variable indisponible et les contrôles de contenu restent à définir (OPEN-040).
 
 #### 49. NOTIFICATION
 
-Représente une notification logique adressée à un destinataire à la suite d'un événement.
+Représente une notification logique adressée à un destinataire à la suite d'un événement métier.
 
 Attributs proposés :
 - identifiant ;
 - événement métier déclencheur ;
 - modèle et version utilisés ;
-- destinataire (personne/compte) ;
+- destinataire (personne et, si disponible, compte associé) ;
+- catégorie/profil du destinataire au moment de l'envoi ;
 - adresse ou destination utilisée au moment de l'envoi ;
 - référence métier affichable ;
+- objet et contenu final utilisés, conservés sous forme d'instantané ;
 - date de création ;
-- état global.
+- état global de la notification.
 
-Le contenu final utilisé doit être conservé ou pouvoir être reconstitué à partir d'un instantané, sans dépendre d'une version de modèle modifiée ultérieurement.
+L'instantané doit permettre de reconstituer précisément le contenu envoyé, indépendamment des prochaines modifications du modèle. La notification logique est distincte de chaque tentative réalisée sur un canal.
 
 #### 50. TENTATIVE_ENVOI_NOTIFICATION
 
-Représente chaque tentative d'envoi par un canal donné.
+Représente une tentative d'envoi sur un canal donné. Chaque tentative est conservée séparément afin de distinguer le premier envoi d'une éventuelle nouvelle tentative et de garder le résultat propre à chaque canal.
 
 Attributs proposés :
 - identifiant ;
 - notification concernée ;
 - canal ;
-- fournisseur et référence externe si disponibles ;
+- numéro/ordre de tentative ;
+- fournisseur utilisé et référence externe, s'ils sont disponibles ;
 - date/heure de tentative ;
-- statut : préparée, envoyée, remise, lue, échouée ou état réellement fourni par le canal ;
-- code/message d'erreur ;
-- date de remise ou de lecture lorsqu'elle est disponible.
+- résultat ou statut transmis par le fournisseur/canal ;
+- statut normalisé de présentation, uniquement si une correspondance fiable est définie ;
+- code et message d'erreur ;
+- date de remise et date de lecture, lorsqu'elles sont effectivement fournies ;
+- date/heure de la dernière mise à jour du résultat.
 
-Le journal ADM-07 expose le canal et le résultat. Les accusés WhatsApp/e-mail et les règles de nouvelle tentative restent ouverts (OPEN-040 et OPEN-041).
+Le journal ADM-07 montre les résultats « Lu », « Remis · non lu », « Remis » et « Échec », avec un exemple d'échec e-mail « Adresse refusée ». Ces valeurs sont des exemples observés, pas encore une taxonomie exhaustive commune à WhatsApp et à l'e-mail. Les accusés, leur normalisation et les règles de nouvelle tentative restent ouverts (OPEN-041).
 
 #### 51. EVENEMENT_METIER
 
-Conserve les opérations et transitions nécessaires aux historiques affichés dans les différents dossiers.
+Conserve les opérations et transitions nécessaires aux historiques affichés dans les différents dossiers. Il est distinct du journal technique des tentatives de notification.
 
 Attributs proposés :
 - identifiant ;
@@ -939,6 +948,10 @@ Attributs proposés :
 - métadonnées d'audit non sensibles.
 
 Cette entité est un journal transversal. Son lien vers les objets métier est conceptuellement polymorphe ; la conception du MLD devra garantir l'intégrité de ces références par un mécanisme explicite (relations typées ou tables d'historique spécialisées), et non par une simple chaîne non contrôlée.
+
+**Séparation obligatoire :** une entrée d'historique, une note interne et une notification envoyée sont trois données différentes. Les notes internes des dossiers (visite, réclamation, sortie) ne sont jamais transformées en messages destinés à l'étudiant ou au bailleur. Tout échange entre ces deux parties continue de passer par ZEYNA (DEC-002).
+
+**Spécification du processus :** [processus-notifications-et-historique.md](../02-specifications/processus-notifications-et-historique.md).
 
 ### 3.10 Notes internes liées à la sortie
 
@@ -1072,15 +1085,15 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | RECLAMATION — ECHANGE_MEDIATION | Réclamation 0..N échanges | Les contacts avec l'étudiant et le bailleur sont tracés comme échanges médiatisés, distincts du message initial et des notes internes (DEC-002). |
 | COMPTE interne — NOTE_INTERNE_RECLAMATION | Compte 0..N notes rédigées | L'auteur est historisé. |
 | COMPTE — VERSION_MODELE_NOTIFICATION | Compte 0..N versions éditées | L'auteur de chaque modification du modèle est conservé. |
-| PERSONNE — NOTIFICATION | Personne 0..N notifications reçues | Le destinataire et ses coordonnées au moment de l'envoi sont historisés. |
-| COMPTE — NOTIFICATION | Compte 0..N notifications reçues | Le compte est associé lorsque le destinataire est inscrit. |
-| COMPTE/PERSONNE — EVENEMENT_METIER | Compte/personne 0..N événements créés | L'auteur de l'événement métier est conservé. |
-| MODELE_NOTIFICATION — VERSION_MODELE_NOTIFICATION | Modèle 1..N versions | Les modifications n'altèrent pas les envois précédents. |
-| VERSION_MODELE_NOTIFICATION — CONTENU_MODELE_NOTIFICATION | Version 1..N contenus par canal | Le texte dépend du canal. |
-| MODELE_NOTIFICATION — NOTIFICATION | Modèle 0..N notifications | Chaque notification conserve la version utilisée. |
-| VERSION_MODELE_NOTIFICATION — NOTIFICATION | Version 0..N notifications | L'instantané utilisé par l'envoi est identifiable. |
-| EVENEMENT_METIER — NOTIFICATION | Événement 0..N notifications | Les notifications sont déclenchées par un événement. |
-| NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Un canal et une tentative sont historisés distinctement. |
+| PERSONNE — NOTIFICATION | Personne 0..N notifications reçues | Chaque notification logique cible une personne ; l'identité et la destination utilisées sont historisées. |
+| COMPTE — NOTIFICATION | Compte 0..N notifications reçues | Le compte est associé lorsque le destinataire possède un compte ZEYNA. |
+| COMPTE/PERSONNE — EVENEMENT_METIER | Compte/personne 0..N événements créés | L'auteur de l'événement métier est conservé lorsqu'il est identifié. |
+| MODELE_NOTIFICATION — VERSION_MODELE_NOTIFICATION | Modèle 1..N versions | Les versions conservent les modifications successives ; l'historique des envois n'est pas réécrit. |
+| VERSION_MODELE_NOTIFICATION — CONTENU_MODELE_NOTIFICATION | Version 1..N contenus par canal | Chaque contenu correspond à un canal ; l'objet e-mail est facultatif. |
+| MODELE_NOTIFICATION — NOTIFICATION | Modèle 0..N notifications | La notification conserve le modèle d'origine. |
+| VERSION_MODELE_NOTIFICATION — NOTIFICATION | Version 0..N notifications | La version exacte utilisée reste identifiable. |
+| EVENEMENT_METIER — NOTIFICATION | Événement 0..N notifications | Un événement peut déclencher plusieurs notifications, notamment pour plusieurs destinataires. |
+| NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Chaque tentative correspond à un canal et possède son propre résultat et son historique. |
 | Agrégat métier — EVENEMENT_METIER | Agrégat 0..N événements | Historique transversal ; intégrité de la cible à garantir au MLD. |
 
 ## 5. Invariants métier à préserver
@@ -1135,14 +1148,18 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 - Les mouvements d'encaissement, de reversement, de remise et de restitution sont distincts et auditables.
 - Aucune collecte réelle de fonds ou automatisation financière n'est activée sans validation juridique, comptable et opérationnelle.
 
-### 5.5 Réclamations, messages et notifications
+### 5.5 Réclamations, messages, notifications et historique
 
 - Une réclamation est un dossier distinct pouvant être relié à une visite, une annonce ou une location.
 - La personne concernée, le canal d'entrée, la description, les pièces, les notes internes et les décisions sont traçables.
-- Les notes internes sont invisibles aux utilisateurs externes.
-- Les échanges étudiant–bailleur sont médiatisés par ZEYNA, y compris en cas de réclamation.
-- Une notification conserve le destinataire, l'événement, le modèle/version, le canal et le résultat de chaque tentative.
-- WhatsApp et e-mail sont les canaux actifs montrés dans Figma ; SMS n'est pas activé.
+- Les notes internes sont invisibles aux utilisateurs externes et restent distinctes des échanges médiatisés et des notifications.
+- Les échanges étudiant–bailleur sont médiatisés par ZEYNA, y compris en cas de réclamation (DEC-002) ; aucune notification ne doit créer un canal direct entre les deux parties.
+- Une notification logique conserve son événement déclencheur, son modèle/version, son destinataire, sa destination, sa référence métier et le contenu réellement utilisé.
+- Les tentatives d'envoi sont enregistrées par canal, séparément de la notification logique ; chaque résultat et chaque erreur disponible restent historisés.
+- Les modifications d'un modèle s'appliquent aux prochains envois et ne modifient jamais les contenus déjà envoyés.
+- WhatsApp et e-mail sont montrés actifs dans ADM-07 ; SMS est marqué « bientôt disponible » et reste inactif dans le périmètre observé.
+- Les résultats visibles dans le journal sont des exemples : « Lu », « Remis · non lu », « Remis » et « Échec ». Leur normalisation par canal, les accusés disponibles, les reprises et la conservation restent à arbitrer (OPEN-041).
+- L'action d'envoi de test figure sur l'écran de modification d'un modèle ; le destinataire, le contenu de test, son inscription dans le journal et sa séparation des envois réels restent à préciser (OPEN-040).
 
 ## 6. Correspondance des écrans avec les entités
 
@@ -1189,7 +1206,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | VIS-OPEN-02 / DATA-OPEN-05 | Préférences, ordre et destinataires des créneaux | La séquence entre les propositions ZEYNA, la réponse du bailleur et le choix de l'étudiant reste à décider. |
 | VIS-OPEN-03 / VIS-OPEN-06 / VIS-OPEN-09 | Refus, annulation et demandes simultanées | Motifs affichés, effet de la demande de retrait d'annonce, droits d'annulation après planification et règle anti-doublon à décider. |
 | OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE, statut « visite effectuée », et rôle qui confirme la réalisation. |
-| OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Relations et statuts de notification à compléter. |
+| OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Les entités et relations sont précisées en version 2.4 ; restent à arbitrer les modèles obligatoires, variables, conditions, habilitations, tests, accusés, statuts normalisés, reprises et durées de conservation. |
 | OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
 | MCD-OPEN-09 | Nature du titulaire du droit sur le logement | Le titulaire du droit doit-il toujours être une personne physique, ou faut-il représenter aussi une personne morale (société, association) ou une situation collective (indivision, succession) ? Définir la représentation de son identité et du mandataire sans réduire ces cas à une PERSONNE physique. | PERSONNE, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION | Modèle du titulaire du droit et mandat |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
@@ -1234,7 +1251,8 @@ Ce document ne constitue pas une validation :
 - des justificatifs à collecter dans une demande de location ;
 - des preuves requises pour un paiement direct au bailleur ;
 - de la granularité exacte des mouvements partiels et des échéances de caution ;
-- des détails du mécanisme de notification et de son fournisseur ;
+- les conditions, destinataires de test et habilitations de modification des modèles de notification ;
+- les statuts propres aux fournisseurs, accusés de réception, règles de reprise et durée de conservation du journal de notification ;
 - des permissions internes définitives au-delà du rôle unique ADMINISTRATEUR de DEC-057 ;
 - l'ordre exact des propositions, sélections et confirmations de créneaux de visite ;
 - les droits et notifications d'annulation après planification, ainsi que la confirmation de réalisation de la visite ;
