@@ -555,7 +555,7 @@ Deux cycles de FK sont inhérents aux références de version conservées dans l
 
 ## 5. Points qui restent explicitement ouverts
 
-Cette version intègre les arbitrages DEC-063 à DEC-072, dont les attributs facultatifs de charges et de durée minimale, l'identification du bâtiment et du logement, la séquence des créneaux, le traitement du refus/retrait d'annonce et les règles d'annulation de visite. DEC-069 à DEC-071 ne nécessitent aucune modification structurelle des relations : les attributs existants de CRENEAU_VISITE, DEMANDE_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
+Cette version intègre les arbitrages DEC-063 à DEC-072, dont les attributs facultatifs de charges et de durée minimale, l'identification du bâtiment et du logement, la séquence des créneaux, le traitement du refus/retrait d'annonce et les règles d'annulation de visite. DEC-069 à DEC-072 ne nécessitent aucune modification structurelle des relations : les attributs existants de CRENEAU_VISITE, DEMANDE_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
 
 1. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
 2. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
