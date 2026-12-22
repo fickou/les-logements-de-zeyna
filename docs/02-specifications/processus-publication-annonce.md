@@ -1,10 +1,10 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 1.4  
+**Version :** 1.5  
 **Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
 **Date :** 21 décembre 2026  
-**Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037 et DEC-038
+**Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037, DEC-038, DEC-060 et DEC-061
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
 
@@ -49,17 +49,27 @@ Avant de créer une annonce :
 4. La publication publique reste impossible tant que les contrôles ZEYNA ne sont pas terminés et validés.
 5. Pour un même logement, une seule annonce au maximum peut être publiée à un instant donné conformément à DEC-036.
 
-Le principe de vérification est fixé par **DEC-011**, précisé pour le périmètre V1.0 par **DEC-060** : avant toute publication, ZEYNA doit établir que le bailleur est propriétaire, titulaire d'un droit dont la portée permet la mise en location ou représentant disposant d'un mandat écrit et vérifiable. Dans le parcours standard, le titulaire du droit est une personne physique représentée par PERSONNE ; un représentant est lui aussi une personne physique. Les pièces exactes et les modalités de contrôle restent à confirmer juridiquement dans OPEN-016.
+Le principe de vérification est fixé par **DEC-011** et précisé pour le périmètre V1.0 par **DEC-060** et **DEC-061** : avant toute publication, ZEYNA doit établir que le proposant est propriétaire, titulaire d'un autre droit dont la portée permet la mise en location ou représentant mandaté. Dans le parcours standard, le titulaire du droit et le représentant sont des personnes physiques représentées par PERSONNE. PRO-01 recueille la qualité générale déclarée du candidat ; le contrôle du droit identifie séparément le proposant et le titulaire pour chaque logement/version. Les pièces exactes et les modalités de contrôle restent soumises à OPEN-016.
 
 ### 3.1 Vérification du droit à proposer le logement
 
-Le dossier doit permettre de classer le bailleur dans l'une des situations suivantes. Conformément à DEC-037, le contrôle porte sur le droit de proposer l'unité locative précisément décrite dans l'annonce ; une pièce portant sur le bâtiment peut être utilisée lorsque sa portée établit également le droit de louer cette unité :
+Le dossier doit permettre de classer la personne proposante dans l'une des situations suivantes. Conformément à DEC-037 et DEC-061, le contrôle porte sur le droit de proposer l'unité locative précisément décrite dans la version d'annonce ; une pièce portant sur le bâtiment peut être utilisée lorsque sa portée établit également le droit de louer cette unité :
 
 | Situation déclarée | Éléments à demander et à vérifier |
 |---|---|
 | Propriétaire | Pièce d'identité et document officiel établissant le droit de propriété sur le logement. Lorsque cela est pertinent et disponible, un état des droits réels récent peut compléter le contrôle en renseignant sur le titulaire inscrit, le bien et les charges éventuelles. |
 | Titulaire d'un autre droit | Pièce d'identité et document établissant le droit invoqué (par exemple, selon le cas, bail, droit de superficie ou autorisation d'occuper). ZEYNA doit vérifier la portée exacte de ce droit et établir qu'il permet effectivement de proposer le logement à la location. |
 | Représentant mandaté | Pièce d'identité du représentant personne physique, justificatif du droit détenu par la personne physique représentée et mandat écrit, signé et vérifiable. Le mandat identifie les parties et le logement, précise sa durée et autorise explicitement la publicité du logement, l'organisation des visites et sa mise en location. Si le titulaire représenté est une personne morale ou une situation collective, le dossier sort du parcours standard et relève d'un examen manuel (DEC-060). |
+
+**Distinction validée par DEC-061 — qualité du proposant / nature du droit du titulaire :**
+
+- La qualité du proposant est PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE.
+- La nature du droit du titulaire est PROPRIETE ou AUTRE_DROIT.
+- Si le proposant est lui-même titulaire, les deux rôles sont rattachés à la même PERSONNE ; s'il est mandataire, les deux PERSONNE sont identifiées séparément.
+- Pour un mandataire, les métadonnées du mandat (référence, date de signature, validité, actes autorisés) sont examinées dans le contrôle de chaque version d'annonce. Le lien du contrôle vers VERSION_ANNONCE identifie l'unité concernée.
+- La déclaration générale de PRO-01 ne remplace jamais ce contrôle spécifique et ne donne aucun droit global sur le parc du candidat.
+
+Les métadonnées sont conservées dans JUSTIFICATIF_DROIT_PROPOSITION ; aucun fichier ou scan de pièce n'est stocké par cette décision. L'identification détaillée du ou des signataires, les pièces recevables et les modalités de conservation restent dans OPEN-016.
 
 Un même profil bailleur peut proposer plusieurs logements situés dans un ou plusieurs bâtiments. Cette capacité de dépôt multiple ne vaut pas reconnaissance automatique d'un droit global sur l'ensemble de son parc : le contrôle du droit porte sur chaque unité précisément proposée et sur la version soumise à publication (DEC-011). Si le bailleur agit pour le compte d'un tiers, le titulaire du droit et le mandataire restent identifiés séparément ; dans le parcours standard, ils sont tous deux des personnes physiques (DEC-060).
 
