@@ -1,97 +1,155 @@
 # Processus des notifications et du journal d'envoi
 
 **Référence :** SPEC-NOT-001  
-**Version :** 1.0 — spécification initiale à compléter  
+**Version :** 1.1 — modèles, déclencheurs, résultats et reprises arbitrés par DEC-074/075  
 **Date :** 22 décembre 2026  
 **Écrans :** ADM-07 — Modèles ; Journal d'envoi ; Modifier le modèle  
-**Décision :** DEC-054
+**Décisions :** DEC-002, DEC-054, DEC-057, DEC-069, DEC-073, DEC-074 et DEC-075
 
-## 1. Objectif
+## 1. Objectif et limites
 
-Couvrir les écrans de configuration et de suivi des notifications présents dans Figma. Le module gère les modèles associés à un événement, leur destinataire, les canaux indiqués et le journal de transmission.
+Cette spécification fixe le fonctionnement V1.0 des modèles de notification, des déclencheurs, des destinataires, des canaux et du journal de transmission ADM-07. Elle distingue :
+- l'événement métier, qui décrit une opération ou transition d'un dossier ;
+- la notification logique, qui conserve le modèle, sa version, le destinataire et le contenu final ;
+- les tentatives techniques, qui enregistrent séparément chaque transmission par canal.
 
-## 2. Canaux
+Elle ne choisit pas de fournisseur, ne crée pas de canal supplémentaire et ne fixe pas les durées de conservation relevant d'OPEN-020.
 
-La maquette montre :
-- WhatsApp : actif ;
-- e-mail : actif ;
-- SMS : « bientôt disponible ».
+## 2. Canaux autorisés
 
-Le SMS ne doit pas être proposé comme canal effectivement opérationnel tant qu'un fournisseur, une configuration, des modèles et une décision de mise en service n'ont pas été validés. Les fournisseurs WhatsApp et e-mail ne sont pas identifiés dans Figma.
+- **WhatsApp :** actif dans le périmètre V1.0.
+- **E-mail :** actif dans le périmètre V1.0.
+- **SMS :** désactivé ; la mention « bientôt disponible » de Figma ne vaut pas autorisation de l'utiliser.
 
-## 3. Liste des modèles
+L'activation est gérée au niveau du contenu de chaque modèle et du canal disponible pour le destinataire. Aucun canal désactivé n'est utilisé. Les fournisseurs WhatsApp et e-mail ne sont pas encore sélectionnés ; les accusés réellement disponibles dépendront de leur capacité technique.
 
-ADM-07 affiche :
-- événement déclencheur ;
-- destinataire ;
-- canaux associés et état de chaque canal ;
-- état du modèle ;
-- date du dernier envoi ;
-- action de modification ou consultation.
+## 3. Catalogue des modèles et déclencheurs
 
-La liste peut être filtrée par destinataire et canal.
+Neuf modèles sont actifs et le modèle « Visite effectuée » reste désactivé en V1.0.
 
-## 4. Édition d'un modèle
+| Modèle | Destinataire | Déclencheur |
+|---|---|---|
+| Compte bailleur validé | Bailleur | Acceptation et activation du compte |
+| Précisions demandées sur un compte | Bailleur | Enregistrement par ZEYNA d'une demande de complément |
+| Compte bailleur refusé | Bailleur | Décision de refus |
+| Annonce publiée | Bailleur | Publication effective de l'annonce |
+| Correction demandée sur une annonce | Bailleur | Enregistrement de la demande de correction |
+| Demande de visite reçue | Personne demandeuse | Création réussie de la demande |
+| Créneaux proposés | Bailleur | Transmission des créneaux par ZEYNA |
+| Créneau confirmé | Étudiant et bailleur | Confirmation définitive du même créneau par les deux parties, selon DEC-069 |
+| Relance sans réponse | Partie dont la réponse est attendue | Action manuelle d'un compte ADMINISTRATEUR actif ; aucune relance automatique |
 
-L'écran de modification montre :
-- événement ;
-- destinataire ;
-- déclencheur ;
-- canaux actifs ;
-- contenu WhatsApp ;
-- contenu e-mail ;
-- variables de personnalisation, notamment {prénom}, {logement}, {créneaux} et {référence} ;
-- historique du modèle ;
-- enregistrement, envoi de test et désactivation.
+Le modèle « Visite effectuée » reste désactivé. La confirmation explicite par ZEYNA déclenche l'accès au retour post-visite LOC-02 conformément à DEC-073, mais ne déclenche pas ce modèle.
 
-Les modifications s'appliquent aux prochains envois, selon le texte affiché dans Figma. La gestion des versions et l'approbation avant activation restent à préciser.
+La règle de ciblage vise la PERSONNE concernée par le dossier. Le COMPTE associé est conservé lorsqu'il existe. Une notification n'est adressée qu'à son destinataire prévu ; les notifications ne doivent jamais créer de communication directe entre étudiant et bailleur. Toute transmission entre eux demeure médiatisée par ZEYNA (DEC-002).
 
-## 5. Journal d'envoi
+## 4. Variables et contenu
 
-Le journal présente :
-- date et heure ;
-- événement déclencheur ;
-- destinataire ;
-- référence de la demande ou de la location selon le cas ;
-- canal ;
-- état de transmission ou de lecture lorsqu'il est fourni par le canal ;
-- possibilité d'ouvrir le détail.
+Les seules variables de personnalisation autorisées sont :
+- `{prénom}` : prénom de la PERSONNE destinataire ;
+- `{logement}` : logement de l'offre liée à l'événement ;
+- `{créneaux}` : créneaux de visite déjà enregistrés sur le dossier ;
+- `{référence}` : référence affichable du dossier métier concerné.
 
-Les filtres observés incluent événement, canal et statut.
+Les valeurs proviennent des données existantes liées à l'événement et au destinataire. Un modèle ne peut utiliser que les variables disponibles dans son contexte. Si une valeur requise ne peut pas être résolue, la préparation est bloquée et aucun message incomplet ou contenant une valeur inventée n'est envoyé.
 
-## 6. Déroulement
+Le message final doit être rendu sous forme d'instantané dans NOTIFICATION. Les notes internes, les motifs exclusivement internes et les secrets techniques ne sont jamais injectés dans le contenu. Les contenus doivent rester limités aux informations nécessaires au destinataire.
 
-1. Un événement métier éligible est produit.
-2. Le système identifie le modèle actif et le destinataire attendu.
-3. Il prépare le message et résout les variables autorisées.
-4. Il déclenche l'envoi par un canal effectivement configuré.
-5. Il enregistre le résultat fourni par le service ou une erreur.
-6. Le journal est accessible aux membres ZEYNA autorisés.
-7. Un membre habilité peut modifier le modèle ; les modifications concernent les envois ultérieurs.
+## 5. Édition, versions et habilitations
 
-Les notifications ne doivent jamais contourner l'intermédiation obligatoire de ZEYNA ni révéler des notes internes.
+Tout compte disposant d'une affectation ADMINISTRATEUR active peut consulter, modifier, enregistrer ou désactiver les modèles. Les comptes ADMINISTRATEUR ont les mêmes permissions internes conformément à DEC-057 ; aucun niveau de permission supplémentaire n'est créé ici.
 
-## 7. Sécurité et confidentialité
+Chaque enregistrement crée une nouvelle VERSION_MODELE_NOTIFICATION avec un numéro de version, une date et l'identifiant du compte auteur. Les contenus par canal sont rattachés à cette version. Une modification ou désactivation n'altère jamais les notifications et tentatives déjà enregistrées ; les nouvelles versions ne s'appliquent qu'aux notifications futures lorsque le modèle et le canal sont actifs.
 
-- Les variables sont validées avant envoi.
-- Les messages ne contiennent pas de données personnelles ou confidentielles non nécessaires.
-- Les journaux ne stockent pas les secrets de fournisseur ni les jetons d'accès.
-- L'accès à l'édition est limité aux personnes autorisées.
-- Une notification d'échec n'entraîne pas automatiquement une transition métier irréversible.
+## 6. Envoi de test
 
-## 8. Points ouverts
+L'action de test adresse le message uniquement au compte ADMINISTRATEUR actif qui l'a déclenchée, sur son propre contact disponible pour le canal testé. Le résultat du test est affiché au membre qui l'a lancé.
 
-- OPEN-040 : modèles obligatoires, variables et gouvernance.
-- OPEN-041 : statuts d'envoi, accusés, erreurs et tentatives.
-- OPEN-042 : habilitations.
-- OPEN-045 : confidentialité et conservation.
-- Choix des fournisseurs WhatsApp/e-mail et disponibilité des statuts de livraison/lecture.
+Un test ne crée pas d'événement métier, ne crée pas de NOTIFICATION métier et n'apparaît pas dans le journal normal ADM-07. Aucun historique durable séparé ni aucune entité de test ne sont ajoutés au MCD V1.0. Un test ne peut jamais être adressé à un étudiant ou à un bailleur.
 
-## 9. Critères d'acceptation provisoires
+## 7. Déroulement d'une notification métier
 
-- Un utilisateur interne autorisé peut consulter les modèles.
-- Les modèles montrent événement, destinataire, canaux et état.
-- Un modèle peut être édité et enregistré pour les prochains envois.
-- Le journal affiche date, événement, destinataire, canal et résultat disponible.
-- Les canaux inactifs ne sont pas utilisés.
-- Les erreurs d'envoi sont traçables sans modifier automatiquement l'état métier source.
+1. Un événement métier éligible est enregistré dans le dossier.
+2. Le système identifie le modèle actif associé à cet événement et détermine la PERSONNE destinataire conformément au catalogue de la section 3.
+3. Il vérifie que le modèle et le contenu du canal sont actifs et que toutes les variables requises sont disponibles.
+4. Il prépare une notification logique avec la version et le contenu exacts qui seront utilisés.
+5. Il crée une tentative distincte pour chaque canal actif et utilisable.
+6. Il enregistre les retours du fournisseur, les erreurs et les éventuelles confirmations de remise ou de lecture.
+7. Le journal ADM-07 présente la notification et ses tentatives par canal.
+
+Un canal inactif ou sans destination utilisable ne doit jamais être présenté comme un envoi réussi. La notification logique et ses différentes tentatives restent distinguées.
+
+## 8. Statuts de transmission
+
+Chaque tentative dispose d'un résultat brut fournisseur et d'un statut normalisé lorsque la correspondance est fiable.
+
+| Statut normalisé | Signification |
+|---|---|
+| EN_ATTENTE | Tentative créée mais transmission non engagée |
+| EN_COURS | Transmission engagée ; résultat final non confirmé |
+| REMIS | Remise confirmée par le fournisseur |
+| LU | Lecture confirmée explicitement par le fournisseur |
+| ECHEC | Échec définitif confirmé |
+
+Le statut LU n'est utilisé que si un accusé de lecture explicite est fourni. Pour l'e-mail, REMIS ne signifie jamais LU. Si le fournisseur ne confirme pas l'issue, la tentative reste à vérifier : aucun succès ou échec n'est supposé.
+
+Le statut global de NOTIFICATION agrège les canaux effectivement engagés :
+- **EN_ATTENTE** : aucune transmission n'a commencé ;
+- **EN_COURS** : au moins un résultat reste indéterminé ;
+- **REMIS** : tous les canaux engagés sont remis ou lus ;
+- **PARTIEL** : au moins un canal est remis/lU et un autre est en échec définitif ;
+- **ECHEC** : tous les canaux engagés sont en échec définitif.
+
+## 9. Vérification, reprises et prévention des doublons
+
+Aucune reprise automatique n'est réalisée en V1.0.
+
+- **Vérifier :** lorsque le résultat est incertain, l'action interroge le statut auprès du fournisseur. Elle ne déclenche aucun nouvel envoi.
+- **Renvoyer :** une nouvelle tentative manuelle n'est permise qu'après confirmation d'un échec définitif du canal concerné par un compte ADMINISTRATEUR actif.
+- Chaque reprise crée une nouvelle tentative et incrémente le numéro propre à cette notification et à ce canal. Les tentatives précédentes ne sont jamais écrasées.
+- Aucun nombre maximal ni délai automatique de reprise n'est fixé en V1.0.
+- Pour un même événement, un même modèle et une même PERSONNE destinataire, une seule notification logique est autorisée. Le retraitement technique de l'événement ne doit pas générer un doublon.
+- L'unicité des tentatives est appliquée par notification, canal et numéro de tentative.
+
+L'action « Vérifier » doit être proposée lorsque le résultat est indéterminé ; « Renvoyer » ne doit apparaître qu'après un échec définitif confirmé. L'écart de libellé observé dans la ligne d'échec ADM-07 doit être aligné par le responsable frontend sur cette distinction.
+
+## 10. Journal, recherche et export
+
+Le journal ADM-07 permet la consultation, la recherche et les filtres par événement, canal et statut. Il expose les informations utiles : date/heure, événement, référence métier, destinataire affiché, canal, résultat normalisé et erreur utile.
+
+L'export n'inclut pas :
+- les adresses de contact complètes ;
+- le contenu intégral des messages ;
+- les notes internes ;
+- les secrets, jetons ou identifiants d'accès des fournisseurs ;
+- les données personnelles non nécessaires au suivi.
+
+Le journal technique des tentatives n'est pas le journal métier EVENEMENT_METIER. Les deux conservent des objets et des finalités distincts.
+
+## 11. Sécurité, confidentialité et conservation
+
+- Les messages n'exposent que les informations nécessaires au destinataire prévu.
+- Les notes internes ne sont jamais communiquées par notification.
+- Les échanges étudiant–bailleur restent médiatisés par ZEYNA (DEC-002).
+- Les valeurs brutes et normalisées ne doivent pas contenir de secrets d'accès fournisseur.
+- Les durées de conservation, droits d'accès dans le détail, archivage et suppression restent soumis à OPEN-020. Aucune durée de conservation propre aux notifications n'est fixée par DEC-074/075.
+- Les capacités réelles de remise, de lecture et de consultation de statut doivent être vérifiées auprès du fournisseur sélectionné avant leur activation.
+
+## 12. Critères d'acceptation
+
+- Les neuf modèles définis à la section 3 sont actifs ; « Visite effectuée » et SMS restent inactifs.
+- Chaque modèle expose son destinataire, son déclencheur, ses canaux et ses variables autorisées.
+- Un compte ADMINISTRATEUR actif peut modifier/désactiver un modèle ; chaque sauvegarde crée une version dont l'auteur est traçable.
+- Les envois de test vont uniquement au compte administrateur déclencheur et ne polluent pas le journal métier.
+- Les notifications normales conservent leur modèle/version, leur destinataire, leur destination et leur contenu final exact.
+- Les résultats sont normalisés sans inventer un accusé de remise ou de lecture.
+- Aucune reprise automatique n'est exécutée ; une reprise manuelle exige un échec définitif.
+- Les doublons sont empêchés par la clé événement/modèle/personne ; les tentatives sont uniques par notification/canal/numéro.
+- L'export n'expose ni adresses complètes, ni contenu intégral, ni notes internes, ni secrets fournisseurs.
+- Aucune entité, colonne ou table de test n'est ajoutée.
+
+## 13. Points explicitement hors de cette spécification
+
+- Le choix des fournisseurs WhatsApp et e-mail, leur configuration et leurs capacités effectives.
+- Les durées de conservation et règles générales d'accès/suppression selon OPEN-020.
+- Les autres points de conformité et d'exploitation applicables avant production, notamment OPEN-045.
