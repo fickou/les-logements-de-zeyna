@@ -505,6 +505,7 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | Contrainte | Traduction logique |
 |---|---|
 | Une PERSONNE possède au maximum un COMPTE (DEC-055). | Unicité de COMPTE.id_personne. |
+| Chaque DEMANDE_VISITE conserve une adresse e-mail de contact obligatoire au dépôt (DEC-005). | DEMANDE_VISITE.email_contact_instantane est obligatoire, y compris lorsque la demande est créée sans compte étudiant. |
 | Chaque COMPTE possède un identifiant de connexion obligatoire, unique et indépendant des coordonnées e-mail/téléphone (DEC-066). | Unicité de COMPTE.identifiant_connexion ; valeur obligatoire. |
 | Un compte n'a qu'un seul profil actif à la fois. | Unicité conditionnelle de PROFIL_COMPTE.id_compte pour les profils actifs. |
 | Une affectation ADMINISTRATEUR active par compte au maximum. | Unicité conditionnelle de AFFECTATION_ROLE_INTERNE.id_compte pour les affectations actives ; l'exclusivité avec un profil opérationnel actif implique aussi un contrôle transversal. |
