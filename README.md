@@ -4,9 +4,9 @@ Plateforme de découverte de logements étudiants autour de l'Université Gaston
 
 ## État du projet
 
-Le projet est en phase de cadrage fonctionnel du **MVP V1.0**. Le périmètre est approuvé par DEC-049 et décrit dans [PER-MVP-001](docs/01-cadrage/perimetre-mvp-v1.md).
+Le projet est en phase de cadrage fonctionnel du **MVP V1.0**. Le périmètre exhaustif est désormais fixé par DEC-054 et décrit dans [PER-MVP-001](docs/01-cadrage/perimetre-mvp-v1.md), à partir des 210 plans de travail relevés dans [FIGMA-INV-001](docs/01-cadrage/inventaire-ecrans-figma-v1.md). DEC-049 est conservée comme historique du cadrage initial, mais ses exclusions ont été remplacées.
 
-La V1.0 couvre uniquement le parcours visible et nécessaire dans Figma : consultation du catalogue, annonces vérifiées, espace étudiant minimal, espace bailleur, modération par ZEYNA et organisation des visites. Elle s'arrête à la confirmation du rendez-vous.
+La V1.0 couvre tous les domaines représentés dans Figma : site public, authentification, parcours étudiant et post-visite, bailleurs et annonces, back-office, demandes de location, contrats, gestion locative, paiements, cautions, réclamations/incidents et notifications.
 
 ## Référence de conception
 
@@ -40,6 +40,7 @@ Le détail et l'historique des décisions applicables sont dans le [journal des 
 ## Documentation du MVP
 
 - [Périmètre produit V1.0](docs/01-cadrage/perimetre-mvp-v1.md) — référence normative du contenu du MVP.
+- [Inventaire exhaustif Figma](docs/01-cadrage/inventaire-ecrans-figma-v1.md) — 210 plans de travail Desktop, Tablette et Mobile.
 - [Analyse fonctionnelle issue de Figma](docs/01-cadrage/analyse-fonctionnelle.md) — écrans, acteurs et parcours de la V1.0.
 - [Matrice des cas d'utilisation](docs/01-cadrage/matrice-cas-utilisation-v1.md) — services attendus par acteur et scénarios prioritaires.
 - [Journal des décisions](docs/01-cadrage/decision-log.md) — décisions métier applicables au MVP.
@@ -52,7 +53,7 @@ Le détail et l'historique des décisions applicables sont dans le [journal des 
 
 ## Limites du MVP
 
-La V1.0 ne comporte pas de candidature à la location, réservation, contrat, gestion locative, encaissement/reversement, gestion opérationnelle des cautions, colocation, réclamation ni retour post-visite. Ces fonctions ne sont pas spécifiées dans ce dépôt MVP.
+Les fonctionnalités visibles dans Figma sont incluses conformément à DEC-054. Les fonctions non représentées (notamment colocation, automatisations avancées, campagnes marketing et tableau de bord financier analytique) ne sont pas ajoutées sans décision explicite. Les lacunes des parcours déjà représentés sont listées et doivent être spécifiées.
 
 ## Méthode
 
