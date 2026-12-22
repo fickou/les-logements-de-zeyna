@@ -74,19 +74,19 @@ Ces points doivent être clarifiés, ou faire l'objet d'une décision explicite 
 - **OPEN-035 à OPEN-037 : réclamations.** Le parcours de création manuelle et les entités RECLAMATION / NOTE_INTERNE_RECLAMATION sont représentés, mais le catalogue complet de types, les transitions, les décisions, le rapprochement des personnes et l'import éventuel de pièces restent à définir. PIECE_RECLAMATION demeure conditionnelle.
 - **OPEN-040 / OPEN-041 : notifications.** Les modèles, déclencheurs, destinataires, canaux, variables, habilitations, tests, statuts, reprises et règles d'idempotence sont désormais arbitrés par DEC-074/075 et décrits dans SPEC-NOT-001 v1.1. Aucun SMS n'est activé. Le choix des fournisseurs et les durées de conservation restent des prérequis distincts (OPEN-020).
 
-## 4. Contradiction à résoudre : DEC-014, DEC-054 et le périmètre financier
+## 4. Clarification du périmètre financier : DEC-014, DEC-054 et DEC-076
 
-Trois éléments doivent être lus ensemble :
+Les décisions suivantes doivent être lues ensemble :
 
 1. **DEC-014** indique explicitement qu'aucun encaissement ni reversement réel n'est réalisé dans le MVP avant validation des prérequis ; DEC-076 précise que cette règle ne retire pas les écrans et parcours du périmètre fonctionnel.
 2. **DEC-054** inclut les écrans ADM-09 à ADM-14 au MVP, y compris les paiements et cautions, sous réserve des validations juridiques et réglementaires avant production.
 3. **PER-MVP-001** et les spécifications financières décrivent le suivi des paiements, des encaissements, des reversements et des mouvements de caution. OPEN-045 interdit toute mise en production de ces opérations avant les validations requises.
 
-La lecture actuelle ne permet pas de conclure silencieusement que DEC-054 annule toute la phrase financière de DEC-014. Il faut distinguer explicitement :
-- la présence des parcours, écrans et fonctions de suivi dans le MVP ;
-- l'enregistrement administratif des opérations réalisées ;
-- l'exécution réelle d'encaissements ou de reversements par ZEYNA ;
-- les conditions juridiques, comptables, fiscales et opérationnelles préalables à toute manipulation de fonds.
+DEC-076 tranche cette articulation :
+- les parcours, écrans et fonctions de suivi financiers font partie du MVP V1.0 ;
+- les opérations réelles de collecte, détention, transfert, reversement et remboursement restent désactivées en production avant validation d'OPEN-045 ;
+- avant cette validation, les essais sont limités à un environnement hors production et à des données fictives ;
+- OPEN-019 et OPEN-031 conservent leurs sujets propres et ne sont pas clôturés par DEC-076.
 
 **État : FIN-OPEN-02 est résolu par DEC-076.** Les parcours et écrans financiers restent inclus dans la V1.0 ; toute opération réelle de collecte, détention, transfert, reversement ou remboursement reste désactivée en production avant validation d'OPEN-045. Les essais préalables utilisent uniquement un environnement hors production et des données fictives. OPEN-019 (régime et assiette de la caution), OPEN-031 (preuve du paiement direct) et OPEN-045 (conformité préalable) restent ouverts selon leur portée propre.
 
@@ -118,7 +118,7 @@ Les questions suivantes affectent l'interface, le fonctionnement ou la mise en p
 - **DATA-OPEN-07, OPEN-016 et MCD-OPEN-09** concernent le droit à proposer : les catégories sont décidées par DEC-011 ; la représentation du titulaire de droit et la collecte des données dans PRO-01 restent à clarifier.
 - **MCD-OPEN-01 et DATA-OPEN-06** portent tous deux sur le rapprochement des personnes. DEC-055 fixe l'unicité du compte, pas la fusion des fiches PERSONNE.
 - **OPEN-040 / OPEN-041 sont résolus par DEC-074/075** et détaillés dans SPEC-NOT-001 v1.1. Le journal métier EVENEMENT_METIER, la notification logique et les tentatives techniques restent distincts ; les durées de conservation relèvent d'OPEN-020.
-- **OPEN-045 et FIN-OPEN-02** sont liés mais distincts : le premier porte les validations de conformité ; le second porte la contradiction de périmètre entre les documents.
+- **OPEN-045** reste le prérequis de conformité à lever avant activation en production ; **FIN-OPEN-02 est résolu par DEC-076** et ne constitue plus une contradiction ouverte.
 
 ## 7. Ordre recommandé pour poursuivre la modélisation
 
