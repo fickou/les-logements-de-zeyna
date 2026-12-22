@@ -32,7 +32,7 @@ Les données de contact utiles à l'historique sont conservées sur la demande. 
 
 ### Unicité des demandes et demandeur représenté — DEC-072
 
-Une même PERSONNE ne peut avoir qu'une seule demande active pour une même VERSION_ANNONCE publiée. Si elle tente de déposer une nouvelle demande alors que le dossier correspondant est encore actif, aucun deuxième dossier n'est créé : elle est orientée vers la demande existante dans « Mes demandes » (LOC-01).
+Une même PERSONNE ne peut avoir qu'une seule demande active pour une même VERSION_ANNONCE publiée. Si elle tente de déposer une nouvelle demande alors que le dossier correspondant est encore actif, aucun deuxième dossier n'est créé. Si le dossier est déjà rattaché au compte du demandeur, celui-ci le retrouve dans « Mes demandes » (LOC-01). Dans le cas contraire, l'accès passe d'abord par le rattachement sécurisé par e-mail prévu par DEC-004 à DEC-010 ; la seule connaissance de la référence ne donne aucun accès au dossier.
 
 Après annulation, refus ou clôture du dossier, une nouvelle demande est possible si la même version d'annonce est toujours publiée et disponible. Le nouveau dépôt crée un nouveau dossier et ne réouvre pas l'ancien. Une visite enregistrée comme effectuée ne clôture pas à elle seule le dossier ; le suivi post-visite continue jusqu'à la clôture applicable.
 
