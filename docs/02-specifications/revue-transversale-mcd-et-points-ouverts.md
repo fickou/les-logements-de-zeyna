@@ -9,7 +9,7 @@
 
 ## 1. Conclusion générale
 
-Le MCD 2.5 couvre les domaines identifiés dans les écrans fonctionnels Figma, conformément à DEC-054. Il propose actuellement **52 entités et 102 relations conceptuelles**. Le tableau de bord ADM-00 et le menu ADM-08 sont décrits comme des vues de lecture et de navigation : ils n'ajoutent pas d'entité métier dédiée.
+Le MCD 2.6 couvre les domaines identifiés dans les écrans fonctionnels Figma, conformément à DEC-054. Il propose actuellement **52 entités et 102 relations conceptuelles**. Le tableau de bord ADM-00 et le menu ADM-08 sont décrits comme des vues de lecture et de navigation : ils n'ajoutent pas d'entité métier dédiée.
 
 Cette couverture ne signifie pas que le modèle est prêt à être traduit en MLD. Plusieurs questions encore ouvertes changent potentiellement la représentation d'une personne ou du titulaire d'un droit, les liens référentiels, les champs requis, les cycles de vie de la demande de location, les mouvements financiers et certaines cardinalités. D'autres questions n'affectent pas directement la structure du MCD, mais bloquent la définition fonctionnelle, l'implémentation ou la mise en production.
 
@@ -143,7 +143,7 @@ Ces contrôles vérifient la cohérence structurelle du document et du diagramme
 
 ## 9. Conclusion et règle de sortie
 
-Le MCD 2.5 peut continuer à servir de référentiel conceptuel de travail. Avant de le déclarer définitif et de générer un MLD :
+Le MCD 2.6 peut continuer à servir de référentiel conceptuel de travail. Avant de le déclarer définitif et de générer un MLD :
 - résoudre les points qui modifient les entités, les clés, les cardinalités ou les références ;
 - confirmer explicitement les modèles provisoires et les données conditionnelles ;
 - clarifier FIN-OPEN-02 et les conditions de traitement des fonds ;
@@ -154,3 +154,7 @@ Aucune décision nouvelle n'est créée par cette revue. Aucun MLD, schéma Post
 ## 10. Proposition d'arbitrages structurels
 
 La note [PROP-MCD-001 — Identité, parties et références métier](./proposition-arbitrages-structurels-identite-et-parties.md) reste la base d'analyse pour MCD-OPEN-01, MCD-OPEN-02, MCD-OPEN-08, DATA-OPEN-02, DATA-OPEN-06, DATA-OPEN-07 et OPEN-016. Son option d'élargissement du titulaire à une personne morale ou à un collectif est écartée pour la V1.0 par DEC-060 : aucun supertype PARTIE, ORGANISATION ou COLLECTIF n'est ajouté au MCD au titre du droit à proposer. La proposition conserve son utilité pour le rapprochement PERSONNE et l'intégrité des références et contreparties. Le MCD 2.6 intègre désormais DEC-060.
+
+## 11. Proposition de spécification de PRO-01 — SPEC-PRO-001
+
+La note [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./processus-demande-bailleur-et-controle-du-droit.md) compare PRO-01 sur Desktop, Tablette et Mobile et propose de distinguer la demande générale du candidat du contrôle du droit propre à chaque annonce. Elle identifie l'option manquante « Titulaire d'un autre droit », prévoit que le proposant et le titulaire sont deux rôles distincts lorsque nécessaire et décrit les informations de mandat à vérifier par logement. **DATA-OPEN-07 reste ouvert** : les champs et l'ajustement MCD doivent être validés avant toute modification du MCD/UML ou préparation du MLD.
