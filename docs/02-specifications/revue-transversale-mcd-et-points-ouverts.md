@@ -191,3 +191,14 @@ Cette simplification ne retire aucun écran fonctionnel Figma du périmètre dé
 Le MCD-MVP-002 version 2.9 est retenu comme référentiel conceptuel de départ pour le MLD. **MCD-OPEN-01 est clôturé pour la V1.0 par exclusion du périmètre** : aucun mécanisme de détection, de rapprochement, de fusion ou de traitement manuel des doublons PERSONNE n'est prévu ; les éventuels doublons sont tolérés. Cette clôture n'ajoute aucune entité, aucun écran et aucune fonctionnalité.
 
 Les autres points ouverts sont conservés dans le registre. Ils ne doivent être approfondis que s'ils sont indispensables à la traduction logique des entités et relations déjà présentes ou à une validation préalable à la production. Aucune hypothèse ne doit être transformée en nouvelle fonctionnalité. Le passage au MLD est autorisé sur cette base, avec signalement explicite des seules contraintes qui ne peuvent être déterminées sans arbitrage.
+
+
+## 15. Arbitrages relationnels après revue du MLD — 22 décembre 2026
+
+Les points structurels MCD-OPEN-02 et MCD-OPEN-08 ont été résolus par les décisions acceptées DEC-063 et DEC-064. L'ambiguïté de relation pour le déclarant d'un paiement direct est harmonisée par DEC-065.
+
+- **MCD-OPEN-02 — DEC-063 :** ECHANGE_MEDIATION et EVENEMENT_METIER disposent chacun de six références étrangères typées vers les dossiers racines DEMANDE_BAILLEUR, ANNONCE, DEMANDE_VISITE, DEMANDE_LOCATION, LOCATION et RECLAMATION. Une seule référence est renseignée par enregistrement. Les événements portant sur des éléments enfants sont associés au dossier racine correspondant. Aucune abstraction DOSSIER_METIER ni table d'historique spécialisée n'est ajoutée.
+- **MCD-OPEN-08 — DEC-064 :** chaque source et destinataire d'un MOUVEMENT_FINANCIER est identifié comme ZEYNA ou PERSONNE. La FK vers PERSONNE est renseignée si et seulement si la partie est de nature PERSONNE. Le compte enregistreur reste un acteur distinct. Aucun supertype PARTIE ni entité ORGANISATION n'est ajouté.
+- **DEC-065 :** DECLARATION_PAIEMENT_DIRECT identifie une PERSONNE déclarante et ne porte pas de FK directe vers COMPTE.
+
+Le MCD et le diagramme UML sont mis à jour en version 3.0 ; le MLD-MVP-001 passe en version 0.3. Ces changements ferment les réserves de structure correspondantes sans élargir le périmètre. Les autres sujets listés dans le registre restent ouverts selon leur portée propre, notamment DATA-OPEN-02/03/04/05/06/08, OPEN-022 à OPEN-045, FIN-OPEN-02 et OPEN-045.
