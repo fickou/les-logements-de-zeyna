@@ -1,9 +1,9 @@
 # Modèle logique de données — MVP V1.0 de ZEYNA
 
 **Référence :** MLD-MVP-001  
-**Version :** 0.1 — première traduction relationnelle du MCD-MVP-002 v2.9  
+**Version :** 0.2 — revue de cohérence relationnelle du MCD-MVP-002 v2.9  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition de travail à relire et valider ; aucun schéma SQL, Prisma ou migration n'est créé à ce stade.  
+**Statut :** Proposition de travail après revue structurelle ; validation finale requise avant schéma SQL, Prisma ou migration.  
 **Source :** [MCD-MVP-002 v2.9](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
@@ -31,7 +31,7 @@ Règles appliquées :
 - Les valeurs d'énumération mentionnées dans le MCD restent des domaines métier ; leur liste exhaustive n'est pas inventée ici.
 - « facultatif », « si applicable » et « provisoire » conservent le sens donné dans le MCD. Ils ne deviennent pas obligatoires par défaut.
 
-Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret n'est pas figé dans cette version.
+Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret n'est pas figé dans cette version. Les contraintes composites ci-dessous servent à garantir qu'une FK composée reste cohérente avec le parent métier auquel elle se rattache.
 
 ## 3. Relations proposées
 
@@ -504,6 +504,7 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | Un identifiant local de logement est unique dans son bâtiment (DEC-037). | Unicité composée de LOGEMENT(id_batiment, identifiant_local). |
 | Un logement ne peut avoir qu'une annonce publiée simultanément (DEC-036). | Unicité conditionnelle de ANNONCE.id_logement sur les annonces publiées. |
 | Le numéro d'une version est propre à son annonce. | Unicité composée de VERSION_ANNONCE(id_annonce, numero_version). |
+| Le numéro d'une version de contrat est propre à son contrat. | Unicité composée de VERSION_CONTRAT(id_contrat_location, numero_version). |
 | Un avis au maximum par demande de visite. | Unicité de AVIS_POST_VISITE.id_demande_visite. |
 | Une demande de location acceptée produit au plus une LOCATION. | Unicité de LOCATION.id_demande_location. |
 | Un contrat logique au maximum par location dans le modèle initial. | Unicité de CONTRAT_LOCATION.id_location. |
@@ -513,9 +514,20 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | Un mouvement est rattaché à un seul objet financier. | Une et une seule FK parmi ECHEANCE_LOYER, ECHEANCE_CAUTION, CAUTION_LOCATION et SORTIE_LOCATION est renseignée. |
 | Les tentatives d'une notification sont ordonnées. | Unicité composée de TENTATIVE_ENVOI_NOTIFICATION(id_notification, numero_tentative). |
 | Une version de modèle appartient à un modèle ; un contenu appartient à une version. | FK obligatoires ; unicité composée de VERSION_MODELE_NOTIFICATION(id_modele_notification, numero_version) et de CONTENU_MODELE_NOTIFICATION(id_version_modele_notification, canal). |
+| Une version publiée/candidate d'annonce appartient à l'annonce qui la référence. | FK composée entre ANNONCE(id_annonce, id_version_publiee/candidate) et VERSION_ANNONCE(id_annonce, id_version_annonce). |
+| Une version finale de contrat appartient au contrat qui la référence. | FK composée entre CONTRAT_LOCATION(id_contrat_location, id_version_finale) et VERSION_CONTRAT(id_contrat_location, id_version_contrat). |
+| Une version de modèle utilisée par une notification appartient au modèle indiqué dans cette notification. | FK composée entre NOTIFICATION(id_modele_notification, id_version_modele_notification) et VERSION_MODELE_NOTIFICATION(id_modele_notification, id_version_modele_notification). |
+| Le bâtiment d'une version d'annonce est bien le bâtiment du logement référencé. | FK composée entre VERSION_ANNONCE(id_logement, id_batiment) et LOGEMENT(id_logement, id_batiment). |
+| La version d'annonce d'une demande de location correspond au logement demandé. | FK composée entre DEMANDE_LOCATION(id_version_annonce, id_logement) et VERSION_ANNONCE(id_version_annonce, id_logement), lorsque la version est renseignée. |
+| Le compte associé à une personne destinataire/locataire appartient bien à cette personne. | FK composée entre LOCATION(id_compte_locataire, id_personne_locataire) et COMPTE(id_compte, id_personne), et entre NOTIFICATION(id_compte_destinataire, id_personne_destinataire) et COMPTE(id_compte, id_personne), lorsque le compte est renseigné. |
+| Une demande de location et la location issue de son acceptation concernent la même personne et le même logement. | Contrôle de cohérence relationnelle sur les identifiants de personne et de logement entre DEMANDE_LOCATION et LOCATION ; les colonnes correspondantes sont déjà présentes. |
 | Chaque échange de médiation concerne un seul dossier métier parmi les six contextes du MCD. | Option relationnelle à valider : exactement une des six FK contextuelles de ECHANGE_MEDIATION est renseignée (MCD-OPEN-02). |
 
 Les cardinalités minimales et les règles de publication (ex. contrôle favorable du droit, photos conformes et contrôles de prix) restent des contrôles métier transactionnels lorsque leur vérification ne peut pas être exprimée par une simple FK ou contrainte d'unicité.
+
+Pour les FK composées indiquées ci-dessus, les colonnes référencées doivent porter une contrainte d'unicité composite correspondante, même lorsque l'une des colonnes est déjà une PK. Il s'agit de contraintes d'intégrité entre données déjà prévues par le MCD, et non de nouvelles informations métier.
+
+La cohérence entre MOUVEMENT_FINANCIER.id_location et l'objet financier associé doit également être vérifiée : l'échéance, la caution ou la sortie référencée doit appartenir à la même LOCATION. La traduction exacte (FK composée ou contrôle transactionnel) dépendra de la structure finale des clés composites. Les quatre FK d'objet restent mutuellement exclusives, conformément à la règle de rattachement.
 
 Deux cycles de FK sont inhérents aux références de version conservées dans le MCD : ANNONCE pointe vers ses versions publiée/candidate tandis que VERSION_ANNONCE pointe vers ANNONCE ; CONTRAT_LOCATION pointe vers sa version finale tandis que VERSION_CONTRAT pointe vers CONTRAT_LOCATION. Le chargement initial et la modification de ces références devront tenir compte de cette dépendance circulaire au moment du modèle physique.
 
@@ -533,6 +545,8 @@ Cette première traduction ne tranche pas les arbitrages non validés du référ
 8. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
 
 Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 2.9, mais elles restent provisoires et ne doivent pas déclencher une collecte ou un traitement avant les arbitrages cités. PIECE_RECLAMATION reste également soumise à OPEN-037.
+
+Un point de correspondance reste à clarifier dans le MCD source : la fiche d'entité DECLARATION_PAIEMENT_DIRECT identifie une PERSONNE déclarante, tandis que le tableau des relations mentionne PERSONNE/COMPTE. Le présent MLD ne crée donc pas de FK de compte supplémentaire ; la relation devra être harmonisée à partir du choix déjà contenu dans le référentiel, sans ajouter de parcours ou de champ non demandé.
 
 ## 6. Vérifications de cohérence de cette version
 
