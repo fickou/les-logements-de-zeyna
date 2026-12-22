@@ -3,7 +3,7 @@
 **Référence :** MLD-MVP-001  
 **Version :** 0.3 — arbitrages relationnels DEC-063 à DEC-065 intégrés  
 **Date :** 22 décembre 2026  
-**Statut :** Proposition de travail après intégration des arbitrages MCD-OPEN-02 et MCD-OPEN-08 ; revue finale requise avant schéma SQL, Prisma ou migration.  
+**Statut :** Proposition de travail alignée sur les décisions DEC-063 à DEC-065 ; validation finale requise avant schéma SQL, Prisma ou migration.  
 **Source :** [MCD-MVP-002 v3.0](./mcd-mvp-complet-v1.md)  
 **Branche :** `docs/visit-request-workflow`
 
@@ -555,7 +555,7 @@ Cette version intègre les arbitrages structurels DEC-063 à DEC-065. Les points
 5. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
 6. **OPEN-035 à OPEN-041.** Les types de réclamation, pièces, règles de notification, accusés de livraison et conservation restent soumis aux points ouverts existants.
 
-Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 3.0, mais elles restent provisoires et ne doivent pas déclencher une collecte ou un traitement avant les arbitrages cités. PIECE_RECLAMATION reste également soumise à OPEN-037.
+Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation parce qu'elles figurent dans le MCD 3.0 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
 
 DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT référence exclusivement PERSONNE. Aucun lien direct vers COMPTE n'est requis dans le MLD.
 
@@ -573,7 +573,7 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 La revue de cette version doit porter sur :
 - la correspondance des relations et des FK avec le MCD 3.0 ;
 - les contraintes d'unicité et les relations 1–1 ;
-- la traduction des décisions DEC-063 à DEC-065 dans les relations et les contraintes ;
+- la cohérence des FK typées, des contreparties ZEYNA/PERSONNE et du déclarant PERSONNE conformément à DEC-063 à DEC-065 ;
 - le maintien hors activation des éléments encore provisoires.
 
 **Le modèle physique PostgreSQL, les migrations et Prisma ne commencent qu'après validation explicite de ce MLD.**
