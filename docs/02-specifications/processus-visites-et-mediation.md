@@ -98,11 +98,12 @@ Le passage à « visite effectuée » doit précéder l'envoi de l'avis. Le rôl
 - **NOTE_INTERNE_VISITE :** demande, compte Administrateur auteur, contenu et date ; accès strictement interne.
 - **AVIS_POST_VISITE :** demande, compte étudiant auteur, réponse d'intérêt, commentaire facultatif, date et état.
 
-Les cardinalités, contraintes d'unicité et transitions finales sont à confirmer avant le MLD sur les points référencés ci-dessus.
+Les cardinalités, contraintes d'unicité et transitions finales sont à confirmer avant le modèle physique sur les points réellement ouverts ci-dessous. L'e-mail obligatoire dans DEMANDE_VISITE est déjà fixé par DEC-005 ; seul son affichage dans PUB-03 reste à aligner par le responsable frontend.
 
 ## 10. Points restant ouverts
 
-- **DATA-OPEN-01 :** ajout visible du champ e-mail obligatoire dans PUB-03.
+**DATA-OPEN-01 est résolu par DEC-005 :** l'adresse e-mail est obligatoire au dépôt de la demande et conservée dans DEMANDE_VISITE. Le champ manquant dans PUB-03 est un ajustement de maquette relevant exclusivement du responsable frontend ; aucune règle métier supplémentaire n'est à arbitrer.
+
 - **DATA-OPEN-05 / VIS-OPEN-02 :** ordre exact des propositions, sélection et confirmations des créneaux.
 - **VIS-OPEN-03 :** portée des motifs et effet de l'option de retrait d'annonce.
 - **VIS-OPEN-06 :** annulations par les différents acteurs, notamment après planification.
