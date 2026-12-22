@@ -82,7 +82,7 @@ Le MCD distingue les deux objets :
 - **DEMANDE_LOCATION** conserve la candidature et son historique de décision ;
 - **LOCATION** représente la relation locative qui peut résulter d'une demande acceptée.
 
-Une demande validée peut produire au plus une location. La date de création de l'objet LOCATION par rapport à la validation, au paiement ou à la confirmation d'entrée doit être cohérente avec les transitions qui seront arrêtées dans OPEN-025 et OPEN-028.
+Une demande validée peut produire au plus une location. La LOCATION doit pouvoir exister avant la confirmation de l'entrée physique : l'état « Prête à démarrer » précède l'état « En cours » montré après confirmation. La date exacte de création de l'objet par rapport à la validation administrative et aux paiements reste à détailler dans OPEN-025 et OPEN-028. La distinction entre période convenue, entrée effective et échéances est formalisée dans [SPEC-LOC-003 — Processus de location, contrat et échéancier](./processus-location-contrat-et-echeancier.md).
 
 La maquette utilise des références de type « LC-... » dans la liste et dans les fenêtres. Elle ne permet pas de déterminer si la référence visible est conservée à l'identique entre la demande et la location créée ou si deux références différentes sont affichées. Ce détail ne doit pas conduire à fusionner les entités métier.
 
