@@ -513,8 +513,11 @@ Les contraintes suivantes découlent directement du MCD et des décisions citée
 | Un mouvement est rattaché à un seul objet financier. | Une et une seule FK parmi ECHEANCE_LOYER, ECHEANCE_CAUTION, CAUTION_LOCATION et SORTIE_LOCATION est renseignée. |
 | Les tentatives d'une notification sont ordonnées. | Unicité composée de TENTATIVE_ENVOI_NOTIFICATION(id_notification, numero_tentative). |
 | Une version de modèle appartient à un modèle ; un contenu appartient à une version. | FK obligatoires ; unicité composée de VERSION_MODELE_NOTIFICATION(id_modele_notification, numero_version) et de CONTENU_MODELE_NOTIFICATION(id_version_modele_notification, canal). |
+| Chaque échange de médiation concerne un seul dossier métier parmi les six contextes du MCD. | Option relationnelle à valider : exactement une des six FK contextuelles de ECHANGE_MEDIATION est renseignée (MCD-OPEN-02). |
 
 Les cardinalités minimales et les règles de publication (ex. contrôle favorable du droit, photos conformes et contrôles de prix) restent des contrôles métier transactionnels lorsque leur vérification ne peut pas être exprimée par une simple FK ou contrainte d'unicité.
+
+Deux cycles de FK sont inhérents aux références de version conservées dans le MCD : ANNONCE pointe vers ses versions publiée/candidate tandis que VERSION_ANNONCE pointe vers ANNONCE ; CONTRAT_LOCATION pointe vers sa version finale tandis que VERSION_CONTRAT pointe vers CONTRAT_LOCATION. Le chargement initial et la modification de ces références devront tenir compte de cette dépendance circulaire au moment du modèle physique.
 
 ## 5. Points qui restent explicitement ouverts
 
