@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 1.1 — revue initiale du domaine Identité et accès, MCD toujours à valider  
+**Version :** 1.2 — rôle interne unique Administrateur ZEYNA et absence de cumul, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -113,7 +113,7 @@ Attributs proposés :
 - description ;
 - état actif/inactif.
 
-Les rôles précis (validation bailleur, modération, visite, gestion locative, finances, réclamations, administration) doivent être définis dans la matrice RBAC.
+Le seul rôle interne de la V1.0 est ADMINISTRATEUR, réservé au compte dédié de ZEYNA. Aucun rôle distinct d'opérateur, modérateur, gestionnaire ou responsable financier n'est prévu. Le compte Administrateur ZEYNA ne peut pas porter simultanément un profil étudiant ou bailleur.
 
 #### 5. AFFECTATION_ROLE_INTERNE
 
@@ -126,7 +126,7 @@ Attributs proposés :
 - compte ayant effectué l'attribution ;
 - dates de début et de fin de validité.
 
-Cette entité permet de ne pas confondre le profil opérationnel étudiant/bailleur avec les autorisations internes ZEYNA.
+Cette entité conserve l'attribution du rôle unique ADMINISTRATEUR au compte dédié de ZEYNA. Une seule affectation Administrateur ZEYNA est prévue en V1.0. Le compte ainsi désigné ne peut posséder aucun PROFIL_COMPTE étudiant ou bailleur ; inversement, un compte doté d'un profil étudiant ou bailleur ne peut recevoir ce rôle. Aucun cumul de classification n'est autorisé (DEC-055 et DEC-056).
 
 #### 6. CODE_VERIFICATION_EMAIL
 
@@ -332,7 +332,7 @@ Conserve chaque décision de modération portant sur une version d'annonce.
 Attributs proposés :
 - identifiant ;
 - version examinée ;
-- compte du modérateur ;
+- compte de l'administrateur ZEYNA ;
 - résultat : publication, correction demandée ou refus ;
 - motif interne ;
 - motif/commentaire communiqué au bailleur ;
@@ -355,7 +355,7 @@ Attributs proposés :
 - écart calculé ;
 - justification du bailleur ;
 - résultat et motif du contrôle humain ;
-- compte du modérateur et date.
+- compte de l'administrateur ZEYNA et date.
 
 Le contrôle suit DEC-014 ; une médiane n'est considérée que si au moins cinq logements suffisamment comparables sont disponibles.
 
@@ -878,8 +878,8 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 |---|---|---|
 | PERSONNE — COMPTE | Personne 0..1 compte ; compte 1 personne | Une personne peut être connue sans compte et ne peut posséder qu'un seul compte au maximum (DEC-055). |
 | COMPTE — PROFIL_COMPTE | Compte 0..1 profil ; profil 1 compte | Un seul profil opérationnel étudiant ou bailleur (DEC-001). |
-| COMPTE — AFFECTATION_ROLE_INTERNE | Compte 0..N affectations | Un compte peut posséder plusieurs rôles internes. |
-| ROLE_INTERNE — AFFECTATION_ROLE_INTERNE | Rôle 0..N affectations | Historisation de la distribution des rôles. |
+| COMPTE — AFFECTATION_ROLE_INTERNE | Compte 0..1 affectation ; affectation 1 compte | Le compte Administrateur ZEYNA est dédié et ne cumule aucun profil étudiant ou bailleur (DEC-056). |
+| ROLE_INTERNE — AFFECTATION_ROLE_INTERNE | Rôle 0..1 affectation ; affectation 1 rôle | Le seul rôle interne du MVP est ADMINISTRATEUR, attribué au compte dédié ZEYNA. |
 | COMPTE — CODE_VERIFICATION_EMAIL | Compte 0..N codes | Un compte peut recevoir plusieurs codes successifs. |
 | COMPTE — EVENEMENT_SECURITE | Compte 0..N événements ; événement 0..1 compte | L'association au compte est facultative. |
 | SESSION pseudonymisée — EVENEMENT_SECURITE | Session 0..N événements ; événement 0..1 session | L'identifiant de session est pseudonymisé ; un événement peut être sans compte. |
@@ -907,7 +907,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | ANNONCE — VERSION_ANNONCE | Annonce 1..N versions ; version 1 annonce | Les versions soumises ne sont pas écrasées (DEC-015/016). |
 | VERSION_ANNONCE — PHOTO_ANNONCE | Version 3..15 photos conformes avant publication ; photo 1 version | Photos attachées à une version précise (DEC-013). |
 | VERSION_ANNONCE — DECISION_MODERATION | Version 0..N décisions ; décision 1 version | Les décisions successives sont conservées. |
-| COMPTE — DECISION_MODERATION | Compte 0..N décisions | Un membre ZEYNA prend les décisions de modération. |
+| COMPTE — DECISION_MODERATION | Compte Administrateur ZEYNA 0..N décisions | L'administrateur ZEYNA prend les décisions de modération. |
 | COMPTE — CONTROLE_LOYER / CONTROLE_CAUTION | Compte 0..N contrôles | Le membre qui réalise le contrôle est conservé. |
 | VERSION_ANNONCE — CONTROLE_LOYER | Version 0..N contrôles ; contrôle 1 version | Contrôle du loyer avant marge (DEC-014). |
 | CONTROLE_LOYER — REFERENCE_COMPARAISON_LOYER | Contrôle 0..N références ; référence 1 contrôle | La médiane et l'écart restent explicables. |
@@ -997,8 +997,9 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 
 - Une personne peut exister sans compte.
 - Un compte appartient à une personne.
+- Une personne possède au maximum un compte (DEC-055).
 - Un compte porte au plus un profil opérationnel ; étudiant et bailleur sont exclusifs (DEC-001).
-- Les rôles internes sont attribués séparément du profil opérationnel.
+- Un compte Administrateur ZEYNA ne peut porter aucun profil opérationnel étudiant ou bailleur, et inversement (DEC-056).
 - Une demande de bailleur refusée reste conservée ; une nouvelle demande a un nouvel identifiant (DEC-051).
 - Un réexamen motivé est distinct d'une nouvelle demande et limité à un par décision de refus (DEC-052).
 
@@ -1082,7 +1083,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | OPEN-035 à OPEN-037 | Types, cycles, preuves et conservation des réclamations | Attributs et cardinalités de RECLAMATION, PIECE_RECLAMATION et NOTE_INTERNE_RECLAMATION. |
 | OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE et de DEMANDE_VISITE. |
 | OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Relations et statuts de notification à compléter. |
-| OPEN-042 | Permissions internes et séparation des tâches | Catalogue des rôles et cardinalités d'AFFECTATION_ROLE_INTERNE. |
+| OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056 : un seul compte Administrateur ZEYNA, sans cumul avec un profil étudiant/bailleur et sans autres rôles internes. Les vérifications de conformité financière restent dans OPEN-045. |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
 
 ### 7.1 Entités provisoires à ne pas figer sans arbitrage
@@ -1090,14 +1091,14 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 - PIECE_DEMANDE_LOCATION : dépend de la liste des justificatifs réellement nécessaires (OPEN-023).
 - DECLARATION_PAIEMENT_DIRECT : dépend du suivi choisi pour les échéances payées directement au bailleur (OPEN-031).
 - Les attributs d'identification de PERSONNE : dépendent de DATA-OPEN-06 et des règles de rapprochement.
-- Les détails des rôles internes : dépendent d'OPEN-042.
+- Le parcours de connexion du compte Administrateur ZEYNA reste à spécifier (CU-OPEN-05) ; le catalogue des rôles internes est fixé par DEC-056.
 
 ## 8. Contrôles de cohérence du modèle
 
 Avant validation, vérifier que :
 
 - chaque écran fonctionnel du référentiel FIGMA-INV-001 est relié à au moins une entité ou à un comportement sans persistance ;
-- chaque relation a une justification dans DEC-001 à DEC-054, une règle métier ou un écran Figma ;
+- chaque relation a une justification dans DEC-001 à DEC-056, une règle métier ou un écran Figma ;
 - une demande de location, une location, un contrat, une échéance et un mouvement financier ne sont jamais confondus ;
 - un encaissement et un reversement restent deux mouvements distincts ;
 - un paiement direct au bailleur lorsque la marge est nulle n'est jamais enregistré comme un encaissement ZEYNA ;
