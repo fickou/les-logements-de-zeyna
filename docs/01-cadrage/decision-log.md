@@ -1,6 +1,6 @@
 # Journal des décisions — Les Logements de ZEYNA
 
-Ce journal conserve uniquement les décisions applicables au MVP V1.0. Les identifiants ne sont pas renumérotés : les numéros absents correspondent à des décisions relatives à des domaines retirés du périmètre actif du dépôt. Toute nouvelle décision doit être datée, traçable et reliée aux livrables concernés.
+Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisions historiques dont le périmètre a ensuite évolué. Les identifiants ne sont pas renumérotés. Toute nouvelle décision doit être datée, traçable et reliée aux livrables concernés. DEC-054 étend le périmètre initial de DEC-049.
 
 ## DEC-001 — Exclusivité des profils étudiant et bailleur
 
@@ -29,7 +29,7 @@ Ce journal conserve uniquement les décisions applicables au MVP V1.0. Les ident
   - Les coordonnées personnelles de l'étudiant et du bailleur ne doivent pas être échangées directement par défaut. Les modalités précises de visibilité des coordonnées restent à spécifier.
   - Les échanges et leurs relais doivent être traçables afin que ZEYNA puisse suivre les dossiers et justifier les décisions.
   - Les écrans de l'espace étudiant et de l'espace bailleur doivent présenter ZEYNA comme interlocuteur et ne pas créer de canal de communication directe entre les deux parties.
-- **Points non tranchés :** La médiation sera-t-elle effectuée manuellement par l'équipe ZEYNA, automatiquement par la plateforme, ou selon un fonctionnement mixte ? Les canaux de transmission (messagerie interne, téléphone, WhatsApp, e-mail ou combinaison) et les règles de divulgation des coordonnées doivent encore être définis. Les opérations financières ne font pas partie du MVP V1.0 et ne modifient pas cette règle de communication.
+- **Points non tranchés :** La médiation sera-t-elle effectuée manuellement par l'équipe ZEYNA, automatiquement par la plateforme, ou selon un fonctionnement mixte ? Les canaux de transmission (messagerie interne, téléphone, WhatsApp, e-mail ou combinaison) et les règles de divulgation des coordonnées doivent encore être définis. Les opérations financières sont désormais incluses dans le MVP par DEC-054 ; les échanges associés entre étudiant et bailleur restent soumis à cette règle de médiation.
 
 ## DEC-004 — Demande de visite sans compte et rattachement ultérieur
 
