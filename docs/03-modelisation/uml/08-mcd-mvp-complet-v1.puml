@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.6 (DEC-071)
+title ZEYNA — MCD complet du MVP V1.0, révision 3.9 (DEC-074/075)
 
 hide circle
 skinparam linetype ortho
@@ -238,6 +238,13 @@ après examen. Le bailleur ne clôture pas directement la demande. Aucune
 annulation rétroactive après visite effectuée. L'historique est conservé ;
 les événements sont tracés dans EVENEMENT_METIER et les relais dans
 ECHANGE_MEDIATION. Aucun attribut supplémentaire n'est ajouté.
+DEC-072 — Une seule demande active par couple PERSONNE/VERSION_ANNONCE publiée ;
+une nouvelle tentative renvoie vers le dossier actif. Un nouveau dossier est possible
+après annulation, refus ou clôture si la version reste publiée et disponible.
+Un dossier représente un demandeur principal ; aucun accompagnant n'est modélisé.
+La règle cible le même identifiant PERSONNE et ne rapproche pas les fiches distinctes.
+L'accès au dossier suit le rattachement sécurisé par e-mail (DEC-004 à DEC-010) ;
+la seule référence ne donne aucun accès.
 end note
 entity "CRENEAU VISITE" as CRENEAU_VISITE {
   * id_creneau : identifiant
@@ -268,6 +275,14 @@ entity "AVIS POST VISITE" as AVIS_POST_VISITE {
   date_soumission : date/heure
   statut : attribut
 }
+note right of AVIS_POST_VISITE
+DEC-073 — L'avis n'est accessible qu'après enregistrement explicite de la
+visite effectuée par un compte ADMINISTRATEUR actif de ZEYNA. L'étudiant
+auteur et les comptes ADMINISTRATEUR actifs peuvent consulter l'avis ;
+le bailleur n'a pas d'accès direct et l'avis n'est pas public. Après envoi,
+il est définitif et non modifiable. La durée de conservation reste soumise
+à OPEN-020. Aucun nouvel attribut n'est ajouté.
+end note
 entity "NOTE INTERNE VISITE" as NOTE_INTERNE_VISITE {
   * id_note_interne_visite : identifiant
   --
@@ -661,7 +676,7 @@ CAUTION_LOCATION |o--o{ MOUVEMENT_FINANCIER : mouvement lié
 MOUVEMENT_FINANCIER |o--o{ MOUVEMENT_FINANCIER : mouvement dérivé
 SORTIE_LOCATION ||--o{ RETENUE_CAUTION : retenues proposées à la sortie
 PROFIL_COMPTE ||--o{ RETENUE_CAUTION : bailleur proposant
-COMPTE ||--o{ RETENUE_CAUTION : ZEYNA décide
+COMPTE |o--o{ RETENUE_CAUTION : décision ZEYNA (facultative avant décision)
 RETENUE_CAUTION ||--o{ JUSTIFICATIF_RETENUE : preuves
 LOCATION ||--o| SORTIE_LOCATION : sortie
 SORTIE_LOCATION ||--o{ MOUVEMENT_FINANCIER : remise et restitution
@@ -686,8 +701,8 @@ VERSION_MODELE_NOTIFICATION ||--o{ NOTIFICATION : version utilisée
 EVENEMENT_METIER ||--o{ NOTIFICATION : déclenche
 NOTIFICATION ||--o{ TENTATIVE_ENVOI_NOTIFICATION : tentatives
 COMPTE ||--o{ EVENEMENT_METIER : auteur du journal
-PERSONNE ||--o{ ECHANGE_MEDIATION : personne externe
-COMPTE ||--o{ ECHANGE_MEDIATION : opérateur ZEYNA
+PERSONNE |o--o{ ECHANGE_MEDIATION : personne externe (facultative)
+COMPTE |o--o{ ECHANGE_MEDIATION : opérateur ZEYNA (facultatif)
 PERSONNE ||--o{ EVENEMENT_METIER : auteur externe
 DEMANDE_BAILLEUR ||--o{ EVENEMENT_METIER : événements du dossier
 ANNONCE ||--o{ EVENEMENT_METIER : événements du dossier
@@ -878,20 +893,29 @@ end note
 
 note right of NOTIFICATION
 Une notification logique conserve le modèle,
-la version, le destinataire et le contenu exact.
-Les tentatives par canal sont des enregistrements
-séparés et ne réécrivent pas le message envoyé.
+la version, le destinataire, la destination et
+le contenu exact. Elle est unique par triplet
+evenement / modele / PERSONNE destinataire
+(DEC-075).
+Les tests ADM-07 sont adressés uniquement à
+l'administrateur déclencheur et ne créent pas
+de NOTIFICATION métier (DEC-074).
 Les échanges étudiant-bailleur restent médiatisés
 par ZEYNA (DEC-002). Les notes internes ne sont
 jamais envoyées comme notifications.
 end note
 
 note right of TENTATIVE_ENVOI_NOTIFICATION
-Les valeurs de résultat visibles dans ADM-07
-sont des exemples fournis par les canaux :
-Lu, Remis / non lu, Remis, Échec.
-La taxonomie commune, les accusés, les reprises
-et la conservation restent ouverts (OPEN-041).
+Chaque tentative conserve le résultat fournisseur
+et un statut normalisé fiable : EN_ATTENTE,
+EN_COURS, REMIS, LU (accusé explicite) ou ECHEC.
+La remise e-mail ne vaut jamais lecture.
+Aucune reprise automatique : reprise manuelle
+après échec définitif confirmé ; si le résultat
+est incertain, vérifier le fournisseur sans
+renvoyer. Le numéro est séquencé par notification
+et canal (DEC-075). La conservation relève
+d'OPEN-020.
 end note
 
 note right of EVENEMENT_METIER
@@ -904,6 +928,13 @@ ADM-08 est un menu de navigation et ne
 crée pas de rôle ni d'entité supplémentaire.
 end note
 
+note right of EVENEMENT_METIER
+DEC-073 — La visite est enregistrée comme effectuée explicitement par un
+compte ADMINISTRATEUR actif après vérification d'une information reçue de
+l'étudiant ou du bailleur via ZEYNA. L'auteur, la date et l'état avant/après
+sont conservés dans l'événement du dossier. Aucune confirmation automatique
+à l'heure prévue ni preuve téléversée supplémentaire n'est imposée.
+end note
 note bottom of EVENEMENT_METIER
 Un événement est rattaché à un seul
 dossier racine parmi DEMANDE_BAILLEUR,
@@ -913,6 +944,35 @@ Les événements d'objets enfants sont
 rattachés au dossier racine correspondant.
 Aucun dossier commun ni historique spécialisé
 n'est ajouté au MVP.
+end note
+
+
+note right of MODELE_NOTIFICATION
+Neuf modèles sont actifs en V1.0 :
+compte bailleur validé, précisions demandées,
+compte bailleur refusé, annonce publiée,
+correction demandée, demande de visite reçue,
+créneaux proposés, créneau confirmé et
+relance sans réponse. « Visite effectuée »
+reste désactivé (DEC-074).
+La relance est déclenchée manuellement.
+end note
+
+note right of VERSION_MODELE_NOTIFICATION
+Chaque sauvegarde crée une nouvelle version
+avec date et compte ADMINISTRATEUR auteur.
+Les anciennes versions ne sont pas réécrites ;
+les changements s'appliquent aux notifications
+futures (DEC-074).
+end note
+
+note right of CONTENU_MODELE_NOTIFICATION
+WhatsApp et e-mail sont actifs ; SMS reste
+inactif. Variables autorisées : prénom,
+logement, créneaux et référence. Elles viennent
+des données métier existantes. Si une valeur
+requise manque, la préparation est bloquée
+(DEC-074).
 end note
 
 @enduml

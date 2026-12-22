@@ -1,16 +1,16 @@
 # Processus des paiements, loyers et cautions
 
 **Référence :** SPEC-FIN-001  
-**Version :** 1.2 — marge sur caution appliquée selon DEC-059  
+**Version :** 1.3 — périmètre et activation financière clarifiés selon DEC-076  
 **Date :** 22 décembre 2026  
 **Écrans :** ADM-12, ADM-13 et ADM-14  
-**Décisions :** DEC-014, DEC-054
+**Décisions :** DEC-014, DEC-054, DEC-059, DEC-076
 
 ## 1. Objectif
 
 Décrire les flux financiers visibles dans Figma : prix et marge du loyer, encaissement et reversement du loyer, caution encaissée par ZEYNA, mouvements associés à la fin de location et restitution de la caution. Ce processus est inclus dans le MVP.
 
-Les opérations de production restent conditionnées à une validation juridique, comptable, fiscale et réglementaire préalable (OPEN-045).
+Conformément à DEC-076, les parcours et écrans restent inclus dans la V1.0, mais toute opération réelle de collecte, détention, transfert, reversement ou remboursement de fonds est désactivée en production jusqu'à la validation juridique, comptable, fiscale et réglementaire d'OPEN-045. Avant cette validation, les essais sont limités à un environnement hors production et à des données fictives, sans mouvement réel de fonds.
 
 ## 2. Règles fondamentales
 
@@ -18,14 +18,14 @@ Les opérations de production restent conditionnées à une validation juridique
 
 Le loyer mensuel présenté à l'étudiant est constitué du loyer mensuel revenant au bailleur et d'un montant fixe mensuel de marge ZEYNA en FCFA. Le prix affiché correspond à la somme de ces deux montants. Le pourcentage parfois affiché dans ADM-02 est seulement indicatif ; la valeur de marge utilisée est un montant fixe.
 
-- **Marge positive sur le loyer :** l'étudiant paie ZEYNA. ZEYNA enregistre l'encaissement, distingue la marge et le montant dû au bailleur, puis reverse au bailleur sa part sans délai selon le principe illustré dans Figma.
+- **Marge positive sur le loyer — cible fonctionnelle :** l'étudiant paie ZEYNA. Le parcours cible distingue la marge et le montant dû au bailleur, puis prévoit le reversement de sa part. Aucun encaissement ni reversement réel n'est activable en production avant OPEN-045 (DEC-076).
 - **Marge nulle sur le loyer :** l'étudiant paie directement le bailleur. Ce flux n'est pas un encaissement ZEYNA et ne figure pas dans le registre ADM-14. Le suivi locatif doit cependant conserver l'information de paiement nécessaire pour représenter l'échéance et son état.
 
 La marge est distincte du loyer de base demandé par le bailleur. Les règles de contrôle du prix de publication suivent DEC-014.
 
 ### 2.2 Caution
 
-- La caution passe toujours par ZEYNA, quelle que soit la marge appliquée au loyer.
+- La caution passe toujours par ZEYNA dans le parcours cible, quelle que soit la marge appliquée au loyer ; cette règle ne permet aucune collecte réelle avant OPEN-045 (DEC-076).
 - La tarification distingue le montant de caution demandé par le bailleur, la marge ZEYNA sur caution et le montant total payé par l'étudiant : **caution affichée = caution de base + marge sur caution** (DEC-059).
 - La marge sur caution est un montant distinct, appliqué une seule fois à la caution. Un pourcentage éventuel dans ADM-02 est indicatif ; le montant en FCFA est la valeur conservée.
 - ZEYNA encaisse les sommes exigibles selon le régime et l'échéancier applicables, en distinguant la caution de base et sa marge. Le total affiché ne signifie pas que la totalité doit être payée à l'entrée. Les reversements au bailleur portent sur la part de caution de base qui lui revient selon l'échéancier applicable ; la marge de caution reste à ZEYNA.
@@ -114,7 +114,7 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 - Les cautions ne peuvent jamais être traitées comme un loyer ou comme une marge de loyer.
 - La marge de caution est distincte de la marge de loyer ; les deux montants doivent être enregistrés et suivis séparément.
 - La marge sur caution est conservée par ZEYNA et n'est pas incluse dans la restitution à l'étudiant, selon DEC-059.
-- Les parcours financiers sont prévus dans le périmètre V1.0, mais la phrase de DEC-014 sur l'absence d'encaissement/reversement dans le MVP doit être clarifiée via FIN-OPEN-02 ; aucune collecte réelle n'est activée avant OPEN-045.
+- Selon DEC-076, les parcours financiers restent inclus dans la V1.0 ; aucune collecte, détention, transfert, reversement ou restitution réelle de fonds n'est activable en production avant les validations d'OPEN-045. Les essais préalables sont limités à un environnement hors production et à des données fictives.
 - La restitution ne peut être finalisée avant la décision sur les retenues et la réception de la remise du bailleur.
 - Les mouvements corrigés ou annulés restent traçables ; aucune écriture historique n'est écrasée sans piste d'audit.
 - Les accès à la saisie, à la validation et à la consultation doivent être limités selon les responsabilités internes.
@@ -130,7 +130,8 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 - OPEN-034 : remise et restitution finale.
 - OPEN-042 : habilitations et séparation des tâches.
 - OPEN-045 : validations juridiques et comptables préalables.
-- FIN-OPEN-02 : articulation du périmètre financier V1.0 avec la phrase d'exclusion de DEC-014.
+- OPEN-019 : régime juridique de la caution et assiette de sa marge.
+- FIN-OPEN-02 : résolu par DEC-076 ; les parcours restent inclus, les mouvements réels sont bloqués en production avant OPEN-045.
 
 ## 9. Critères d'acceptation provisoires
 
@@ -143,4 +144,5 @@ Un loyer payé directement au bailleur lorsque la marge est nulle n'est pas insc
 - Les retenues sont proposées par le bailleur et décidées par ZEYNA.
 - La restitution suit la séquence bailleur → ZEYNA → étudiant.
 - Toute opération peut être auditée par les rôles autorisés.
-- Aucun flux réel de collecte de fonds n'est activé avant validation juridique/comptable.
+- Les parcours financiers restent dans le périmètre V1.0, mais aucun mouvement réel de fonds n'est activé en production avant validation juridique, comptable, fiscale et réglementaire (OPEN-045 / DEC-076).
+- Les essais antérieurs à cette validation utilisent un environnement hors production et des données fictives uniquement.

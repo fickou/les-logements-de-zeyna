@@ -940,3 +940,152 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les modalités d'information de ZEYNA après confirmation et les vues de suivi associées doivent rester cohérentes avec le parcours existant ; aucun nouveau canal de communication n'est décidé ici.
 - **Limites :** Cette décision ne définit pas de délai d'annulation, de pénalité, de frais, de politique de remboursement ni de contenu-type de notification. Les contenus, destinataires et déclencheurs de notification restent soumis à OPEN-040.
 - **Livrables concernés :** LOC-02, ADM-06, DEMANDE_VISITE, CRENEAU_VISITE, EVENEMENT_METIER, ECHANGE_MEDIATION, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-072 — Demandes de visite multiples et demandeur unique
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** VIS-OPEN-09 devait préciser la coexistence de plusieurs demandes de visite d'une même personne pour une même version publiée d'annonce et déterminer si un dossier pouvait représenter plusieurs visiteurs.
+- **Décision — unicité d'une demande active :**
+  - Une même PERSONNE ne peut avoir qu'une seule DEMANDE_VISITE active pour une même VERSION_ANNONCE publiée.
+  - Tant que cette demande existe et n'est pas dans un état terminal (annulée, refusée ou clôturée), une nouvelle tentative pour le même couple PERSONNE/VERSION_ANNONCE ne crée pas de second dossier. Si la demande est déjà rattachée à son compte, le demandeur la retrouve dans « Mes demandes ». Sinon, l'accès au dossier suit le rattachement sécurisé par e-mail prévu par DEC-004 à DEC-010 ; la simple connaissance de la référence ne donne aucun accès.
+  - Après l'annulation, le refus ou la clôture de la demande, une nouvelle demande est possible si la même version d'annonce est toujours publiée et disponible. La nouvelle demande reçoit un nouvel identifiant ; le dossier précédent n'est ni réouvert ni supprimé.
+  - Une visite enregistrée comme effectuée ne clôture pas automatiquement la demande : le dossier conserve son suivi post-visite jusqu'à sa clôture selon le processus applicable.
+- **Décision — identité utilisée pour le contrôle :**
+  - La règle s'applique à l'identifiant de PERSONNE déjà associé à DEMANDE_VISITE.
+  - Conformément à l'exclusion de rapprochement de MCD-OPEN-01, aucun mécanisme de détection, de rapprochement ou de fusion de deux fiches PERSONNE distinctes n'est ajouté. Deux fiches PERSONNE distinctes ne sont donc pas automatiquement reconnues comme une seule personne, même si certaines coordonnées se ressemblent.
+- **Décision — demandeur et accompagnants :**
+  - Une DEMANDE_VISITE représente un seul demandeur principal.
+  - La V1.0 ne gère pas de liste de visiteurs accompagnants, de comptes supplémentaires ni de coordonnées propres à ces personnes. Les accompagnants éventuels ne sont pas enregistrés comme participants du dossier.
+- **Conséquences :**
+  - VIS-OPEN-09 est résolu pour le MVP V1.0.
+  - Le contrôle d'unicité repose sur les identifiants existants id_personne_demandeuse et id_version_annonce ainsi que sur le statut déjà porté par DEMANDE_VISITE. Il s'agit d'une contrainte d'unicité conditionnelle sur les demandes actives ; aucun attribut, aucune entité ni aucune table supplémentaire n'est ajouté.
+  - PUB-03 conserve les champs de demandeur existants. Aucun champ « accompagnants » ou formulaire de groupe n'est ajouté.
+- **Limites :** Cette décision ne définit ni un nombre de personnes admises physiquement lors d'une visite ni une règle de rapprochement de fiches PERSONNE. Le contrôle anti-doublon ne dépasse pas l'identité PERSONNE effectivement liée au dossier.
+- **Livrables concernés :** PUB-03, LOC-00, LOC-01, DEMANDE_VISITE, PERSONNE, VERSION_ANNONCE, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-073 — Confirmation de visite effectuée et gouvernance de l'avis post-visite
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** OPEN-038 et OPEN-039 devaient préciser la visibilité et le caractère définitif de l'avis post-visite, ainsi que l'acteur autorisé à constater qu'une visite a réellement eu lieu.
+- **Décision — constat de la visite effectuée :**
+  - L'étudiant ou le bailleur peut informer ZEYNA que la visite a eu lieu, en utilisant les échanges médiatisés existants. Aucun échange direct étudiant–bailleur n'est autorisé (DEC-002).
+  - Un compte disposant du rôle ADMINISTRATEUR actif examine l'information reçue et enregistre explicitement la visite comme effectuée depuis le back-office.
+  - La date et le compte auteur de la confirmation, ainsi que le changement d'état avant/après, sont consignés dans EVENEMENT_METIER. Les déclarations et échanges reçus sont conservés dans ECHANGE_MEDIATION.
+  - L'écoulement de la date ou de l'heure prévue du créneau ne suffit jamais à déclarer automatiquement la visite effectuée. En cas d'information contradictoire ou insuffisante, la visite reste à vérifier et l'avis post-visite n'est pas ouvert.
+  - Aucune pièce justificative supplémentaire ni aucun nouveau mécanisme de preuve n'est imposé par cette décision.
+- **Décision — visibilité de l'avis post-visite :**
+  - L'avis comporte les deux réponses prévues par LOC-02 (« Oui, ça m'intéresse » / « Non, pas pour moi ») et un commentaire facultatif adressé à ZEYNA.
+  - L'étudiant auteur peut consulter son avis après envoi depuis le suivi de sa demande.
+  - Les comptes disposant du rôle ADMINISTRATEUR actif peuvent consulter l'intégralité de l'avis dans le cadre du traitement interne.
+  - Le bailleur ne dispose pas d'un accès direct à l'avis complet ni au commentaire. Aucun avis n'est publié dans le catalogue ou rendu public.
+- **Décision — caractère définitif et conservation :**
+  - Après envoi, l'avis est définitif et ne peut pas être modifié par l'étudiant depuis l'application.
+  - L'avis reste rattaché à DEMANDE_VISITE et son auteur ainsi que sa date d'envoi sont conservés.
+  - Aucune nouvelle durée de conservation n'est fixée ici : les durées, règles d'accès, d'archivage et de suppression restent soumises à OPEN-020 et aux validations applicables avant production.
+- **Conséquences :**
+  - OPEN-038 et OPEN-039 sont résolus pour le MVP V1.0.
+  - Les attributs existants de DEMANDE_VISITE, AVIS_POST_VISITE, EVENEMENT_METIER et ECHANGE_MEDIATION suffisent ; aucune entité, colonne ou pièce justificative nouvelle n'est ajoutée.
+  - ADM-06 doit présenter une action explicite et distincte de la clôture permettant à l'administrateur d'enregistrer la visite comme effectuée. LOC-02 ne donne accès à l'avis qu'après cette confirmation.
+  - Les variantes Desktop, Tablette et Mobile de LOC-02 qui présentent « Visite effectuée (variante à arbitrer) » doivent être alignées sur le statut et le parcours post-visite validés. Le responsable frontend réalise ces adaptations ; le présent arbitrage ne modifie pas directement Figma.
+- **Limites :** Cette décision ne fixe aucune durée de conservation, ne crée aucun formulaire de téléversement de preuve, ne rend pas l'avis visible au bailleur ou au public et ne crée pas de nouvelle procédure de réclamation en cas de désaccord.
+- **Livrables concernés :** ADM-06, LOC-01, LOC-02, DEMANDE_VISITE, AVIS_POST_VISITE, EVENEMENT_METIER, ECHANGE_MEDIATION, SPEC-VIS-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+## DEC-074 — Modèles, déclencheurs et gouvernance des notifications
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** OPEN-040 devait fixer les modèles obligatoires, leurs destinataires et déclencheurs, les canaux, les variables, les habilitations d'édition et le traitement des envois de test.
+- **Décision — catalogue V1.0 :**
+  - Les neuf modèles suivants sont actifs : « Compte bailleur validé », « Précisions demandées sur un compte », « Compte bailleur refusé », « Annonce publiée », « Correction demandée sur une annonce », « Demande de visite reçue », « Créneaux proposés », « Créneau confirmé » et « Relance sans réponse ».
+  - Le modèle « Visite effectuée » reste désactivé en V1.0. La confirmation de la visite par ZEYNA ouvre le retour post-visite selon DEC-073, sans déclencher ce modèle.
+  - Les déclencheurs et destinataires sont les suivants :
+    - compte bailleur validé : bailleur, après acceptation et activation du compte ;
+    - précisions demandées sur un compte : bailleur, après enregistrement par ZEYNA d'une demande de complément ;
+    - compte bailleur refusé : bailleur, après décision de refus ;
+    - annonce publiée : bailleur, après publication effective ;
+    - correction demandée sur une annonce : bailleur, après enregistrement de la demande de correction ;
+    - demande de visite reçue : personne ayant déposé la demande, après création réussie de celle-ci ;
+    - créneaux proposés : bailleur, après transmission des créneaux par ZEYNA ;
+    - créneau confirmé : étudiant et bailleur, après confirmation définitive du même créneau par les deux parties selon DEC-069 ;
+    - relance sans réponse : partie dont la réponse est attendue, uniquement après action manuelle d'un compte ADMINISTRATEUR actif ; aucune relance automatique ni aucun délai automatique n'est créé.
+- **Décision — canaux et variables :**
+  - WhatsApp et e-mail sont les seuls canaux actifs de la V1.0. Leur activation reste contrôlée pour chaque contenu de modèle. SMS demeure désactivé et n'est pas utilisé.
+  - Les seules variables de personnalisation autorisées sont celles montrées dans ADM-07 : `{prénom}`, `{logement}`, `{créneaux}` et `{référence}`.
+  - Le prénom provient de la PERSONNE destinataire ; le logement de l'offre liée à l'événement ; les créneaux des CRENEAU_VISITE associés au dossier ; la référence du dossier métier concerné. Ces valeurs sont prises dans les données existantes et autorisées, sans ajout d'attribut.
+  - Un modèle ne peut utiliser que les variables dont la valeur est disponible pour son événement et son destinataire. Si une valeur requise ne peut pas être résolue, la préparation est bloquée et aucun message incomplet ou contenant une valeur inventée n'est envoyé.
+- **Décision — habilitations et versions :**
+  - Tout compte disposant d'une affectation ADMINISTRATEUR active peut consulter, modifier, enregistrer ou désactiver les modèles, conformément aux permissions communes de DEC-057.
+  - Chaque enregistrement crée une nouvelle VERSION_MODELE_NOTIFICATION, avec son numéro, sa date et le compte auteur. Les versions et contenus déjà utilisés restent immuables ; les modifications s'appliquent uniquement aux prochaines notifications.
+- **Décision — envoi de test :**
+  - L'envoi de test est adressé uniquement au membre ADMINISTRATEUR actif qui le déclenche, sur son propre contact disponible pour le canal testé.
+  - Le résultat du test est affiché à ce membre. Le test ne crée pas de NOTIFICATION métier et n'apparaît pas dans le journal normal ADM-07 ; aucune entité ou table de test n'est ajoutée.
+- **Conséquences :**
+  - OPEN-040 est résolu pour le MVP V1.0.
+  - Les échanges étudiant–bailleur restent obligatoirement médiatisés par ZEYNA (DEC-002). Les notes internes ne sont jamais intégrées aux notifications.
+  - Les entités MODELE_NOTIFICATION, VERSION_MODELE_NOTIFICATION, CONTENU_MODELE_NOTIFICATION et NOTIFICATION suffisent ; aucun modèle, canal ou attribut supplémentaire n'est créé.
+- **Limites :** Aucun fournisseur WhatsApp ou e-mail n'est choisi par cette décision. Les capacités réelles de remise et de lecture devront être vérifiées avec le fournisseur retenu. Les durées de conservation restent soumises à OPEN-020.
+- **Livrables concernés :** ADM-07, MODELE_NOTIFICATION, VERSION_MODELE_NOTIFICATION, CONTENU_MODELE_NOTIFICATION, NOTIFICATION, SPEC-NOT-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+## DEC-075 — Statuts, reprises et idempotence des notifications
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** OPEN-041 devait préciser les résultats par canal, les accusés, les tentatives, la prévention des doublons, l'export du journal et la conservation.
+- **Décision — résultats par canal :**
+  - Chaque tentative conserve le résultat brut fourni par le canal et, lorsqu'une correspondance fiable existe, un statut normalisé.
+  - Les statuts normalisés d'une tentative sont :
+    - `EN_ATTENTE` : tentative créée mais pas encore transmise ;
+    - `EN_COURS` : transmission engagée, résultat final non encore confirmé ;
+    - `REMIS` : remise confirmée par le fournisseur ;
+    - `LU` : lecture confirmée explicitement par le fournisseur ;
+    - `ECHEC` : échec définitif confirmé.
+  - Le statut `LU` n'est utilisé que si le fournisseur transmet un accusé de lecture exploitable. Une remise e-mail ne signifie jamais que le message a été lu.
+  - Si le fournisseur ne confirme pas le résultat, la tentative reste en attente de vérification ; aucun succès ni échec n'est inventé.
+  - Le statut global de NOTIFICATION est agrégé à partir des canaux effectivement engagés : `EN_ATTENTE` avant transmission, `EN_COURS` tant qu'au moins un résultat reste indéterminé, `REMIS` lorsque tous les canaux engagés sont remis ou lus, `PARTIEL` lorsqu'au moins un canal est remis ou lu et qu'un autre est en échec définitif, et `ECHEC` lorsque tous les canaux engagés sont en échec définitif.
+- **Décision — reprises :**
+  - Aucune reprise automatique n'est réalisée en V1.0.
+  - Un compte ADMINISTRATEUR actif peut déclencher manuellement une nouvelle tentative uniquement après confirmation d'un échec définitif du canal concerné.
+  - Lorsque le résultat est incertain, l'action disponible est la vérification du statut auprès du fournisseur ; aucun nouvel envoi ne doit être déclenché avant clarification.
+  - Chaque reprise manuelle crée une nouvelle TENTATIVE_ENVOI_NOTIFICATION, avec un numéro suivant dans la séquence propre au couple NOTIFICATION/canal. Les tentatives précédentes et leurs résultats restent conservés.
+  - Aucun nombre maximal ni délai automatique de reprise n'est fixé en V1.0 ; toute nouvelle tentative demeure une action manuelle après constat d'un échec définitif.
+- **Décision — idempotence :**
+  - Pour un même EVENEMENT_METIER, un même MODELE_NOTIFICATION et une même PERSONNE destinataire, une seule NOTIFICATION logique peut être créée. Le retraitement technique du même événement ne doit pas créer une notification en double.
+  - Une notification logique peut produire plusieurs tentatives, mais chaque séquence est indépendante par canal. L'unicité de TENTATIVE_ENVOI_NOTIFICATION porte donc sur `(id_notification, canal, numero_tentative)`.
+- **Décision — journal et export :**
+  - Le journal conserve les informations nécessaires au suivi : date/heure, événement, référence métier, destinataire affiché, canal, résultat normalisé et erreur utile.
+  - L'export n'inclut ni adresse de contact complète, ni contenu intégral des messages, ni note interne, ni secret ou jeton fournisseur. Il ne doit pas exposer de données personnelles non nécessaires au suivi.
+  - Les durées de conservation, règles d'archivage et de suppression restent soumises à OPEN-020 ; aucune durée supplémentaire n'est créée ici.
+- **Conséquences :**
+  - OPEN-041 est résolu pour le MVP V1.0.
+  - L'unicité des tentatives est définie par notification et par canal ; l'unicité logique d'une notification est définie par événement, modèle et personne destinataire.
+  - La notification logique, le journal des événements métier et les tentatives techniques restent trois notions distinctes. Aucune entité, aucun attribut ni canal supplémentaire n'est ajouté.
+- **Limites :** Les codes bruts, accusés disponibles et délais de mise à jour dépendent du fournisseur WhatsApp ou e-mail retenu. Aucune capacité de lecture n'est garantie avant vérification technique.
+- **Livrables concernés :** ADM-07, NOTIFICATION, TENTATIVE_ENVOI_NOTIFICATION, SPEC-NOT-001, MCD-MVP-002, MLD-MVP-001, diagramme UML et registre des points à arbitrer.
+
+
+## DEC-076 — Séparation du périmètre financier fonctionnel et de son activation réelle
+
+- **Date :** 22 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** DEC-014 indiquait qu'aucun encaissement ni reversement n'était réalisé dans le MVP, tandis que DEC-054 inclut les écrans financiers ADM-12 à ADM-14 et que PER-MVP-001 / SPEC-FIN-001 décrivent les parcours associés. Il faut distinguer la présence des fonctions dans le périmètre de l'autorisation d'exécuter des mouvements réels.
+- **Décision :**
+  1. Les parcours financiers et les écrans ADM-12, ADM-13 et ADM-14 restent inclus dans le périmètre fonctionnel de la V1.0, conformément à DEC-054.
+  2. Aucune opération réelle de collecte, détention, transfert ou reversement de loyers ou de cautions, aucune remise effective de caution et aucun remboursement réel ne peuvent être activés en production avant la validation écrite des exigences juridiques, comptables, fiscales et réglementaires suivies dans OPEN-045.
+  3. Avant cette validation, les vérifications et essais des parcours financiers sont limités à un environnement hors production et à des données fictives ; aucun mouvement réel de fonds ne doit être exécuté.
+  4. La règle selon laquelle la caution passe par ZEYNA, ainsi que la marge distincte sur caution définie par DEC-059, demeure la cible fonctionnelle ; elle ne constitue pas une autorisation d'encaissement réel.
+  5. Le paiement direct du loyer au bailleur lorsque la marge est nulle reste distinct du registre des encaissements ZEYNA. Les modalités de déclaration et de preuve restent suivies dans OPEN-031.
+  6. Le régime juridique de la caution et l'assiette de sa marge restent suivis dans OPEN-019. OPEN-045 demeure un prérequis de mise en production et n'est pas clôturé par la présente décision.
+- **Conséquences :**
+  - La phrase de DEC-014 relative à l'absence d'encaissement/reversement dans le MVP doit être comprise comme l'absence d'exécution réelle autorisée avant conformité, et non comme l'exclusion des écrans et parcours financiers du périmètre fonctionnel.
+  - Les spécifications peuvent décrire les états et opérations cibles sans permettre leur activation en production avant levée du prérequis OPEN-045.
+  - Aucun prestataire, compte de cantonnement, moyen de paiement ou dispositif réglementaire n'est réputé sélectionné ou validé par cette décision.
+  - Aucun nouvel écran, processus métier, attribut ou entité n'est ajouté.

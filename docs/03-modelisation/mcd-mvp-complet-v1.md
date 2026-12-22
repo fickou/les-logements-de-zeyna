@@ -1,9 +1,9 @@
 # MCD complet — Référentiel conceptuel MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 3.6 — annulation des demandes de visite (DEC-071) après les règles de refus (DEC-070)  
+**Version :** 3.9 — gouvernance, déclenchement et suivi des notifications (DEC-074/075)  
 **Date :** 22 décembre 2026  
-**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-071 précisent les références métier, les contreparties financières, l'identifiant de connexion, les charges, la durée minimale, l'identification des unités dans leur bâtiment, la séquence des créneaux, les règles de refus/retrait d'annonce et l'annulation des demandes de visite. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
+**Statut :** Référentiel conceptuel V1.0 validé comme base du MLD. DEC-063 à DEC-076 précisent les références métier, les contreparties financières, l'identifiant de connexion, les champs d'annonce, les règles de visite et la gouvernance des notifications. Les autres points explicitement reportés restent ouverts. Aucune extension du périmètre n'est autorisée.
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
 **Périmètre :** PER-MVP-001 v2.1 / DEC-054 et DEC-062  
 **Source de traçabilité :** FIGMA-INV-001 — 210 plans de travail Desktop, Tablette et Mobile  
@@ -440,6 +440,8 @@ Attributs proposés :
 
 L'e-mail est obligatoire selon DEC-005 et doit être renseigné dès le dépôt. Une demande créée sans compte ne peut être rattachée au compte qu'après vérification. La règle métier et sa représentation dans DEMANDE_VISITE sont résolues ; l'absence du champ dans PUB-03 reste un ajustement d'interface à transmettre au responsable frontend.
 
+Conformément à DEC-072, une même PERSONNE ne peut avoir qu'une seule demande active pour une même VERSION_ANNONCE publiée. Une nouvelle tentative pendant que le dossier correspondant est actif ne crée pas de dossier supplémentaire. Si la demande est déjà rattachée au compte du demandeur, elle est visible dans LOC-01 ; sinon, l'accès passe par le rattachement sécurisé par e-mail de DEC-004 à DEC-010. La seule connaissance de la référence n'autorise aucun accès. Après annulation, refus ou clôture, un nouveau dossier peut être créé si la version est toujours publiée et disponible ; une visite effectuée ne clôture pas automatiquement le dossier. Cette règle porte sur le même identifiant PERSONNE déjà associé : aucun rapprochement ou fusion de fiches distinctes n'est ajouté (MCD-OPEN-01). Une demande représente un seul demandeur principal ; les accompagnants ne sont ni modélisés ni enregistrés en V1.0. Aucune entité ni aucun attribut supplémentaire n'est ajouté.
+
 #### 23. CRENEAU_VISITE
 
 Représente chaque créneau candidat proposé pour organiser une visite. Plusieurs propositions successives peuvent être conservées pour une même demande.
@@ -469,7 +471,9 @@ Attributs proposés :
 - date de soumission ;
 - état du retour.
 
-L'avis n'est possible qu'après le passage de la demande à l'état « visite effectuée ». La première proposition limite à un avis soumis par demande ; cette règle reste à confirmer si plusieurs visites peuvent être organisées pour une même demande. L'avis ne constitue pas une demande de location et n'en déclenche jamais une automatiquement (DEC-018). Figma ne montre pas de publication publique de cet avis ; sa visibilité, sa modification et sa conservation restent à préciser (OPEN-038 / OPEN-039).
+La visite doit d'abord être enregistrée explicitement comme effectuée par un compte ADMINISTRATEUR actif de ZEYNA, après examen d'une information reçue de l'étudiant ou du bailleur par les échanges médiatisés. L'auteur, la date et le changement d'état sont tracés dans EVENEMENT_METIER ; les échanges reçus sont conservés dans ECHANGE_MEDIATION. La date prévue du créneau ne déclenche aucune confirmation automatique et aucune pièce justificative supplémentaire n'est imposée (DEC-073).
+
+L'avis est visible par l'étudiant auteur et par les comptes ADMINISTRATEUR actifs de ZEYNA. Le bailleur ne dispose d'aucun accès direct à l'avis complet ou au commentaire ; l'avis n'est pas publié. Après envoi, il est définitif et non modifiable. Sa durée de conservation reste soumise à OPEN-020. Le MCD conserve un seul avis au maximum par demande. L'avis ne constitue pas une demande de location et n'en déclenche jamais une automatiquement (DEC-018/073).
 
 #### 25. MESSAGE_CONTACT
 
@@ -671,7 +675,7 @@ Attributs proposés :
 
 La date d'échéance, la date à laquelle un paiement est reçu par ZEYNA et la date à laquelle un reversement est effectué au bailleur sont trois dates distinctes. Les encaissements et reversements sont portés par MOUVEMENT_FINANCIER ; l'échéance n'est pas elle-même un mouvement.
 
-Lorsque la marge de loyer est positive, le circuit prévu fait intervenir ZEYNA pour le paiement de l'étudiant et le reversement au bailleur. Lorsque cette marge est nulle, le paiement peut être direct au bailleur : le suivi de l'échéance demeure, mais il ne faut pas créer artificiellement un encaissement ZEYNA. La caution reste traitée via ZEYNA selon les règles déjà définies. L'activation de flux réels reste conditionnée à OPEN-045 et à la clarification FIN-OPEN-02.
+Lorsque la marge de loyer est positive, le circuit prévu fait intervenir ZEYNA pour le paiement de l'étudiant et le reversement au bailleur. Lorsque cette marge est nulle, le paiement peut être direct au bailleur : le suivi de l'échéance demeure, mais il ne faut pas créer artificiellement un encaissement ZEYNA. La caution reste traitée via ZEYNA selon les règles déjà définies. L'activation de flux réels reste conditionnée à OPEN-045 ; le périmètre fonctionnel est clarifié par DEC-076.
 
 Plusieurs mouvements financiers peuvent être liés à une échéance. La possibilité et le traitement métier des paiements partiels, des corrections et des annulations restent ouverts dans OPEN-029 et OPEN-030.
 
@@ -881,7 +885,7 @@ Attributs proposés :
 - état actif/inactif ;
 - dates de création et de dernière modification.
 
-ADM-07 affiche dix modèles : « Compte bailleur validé », « Précisions demandées sur un compte », « Compte bailleur refusé », « Annonce publiée », « Correction demandée sur une annonce », « Demande de visite reçue », « Créneaux proposés », « Créneau confirmé », « Relance sans réponse » et « Visite effectuée ». Le dernier apparaît désactivé dans l'exemple. L'exhaustivité des modèles obligatoires, les conditions de déclenchement et les règles de ciblage restent à arbitrer (OPEN-040).
+ADM-07 conserve ces dix modèles : les neuf modèles « Compte bailleur validé », « Précisions demandées sur un compte », « Compte bailleur refusé », « Annonce publiée », « Correction demandée sur une annonce », « Demande de visite reçue », « Créneaux proposés », « Créneau confirmé » et « Relance sans réponse » sont actifs en V1.0 ; « Visite effectuée » reste désactivé (DEC-074). Les destinataires et événements déclencheurs sont définis dans SPEC-NOT-001 v1.1. La relance est manuelle et ne crée aucune relance automatique.
 
 #### 47. VERSION_MODELE_NOTIFICATION
 
@@ -895,7 +899,7 @@ Attributs proposés :
 - date de création ;
 - état de la version (notamment active ou inactive).
 
-La maquette précise que les modifications enregistrées s'appliquent aux prochains envois. Les notifications antérieures conservent la version et le contenu effectivement utilisés ; une modification ne réécrit pas l'historique.
+Chaque sauvegarde crée une nouvelle version avec numéro, date et compte ADMINISTRATEUR auteur. Les comptes ADMINISTRATEUR actifs disposent des mêmes droits d'édition. Les modifications s'appliquent uniquement aux prochaines notifications ; les versions et contenus déjà utilisés ne sont jamais réécrits (DEC-057/074).
 
 #### 48. CONTENU_MODELE_NOTIFICATION
 
@@ -910,7 +914,7 @@ Attributs proposés :
 - liste des variables autorisées ;
 - état d'activation du contenu pour ce canal.
 
-ADM-07 montre WhatsApp et e-mail comme canaux actifs et SMS comme « bientôt disponible ». SMS reste donc inactif dans le périmètre observé. L'écran de modification présente, à titre d'exemple, les variables `{prénom}`, `{logement}`, `{créneaux}` et `{référence}`. La liste exhaustive, les sources de données, le comportement en cas de variable indisponible et les contrôles de contenu restent à définir (OPEN-040).
+WhatsApp et e-mail sont les seuls canaux actifs de la V1.0 ; SMS reste désactivé. Les seules variables autorisées sont `{prénom}`, `{logement}`, `{créneaux}` et `{référence}`. Elles proviennent respectivement de la PERSONNE destinataire, du logement de l'offre liée, des CRENEAU_VISITE du dossier et de la référence du dossier métier. Si une valeur requise ne peut pas être résolue à partir des données existantes, la préparation est bloquée et aucun message incomplet ou inventé n'est envoyé (DEC-074).
 
 #### 49. NOTIFICATION
 
@@ -928,7 +932,7 @@ Attributs proposés :
 - date de création ;
 - état global de la notification.
 
-L'instantané doit permettre de reconstituer précisément le contenu envoyé, indépendamment des prochaines modifications du modèle. La notification logique est distincte de chaque tentative réalisée sur un canal.
+L'instantané permet de reconstituer précisément le contenu envoyé, indépendamment des prochaines modifications du modèle. Une notification logique vise une PERSONNE pour un événement et un modèle déterminés ; une seule notification est autorisée pour le triplet EVENEMENT_METIER / MODELE_NOTIFICATION / PERSONNE destinataire (DEC-075). Le compte de cette personne est associé lorsqu'il existe. Les envois de test ne créent pas de notification métier : ils sont adressés uniquement au compte ADMINISTRATEUR actif qui les déclenche et leur résultat est affiché sans entrer dans le journal normal (DEC-074).
 
 #### 50. TENTATIVE_ENVOI_NOTIFICATION
 
@@ -947,7 +951,7 @@ Attributs proposés :
 - date de remise et date de lecture, lorsqu'elles sont effectivement fournies ;
 - date/heure de la dernière mise à jour du résultat.
 
-Le journal ADM-07 montre les résultats « Lu », « Remis · non lu », « Remis » et « Échec », avec un exemple d'échec e-mail « Adresse refusée ». Ces valeurs sont des exemples observés, pas encore une taxonomie exhaustive commune à WhatsApp et à l'e-mail. Les accusés, leur normalisation et les règles de nouvelle tentative restent ouverts (OPEN-041).
+Chaque tentative conserve le résultat brut du fournisseur et, si la correspondance est fiable, un statut normalisé : `EN_ATTENTE`, `EN_COURS`, `REMIS`, `LU` ou `ECHEC`. `LU` exige un accusé explicite ; une remise e-mail n'est jamais assimilée à une lecture. Le statut global de NOTIFICATION est agrégé : `EN_ATTENTE`, `EN_COURS`, `REMIS`, `PARTIEL` ou `ECHEC`. Une issue fournisseur incertaine reste à vérifier et ne doit pas être transformée en succès ou échec supposé (DEC-075). Aucune reprise automatique n'est réalisée ; une reprise manuelle par ADMINISTRATEUR actif est permise après échec définitif confirmé. Les tentatives sont historisées séparément par notification et canal.
 
 #### 51. EVENEMENT_METIER
 
@@ -1015,6 +1019,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles ; contrôle 1 version | Le contrôle est rattaché à la version ; par le lien VERSION_ANNONCE → ANNONCE → LOGEMENT → BATIMENT, il vise l'unité exacte. Un contrôle favorable applicable est obligatoire avant publication (DEC-011). |
 | PERSONNE — CONTROLE_DROIT_PROPOSITION (personne proposant) | Personne 0..N contrôles ; contrôle 1 personne proposant | Identifie le candidat bailleur ou le représentant qui propose le logement. |
 | PERSONNE — CONTROLE_DROIT_PROPOSITION (titulaire du droit / mandant) | Personne physique 0..N contrôles ; contrôle 1 titulaire du droit | Identifie le propriétaire ou le titulaire d'un autre droit autorisant la mise en location ; peut être la même personne que la personne proposant. Dans le parcours standard, le mandant représenté est une personne physique (DEC-011 et DEC-060). Les personnes morales et situations collectives sont traitées manuellement, hors de ce modèle standard. |
+| COMPTE — CONTROLE_DROIT_PROPOSITION | Compte Administrateur 0..N contrôles ; contrôle 1 compte vérificateur | Le compte Administrateur qui vérifie le droit de proposer pour le logement/version est conservé. |
 | CONTROLE_DROIT_PROPOSITION — JUSTIFICATIF_DROIT_PROPOSITION | Contrôle 0..N justificatifs | Plusieurs preuves peuvent être nécessaires. |
 
 ### 4.3 Offre immobilière et publication
@@ -1038,8 +1043,8 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 
 | Relation | Cardinalité | Règle |
 |---|---|---|
-| VERSION_ANNONCE publiée — DEMANDE_VISITE | Version 0..N demandes ; demande 1 version | Une demande vise l'offre publiée consultée. |
-| PERSONNE — DEMANDE_VISITE | Personne 0..N demandes ; demande 1 personne | Le demandeur existe sans compte préalable. |
+| VERSION_ANNONCE publiée — DEMANDE_VISITE | Version 0..N demandes ; demande 1 version | Plusieurs dossiers historiques sont conservés ; une PERSONNE ne peut avoir qu'un seul dossier actif sur cette version (DEC-072). |
+| PERSONNE — DEMANDE_VISITE | Personne 0..N demandes ; demande 1 personne | Plusieurs dossiers successifs restent possibles ; une seule demande active par couple PERSONNE/VERSION_ANNONCE publiée (DEC-072). La contrainte ne rapproche pas deux identifiants PERSONNE distincts. |
 | COMPTE étudiant — DEMANDE_VISITE | Compte 0..N demandes rattachées ; demande 0..1 compte | Rattachement uniquement après vérification (DEC-004/005). |
 | DEMANDE_VISITE — CRENEAU_VISITE | Demande 0..N créneaux ; créneau 1 demande | Conserve les propositions successives, leurs destinataires et les décisions selon DEC-069 ; un créneau confirmé porte l'acceptation du bailleur et la confirmation de l'étudiant sur la même proposition. |
 | COMPTE — CRENEAU_VISITE | Compte 0..N propositions/relais | L'auteur opérateur de la proposition est traçable. |
@@ -1054,6 +1059,8 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | DEMANDE_LOCATION — ECHANGE_MEDIATION | Demande de location 0..N échanges ; échange 0..1 demande de location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | LOCATION — ECHANGE_MEDIATION | Location 0..N échanges ; échange 0..1 location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | RECLAMATION — ECHANGE_MEDIATION | Réclamation 0..N échanges ; échange 0..1 réclamation | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+| PERSONNE — ECHANGE_MEDIATION | Personne externe 0..N échanges ; échange 0..1 personne externe | Identifie la personne extérieure qui participe à l'échange médiatisé ; les étudiants et bailleurs communiquent avec ZEYNA, jamais directement entre eux (DEC-002). |
+| COMPTE — ECHANGE_MEDIATION | Compte Administrateur 0..N échanges ; échange 0..1 compte opérateur | Identifie le membre ZEYNA qui enregistre ou relaie l'échange ; les actions restent attribuées à un compte personnel (DEC-057).
 
 ### 4.5 Demande de location, location et contrat
 
@@ -1064,6 +1071,7 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | DEMANDE_VISITE — DEMANDE_LOCATION | Visite 0..N demandes liées ; demande 0..1 visite d'origine | Le lien d'origine est facultatif et ne crée pas la demande automatiquement (DEC-018). |
 | DEMANDE_LOCATION — PIECE_DEMANDE_LOCATION | Demande 0..N pièces ; pièce 1 demande | Entité conditionnelle à OPEN-023. |
 | DEMANDE_LOCATION — DECISION_DEMANDE_LOCATION | Demande 0..N décisions ; décision 1 demande | Chaque examen, retour relayé et issue est historisé avec son auteur Administrateur. |
+| COMPTE — DECISION_DEMANDE_LOCATION | Compte Administrateur 0..N décisions ; décision 1 compte auteur | L'identité du compte ZEYNA qui prend et enregistre chaque décision de location est conservée.
 | DEMANDE_LOCATION — LOCATION | Demande 0..1 location ; location 1 demande acceptée | La validation de la demande conduit à une location distincte ; la location peut être « prête à démarrer » avant la confirmation de l'entrée physique. |
 | VERSION_ANNONCE — DEMANDE_LOCATION | Version 0..N demandes ; demande 1 version d'offre consultée, si applicable | Conserve les conditions de l'offre connues au dépôt. |
 | LOCATION — PERSONNE locataire | Location 1 personne ; personne 0..N locations dans le temps | Une personne peut avoir plusieurs locations successives. |
@@ -1092,6 +1100,8 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | CAUTION_LOCATION — MOUVEMENT_FINANCIER | Caution 0..N mouvements | Mouvement de reversement/remise/restitution. |
 | MOUVEMENT_FINANCIER — MOUVEMENT_FINANCIER | Mouvement source 0..N mouvements dérivés | Relie un encaissement au reversement ou à la restitution correspondante. |
 | SORTIE_LOCATION — RETENUE_CAUTION | Sortie 0..N retenues proposées ; retenue 1 sortie | La retenue est proposée au moment de la sortie et porte sur la caution de cette location. Elle n'est déduite qu'après validation par ZEYNA. |
+| PROFIL_COMPTE — RETENUE_CAUTION | Profil bailleur 0..N retenues proposées ; retenue 1 profil proposant | Le bailleur titulaire du profil propose la retenue ; cette proposition reste distincte de la décision ZEYNA. |
+| COMPTE — RETENUE_CAUTION | Compte Administrateur 0..N retenues décidées ; retenue 0..1 compte décisionnaire | Le compte Administrateur qui valide ou refuse la retenue est conservé lorsque la décision est prise ; il reste facultatif tant que la retenue est en attente.
 | RETENUE_CAUTION — JUSTIFICATIF_RETENUE | Retenue 0..N justificatifs ; justificatif 1 retenue | Preuves à l'appui de la retenue. |
 | LOCATION — SORTIE_LOCATION | Location 0..1 sortie ; sortie 1 location | Déclenche le processus de fin et restitution. |
 | COMPTE — SORTIE_LOCATION | Compte 0..N sorties constatées/validées | L'acteur de la constatation est conservé. |
@@ -1121,13 +1131,15 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | MODELE_NOTIFICATION — NOTIFICATION | Modèle 0..N notifications | La notification conserve le modèle d'origine. |
 | VERSION_MODELE_NOTIFICATION — NOTIFICATION | Version 0..N notifications | La version exacte utilisée reste identifiable. |
 | EVENEMENT_METIER — NOTIFICATION | Événement 0..N notifications | Un événement peut déclencher plusieurs notifications, notamment pour plusieurs destinataires. |
-| NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Chaque tentative correspond à un canal et possède son propre résultat et son historique. |
+| NOTIFICATION — TENTATIVE_ENVOI_NOTIFICATION | Notification 0..N tentatives ; tentative 1 notification | Chaque tentative correspond à un canal ; les numéros de tentatives sont séquencés indépendamment pour chaque canal et les tentatives précédentes sont conservées (DEC-075). |
 | DEMANDE_BAILLEUR — EVENEMENT_METIER | Demande bailleur 0..N événements ; événement 0..1 demande bailleur | Référence typée facultative ; exactement une cible de dossier est renseignée parmi les six contextes (DEC-063). |
 | ANNONCE — EVENEMENT_METIER | Annonce 0..N événements ; événement 0..1 annonce | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | DEMANDE_VISITE — EVENEMENT_METIER | Demande de visite 0..N événements ; événement 0..1 demande de visite | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | DEMANDE_LOCATION — EVENEMENT_METIER | Demande de location 0..N événements ; événement 0..1 demande de location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | LOCATION — EVENEMENT_METIER | Location 0..N événements ; événement 0..1 location | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
 | RECLAMATION — EVENEMENT_METIER | Réclamation 0..N événements ; événement 0..1 réclamation | Référence typée facultative ; exclusivité commune aux six contextes (DEC-063). |
+
+**Règles d'unicité et d'idempotence des notifications (DEC-075) :** une seule NOTIFICATION logique peut être créée pour un même triplet EVENEMENT_METIER / MODELE_NOTIFICATION / PERSONNE destinataire. Les tentatives d'une même notification sont numérotées séparément par canal ; une paire (notification, canal, numéro de tentative) est unique. Ces règles n'ajoutent aucune entité ni aucun attribut.
 
 ### 4.8 Tableau de bord et navigation administrateur
 
@@ -1177,11 +1189,13 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 - Une demande de visite peut être créée sans compte étudiant ; le rattachement au compte exige la vérification par code e-mail (DEC-004 à DEC-010).
 - Une demande vise une version publiée déterminée de l'annonce ; son contact et son message sont conservés au dépôt.
+- Pour un même couple PERSONNE/VERSION_ANNONCE, une seule DEMANDE_VISITE peut être active. Une nouvelle tentative pendant que ce dossier reste actif renvoie à celui-ci ; après annulation, refus ou clôture, un nouveau dossier est possible si la version reste publiée et disponible (DEC-072). La règle s'appuie sur le même identifiant PERSONNE et n'ajoute aucun rapprochement de fiches distinctes.
+- Chaque DEMANDE_VISITE représente un demandeur principal unique ; les accompagnants éventuels ne sont ni collectés ni représentés dans le modèle V1.0 (DEC-072).
 - Les propositions de créneaux, réponses et changements sont historisés selon la séquence DEC-069 : trois créneaux initiaux préparés par ZEYNA, acceptation ou contre-proposition du bailleur, relais par ZEYNA, puis confirmation de l'étudiant. Une autre demande de moment est relayée au bailleur par ZEYNA et relance la coordination.
 - Le bailleur peut décliner une demande sans proposer de créneau (DEC-053/070) en sélectionnant obligatoirement l'un des trois motifs : logement plus disponible, aucun créneau ne convient ou autre raison ; son commentaire est facultatif. La demande éventuelle de retrait de l'annonce est transmise à ZEYNA, qui vérifie la disponibilité et les éventuels risques avant toute décision selon DEC-016. Si le logement reste disponible et qu'aucun risque n'est établi, le refus de visite ne retire pas l'annonce. ZEYNA seule décide de la clôture de la demande (`DECLINED`) et de l'information communiquée à l'étudiant. Le motif, la décision et la demande de retrait sont historisés dans les événements du dossier ; les échanges reçus et les informations relayées sont conservés par ECHANGE_MEDIATION. Aucun nouvel objet ni attribut n'est ajouté.
 - L'étudiant peut annuler depuis LOC-02 tant qu'aucun créneau n'est définitivement confirmé et qu'aucune visite n'a été effectuée. Après confirmation, il informe ZEYNA ; le bailleur informe également ZEYNA s'il ne peut plus honorer le créneau. ZEYNA assure la médiation, peut coordonner un autre créneau selon DEC-069 ou clôturer la demande après examen. Le bailleur ne clôture jamais directement la demande de l'étudiant. Après visite effectuée, aucune annulation rétroactive n'est possible. La demande et son historique sont conservés ; auteurs, dates, motifs disponibles et décisions sont tracés dans EVENEMENT_METIER, les échanges/relais dans ECHANGE_MEDIATION (DEC-002/071). L'état LOC-02 « Annulée » doit être aligné par le responsable frontend : afficher l'annulation et retirer l'action « Confirmer ce créneau ».
 - Les notes internes d'ADM-06 sont conservées dans NOTE_INTERNE_VISITE ; elles sont distinctes d'ECHANGE_MEDIATION et invisibles aux parties externes.
-- Le retour post-visite n'est possible qu'après une visite enregistrée comme effectuée ; il comporte un intérêt binaire et un commentaire facultatif. Les conditions de confirmation de réalisation et la visibilité de l'avis restent ouvertes (OPEN-038 / OPEN-039).
+- Le retour post-visite n'est possible qu'après l'enregistrement explicite de la visite comme effectuée par un compte ADMINISTRATEUR actif de ZEYNA après vérification d'une information relayée par l'étudiant ou le bailleur. L'avis comporte un intérêt binaire et un commentaire facultatif ; il est consultable par l'auteur et ZEYNA, non accessible directement au bailleur et non public. Il est définitif après envoi ; sa conservation reste soumise à OPEN-020 (DEC-073).
 - L'avis ne crée pas automatiquement une demande de location (DEC-018). Une demande de location est initiée explicitement et possède sa référence et son cycle de vie propres.
 - Le formulaire étudiant qui ouvre DEMANDE_LOCATION n'est pas présent dans les écrans Figma consultés ; ses champs, son point d'entrée et le caractère obligatoire d'un compte étudiant restent à définir (OPEN-022).
 - Plusieurs DEMANDE_LOCATION peuvent viser le même LOGEMENT. ADM-09 montre au moins deux dossiers sur une même unité ; aucun classement automatique ni critère de priorité n'est représenté (OPEN-024).
@@ -1213,8 +1227,10 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 - Les tentatives d'envoi sont enregistrées par canal, séparément de la notification logique ; chaque résultat et chaque erreur disponible restent historisés.
 - Les modifications d'un modèle s'appliquent aux prochains envois et ne modifient jamais les contenus déjà envoyés.
 - WhatsApp et e-mail sont montrés actifs dans ADM-07 ; SMS est marqué « bientôt disponible » et reste inactif dans le périmètre observé.
-- Les résultats visibles dans le journal sont des exemples : « Lu », « Remis · non lu », « Remis » et « Échec ». Leur normalisation par canal, les accusés disponibles, les reprises et la conservation restent à arbitrer (OPEN-041).
-- L'action d'envoi de test figure sur l'écran de modification d'un modèle ; le destinataire, le contenu de test, son inscription dans le journal et sa séparation des envois réels restent à préciser (OPEN-040).
+- Les statuts de tentative sont normalisés par canal lorsque le résultat fournisseur le permet ; `LU` exige un accusé explicite. Le statut global distingue notamment un résultat partiel lorsqu'un canal réussit et qu'un autre échoue (DEC-075).
+- Aucune reprise automatique n'est exécutée. Une reprise manuelle exige un échec définitif confirmé ; une issue incertaine appelle une vérification fournisseur, pas un nouvel envoi (DEC-075).
+- Le retraitement d'un événement ne crée pas de notification en double ; l'unicité logique repose sur événement/modèle/personne, et les tentatives sont uniques par notification/canal/numéro (DEC-075).
+- L'envoi de test est réservé à l'administrateur qui le déclenche ; il ne crée pas de notification métier ni de ligne dans le journal normal. L'historique des modèles conserve l'auteur de chaque version (DEC-074).
 
 ### 5.6 Tableau de bord et navigation
 
@@ -1251,7 +1267,7 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
 
-**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives), DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment) et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 (séquence des créneaux arbitrée), ainsi que VIS-OPEN-03 par DEC-070 (motifs de refus, clôture par ZEYNA et contrôle d'un retrait d'annonce) et VIS-OPEN-06 par DEC-071 (annulation avant/après confirmation, médiation et historique). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
+**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives), DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment) et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 (séquence des créneaux arbitrée), ainsi que VIS-OPEN-03 par DEC-070 (motifs de refus, clôture par ZEYNA et contrôle d'un retrait d'annonce) et VIS-OPEN-06 par DEC-071 (annulation avant/après confirmation, médiation et historique) et VIS-OPEN-09 par DEC-072 (une demande active par couple PERSONNE/VERSION_ANNONCE, demandeur unique sans accompagnants gérés), OPEN-038 et OPEN-039 par DEC-073 (avis privé, définitif et confirmation de visite enregistrée par ZEYNA). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
 
 | Référence | Sujet | Impact sur le MCD |
 |---|---|---|
@@ -1275,14 +1291,15 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 | VIS-OPEN-02 / DATA-OPEN-05 | Préférences, ordre et destinataires des créneaux | **Résolu par DEC-069 :** séquence entre préparation ZEYNA, acceptation du bailleur, relais à l'étudiant et confirmation finale de celui-ci. Les écrans restent à aligner. |
 | VIS-OPEN-03 | Motifs de refus et retrait d'annonce | **Résolu par DEC-070 :** trois motifs normalisés, commentaire facultatif, décision de clôture par ZEYNA et contrôle de la disponibilité avant tout retrait selon DEC-016. Aucune nouvelle entité ni aucun attribut n'est ajouté. |
 | VIS-OPEN-06 | Annulation d'une demande de visite | **Résolu par DEC-071 :** annulation par l'étudiant avant confirmation ; après confirmation, coordination par ZEYNA à la demande de l'étudiant ou du bailleur ; clôture éventuelle par ZEYNA après examen ; aucune annulation rétroactive après visite effectuée. L'historique est conservé. L'état LOC-02 « Annulée » reste à corriger par le responsable frontend. |
-| VIS-OPEN-09 | Demandes simultanées et visiteurs | Règle anti-doublon et possibilité de plusieurs visiteurs accompagnants à décider. |
-| OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE, statut « visite effectuée », et rôle qui confirme la réalisation. |
-| OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Les entités et relations sont précisées en version 2.4 ; restent à arbitrer les modèles obligatoires, variables, conditions, habilitations, tests, accusés, statuts normalisés, reprises et durées de conservation. |
+| VIS-OPEN-09 | Demandes simultanées et visiteurs | **Résolu par DEC-072 :** une seule demande active par couple PERSONNE/VERSION_ANNONCE publiée ; nouvelle tentative dirigée vers le dossier existant ; nouvelle demande possible après annulation, refus ou clôture si l'offre reste publiée et disponible. Une demande représente un seul demandeur principal ; aucun accompagnant n'est enregistré. La règle ne rapproche pas des fiches PERSONNE distinctes. Aucun nouvel attribut ni entité. |
+| OPEN-038 | Visibilité et modification de l'avis post-visite | **Résolu par DEC-073 :** avis consultable par l'étudiant auteur et les comptes ADMINISTRATEUR actifs ; aucun accès direct bailleur ni publication publique ; avis définitif après envoi. Conservation soumise à OPEN-020. |
+| OPEN-039 | Confirmation de la visite effectuée | **Résolu par DEC-073 :** information reçue de l'étudiant ou du bailleur, vérification et enregistrement explicite par un compte ADMINISTRATEUR actif dans ADM-06 ; auteur/date/état avant-après tracés dans EVENEMENT_METIER ; aucune confirmation automatique à l'heure prévue. |
+| OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | **Résolus par DEC-074/075 :** modèles actifs, destinataires, déclencheurs, variables, habilitations, tests, statuts par canal, agrégation, reprises manuelles, idempotence et export sont définis. Le choix des fournisseurs et les durées de conservation restent à traiter (OPEN-020). |
 | OPEN-047 / OPEN-048 | Tableau de bord et navigation | Le tableau de bord est une vue agrégée et le menu ne crée pas d'entités ; les règles de calcul/priorisation et les destinations absentes des écrans restent à clarifier. |
 | OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
 | MCD-OPEN-09 | Nature du titulaire du droit sur le logement | **Résolu pour la V1.0 par DEC-060 :** personne physique (PERSONNE) dans le parcours standard ; les personnes morales, indivisions et successions sont orientées vers un examen manuel au cas par cas, hors parcours standard automatisé. Aucun supertype PARTIE ni entité ORGANISATION/COLLECTIF n'est ajouté au MCD V1.0. | PERSONNE, CONTROLE_DROIT_PROPOSITION | Périmètre du titulaire fixé ; traitement et traçabilité des cas exceptionnels suivis dans OPEN-016 |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
-| FIN-OPEN-02 | Périmètre des mouvements réels dans la V1.0 | Réconcilier la portée de DEC-014 (« aucun encaissement ni reversement dans le MVP ») avec PER-MVP-001 et SPEC-FIN-001, qui incluent ces processus, sous réserve de validation avant collecte réelle. |
+| FIN-OPEN-02 | Périmètre des mouvements réels dans la V1.0 | **Résolu par DEC-076 :** les écrans et parcours financiers restent inclus dans la V1.0 ; les mouvements réels sont désactivés en production jusqu'aux validations OPEN-045. Aucun changement du modèle conceptuel. |
 
 ### 7.1 Entités provisoires à ne pas figer sans arbitrage
 
@@ -1298,7 +1315,7 @@ Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'il
 Avant validation, vérifier que :
 
 - chaque écran fonctionnel du référentiel FIGMA-INV-001 est relié à au moins une entité ou à un comportement sans persistance ;
-- chaque relation a une justification dans DEC-001 à DEC-058, une règle métier ou un écran Figma ;
+- chaque relation a une justification dans une décision DEC-001 à DEC-075, une règle métier ou un écran Figma ;
 - les justificatifs du droit à proposer sont tracés sans dépôt de copie ou fichier sensible dans la V1.0 (OPEN-016) ;
 - chaque contrôle identifie la personne qui propose le logement et le titulaire du droit / mandant, même lorsque ces deux rôles sont occupés par la même personne ;
 - l'acceptation d'une candidature bailleur ne remplace jamais le contrôle favorable du droit sur chaque logement annoncé (DEC-011) ;
@@ -1314,7 +1331,9 @@ Avant validation, vérifier que :
 - les contreparties de MOUVEMENT_FINANCIER sont chacune représentées par ZEYNA ou une PERSONNE, selon DEC-064 ;
 - une PERSONNE ne possède pas plus d'un COMPTE et un COMPTE appartient à une seule PERSONNE (DEC-055) ;
 - les événements de sécurité restent enregistrables sans compte grâce à l'identifiant de session pseudonymisé ;
-- les cardinalités concurrentes (plusieurs demandes de location, versions et annonces successives) respectent les règles de DEC-015/016/036.
+- les cardinalités concurrentes (plusieurs demandes de location, versions et annonces successives) respectent les règles de DEC-015/016/036 ;
+- les notifications sont idempotentes par événement/modèle/personne et les tentatives sont uniques par notification/canal/numéro (DEC-075) ;
+- les statuts de lecture ne sont enregistrés qu'après accusé explicite ; les reprises restent manuelles après échec définitif (DEC-075).
 
 ## 9. Ce qui n'est pas encore décidé
 
@@ -1324,19 +1343,19 @@ Ce document ne constitue pas une validation :
 - des justificatifs à collecter dans une demande de location ;
 - des preuves requises pour un paiement direct au bailleur ;
 - de la granularité exacte des mouvements partiels et des échéances de caution ;
-- les conditions, destinataires de test et habilitations de modification des modèles de notification ;
-- les statuts propres aux fournisseurs, accusés de réception, règles de reprise et durée de conservation du journal de notification ;
+- le choix des fournisseurs WhatsApp et e-mail et la vérification de leurs capacités réelles de remise, de lecture et de consultation de statut ;
+- les durées et règles générales de conservation des notifications et tentatives, soumises à OPEN-020 ;
 - des permissions internes définitives au-delà du rôle unique ADMINISTRATEUR de DEC-057 ;
 - l'alignement Figma des écrans de proposition, réponse et confirmation des créneaux sur la séquence DEC-069, à réaliser par le responsable frontend ;
-- la confirmation de réalisation de la visite et son acteur ; la correction d'interface de l'état LOC-02 « Annulée » relève du responsable frontend, tandis que les contenus et déclencheurs de notification restent suivis dans OPEN-040 ;
+- l'alignement Figma des états LOC-02 et l'action ADM-06 de confirmation de visite selon DEC-071/073 ; le modèle « Visite effectuée » demeure désactivé selon DEC-074 ;
 - des types et états définitifs de réclamation.
 
-- de l'articulation entre les opérations financières incluses dans le périmètre V1.0 et la phrase de DEC-014 qui semble les exclure du MVP (FIN-OPEN-02).
+- les validations juridiques, comptables, fiscales et réglementaires préalables à l'activation des mouvements financiers réels (OPEN-045) ; le périmètre fonctionnel est clarifié par DEC-076. OPEN-019 et OPEN-031 restent ouverts selon leur portée.
 
 Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doivent être dérivés de ce document avant sa validation et la résolution des points bloquants associés.
 
 ## 10. Clôture du MCD et passage au MLD
 
-Le MCD-MVP-002 version 3.6 constitue le référentiel conceptuel courant pour le MLD. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
+Le MCD-MVP-002 version 3.9 constitue le référentiel conceptuel courant pour le MLD. DEC-076 clarifie le verrou de mise en production des opérations financières sans modifier les entités, associations, attributs ou cardinalités du modèle. Les décisions déjà validées, dont DEC-066, sont figées pour cette étape. Les points restant ouverts dans le registre ne justifient pas l'ajout de nouvelles entités ou fonctionnalités : lorsqu'un point est indispensable à une contrainte relationnelle, il sera signalé explicitement dans le MLD plutôt que résolu par supposition. Les questions non indispensables au fonctionnement du MVP restent reportées.
 
 La modélisation logique pourra préciser les clés primaires, clés étrangères, contraintes d'unicité et règles d'intégrité correspondant strictement aux entités et relations de ce MCD. Aucun ajout de périmètre n'est autorisé.
