@@ -240,6 +240,7 @@ Attributs proposés :
 - catégorie et type du justificatif examiné ;
 - référence ou désignation du document, si disponible ;
 - émetteur ou autorité d'origine, si pertinent ;
+- date d'émission du justificatif, lorsqu'elle est disponible ;
 - date de signature lorsqu'il s'agit d'un mandat ;
 - dates de début et de fin de validité lorsqu'elles existent ;
 - actes autorisés par le mandat, lorsqu'ils sont applicables ;
