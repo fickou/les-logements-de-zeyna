@@ -1,7 +1,7 @@
 # MCD complet proposé — MVP V1.0 de ZEYNA
 
 **Référence :** MCD-MVP-002  
-**Version :** 2.4 — notifications et historique précisés, MCD toujours à valider  
+**Version :** 2.5 — tableau de bord et navigation administrateur précisés, MCD toujours à valider  
 **Date :** 22 décembre 2026  
 **Statut :** Proposition à examiner et valider ; aucun MLD n'est autorisé à ce stade
 **Diagramme :** [08-mcd-mvp-complet-v1.puml](./uml/08-mcd-mvp-complet-v1.puml)  
@@ -1161,6 +1161,16 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 - Les résultats visibles dans le journal sont des exemples : « Lu », « Remis · non lu », « Remis » et « Échec ». Leur normalisation par canal, les accusés disponibles, les reprises et la conservation restent à arbitrer (OPEN-041).
 - L'action d'envoi de test figure sur l'écran de modification d'un modèle ; le destinataire, le contenu de test, son inscription dans le journal et sa séparation des envois réels restent à préciser (OPEN-040).
 
+### 5.6 Tableau de bord et navigation
+
+- ADM-00 est une vue de lecture agrégée ; il ne crée pas de copie des dossiers ni d'entité métier de tableau de bord.
+- Les cinq cartes « À traiter » et leurs sous-indicateurs doivent être calculés depuis les entités sources. Le nombre affiché peut différer du nombre d'éléments demandant effectivement une action : la variante « Rien à traiter » conserve trois demandes de visite dans la carte, mais affiche zéro élément à traiter et zéro relance.
+- Les « Priorités du jour » regroupent des objets de domaines différents. Le MCD ne les transforme pas en tâches génériques tant que les règles de création, d'assignation, de clôture et d'historisation d'une telle tâche ne sont pas décidées.
+- Les visites planifiées sont lues depuis les demandes et créneaux de visite ; elles ne sont pas créées par le tableau de bord.
+- Les points d'attention sont dérivés des incohérences entre l'état de plusieurs objets métier. Leur prise en charge, leur acquittement et leur conservation restent ouverts (OPEN-047).
+- ADM-08 sert à naviguer vers les modules déjà représentés. Les libellés de menu dont la destination n'est pas documentée restent ouverts (OPEN-048) ; ils ne justifient pas à eux seuls la création d'entités ou d'écrans supplémentaires.
+- L'accès au menu administrateur suit le rôle interne ADMINISTRATEUR actif défini par DEC-056/057 ; le menu ne crée pas de niveaux de permission supplémentaires.
+
 ## 6. Correspondance des écrans avec les entités
 
 | Écrans | Entités principales mobilisées |
@@ -1178,7 +1188,9 @@ Une sortie peut recevoir plusieurs notes successives. Elles sont réservées à 
 | ADM-14 | MOUVEMENT_FINANCIER, ECHEANCE_LOYER, ECHEANCE_CAUTION, CAUTION_LOCATION |
 | ADM-10 / ADM-11 | RECLAMATION, PIECE_RECLAMATION, NOTE_INTERNE_RECLAMATION, ECHANGE_MEDIATION, EVENEMENT_METIER |
 | ADM-07 | MODELE_NOTIFICATION, VERSION_MODELE_NOTIFICATION, CONTENU_MODELE_NOTIFICATION, NOTIFICATION, TENTATIVE_ENVOI_NOTIFICATION |
-| ADM-00 / ADM-08 et historiques des dossiers | EVENEMENT_METIER, avec les objets métier concernés |
+| ADM-00 — Tableau de bord | DEMANDE_BAILLEUR, VERSION_ANNONCE, DEMANDE_VISITE, CRENEAU_VISITE, DEMANDE_LOCATION, LOCATION, RECLAMATION et états associés ; aucune entité de tableau de bord |
+| ADM-08 — Menu administrateur | Navigation vers les modules existants ; aucune entité de navigation propre |
+| Historiques des dossiers | EVENEMENT_METIER, avec les objets métier concernés |
 
 ## 7. Points à arbitrer avant validation définitive du MCD
 
@@ -1207,6 +1219,7 @@ Le MCD couvre tous les domaines, mais les sujets ci-dessous empêchent de figer 
 | VIS-OPEN-03 / VIS-OPEN-06 / VIS-OPEN-09 | Refus, annulation et demandes simultanées | Motifs affichés, effet de la demande de retrait d'annonce, droits d'annulation après planification et règle anti-doublon à décider. |
 | OPEN-038 / OPEN-039 | Visibilité de l'avis et confirmation de la visite effectuée | Règles d'AVIS_POST_VISITE, statut « visite effectuée », et rôle qui confirme la réalisation. |
 | OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | Les entités et relations sont précisées en version 2.4 ; restent à arbitrer les modèles obligatoires, variables, conditions, habilitations, tests, accusés, statuts normalisés, reprises et durées de conservation. |
+| OPEN-047 / OPEN-048 | Tableau de bord et navigation | Le tableau de bord est une vue agrégée et le menu ne crée pas d'entités ; les règles de calcul/priorisation et les destinations absentes des écrans restent à clarifier. |
 | OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
 | MCD-OPEN-09 | Nature du titulaire du droit sur le logement | Le titulaire du droit doit-il toujours être une personne physique, ou faut-il représenter aussi une personne morale (société, association) ou une situation collective (indivision, succession) ? Définir la représentation de son identité et du mandataire sans réduire ces cas à une PERSONNE physique. | PERSONNE, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION | Modèle du titulaire du droit et mandat |
 | OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
