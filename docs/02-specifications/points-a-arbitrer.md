@@ -59,7 +59,7 @@ Ces points concernent les champs visibles ou les actions des écrans V1.0. Ils d
 | DATA-OPEN-04 | BAI-04 — étapes 1 et 2 | Les écrans actuels ne montrent ni sélection/création et réutilisation d'un bâtiment, ni rattachement facultatif à un ensemble immobilier, ni identifiant local de l'unité. Définir les champs et interactions permettant de réutiliser un même bâtiment pour plusieurs logements et de distinguer sans ambiguïté chaque unité (numéro, étage, porte, chambre ou « maison entière »). | Ensemble immobilier, bâtiment, logement, annonce | À résoudre avant MLD et adaptation du formulaire |
 | DATA-OPEN-05 | BAI-03 / LOC-02 / ADM-06 | Les écrans ne décrivent pas une séquence cohérente : ADM-06 envoie trois créneaux au bailleur qui en choisit un ; BAI-03 montre l'acceptation d'un créneau déjà choisi ou une contre-proposition ; LOC-02 montre l'étudiant sélectionnant parmi plusieurs créneaux. Déterminer l'origine des créneaux, l'ordre des choix, les confirmations nécessaires et les statuts. | CRENEAU_VISITE, DEMANDE_VISITE | À arbitrer avant MLD |
 | DATA-OPEN-06 | PRO-01 / ADM-04 | DEC-051 autorise plusieurs demandes successives après un refus. Comment reconnaître qu'elles concernent le même candidat et conserver leur historique, alors qu'aucun compte bailleur n'est nécessaire avant acceptation ? | Identité du candidat, demandes successives, historique | À résoudre avant MLD |
-| DATA-OPEN-07 | PRO-01 / DEC-011 | PRO-01 doit proposer les trois qualités prévues par DEC-011 : propriétaire, titulaire d'un autre droit autorisant la mise en location, représentant mandaté. Si le candidat est représentant, comment recueillir séparément l'identité du propriétaire/titulaire du droit et les informations du mandat ? | Demande bailleur, contrôle du droit, interface PRO-01 | À aligner avant MLD et réalisation du formulaire |
+| DATA-OPEN-07 | PRO-01 / DEC-011 / DEC-061 | **Résolu pour la V1.0 par DEC-061 :** PRO-01 recueille la qualité générale déclarée du candidat (propriétaire, titulaire d'un autre droit, représentant mandaté), sans titulaire unique pour tout son parc. L'identité du titulaire et les informations du mandat sont recueillies dans le contrôle de chaque logement/version ; le proposant et le titulaire sont identifiés séparément. Le MCD distingue `qualite_proposant` et `nature_droit_titulaire`. | DEMANDE_BAILLEUR, CONTROLE_DROIT_PROPOSITION, JUSTIFICATIF_DROIT_PROPOSITION, PRO-01 | Structure conceptuelle fixée ; détails des pièces, signataires, contacts et conservation suivis dans OPEN-016 |
 | DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 | Où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment le compte existant est-il associé à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur, interface | Parcours d'entrée à concevoir avant implémentation |
 
 ## 5. Règle de gestion
@@ -180,21 +180,22 @@ La revue détaillée, les dépendances et l'ordre recommandé de résolution son
 La note [PROP-MCD-001](./proposition-arbitrages-structurels-identite-et-parties.md) détaille les options et impacts MLD pour :
 - MCD-OPEN-01 et DATA-OPEN-06 : rapprochement des fiches PERSONNE sans fusion automatique ;
 - DATA-OPEN-02 : identifiant de connexion, à distinguer des coordonnées de contact ;
-- DATA-OPEN-07 et OPEN-016 : distinction entre proposant, titulaire personne physique et représentant, justificatifs et traitement manuel des cas exceptionnels ;
+- DATA-OPEN-07 (résolu par DEC-061) et OPEN-016 (toujours ouvert) : distinction entre proposant et titulaire, informations du mandat, justificatifs et traitement manuel des cas exceptionnels ;
 - MCD-OPEN-09 : résolu pour la V1.0 par DEC-060 ;
 - MCD-OPEN-02 : références contrôlées pour ECHANGE_MEDIATION et EVENEMENT_METIER ;
 - MCD-OPEN-08 : parties source et destinataire des mouvements financiers.
 
-Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-09 est désormais résolu pour la V1.0 par DEC-060** ; MCD-OPEN-01/02/08, DATA-OPEN-02/06/07 et OPEN-016 restent à traiter. Les autres options de modélisation ne sont pas réputées acceptées.
+Cette note reste une proposition technique pour les sujets qu'elle n'a pas résolus. **MCD-OPEN-09 est résolu pour la V1.0 par DEC-060 et DATA-OPEN-07 par DEC-061** ; MCD-OPEN-01/02/08, DATA-OPEN-02/06 et OPEN-016 restent à traiter. Les autres options de modélisation ne sont pas réputées acceptées.
 
-## 11. Proposition de traitement de DATA-OPEN-07 — SPEC-PRO-001
+## 11. Arbitrage de DATA-OPEN-07 — SPEC-PRO-001 / DEC-061
 
-La spécification [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./processus-demande-bailleur-et-controle-du-droit.md) formalise le constat Figma et une solution recommandée :
+La spécification [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./processus-demande-bailleur-et-controle-du-droit.md) est désormais alignée sur la décision acceptée :
 
-- ajouter à PRO-01 la troisième qualité « Titulaire d'un autre droit » prévue par DEC-011, en plus de « Propriétaire » et « Représentant mandaté » ;
-- conserver PRO-01 comme demande générale portée par le candidat, sans lui rattacher un titulaire unique pour tout son futur parc ;
-- recueillir l'identité du titulaire personne physique et les informations du mandat dans le contrôle de chaque annonce/version concernée, lorsque le candidat est représentant ;
-- distinguer dans le modèle la qualité du proposant et la nature du droit détenu par le titulaire, plutôt que de conserver un seul attribut ambigu « qualité examinée » ;
-- ne pas ajouter de téléversement de pièces tant que OPEN-016 n'autorise pas explicitement ce traitement.
+- PRO-01 recueille la qualité générale du candidat parmi les trois qualités de DEC-011 ;
+- la demande générale ne rattache aucun titulaire unique à tout le parc annoncé ;
+- l'identité du titulaire et les informations du mandat sont recueillies et contrôlées pour chaque logement/version concerné ;
+- le modèle distingue `qualite_proposant` et `nature_droit_titulaire` dans CONTROLE_DROIT_PROPOSITION ;
+- les métadonnées du mandat sont portées par JUSTIFICATIF_DROIT_PROPOSITION, sans création d'une entité MANDAT autonome ;
+- aucune copie ou pièce jointe sensible n'est stockée dans le cadre de cette décision.
 
-**DATA-OPEN-07 reste ouvert** jusqu'à validation des champs exacts, des coordonnées éventuellement requises du titulaire, des métadonnées du mandat et de l'ajustement conceptuel du MCD. SPEC-PRO-001 est une proposition, pas une nouvelle décision métier.
+**DATA-OPEN-07 est résolu pour la V1.0 par DEC-061.** Les pièces exactes, l'identification des signataires, les contrôles, les coordonnées complémentaires et la conservation restent suivis dans OPEN-016.
