@@ -1,0 +1,1006 @@
+// Prisma ORM 7.x — PostgreSQL
+// Source: MLD-MVP-001 v0.3 validé (22 décembre 2026).
+// Première traduction physique, non encore prête à migrer.
+// Les champs métier non explicitement obligatoires dans le MLD restent nullables
+// jusqu'à la revue de nullabilité. Les codes métier restent des String : aucune
+// liste d'énumération n'est inventée ici.
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Les contraintes composites de cohérence, les CHECK multi-références et les
+// index uniques partiels sont recensés dans MLD-MVP-001 §4. Leur traduction
+// définitive sera ajoutée et vérifiée dans les migrations SQL contrôlées.
+
+model Personne {
+  id_personne String @id @default(uuid()) @db.Uuid
+  prenom String?
+  nom String?
+  telephone_principal String?
+  email_contact String?
+  date_creation DateTime? @db.Timestamptz(3)
+  date_mise_a_jour DateTime? @db.Timestamptz(3)
+  back_compte_id_personne Compte? @relation("R_COMPTE_id_personne")
+  back_demande_bailleur_id_personne_candidate DemandeBailleur[] @relation("R_DEMANDE_BAILLEUR_id_personne_candidate")
+  back_reexamen_demande_bailleur_id_personne_origine ReexamenDemandeBailleur[] @relation("R_REEXAMEN_DEMANDE_BAILLEUR_id_personne_origine")
+  back_controle_droit_proposition_id_personne_proposante ControleDroitProposition[] @relation("R_CONTROLE_DROIT_PROPOSITION_id_personne_proposante")
+  back_controle_droit_proposition_id_personne_titulaire_droit ControleDroitProposition[] @relation("R_CONTROLE_DROIT_PROPOSITION_id_personne_titulaire_droit")
+  back_demande_visite_id_personne_demandeuse DemandeVisite[] @relation("R_DEMANDE_VISITE_id_personne_demandeuse")
+  back_message_contact_id_personne_expediteur MessageContact[] @relation("R_MESSAGE_CONTACT_id_personne_expediteur")
+  back_echange_mediation_id_personne_externe EchangeMediation[] @relation("R_ECHANGE_MEDIATION_id_personne_externe")
+  back_demande_location_id_personne_etudiante DemandeLocation[] @relation("R_DEMANDE_LOCATION_id_personne_etudiante")
+  back_location_id_personne_locataire Location[] @relation("R_LOCATION_id_personne_locataire")
+  back_signature_contrat_id_personne_signataire SignatureContrat[] @relation("R_SIGNATURE_CONTRAT_id_personne_signataire")
+  back_declaration_paiement_direct_id_personne_declarant DeclarationPaiementDirect[] @relation("R_DECLARATION_PAIEMENT_DIRECT_id_personne_declarant")
+  back_mouvement_financier_id_personne_source MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_personne_source")
+  back_mouvement_financier_id_personne_destinataire MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_personne_destinataire")
+  back_reclamation_id_personne_concernee Reclamation[] @relation("R_RECLAMATION_id_personne_concernee")
+  back_evenement_metier_id_personne_auteur EvenementMetier[] @relation("R_EVENEMENT_METIER_id_personne_auteur")
+  back_notification_id_personne_destinataire Notification[] @relation("R_NOTIFICATION_id_personne_destinataire")
+  @@map("personne")
+}
+
+model Compte {
+  id_compte String @id @default(uuid()) @db.Uuid
+  id_personne String @unique @db.Uuid
+  identifiant_connexion String?
+  empreinte_secret String?
+  etat String?
+  date_creation DateTime? @db.Timestamptz(3)
+  date_activation DateTime? @db.Timestamptz(3)
+  date_suspension DateTime? @db.Timestamptz(3)
+  date_derniere_authentification DateTime? @db.Timestamptz(3)
+  rel_id_personne Personne @relation("R_COMPTE_id_personne", fields: [id_personne], references: [id_personne])
+  back_profil_compte_id_compte ProfilCompte[] @relation("R_PROFIL_COMPTE_id_compte")
+  back_affectation_role_interne_id_compte AffectationRoleInterne[] @relation("R_AFFECTATION_ROLE_INTERNE_id_compte")
+  back_affectation_role_interne_id_compte_attribuant AffectationRoleInterne[] @relation("R_AFFECTATION_ROLE_INTERNE_id_compte_attribuant")
+  back_code_verification_email_id_compte CodeVerificationEmail[] @relation("R_CODE_VERIFICATION_EMAIL_id_compte")
+  back_evenement_securite_id_compte EvenementSecurite[] @relation("R_EVENEMENT_SECURITE_id_compte")
+  back_demande_bailleur_id_compte_concerne DemandeBailleur[] @relation("R_DEMANDE_BAILLEUR_id_compte_concerne")
+  back_demande_bailleur_id_compte_decision_initiale DemandeBailleur[] @relation("R_DEMANDE_BAILLEUR_id_compte_decision_initiale")
+  back_reexamen_demande_bailleur_id_compte_reviseur ReexamenDemandeBailleur[] @relation("R_REEXAMEN_DEMANDE_BAILLEUR_id_compte_reviseur")
+  back_controle_droit_proposition_id_compte_verificateur ControleDroitProposition[] @relation("R_CONTROLE_DROIT_PROPOSITION_id_compte_verificateur")
+  back_decision_moderation_id_compte_administrateur DecisionModeration[] @relation("R_DECISION_MODERATION_id_compte_administrateur")
+  back_controle_loyer_id_compte_administrateur ControleLoyer[] @relation("R_CONTROLE_LOYER_id_compte_administrateur")
+  back_controle_caution_id_compte_verificateur ControleCaution[] @relation("R_CONTROLE_CAUTION_id_compte_verificateur")
+  back_demande_visite_id_compte_etudiant DemandeVisite[] @relation("R_DEMANDE_VISITE_id_compte_etudiant")
+  back_creneau_visite_id_compte_auteur CreneauVisite[] @relation("R_CRENEAU_VISITE_id_compte_auteur")
+  back_avis_post_visite_id_compte_etudiant_auteur AvisPostVisite[] @relation("R_AVIS_POST_VISITE_id_compte_etudiant_auteur")
+  back_echange_mediation_id_compte_relais EchangeMediation[] @relation("R_ECHANGE_MEDIATION_id_compte_relais")
+  back_note_interne_visite_id_compte_administrateur NoteInterneVisite[] @relation("R_NOTE_INTERNE_VISITE_id_compte_administrateur")
+  back_decision_demande_location_id_compte_administrateur DecisionDemandeLocation[] @relation("R_DECISION_DEMANDE_LOCATION_id_compte_administrateur")
+  back_location_id_compte_locataire Location[] @relation("R_LOCATION_id_compte_locataire")
+  back_mouvement_financier_id_compte_enregistreur MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_compte_enregistreur")
+  back_retenue_caution_id_compte_administrateur_decision RetenueCaution[] @relation("R_RETENUE_CAUTION_id_compte_administrateur_decision")
+  back_sortie_location_id_compte_acteur SortieLocation[] @relation("R_SORTIE_LOCATION_id_compte_acteur")
+  back_reclamation_id_compte_createur Reclamation[] @relation("R_RECLAMATION_id_compte_createur")
+  back_reclamation_id_compte_responsable Reclamation[] @relation("R_RECLAMATION_id_compte_responsable")
+  back_note_interne_reclamation_id_compte_auteur NoteInterneReclamation[] @relation("R_NOTE_INTERNE_RECLAMATION_id_compte_auteur")
+  back_version_modele_notification_id_compte_auteur VersionModeleNotification[] @relation("R_VERSION_MODELE_NOTIFICATION_id_compte_auteur")
+  back_evenement_metier_id_compte_auteur EvenementMetier[] @relation("R_EVENEMENT_METIER_id_compte_auteur")
+  back_notification_id_compte_destinataire Notification[] @relation("R_NOTIFICATION_id_compte_destinataire")
+  back_note_interne_sortie_id_compte_administrateur NoteInterneSortie[] @relation("R_NOTE_INTERNE_SORTIE_id_compte_administrateur")
+  @@unique([id_compte, id_personne])
+  @@map("compte")
+}
+
+model ProfilCompte {
+  id_profil String @id @default(uuid()) @db.Uuid
+  id_compte String @db.Uuid
+  type_profil String?
+  etat_profil String?
+  date_debut_activation DateTime? @db.Timestamptz(3)
+  date_fin DateTime? @db.Timestamptz(3)
+  rel_id_compte Compte @relation("R_PROFIL_COMPTE_id_compte", fields: [id_compte], references: [id_compte])
+  back_annonce_id_profil_bailleur_deposant Annonce[] @relation("R_ANNONCE_id_profil_bailleur_deposant")
+  back_location_id_profil_bailleur Location[] @relation("R_LOCATION_id_profil_bailleur")
+  back_retenue_caution_id_profil_bailleur_proposant RetenueCaution[] @relation("R_RETENUE_CAUTION_id_profil_bailleur_proposant")
+  @@map("profil_compte")
+}
+
+model RoleInterne {
+  id_role String @id @default(uuid()) @db.Uuid
+  code_role String @unique
+  libelle String?
+  description String?
+  est_actif Boolean?
+  back_affectation_role_interne_id_role AffectationRoleInterne[] @relation("R_AFFECTATION_ROLE_INTERNE_id_role")
+  @@map("role_interne")
+}
+
+model AffectationRoleInterne {
+  id_affectation_role String @id @default(uuid()) @db.Uuid
+  id_compte String @db.Uuid
+  id_role String @db.Uuid
+  id_compte_attribuant String @db.Uuid
+  date_debut_validite DateTime? @db.Timestamptz(3)
+  date_fin_validite DateTime? @db.Timestamptz(3)
+  rel_id_compte Compte @relation("R_AFFECTATION_ROLE_INTERNE_id_compte", fields: [id_compte], references: [id_compte])
+  rel_id_role RoleInterne @relation("R_AFFECTATION_ROLE_INTERNE_id_role", fields: [id_role], references: [id_role])
+  rel_id_compte_attribuant Compte @relation("R_AFFECTATION_ROLE_INTERNE_id_compte_attribuant", fields: [id_compte_attribuant], references: [id_compte])
+  @@map("affectation_role_interne")
+}
+
+model CodeVerificationEmail {
+  id_code_verification String @id @default(uuid()) @db.Uuid
+  id_compte String @db.Uuid
+  email_cible String?
+  finalite String?
+  empreinte_code String?
+  date_emission DateTime? @db.Timestamptz(3)
+  date_expiration DateTime? @db.Timestamptz(3)
+  nombre_tentatives Int?
+  etat String?
+  date_validation DateTime? @db.Timestamptz(3)
+  date_invalidation DateTime? @db.Timestamptz(3)
+  rel_id_compte Compte @relation("R_CODE_VERIFICATION_EMAIL_id_compte", fields: [id_compte], references: [id_compte])
+  @@map("code_verification_email")
+}
+
+model EvenementSecurite {
+  id_evenement_securite String @id @default(uuid()) @db.Uuid
+  id_compte String? @db.Uuid
+  id_session_pseudonymise String?
+  type_evenement String?
+  horodatage DateTime? @db.Timestamptz(3)
+  empreinte_origine_technique String?
+  resultat String?
+  date_purge_prevue DateTime? @db.Timestamptz(3)
+  rel_id_compte Compte? @relation("R_EVENEMENT_SECURITE_id_compte", fields: [id_compte], references: [id_compte])
+  @@map("evenement_securite")
+}
+
+model DemandeBailleur {
+  id_demande_bailleur String @id @default(uuid()) @db.Uuid
+  reference_demande String @unique
+  id_personne_candidate String @db.Uuid
+  id_compte_concerne String? @db.Uuid
+  nature_demande String?
+  qualite_generale_declaree String?
+  nombre_logements_envisages Int?
+  quartier_principal String?
+  message String?
+  consentement_recontact Boolean?
+  statut String?
+  date_depot DateTime? @db.Timestamptz(3)
+  date_prise_en_charge DateTime? @db.Timestamptz(3)
+  date_decision DateTime? @db.Timestamptz(3)
+  id_compte_decision_initiale String? @db.Uuid
+  motif_interne String?
+  motif_communicable String?
+  rel_id_personne_candidate Personne @relation("R_DEMANDE_BAILLEUR_id_personne_candidate", fields: [id_personne_candidate], references: [id_personne])
+  rel_id_compte_concerne Compte? @relation("R_DEMANDE_BAILLEUR_id_compte_concerne", fields: [id_compte_concerne], references: [id_compte])
+  rel_id_compte_decision_initiale Compte? @relation("R_DEMANDE_BAILLEUR_id_compte_decision_initiale", fields: [id_compte_decision_initiale], references: [id_compte])
+  back_reexamen_demande_bailleur_id_demande_bailleur ReexamenDemandeBailleur? @relation("R_REEXAMEN_DEMANDE_BAILLEUR_id_demande_bailleur")
+  back_echange_mediation_id_demande_bailleur EchangeMediation[] @relation("R_ECHANGE_MEDIATION_id_demande_bailleur")
+  back_evenement_metier_id_demande_bailleur EvenementMetier[] @relation("R_EVENEMENT_METIER_id_demande_bailleur")
+  @@map("demande_bailleur")
+}
+
+model ReexamenDemandeBailleur {
+  id_reexamen String @id @default(uuid()) @db.Uuid
+  id_demande_bailleur String @unique @db.Uuid
+  id_personne_origine String @db.Uuid
+  motivation String?
+  statut String?
+  date_depot DateTime? @db.Timestamptz(3)
+  date_decision DateTime? @db.Timestamptz(3)
+  id_compte_reviseur String @db.Uuid
+  decision String?
+  motif_decision String?
+  rel_id_demande_bailleur DemandeBailleur @relation("R_REEXAMEN_DEMANDE_BAILLEUR_id_demande_bailleur", fields: [id_demande_bailleur], references: [id_demande_bailleur])
+  rel_id_personne_origine Personne @relation("R_REEXAMEN_DEMANDE_BAILLEUR_id_personne_origine", fields: [id_personne_origine], references: [id_personne])
+  rel_id_compte_reviseur Compte @relation("R_REEXAMEN_DEMANDE_BAILLEUR_id_compte_reviseur", fields: [id_compte_reviseur], references: [id_compte])
+  @@map("reexamen_demande_bailleur")
+}
+
+model ControleDroitProposition {
+  id_controle_droit String @id @default(uuid()) @db.Uuid
+  id_version_annonce String @db.Uuid
+  id_personne_proposante String @db.Uuid
+  id_personne_titulaire_droit String @db.Uuid
+  qualite_examinee String?
+  resultat_controle String?
+  motif String?
+  reserve String?
+  id_compte_verificateur String @db.Uuid
+  date_verification DateTime? @db.Timestamptz(3)
+  rel_id_version_annonce VersionAnnonce @relation("R_CONTROLE_DROIT_PROPOSITION_id_version_annonce", fields: [id_version_annonce], references: [id_version_annonce])
+  rel_id_personne_proposante Personne @relation("R_CONTROLE_DROIT_PROPOSITION_id_personne_proposante", fields: [id_personne_proposante], references: [id_personne])
+  rel_id_personne_titulaire_droit Personne @relation("R_CONTROLE_DROIT_PROPOSITION_id_personne_titulaire_droit", fields: [id_personne_titulaire_droit], references: [id_personne])
+  rel_id_compte_verificateur Compte @relation("R_CONTROLE_DROIT_PROPOSITION_id_compte_verificateur", fields: [id_compte_verificateur], references: [id_compte])
+  back_justificatif_droit_proposition_id_controle_droit JustificatifDroitProposition[] @relation("R_JUSTIFICATIF_DROIT_PROPOSITION_id_controle_droit")
+  @@map("controle_droit_proposition")
+}
+
+model JustificatifDroitProposition {
+  id_justificatif_droit String @id @default(uuid()) @db.Uuid
+  id_controle_droit String @db.Uuid
+  categorie String?
+  type_document String?
+  emetteur String?
+  dates_utiles String?
+  resultat_verification String?
+  commentaire_interne String?
+  rel_id_controle_droit ControleDroitProposition @relation("R_JUSTIFICATIF_DROIT_PROPOSITION_id_controle_droit", fields: [id_controle_droit], references: [id_controle_droit])
+  @@map("justificatif_droit_proposition")
+}
+
+model EnsembleImmobilier {
+  id_ensemble_immobilier String @id @default(uuid()) @db.Uuid
+  nom_ou_designation String?
+  informations_communes String?
+  back_batiment_id_ensemble_immobilier Batiment[] @relation("R_BATIMENT_id_ensemble_immobilier")
+  @@map("ensemble_immobilier")
+}
+
+model Batiment {
+  id_batiment String @id @default(uuid()) @db.Uuid
+  id_ensemble_immobilier String? @db.Uuid
+  designation String?
+  adresse_reference String?
+  quartier_zone String?
+  coordonnees_ou_repere String?
+  rel_id_ensemble_immobilier EnsembleImmobilier? @relation("R_BATIMENT_id_ensemble_immobilier", fields: [id_ensemble_immobilier], references: [id_ensemble_immobilier])
+  back_logement_id_batiment Logement[] @relation("R_LOGEMENT_id_batiment")
+  back_version_annonce_id_batiment VersionAnnonce[] @relation("R_VERSION_ANNONCE_id_batiment")
+  @@map("batiment")
+}
+
+model Logement {
+  id_logement String @id @default(uuid()) @db.Uuid
+  id_batiment String @db.Uuid
+  designation_unite String?
+  identifiant_local String
+  type_categorie_unite String?
+  surface Decimal? @db.Decimal(10, 2)
+  nombre_pieces Int?
+  est_meuble Boolean?
+  equipements_privatifs String?
+  rel_id_batiment Batiment @relation("R_LOGEMENT_id_batiment", fields: [id_batiment], references: [id_batiment])
+  back_annonce_id_logement Annonce[] @relation("R_ANNONCE_id_logement")
+  back_version_annonce_id_logement VersionAnnonce[] @relation("R_VERSION_ANNONCE_id_logement")
+  back_demande_location_id_logement DemandeLocation[] @relation("R_DEMANDE_LOCATION_id_logement")
+  back_location_id_logement Location[] @relation("R_LOCATION_id_logement")
+  @@unique([id_batiment, identifiant_local])
+  @@unique([id_logement, id_batiment])
+  @@map("logement")
+}
+
+model Annonce {
+  id_annonce String @id @default(uuid()) @db.Uuid
+  id_logement String @db.Uuid
+  id_profil_bailleur_deposant String @db.Uuid
+  statut_courant String?
+  date_creation DateTime? @db.Timestamptz(3)
+  id_version_publiee String? @db.Uuid
+  id_version_candidate String? @db.Uuid
+  rel_id_logement Logement @relation("R_ANNONCE_id_logement", fields: [id_logement], references: [id_logement])
+  rel_id_profil_bailleur_deposant ProfilCompte @relation("R_ANNONCE_id_profil_bailleur_deposant", fields: [id_profil_bailleur_deposant], references: [id_profil])
+  rel_id_version_publiee VersionAnnonce? @relation("R_ANNONCE_id_version_publiee", fields: [id_version_publiee], references: [id_version_annonce])
+  rel_id_version_candidate VersionAnnonce? @relation("R_ANNONCE_id_version_candidate", fields: [id_version_candidate], references: [id_version_annonce])
+  back_version_annonce_id_annonce VersionAnnonce[] @relation("R_VERSION_ANNONCE_id_annonce")
+  back_echange_mediation_id_annonce EchangeMediation[] @relation("R_ECHANGE_MEDIATION_id_annonce")
+  back_reclamation_id_annonce Reclamation[] @relation("R_RECLAMATION_id_annonce")
+  back_evenement_metier_id_annonce EvenementMetier[] @relation("R_EVENEMENT_METIER_id_annonce")
+  @@map("annonce")
+}
+
+model VersionAnnonce {
+  id_version_annonce String @id @default(uuid()) @db.Uuid
+  id_annonce String @db.Uuid
+  numero_version Int
+  id_logement String @db.Uuid
+  id_batiment String @db.Uuid
+  titre String?
+  type_logement_instantane String?
+  est_meuble_instantane Boolean?
+  surface_instantanee Decimal? @db.Decimal(10, 2)
+  nombre_pieces_instantane Int?
+  description String?
+  equipements_caracteristiques String?
+  quartier_public String?
+  adresse_repere_public String?
+  distance_ugb Decimal? @db.Decimal(10, 2)
+  disponible_a_partir_du DateTime? @db.Timestamptz(3)
+  loyer_mensuel_bailleur Decimal? @db.Decimal(14, 2)
+  marge_mensuelle_zeyna Decimal? @db.Decimal(14, 2)
+  loyer_mensuel_affiche Decimal? @db.Decimal(14, 2)
+  caution_bailleur Decimal? @db.Decimal(14, 2)
+  marge_zeyna_caution Decimal? @db.Decimal(14, 2)
+  caution_totale_affichee Decimal? @db.Decimal(14, 2)
+  charges Decimal? @db.Decimal(14, 2)
+  duree_minimale String?
+  etat_traitement String?
+  date_creation DateTime? @db.Timestamptz(3)
+  date_soumission DateTime? @db.Timestamptz(3)
+  date_decision DateTime? @db.Timestamptz(3)
+  rel_id_annonce Annonce @relation("R_VERSION_ANNONCE_id_annonce", fields: [id_annonce], references: [id_annonce])
+  rel_id_logement Logement @relation("R_VERSION_ANNONCE_id_logement", fields: [id_logement], references: [id_logement])
+  rel_id_batiment Batiment @relation("R_VERSION_ANNONCE_id_batiment", fields: [id_batiment], references: [id_batiment])
+  back_controle_droit_proposition_id_version_annonce ControleDroitProposition[] @relation("R_CONTROLE_DROIT_PROPOSITION_id_version_annonce")
+  back_annonce_id_version_publiee Annonce[] @relation("R_ANNONCE_id_version_publiee")
+  back_annonce_id_version_candidate Annonce[] @relation("R_ANNONCE_id_version_candidate")
+  back_photo_annonce_id_version_annonce PhotoAnnonce[] @relation("R_PHOTO_ANNONCE_id_version_annonce")
+  back_decision_moderation_id_version_annonce DecisionModeration[] @relation("R_DECISION_MODERATION_id_version_annonce")
+  back_controle_loyer_id_version_annonce ControleLoyer[] @relation("R_CONTROLE_LOYER_id_version_annonce")
+  back_controle_caution_id_version_annonce ControleCaution[] @relation("R_CONTROLE_CAUTION_id_version_annonce")
+  back_demande_visite_id_version_annonce DemandeVisite[] @relation("R_DEMANDE_VISITE_id_version_annonce")
+  back_demande_location_id_version_annonce DemandeLocation[] @relation("R_DEMANDE_LOCATION_id_version_annonce")
+  @@unique([id_annonce, numero_version])
+  @@unique([id_annonce, id_version_annonce])
+  @@unique([id_version_annonce, id_logement])
+  @@map("version_annonce")
+}
+
+model PhotoAnnonce {
+  id_photo_annonce String @id @default(uuid()) @db.Uuid
+  id_version_annonce String @db.Uuid
+  reference_stockage String?
+  format_reel String?
+  poids Int?
+  largeur Int?
+  hauteur Int?
+  ordre_presentation Int?
+  est_photo_principale Boolean?
+  etat_conformite String?
+  rel_id_version_annonce VersionAnnonce @relation("R_PHOTO_ANNONCE_id_version_annonce", fields: [id_version_annonce], references: [id_version_annonce])
+  @@map("photo_annonce")
+}
+
+model DecisionModeration {
+  id_decision_moderation String @id @default(uuid()) @db.Uuid
+  id_version_annonce String @db.Uuid
+  id_compte_administrateur String @db.Uuid
+  resultat String?
+  motif_interne String?
+  commentaire_bailleur String?
+  date_decision DateTime? @db.Timestamptz(3)
+  date_prise_en_charge DateTime? @db.Timestamptz(3)
+  elements_delai String?
+  rel_id_version_annonce VersionAnnonce @relation("R_DECISION_MODERATION_id_version_annonce", fields: [id_version_annonce], references: [id_version_annonce])
+  rel_id_compte_administrateur Compte @relation("R_DECISION_MODERATION_id_compte_administrateur", fields: [id_compte_administrateur], references: [id_compte])
+  @@map("decision_moderation")
+}
+
+model ControleLoyer {
+  id_controle_loyer String @id @default(uuid()) @db.Uuid
+  id_version_annonce String @db.Uuid
+  loyer_demande Decimal? @db.Decimal(14, 2)
+  mediane_reference Decimal? @db.Decimal(14, 2)
+  nombre_references Int?
+  periode_references String?
+  date_references DateTime? @db.Timestamptz(3)
+  ecart_calcule Decimal? @db.Decimal(14, 2)
+  justification_bailleur String?
+  resultat_controle String?
+  motif String?
+  id_compte_administrateur String @db.Uuid
+  date_controle DateTime? @db.Timestamptz(3)
+  rel_id_version_annonce VersionAnnonce @relation("R_CONTROLE_LOYER_id_version_annonce", fields: [id_version_annonce], references: [id_version_annonce])
+  rel_id_compte_administrateur Compte @relation("R_CONTROLE_LOYER_id_compte_administrateur", fields: [id_compte_administrateur], references: [id_compte])
+  back_reference_comparaison_loyer_id_controle_loyer ReferenceComparaisonLoyer[] @relation("R_REFERENCE_COMPARAISON_LOYER_id_controle_loyer")
+  @@map("controle_loyer")
+}
+
+model ReferenceComparaisonLoyer {
+  id_reference_loyer String @id @default(uuid()) @db.Uuid
+  id_controle_loyer String @db.Uuid
+  provenance_source String?
+  date_collecte DateTime? @db.Timestamptz(3)
+  type_logement String?
+  quartier String?
+  distance_ugb Decimal? @db.Decimal(10, 2)
+  surface Decimal? @db.Decimal(10, 2)
+  est_meuble Boolean?
+  caracteristiques_comparables String?
+  loyer_reference Decimal? @db.Decimal(14, 2)
+  etat_validite String?
+  motif_exclusion String?
+  rel_id_controle_loyer ControleLoyer @relation("R_REFERENCE_COMPARAISON_LOYER_id_controle_loyer", fields: [id_controle_loyer], references: [id_controle_loyer])
+  @@map("reference_comparaison_loyer")
+}
+
+model ControleCaution {
+  id_controle_caution String @id @default(uuid()) @db.Uuid
+  id_version_annonce String @db.Uuid
+  loyer_reference Decimal? @db.Decimal(14, 2)
+  caution_demandee_bailleur Decimal? @db.Decimal(14, 2)
+  marge_zeyna_caution Decimal? @db.Decimal(14, 2)
+  caution_totale_affichee Decimal? @db.Decimal(14, 2)
+  regime_juridique_examine String?
+  plafond_ou_regle_appliquee String?
+  alerte String?
+  resultat String?
+  motif String?
+  id_compte_verificateur String @db.Uuid
+  date_verification DateTime? @db.Timestamptz(3)
+  rel_id_version_annonce VersionAnnonce @relation("R_CONTROLE_CAUTION_id_version_annonce", fields: [id_version_annonce], references: [id_version_annonce])
+  rel_id_compte_verificateur Compte @relation("R_CONTROLE_CAUTION_id_compte_verificateur", fields: [id_compte_verificateur], references: [id_compte])
+  @@map("controle_caution")
+}
+
+model DemandeVisite {
+  id_demande_visite String @id @default(uuid()) @db.Uuid
+  reference_demande String @unique
+  id_version_annonce String @db.Uuid
+  id_personne_demandeuse String @db.Uuid
+  id_compte_etudiant String? @db.Uuid
+  nom_contact_instantane String?
+  telephone_contact_instantane String?
+  email_contact_instantane String?
+  message String?
+  statut String?
+  date_soumission DateTime? @db.Timestamptz(3)
+  date_mise_a_jour DateTime? @db.Timestamptz(3)
+  rel_id_version_annonce VersionAnnonce @relation("R_DEMANDE_VISITE_id_version_annonce", fields: [id_version_annonce], references: [id_version_annonce])
+  rel_id_personne_demandeuse Personne @relation("R_DEMANDE_VISITE_id_personne_demandeuse", fields: [id_personne_demandeuse], references: [id_personne])
+  rel_id_compte_etudiant Compte? @relation("R_DEMANDE_VISITE_id_compte_etudiant", fields: [id_compte_etudiant], references: [id_compte])
+  back_creneau_visite_id_demande_visite CreneauVisite[] @relation("R_CRENEAU_VISITE_id_demande_visite")
+  back_avis_post_visite_id_demande_visite AvisPostVisite? @relation("R_AVIS_POST_VISITE_id_demande_visite")
+  back_echange_mediation_id_demande_visite EchangeMediation[] @relation("R_ECHANGE_MEDIATION_id_demande_visite")
+  back_note_interne_visite_id_demande_visite NoteInterneVisite[] @relation("R_NOTE_INTERNE_VISITE_id_demande_visite")
+  back_demande_location_id_demande_visite_origine DemandeLocation[] @relation("R_DEMANDE_LOCATION_id_demande_visite_origine")
+  back_reclamation_id_demande_visite Reclamation[] @relation("R_RECLAMATION_id_demande_visite")
+  back_evenement_metier_id_demande_visite EvenementMetier[] @relation("R_EVENEMENT_METIER_id_demande_visite")
+  @@map("demande_visite")
+}
+
+model CreneauVisite {
+  id_creneau_visite String @id @default(uuid()) @db.Uuid
+  id_demande_visite String @db.Uuid
+  debut DateTime? @db.Timestamptz(3)
+  fin DateTime? @db.Timestamptz(3)
+  origine_proposition String?
+  id_compte_auteur String? @db.Uuid
+  destinataire_metier String?
+  etat_creneau String?
+  decision String?
+  date_proposition DateTime? @db.Timestamptz(3)
+  date_selection_etudiant DateTime? @db.Timestamptz(3)
+  date_validation_bailleur DateTime? @db.Timestamptz(3)
+  date_confirmation_finale DateTime? @db.Timestamptz(3)
+  rel_id_demande_visite DemandeVisite @relation("R_CRENEAU_VISITE_id_demande_visite", fields: [id_demande_visite], references: [id_demande_visite])
+  rel_id_compte_auteur Compte? @relation("R_CRENEAU_VISITE_id_compte_auteur", fields: [id_compte_auteur], references: [id_compte])
+  @@map("creneau_visite")
+}
+
+model AvisPostVisite {
+  id_avis_post_visite String @id @default(uuid()) @db.Uuid
+  id_demande_visite String @unique @db.Uuid
+  id_compte_etudiant_auteur String @db.Uuid
+  reponse_interet String?
+  commentaire String?
+  date_soumission DateTime? @db.Timestamptz(3)
+  etat_retour String?
+  rel_id_demande_visite DemandeVisite @relation("R_AVIS_POST_VISITE_id_demande_visite", fields: [id_demande_visite], references: [id_demande_visite])
+  rel_id_compte_etudiant_auteur Compte @relation("R_AVIS_POST_VISITE_id_compte_etudiant_auteur", fields: [id_compte_etudiant_auteur], references: [id_compte])
+  @@map("avis_post_visite")
+}
+
+model MessageContact {
+  id_message_contact String @id @default(uuid()) @db.Uuid
+  id_personne_expediteur String @db.Uuid
+  profil_declare String?
+  contenu String?
+  date_soumission DateTime? @db.Timestamptz(3)
+  etat_transmission String?
+  informations_contact_instantanees String?
+  rel_id_personne_expediteur Personne @relation("R_MESSAGE_CONTACT_id_personne_expediteur", fields: [id_personne_expediteur], references: [id_personne])
+  @@map("message_contact")
+}
+
+model EchangeMediation {
+  id_echange_mediation String @id @default(uuid()) @db.Uuid
+  id_demande_bailleur String? @db.Uuid
+  id_annonce String? @db.Uuid
+  id_demande_visite String? @db.Uuid
+  id_demande_location String? @db.Uuid
+  id_location String? @db.Uuid
+  id_reclamation String? @db.Uuid
+  id_compte_relais String? @db.Uuid
+  id_personne_externe String? @db.Uuid
+  role_au_moment_echange String?
+  destinataire_metier String?
+  sens String?
+  canal String?
+  contenu_ou_resume String?
+  visibilite String?
+  date_echange DateTime? @db.Timestamptz(3)
+  resultat_relais String?
+  rel_id_demande_bailleur DemandeBailleur? @relation("R_ECHANGE_MEDIATION_id_demande_bailleur", fields: [id_demande_bailleur], references: [id_demande_bailleur])
+  rel_id_annonce Annonce? @relation("R_ECHANGE_MEDIATION_id_annonce", fields: [id_annonce], references: [id_annonce])
+  rel_id_demande_visite DemandeVisite? @relation("R_ECHANGE_MEDIATION_id_demande_visite", fields: [id_demande_visite], references: [id_demande_visite])
+  rel_id_demande_location DemandeLocation? @relation("R_ECHANGE_MEDIATION_id_demande_location", fields: [id_demande_location], references: [id_demande_location])
+  rel_id_location Location? @relation("R_ECHANGE_MEDIATION_id_location", fields: [id_location], references: [id_location])
+  rel_id_reclamation Reclamation? @relation("R_ECHANGE_MEDIATION_id_reclamation", fields: [id_reclamation], references: [id_reclamation])
+  rel_id_compte_relais Compte? @relation("R_ECHANGE_MEDIATION_id_compte_relais", fields: [id_compte_relais], references: [id_compte])
+  rel_id_personne_externe Personne? @relation("R_ECHANGE_MEDIATION_id_personne_externe", fields: [id_personne_externe], references: [id_personne])
+  @@map("echange_mediation")
+}
+
+model NoteInterneVisite {
+  id_note_visite String @id @default(uuid()) @db.Uuid
+  id_demande_visite String @db.Uuid
+  id_compte_administrateur String @db.Uuid
+  contenu String?
+  date_creation DateTime? @db.Timestamptz(3)
+  rel_id_demande_visite DemandeVisite @relation("R_NOTE_INTERNE_VISITE_id_demande_visite", fields: [id_demande_visite], references: [id_demande_visite])
+  rel_id_compte_administrateur Compte @relation("R_NOTE_INTERNE_VISITE_id_compte_administrateur", fields: [id_compte_administrateur], references: [id_compte])
+  @@map("note_interne_visite")
+}
+
+model DemandeLocation {
+  id_demande_location String @id @default(uuid()) @db.Uuid
+  reference_dossier String @unique
+  id_personne_etudiante String @db.Uuid
+  id_logement String @db.Uuid
+  id_version_annonce String? @db.Uuid
+  id_demande_visite_origine String? @db.Uuid
+  date_entree_souhaitee DateTime? @db.Timestamptz(3)
+  loyer_instantane Decimal? @db.Decimal(14, 2)
+  caution_instantanee Decimal? @db.Decimal(14, 2)
+  statut String?
+  date_depot DateTime? @db.Timestamptz(3)
+  date_mise_a_jour DateTime? @db.Timestamptz(3)
+  rel_id_personne_etudiante Personne @relation("R_DEMANDE_LOCATION_id_personne_etudiante", fields: [id_personne_etudiante], references: [id_personne])
+  rel_id_logement Logement @relation("R_DEMANDE_LOCATION_id_logement", fields: [id_logement], references: [id_logement])
+  rel_id_version_annonce VersionAnnonce? @relation("R_DEMANDE_LOCATION_id_version_annonce", fields: [id_version_annonce], references: [id_version_annonce])
+  rel_id_demande_visite_origine DemandeVisite? @relation("R_DEMANDE_LOCATION_id_demande_visite_origine", fields: [id_demande_visite_origine], references: [id_demande_visite])
+  back_echange_mediation_id_demande_location EchangeMediation[] @relation("R_ECHANGE_MEDIATION_id_demande_location")
+  back_piece_demande_location_id_demande_location PieceDemandeLocation[] @relation("R_PIECE_DEMANDE_LOCATION_id_demande_location")
+  back_decision_demande_location_id_demande_location DecisionDemandeLocation[] @relation("R_DECISION_DEMANDE_LOCATION_id_demande_location")
+  back_location_id_demande_location Location? @relation("R_LOCATION_id_demande_location")
+  back_evenement_metier_id_demande_location EvenementMetier[] @relation("R_EVENEMENT_METIER_id_demande_location")
+  @@unique([id_demande_location, id_logement])
+  @@unique([id_demande_location, id_personne_etudiante])
+  @@map("demande_location")
+}
+
+model PieceDemandeLocation {
+  id_piece_demande_location String @id @default(uuid()) @db.Uuid
+  id_demande_location String @db.Uuid
+  categorie_piece String?
+  reference_fichier String?
+  date_depot DateTime? @db.Timestamptz(3)
+  etat_verification String?
+  resultat_controle String?
+  commentaire String?
+  rel_id_demande_location DemandeLocation @relation("R_PIECE_DEMANDE_LOCATION_id_demande_location", fields: [id_demande_location], references: [id_demande_location])
+  @@map("piece_demande_location")
+}
+
+model DecisionDemandeLocation {
+  id_decision_demande_location String @id @default(uuid()) @db.Uuid
+  id_demande_location String @db.Uuid
+  id_compte_administrateur String @db.Uuid
+  type_action String?
+  issue String?
+  motif_interne String?
+  message_etudiant String?
+  position_bailleur_relayee String?
+  date_decision DateTime? @db.Timestamptz(3)
+  rel_id_demande_location DemandeLocation @relation("R_DECISION_DEMANDE_LOCATION_id_demande_location", fields: [id_demande_location], references: [id_demande_location])
+  rel_id_compte_administrateur Compte @relation("R_DECISION_DEMANDE_LOCATION_id_compte_administrateur", fields: [id_compte_administrateur], references: [id_compte])
+  @@map("decision_demande_location")
+}
+
+model Location {
+  id_location String @id @default(uuid()) @db.Uuid
+  reference_location String @unique
+  id_demande_location String @unique @db.Uuid
+  id_logement String @db.Uuid
+  id_personne_locataire String @db.Uuid
+  id_compte_locataire String? @db.Uuid
+  id_profil_bailleur String @db.Uuid
+  date_debut_convenue DateTime? @db.Timestamptz(3)
+  date_fin_prevue DateTime? @db.Timestamptz(3)
+  date_entree_effective DateTime? @db.Timestamptz(3)
+  date_sortie_effective DateTime? @db.Timestamptz(3)
+  loyer_base_bailleur Decimal? @db.Decimal(14, 2)
+  marge_zeyna_loyer Decimal? @db.Decimal(14, 2)
+  loyer_mensuel_etudiant Decimal? @db.Decimal(14, 2)
+  caution_base_bailleur Decimal? @db.Decimal(14, 2)
+  marge_zeyna_caution Decimal? @db.Decimal(14, 2)
+  caution_totale_convenue Decimal? @db.Decimal(14, 2)
+  statut String?
+  rel_id_demande_location DemandeLocation @relation("R_LOCATION_id_demande_location", fields: [id_demande_location], references: [id_demande_location])
+  rel_id_logement Logement @relation("R_LOCATION_id_logement", fields: [id_logement], references: [id_logement])
+  rel_id_personne_locataire Personne @relation("R_LOCATION_id_personne_locataire", fields: [id_personne_locataire], references: [id_personne])
+  rel_id_compte_locataire Compte? @relation("R_LOCATION_id_compte_locataire", fields: [id_compte_locataire], references: [id_compte])
+  rel_id_profil_bailleur ProfilCompte @relation("R_LOCATION_id_profil_bailleur", fields: [id_profil_bailleur], references: [id_profil])
+  back_echange_mediation_id_location EchangeMediation[] @relation("R_ECHANGE_MEDIATION_id_location")
+  back_contrat_location_id_location ContratLocation? @relation("R_CONTRAT_LOCATION_id_location")
+  back_echeance_loyer_id_location EcheanceLoyer[] @relation("R_ECHEANCE_LOYER_id_location")
+  back_caution_location_id_location CautionLocation? @relation("R_CAUTION_LOCATION_id_location")
+  back_mouvement_financier_id_location MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_location")
+  back_sortie_location_id_location SortieLocation? @relation("R_SORTIE_LOCATION_id_location")
+  back_reclamation_id_location Reclamation[] @relation("R_RECLAMATION_id_location")
+  back_evenement_metier_id_location EvenementMetier[] @relation("R_EVENEMENT_METIER_id_location")
+  @@map("location")
+}
+
+model ContratLocation {
+  id_contrat_location String @id @default(uuid()) @db.Uuid
+  id_location String @unique @db.Uuid
+  reference_contrat String?
+  statut String?
+  date_generation DateTime? @db.Timestamptz(3)
+  date_validation_finale DateTime? @db.Timestamptz(3)
+  id_version_finale String? @db.Uuid
+  rel_id_location Location @relation("R_CONTRAT_LOCATION_id_location", fields: [id_location], references: [id_location])
+  rel_id_version_finale VersionContrat? @relation("R_CONTRAT_LOCATION_id_version_finale", fields: [id_version_finale], references: [id_version_contrat])
+  back_version_contrat_id_contrat_location VersionContrat[] @relation("R_VERSION_CONTRAT_id_contrat_location")
+  @@map("contrat_location")
+}
+
+model VersionContrat {
+  id_version_contrat String @id @default(uuid()) @db.Uuid
+  id_contrat_location String @db.Uuid
+  numero_version Int
+  reference_pdf String?
+  date_generation DateTime? @db.Timestamptz(3)
+  empreinte_integrite String?
+  etat String?
+  date_finalisation DateTime? @db.Timestamptz(3)
+  rel_id_contrat_location ContratLocation @relation("R_VERSION_CONTRAT_id_contrat_location", fields: [id_contrat_location], references: [id_contrat_location])
+  back_contrat_location_id_version_finale ContratLocation[] @relation("R_CONTRAT_LOCATION_id_version_finale")
+  back_signature_contrat_id_version_contrat SignatureContrat[] @relation("R_SIGNATURE_CONTRAT_id_version_contrat")
+  @@unique([id_contrat_location, numero_version])
+  @@unique([id_contrat_location, id_version_contrat])
+  @@map("version_contrat")
+}
+
+model SignatureContrat {
+  id_signature_contrat String @id @default(uuid()) @db.Uuid
+  id_version_contrat String @db.Uuid
+  id_personne_signataire String @db.Uuid
+  qualite_signataire String?
+  methode_signature String?
+  etat_signature String?
+  date_signature DateTime? @db.Timestamptz(3)
+  reference_preuve String?
+  rel_id_version_contrat VersionContrat @relation("R_SIGNATURE_CONTRAT_id_version_contrat", fields: [id_version_contrat], references: [id_version_contrat])
+  rel_id_personne_signataire Personne @relation("R_SIGNATURE_CONTRAT_id_personne_signataire", fields: [id_personne_signataire], references: [id_personne])
+  @@map("signature_contrat")
+}
+
+model EcheanceLoyer {
+  id_echeance_loyer String @id @default(uuid()) @db.Uuid
+  id_location String @db.Uuid
+  debut_periode DateTime? @db.Timestamptz(3)
+  fin_periode DateTime? @db.Timestamptz(3)
+  date_echeance DateTime? @db.Timestamptz(3)
+  montant_total_du Decimal? @db.Decimal(14, 2)
+  montant_bailleur Decimal? @db.Decimal(14, 2)
+  marge_zeyna Decimal? @db.Decimal(14, 2)
+  circuit_paiement String?
+  statut_suivi String?
+  date_reglement_constatee DateTime? @db.Timestamptz(3)
+  mode_preuve String?
+  reference_preuve String?
+  rel_id_location Location @relation("R_ECHEANCE_LOYER_id_location", fields: [id_location], references: [id_location])
+  back_declaration_paiement_direct_id_echeance_loyer DeclarationPaiementDirect[] @relation("R_DECLARATION_PAIEMENT_DIRECT_id_echeance_loyer")
+  back_mouvement_financier_id_echeance_loyer MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_echeance_loyer")
+  @@map("echeance_loyer")
+}
+
+model DeclarationPaiementDirect {
+  id_declaration_paiement_direct String @id @default(uuid()) @db.Uuid
+  id_echeance_loyer String @db.Uuid
+  id_personne_declarant String @db.Uuid
+  date_paiement_declaree DateTime? @db.Timestamptz(3)
+  montant_declare Decimal? @db.Decimal(14, 2)
+  mode_declare String?
+  reference_preuve String?
+  date_verification_zeyna DateTime? @db.Timestamptz(3)
+  etat_declaration String?
+  rel_id_echeance_loyer EcheanceLoyer @relation("R_DECLARATION_PAIEMENT_DIRECT_id_echeance_loyer", fields: [id_echeance_loyer], references: [id_echeance_loyer])
+  rel_id_personne_declarant Personne @relation("R_DECLARATION_PAIEMENT_DIRECT_id_personne_declarant", fields: [id_personne_declarant], references: [id_personne])
+  @@map("declaration_paiement_direct")
+}
+
+model CautionLocation {
+  id_caution_location String @id @default(uuid()) @db.Uuid
+  id_location String @unique @db.Uuid
+  montant_caution_base Decimal? @db.Decimal(14, 2)
+  marge_zeyna_caution Decimal? @db.Decimal(14, 2)
+  montant_total_etudiant Decimal? @db.Decimal(14, 2)
+  montant_exigible_entree Decimal? @db.Decimal(14, 2)
+  montant_restant_echelonne Decimal? @db.Decimal(14, 2)
+  montant_percu_zeyna Decimal? @db.Decimal(14, 2)
+  montant_base_transfere_bailleur Decimal? @db.Decimal(14, 2)
+  montant_marge_conservee_zeyna Decimal? @db.Decimal(14, 2)
+  montant_base_a_restituer Decimal? @db.Decimal(14, 2)
+  regime_juridique String?
+  statut String?
+  rel_id_location Location @relation("R_CAUTION_LOCATION_id_location", fields: [id_location], references: [id_location])
+  back_echeance_caution_id_caution_location EcheanceCaution[] @relation("R_ECHEANCE_CAUTION_id_caution_location")
+  back_mouvement_financier_id_caution_location MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_caution_location")
+  @@map("caution_location")
+}
+
+model EcheanceCaution {
+  id_echeance_caution String @id @default(uuid()) @db.Uuid
+  id_caution_location String @db.Uuid
+  numero_echeance Int?
+  date_prevue DateTime? @db.Timestamptz(3)
+  montant_prevu Decimal? @db.Decimal(14, 2)
+  statut String?
+  date_reglement DateTime? @db.Timestamptz(3)
+  rel_id_caution_location CautionLocation @relation("R_ECHEANCE_CAUTION_id_caution_location", fields: [id_caution_location], references: [id_caution_location])
+  back_mouvement_financier_id_echeance_caution MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_echeance_caution")
+  @@map("echeance_caution")
+}
+
+model MouvementFinancier {
+  id_mouvement_financier String @id @default(uuid()) @db.Uuid
+  reference_mouvement String @unique
+  id_location String @db.Uuid
+  id_echeance_loyer String? @db.Uuid
+  id_echeance_caution String? @db.Uuid
+  id_caution_location String? @db.Uuid
+  id_sortie_location String? @db.Uuid
+  type_mouvement String?
+  nature_partie_source String
+  nature_partie_destinataire String
+  id_personne_source String? @db.Uuid
+  id_personne_destinataire String? @db.Uuid
+  id_compte_enregistreur String @db.Uuid
+  montant_brut Decimal? @db.Decimal(14, 2)
+  montant_marge_loyer Decimal? @db.Decimal(14, 2)
+  montant_marge_caution Decimal? @db.Decimal(14, 2)
+  montant_net Decimal? @db.Decimal(14, 2)
+  mode String?
+  date_prevue DateTime? @db.Timestamptz(3)
+  date_effective DateTime? @db.Timestamptz(3)
+  reference_transaction String?
+  statut String?
+  id_mouvement_origine String? @db.Uuid
+  reference_preuve String?
+  rel_id_location Location @relation("R_MOUVEMENT_FINANCIER_id_location", fields: [id_location], references: [id_location])
+  rel_id_echeance_loyer EcheanceLoyer? @relation("R_MOUVEMENT_FINANCIER_id_echeance_loyer", fields: [id_echeance_loyer], references: [id_echeance_loyer])
+  rel_id_echeance_caution EcheanceCaution? @relation("R_MOUVEMENT_FINANCIER_id_echeance_caution", fields: [id_echeance_caution], references: [id_echeance_caution])
+  rel_id_caution_location CautionLocation? @relation("R_MOUVEMENT_FINANCIER_id_caution_location", fields: [id_caution_location], references: [id_caution_location])
+  rel_id_sortie_location SortieLocation? @relation("R_MOUVEMENT_FINANCIER_id_sortie_location", fields: [id_sortie_location], references: [id_sortie_location])
+  rel_id_personne_source Personne? @relation("R_MOUVEMENT_FINANCIER_id_personne_source", fields: [id_personne_source], references: [id_personne])
+  rel_id_personne_destinataire Personne? @relation("R_MOUVEMENT_FINANCIER_id_personne_destinataire", fields: [id_personne_destinataire], references: [id_personne])
+  rel_id_compte_enregistreur Compte @relation("R_MOUVEMENT_FINANCIER_id_compte_enregistreur", fields: [id_compte_enregistreur], references: [id_compte])
+  rel_id_mouvement_origine MouvementFinancier? @relation("R_MOUVEMENT_FINANCIER_id_mouvement_origine", fields: [id_mouvement_origine], references: [id_mouvement_financier])
+  back_mouvement_financier_id_mouvement_origine MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_mouvement_origine")
+  @@map("mouvement_financier")
+}
+
+model RetenueCaution {
+  id_retenue_caution String @id @default(uuid()) @db.Uuid
+  id_sortie_location String @db.Uuid
+  id_profil_bailleur_proposant String @db.Uuid
+  montant_initial_propose Decimal? @db.Decimal(14, 2)
+  motif String?
+  date_proposition DateTime? @db.Timestamptz(3)
+  etat String?
+  id_compte_administrateur_decision String? @db.Uuid
+  decision String?
+  motif_decision String?
+  date_decision DateTime? @db.Timestamptz(3)
+  montant_final_retenu Decimal? @db.Decimal(14, 2)
+  rel_id_sortie_location SortieLocation @relation("R_RETENUE_CAUTION_id_sortie_location", fields: [id_sortie_location], references: [id_sortie_location])
+  rel_id_profil_bailleur_proposant ProfilCompte @relation("R_RETENUE_CAUTION_id_profil_bailleur_proposant", fields: [id_profil_bailleur_proposant], references: [id_profil])
+  rel_id_compte_administrateur_decision Compte? @relation("R_RETENUE_CAUTION_id_compte_administrateur_decision", fields: [id_compte_administrateur_decision], references: [id_compte])
+  back_justificatif_retenue_id_retenue_caution JustificatifRetenue[] @relation("R_JUSTIFICATIF_RETENUE_id_retenue_caution")
+  @@map("retenue_caution")
+}
+
+model JustificatifRetenue {
+  id_justificatif_retenue String @id @default(uuid()) @db.Uuid
+  id_retenue_caution String @db.Uuid
+  reference_fichier String?
+  type_preuve String?
+  description String?
+  date_depot DateTime? @db.Timestamptz(3)
+  rel_id_retenue_caution RetenueCaution @relation("R_JUSTIFICATIF_RETENUE_id_retenue_caution", fields: [id_retenue_caution], references: [id_retenue_caution])
+  @@map("justificatif_retenue")
+}
+
+model SortieLocation {
+  id_sortie_location String @id @default(uuid()) @db.Uuid
+  id_location String @unique @db.Uuid
+  date_sortie_constatee DateTime? @db.Timestamptz(3)
+  id_compte_acteur String? @db.Uuid
+  etat_sortie String?
+  remarques String?
+  date_validation DateTime? @db.Timestamptz(3)
+  rel_id_location Location @relation("R_SORTIE_LOCATION_id_location", fields: [id_location], references: [id_location])
+  rel_id_compte_acteur Compte? @relation("R_SORTIE_LOCATION_id_compte_acteur", fields: [id_compte_acteur], references: [id_compte])
+  back_mouvement_financier_id_sortie_location MouvementFinancier[] @relation("R_MOUVEMENT_FINANCIER_id_sortie_location")
+  back_retenue_caution_id_sortie_location RetenueCaution[] @relation("R_RETENUE_CAUTION_id_sortie_location")
+  back_note_interne_sortie_id_sortie_location NoteInterneSortie[] @relation("R_NOTE_INTERNE_SORTIE_id_sortie_location")
+  @@map("sortie_location")
+}
+
+model Reclamation {
+  id_reclamation String @id @default(uuid()) @db.Uuid
+  reference_reclamation String @unique
+  id_personne_concernee String @db.Uuid
+  id_demande_visite String? @db.Uuid
+  id_annonce String? @db.Uuid
+  id_location String? @db.Uuid
+  type_reclamation String?
+  description_origine String?
+  verbatim_initial String?
+  canal_entree String?
+  statut String?
+  date_reception DateTime? @db.Timestamptz(3)
+  id_compte_createur String @db.Uuid
+  id_compte_responsable String? @db.Uuid
+  date_prise_en_charge DateTime? @db.Timestamptz(3)
+  decision_issue String?
+  motif_decision_cloture String?
+  date_resolution DateTime? @db.Timestamptz(3)
+  date_cloture DateTime? @db.Timestamptz(3)
+  rel_id_personne_concernee Personne @relation("R_RECLAMATION_id_personne_concernee", fields: [id_personne_concernee], references: [id_personne])
+  rel_id_demande_visite DemandeVisite? @relation("R_RECLAMATION_id_demande_visite", fields: [id_demande_visite], references: [id_demande_visite])
+  rel_id_annonce Annonce? @relation("R_RECLAMATION_id_annonce", fields: [id_annonce], references: [id_annonce])
+  rel_id_location Location? @relation("R_RECLAMATION_id_location", fields: [id_location], references: [id_location])
+  rel_id_compte_createur Compte @relation("R_RECLAMATION_id_compte_createur", fields: [id_compte_createur], references: [id_compte])
+  rel_id_compte_responsable Compte? @relation("R_RECLAMATION_id_compte_responsable", fields: [id_compte_responsable], references: [id_compte])
+  back_echange_mediation_id_reclamation EchangeMediation[] @relation("R_ECHANGE_MEDIATION_id_reclamation")
+  back_piece_reclamation_id_reclamation PieceReclamation[] @relation("R_PIECE_RECLAMATION_id_reclamation")
+  back_note_interne_reclamation_id_reclamation NoteInterneReclamation[] @relation("R_NOTE_INTERNE_RECLAMATION_id_reclamation")
+  back_evenement_metier_id_reclamation EvenementMetier[] @relation("R_EVENEMENT_METIER_id_reclamation")
+  @@map("reclamation")
+}
+
+model PieceReclamation {
+  id_piece_reclamation String @id @default(uuid()) @db.Uuid
+  id_reclamation String @db.Uuid
+  reference_fichier String?
+  type_piece String?
+  description String?
+  auteur_source_depot String?
+  date_depot DateTime? @db.Timestamptz(3)
+  rel_id_reclamation Reclamation @relation("R_PIECE_RECLAMATION_id_reclamation", fields: [id_reclamation], references: [id_reclamation])
+  @@map("piece_reclamation")
+}
+
+model NoteInterneReclamation {
+  id_note_reclamation String @id @default(uuid()) @db.Uuid
+  id_reclamation String @db.Uuid
+  id_compte_auteur String @db.Uuid
+  contenu String?
+  date_creation DateTime? @db.Timestamptz(3)
+  visibilite_interne String?
+  rel_id_reclamation Reclamation @relation("R_NOTE_INTERNE_RECLAMATION_id_reclamation", fields: [id_reclamation], references: [id_reclamation])
+  rel_id_compte_auteur Compte @relation("R_NOTE_INTERNE_RECLAMATION_id_compte_auteur", fields: [id_compte_auteur], references: [id_compte])
+  @@map("note_interne_reclamation")
+}
+
+model ModeleNotification {
+  id_modele_notification String @id @default(uuid()) @db.Uuid
+  code_evenement_declencheur String?
+  libelle String?
+  regle_ciblage_destinataires String?
+  etat String?
+  date_creation DateTime? @db.Timestamptz(3)
+  date_derniere_modification DateTime? @db.Timestamptz(3)
+  back_version_modele_notification_id_modele_notification VersionModeleNotification[] @relation("R_VERSION_MODELE_NOTIFICATION_id_modele_notification")
+  back_notification_id_modele_notification Notification[] @relation("R_NOTIFICATION_id_modele_notification")
+  @@map("modele_notification")
+}
+
+model VersionModeleNotification {
+  id_version_modele_notification String @id @default(uuid()) @db.Uuid
+  id_modele_notification String @db.Uuid
+  numero_version Int
+  id_compte_auteur String @db.Uuid
+  date_creation DateTime? @db.Timestamptz(3)
+  etat_version String?
+  rel_id_modele_notification ModeleNotification @relation("R_VERSION_MODELE_NOTIFICATION_id_modele_notification", fields: [id_modele_notification], references: [id_modele_notification])
+  rel_id_compte_auteur Compte @relation("R_VERSION_MODELE_NOTIFICATION_id_compte_auteur", fields: [id_compte_auteur], references: [id_compte])
+  back_contenu_modele_notification_id_version_modele_notification ContenuModeleNotification[] @relation("R_CONTENU_MODELE_NOTIFICATION_id_version_modele_notification")
+  back_notification_id_version_modele_notification Notification[] @relation("R_NOTIFICATION_id_version_modele_notification")
+  @@unique([id_modele_notification, numero_version])
+  @@unique([id_modele_notification, id_version_modele_notification])
+  @@map("version_modele_notification")
+}
+
+model ContenuModeleNotification {
+  id_contenu_modele_notification String @id @default(uuid()) @db.Uuid
+  id_version_modele_notification String @db.Uuid
+  canal String
+  objet_email String?
+  corps_message String?
+  variables_autorisees String?
+  est_actif Boolean?
+  rel_id_version_modele_notification VersionModeleNotification @relation("R_CONTENU_MODELE_NOTIFICATION_id_version_modele_notification", fields: [id_version_modele_notification], references: [id_version_modele_notification])
+  @@unique([id_version_modele_notification, canal])
+  @@map("contenu_modele_notification")
+}
+
+model EvenementMetier {
+  id_evenement_metier String @id @default(uuid()) @db.Uuid
+  id_demande_bailleur String? @db.Uuid
+  id_annonce String? @db.Uuid
+  id_demande_visite String? @db.Uuid
+  id_demande_location String? @db.Uuid
+  id_location String? @db.Uuid
+  id_reclamation String? @db.Uuid
+  type_evenement String?
+  id_compte_auteur String? @db.Uuid
+  id_personne_auteur String? @db.Uuid
+  etat_avant String?
+  etat_apres String?
+  motif_interne String?
+  message_communicable String?
+  date_evenement DateTime? @db.Timestamptz(3)
+  metadonnees_audit String?
+  rel_id_demande_bailleur DemandeBailleur? @relation("R_EVENEMENT_METIER_id_demande_bailleur", fields: [id_demande_bailleur], references: [id_demande_bailleur])
+  rel_id_annonce Annonce? @relation("R_EVENEMENT_METIER_id_annonce", fields: [id_annonce], references: [id_annonce])
+  rel_id_demande_visite DemandeVisite? @relation("R_EVENEMENT_METIER_id_demande_visite", fields: [id_demande_visite], references: [id_demande_visite])
+  rel_id_demande_location DemandeLocation? @relation("R_EVENEMENT_METIER_id_demande_location", fields: [id_demande_location], references: [id_demande_location])
+  rel_id_location Location? @relation("R_EVENEMENT_METIER_id_location", fields: [id_location], references: [id_location])
+  rel_id_reclamation Reclamation? @relation("R_EVENEMENT_METIER_id_reclamation", fields: [id_reclamation], references: [id_reclamation])
+  rel_id_compte_auteur Compte? @relation("R_EVENEMENT_METIER_id_compte_auteur", fields: [id_compte_auteur], references: [id_compte])
+  rel_id_personne_auteur Personne? @relation("R_EVENEMENT_METIER_id_personne_auteur", fields: [id_personne_auteur], references: [id_personne])
+  back_notification_id_evenement_metier Notification[] @relation("R_NOTIFICATION_id_evenement_metier")
+  @@map("evenement_metier")
+}
+
+model Notification {
+  id_notification String @id @default(uuid()) @db.Uuid
+  id_evenement_metier String @db.Uuid
+  id_modele_notification String @db.Uuid
+  id_version_modele_notification String @db.Uuid
+  id_personne_destinataire String @db.Uuid
+  id_compte_destinataire String? @db.Uuid
+  categorie_profil_destinataire String?
+  destination_utilisee String?
+  reference_metier_affichable String?
+  objet_instantane String?
+  contenu_final_instantane String?
+  date_creation DateTime? @db.Timestamptz(3)
+  etat_global String?
+  rel_id_evenement_metier EvenementMetier @relation("R_NOTIFICATION_id_evenement_metier", fields: [id_evenement_metier], references: [id_evenement_metier])
+  rel_id_modele_notification ModeleNotification @relation("R_NOTIFICATION_id_modele_notification", fields: [id_modele_notification], references: [id_modele_notification])
+  rel_id_version_modele_notification VersionModeleNotification @relation("R_NOTIFICATION_id_version_modele_notification", fields: [id_version_modele_notification], references: [id_version_modele_notification])
+  rel_id_personne_destinataire Personne @relation("R_NOTIFICATION_id_personne_destinataire", fields: [id_personne_destinataire], references: [id_personne])
+  rel_id_compte_destinataire Compte? @relation("R_NOTIFICATION_id_compte_destinataire", fields: [id_compte_destinataire], references: [id_compte])
+  back_tentative_envoi_notification_id_notification TentativeEnvoiNotification[] @relation("R_TENTATIVE_ENVOI_NOTIFICATION_id_notification")
+  @@map("notification")
+}
+
+model TentativeEnvoiNotification {
+  id_tentative_envoi String @id @default(uuid()) @db.Uuid
+  id_notification String @db.Uuid
+  canal String?
+  numero_tentative Int
+  fournisseur String?
+  reference_externe String?
+  date_tentative DateTime? @db.Timestamptz(3)
+  resultat_fournisseur String?
+  statut_normalise String?
+  code_erreur String?
+  message_erreur String?
+  date_remise DateTime? @db.Timestamptz(3)
+  date_lecture DateTime? @db.Timestamptz(3)
+  date_mise_a_jour_resultat DateTime? @db.Timestamptz(3)
+  rel_id_notification Notification @relation("R_TENTATIVE_ENVOI_NOTIFICATION_id_notification", fields: [id_notification], references: [id_notification])
+  @@unique([id_notification, numero_tentative])
+  @@map("tentative_envoi_notification")
+}
+
+model NoteInterneSortie {
+  id_note_sortie String @id @default(uuid()) @db.Uuid
+  id_sortie_location String @db.Uuid
+  id_compte_administrateur String @db.Uuid
+  contenu String?
+  date_creation DateTime? @db.Timestamptz(3)
+  rel_id_sortie_location SortieLocation @relation("R_NOTE_INTERNE_SORTIE_id_sortie_location", fields: [id_sortie_location], references: [id_sortie_location])
+  rel_id_compte_administrateur Compte @relation("R_NOTE_INTERNE_SORTIE_id_compte_administrateur", fields: [id_compte_administrateur], references: [id_compte])
+  @@map("note_interne_sortie")
+}
