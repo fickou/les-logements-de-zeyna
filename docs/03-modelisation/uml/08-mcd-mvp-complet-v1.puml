@@ -1,5 +1,5 @@
 @startuml
-title ZEYNA — MCD complet du MVP V1.0, révision 3.5 (DEC-070)
+title ZEYNA — MCD complet du MVP V1.0, révision 3.6 (DEC-071)
 
 hide circle
 skinparam linetype ortho
@@ -231,6 +231,13 @@ pas automatiquement l'annonce. ZEYNA vérifie la disponibilité et décide
 de la clôture : DECLINED signifie refus de la demande, pas indisponibilité
 du logement. Motif et décision sont historisés dans EVENEMENT_METIER ;
 échanges et messages relayés sont conservés dans ECHANGE_MEDIATION.
+DEC-071 — L'étudiant peut annuler avant confirmation du créneau et avant
+la visite effectuée. Après confirmation, l'étudiant ou le bailleur informe
+ZEYNA ; celle-ci coordonne avec l'autre partie et peut clôturer la demande
+après examen. Le bailleur ne clôture pas directement la demande. Aucune
+annulation rétroactive après visite effectuée. L'historique est conservé ;
+les événements sont tracés dans EVENEMENT_METIER et les relais dans
+ECHANGE_MEDIATION. Aucun attribut supplémentaire n'est ajouté.
 end note
 entity "CRENEAU VISITE" as CRENEAU_VISITE {
   * id_creneau : identifiant
