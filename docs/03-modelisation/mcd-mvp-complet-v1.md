@@ -176,7 +176,7 @@ Attributs proposés :
 - dates de dépôt, de prise en charge et de décision ;
 - motif interne et motif communicable, conservés distinctement.
 
-Une personne peut déposer plusieurs demandes successives ; chaque dossier possède son propre identifiant et son historique (DEC-051). Une demande acceptée peut conduire à l'activation d'un compte/profil bailleur.
+Une personne peut déposer plusieurs demandes successives ; chaque dossier possède son propre identifiant et son historique (DEC-051). Une demande acceptée peut conduire à l'activation d'un compte/profil bailleur ; le lien vers le compte créé doit être conservé sans réutiliser l'identifiant d'une candidature refusée.
 
 #### 9. REEXAMEN_DEMANDE_BAILLEUR
 
@@ -415,6 +415,7 @@ Attributs proposés :
 - demande de visite concernée ;
 - date/heure de début et de fin ;
 - origine de la proposition (bailleur ou ZEYNA) ;
+- compte auteur de la proposition ou du relais ;
 - état du créneau ;
 - dates de proposition, sélection et confirmation ;
 - référence du créneau retenu, si applicable.
@@ -458,7 +459,9 @@ Conserve un échange ou un relais effectué par ZEYNA dans un dossier métier.
 Attributs proposés :
 - identifiant ;
 - contexte unique (demande bailleur, annonce, demande de visite, demande de location, location ou réclamation) ;
-- auteur/acteur et rôle au moment de l'échange ;
+- compte ZEYNA auteur du relais, le cas échéant ;
+- personne externe qui a émis l'information, le cas échéant ;
+- rôle au moment de l'échange ;
 - destinataire métier ;
 - sens entrant/sortant ;
 - canal (téléphone, WhatsApp, e-mail ou autre canal validé) ;
@@ -599,7 +602,8 @@ Attributs proposés :
 - marge ZEYNA ;
 - circuit de paiement (via ZEYNA ou directement au bailleur) ;
 - statut : à venir, à encaisser, payé, en retard ou autre état validé ;
-- date de règlement constatée.
+- date de règlement constatée ;
+- mode et référence de preuve si un paiement direct est déclaré.
 
 Les échéances sont distinctes des mouvements de paiement. Plusieurs mouvements peuvent régler une échéance si les paiements partiels sont autorisés (OPEN-028 et OPEN-029).
 
@@ -664,6 +668,7 @@ Attributs proposés :
 - objet financier : échéance de loyer, échéance de caution ou cycle global de caution ;
 - type : encaissement de loyer, reversement de loyer, encaissement de caution, reversement de caution, remise de caution par le bailleur, restitution à l'étudiant ;
 - partie source et partie destinataire ;
+- compte ayant enregistré le mouvement ;
 - montant brut ;
 - marge, lorsqu'applicable ;
 - montant net destiné à l'autre partie ;
@@ -737,6 +742,7 @@ Attributs proposés :
 - contexte lié : visite, annonce ou location ;
 - statut ;
 - date de réception ;
+- compte ayant saisi le signalement ;
 - compte responsable ;
 - dates de prise en charge et de clôture ;
 - décision et motif de clôture.
@@ -877,6 +883,8 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 
 | Relation | Cardinalité | Règle |
 |---|---|---|
+| DEMANDE_BAILLEUR — COMPTE | Demande acceptée 0..1 compte créé ; compte 0..1 demande d'origine | Le compte n'est créé/activé qu'après acceptation ; la demande initiale reste historisée. |
+|---|---|---|
 | PERSONNE — DEMANDE_BAILLEUR | Personne 0..N demandes ; demande 1 personne | Permet les demandes successives (DEC-051). |
 | DEMANDE_BAILLEUR — REEXAMEN_DEMANDE_BAILLEUR | Demande 0..1 réexamen ; réexamen 1 demande refusée | Au plus un réexamen pour un refus donné (DEC-052). |
 | VERSION_ANNONCE — CONTROLE_DROIT_PROPOSITION | Version 0..N contrôles | Le droit est contrôlé pour l'unité et le dossier précis. |
@@ -895,6 +903,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | VERSION_ANNONCE — PHOTO_ANNONCE | Version 3..15 photos conformes avant publication ; photo 1 version | Photos attachées à une version précise (DEC-013). |
 | VERSION_ANNONCE — DECISION_MODERATION | Version 0..N décisions ; décision 1 version | Les décisions successives sont conservées. |
 | COMPTE — DECISION_MODERATION | Compte 0..N décisions | Un membre ZEYNA prend les décisions de modération. |
+| COMPTE — CONTROLE_LOYER / CONTROLE_CAUTION | Compte 0..N contrôles | Le membre qui réalise le contrôle est conservé. |
 | VERSION_ANNONCE — CONTROLE_LOYER | Version 0..N contrôles ; contrôle 1 version | Contrôle du loyer avant marge (DEC-014). |
 | CONTROLE_LOYER — REFERENCE_COMPARAISON_LOYER | Contrôle 0..N références ; référence 1 contrôle | La médiane et l'écart restent explicables. |
 | VERSION_ANNONCE — CONTROLE_CAUTION | Version 0..N contrôles ; contrôle 1 version | Contrôle juridique distinct du loyer. |
@@ -907,9 +916,11 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | PERSONNE — DEMANDE_VISITE | Personne 0..N demandes ; demande 1 personne | Le demandeur existe sans compte préalable. |
 | COMPTE étudiant — DEMANDE_VISITE | Compte 0..N demandes rattachées ; demande 0..1 compte | Rattachement uniquement après vérification (DEC-004/005). |
 | DEMANDE_VISITE — CRENEAU_VISITE | Demande 0..N créneaux ; créneau 1 demande | Historise toutes les propositions. |
+| COMPTE — CRENEAU_VISITE | Compte 0..N propositions/relais | L'auteur opérateur de la proposition est traçable. |
 | DEMANDE_VISITE — AVIS_POST_VISITE | Demande 0..1 avis ; avis 1 demande | Un retour après visite, facultatif tant que non envoyé. |
+| COMPTE — AVIS_POST_VISITE | Compte étudiant 0..N avis ; avis 1 compte auteur | Seul l'étudiant ayant accès à la demande peut envoyer le retour. |
 | PERSONNE — MESSAGE_CONTACT | Personne 0..N messages ; message 1 expéditeur | Le contact général est distinct d'une réclamation. |
-| DEMANDE_BAILLEUR / ANNONCE / DEMANDE_VISITE / DEMANDE_LOCATION / LOCATION / RECLAMATION — ECHANGE_MEDIATION | Chaque dossier 0..N échanges ; un échange 1 seul dossier | Les échanges sont rattachés au contexte métier exact (DEC-002). |
+| DEMANDE_BAILLEUR / ANNONCE / DEMANDE_VISITE / DEMANDE_LOCATION / LOCATION / RECLAMATION — ECHANGE_MEDIATION | Chaque dossier 0..N échanges ; un échange 1 seul dossier | Les échanges sont rattachés au contexte métier exact (DEC-002). Le compte opérateur ou la personne externe à l'origine de l'échange est également identifiable. |
 
 ### 4.5 Demande de location, location et contrat
 
@@ -921,6 +932,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | DEMANDE_LOCATION — PIECE_DEMANDE_LOCATION | Demande 0..N pièces ; pièce 1 demande | Entité conditionnelle à OPEN-023. |
 | DEMANDE_LOCATION — DECISION_DEMANDE_LOCATION | Demande 0..N décisions ; décision 1 demande | Historise les examens et la décision finale. |
 | DEMANDE_LOCATION — LOCATION | Demande 0..1 location ; location 1 demande acceptée | Une demande validée peut devenir une location. |
+| VERSION_ANNONCE — DEMANDE_LOCATION | Version 0..N demandes ; demande 1 version d'offre consultée, si applicable | Conserve les conditions de l'offre connues au dépôt. |
 | LOCATION — PERSONNE locataire | Location 1 personne ; personne 0..N locations dans le temps | Une personne peut avoir plusieurs locations successives. |
 | LOCATION — PROFIL_COMPTE bailleur | Location 1 profil bailleur ; profil 0..N locations | Le bailleur de la location est identifié. |
 | LOCATION — LOGEMENT | Location 1 logement ; logement 0..N locations successives | Les périodes ne doivent pas se chevaucher pour une offre louée. |
@@ -935,9 +947,11 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | Relation | Cardinalité | Règle |
 |---|---|---|
 | ECHEANCE_LOYER — DECLARATION_PAIEMENT_DIRECT | Échéance 0..N déclarations ; déclaration 1 échéance | Seulement pour les paiements directs au bailleur si ce suivi est confirmé. |
+| PERSONNE/COMPTE — DECLARATION_PAIEMENT_DIRECT | Personne/compte 0..N déclarations | L'auteur de la déclaration est identifiable. |
 | LOCATION — CAUTION_LOCATION | Location 0..1 caution ; caution 1 location | Un dossier de caution par location dans le modèle initial. |
 | CAUTION_LOCATION — ECHEANCE_CAUTION | Caution 1..N échéances selon le régime ; échéance 1 caution | Permet le paiement échelonné lorsqu'il s'applique. |
 | LOCATION — MOUVEMENT_FINANCIER | Location 0..N mouvements ; mouvement 1 location | Tous les mouvements suivis par ZEYNA sont rattachés à la location. |
+| COMPTE — MOUVEMENT_FINANCIER | Compte 0..N mouvements enregistrés | L'opérateur qui a saisi le mouvement est historisé. |
 | ECHEANCE_LOYER — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | Encaissements et reversements peuvent être distincts. |
 | ECHEANCE_CAUTION — MOUVEMENT_FINANCIER | Échéance 0..N mouvements | Paiement d'une échéance de caution. |
 | CAUTION_LOCATION — MOUVEMENT_FINANCIER | Caution 0..N mouvements | Mouvement de reversement/remise/restitution. |
@@ -945,6 +959,7 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | CAUTION_LOCATION — RETENUE_CAUTION | Caution 0..N retenues proposées ; retenue 1 caution | Une retenue n'est pas automatiquement appliquée. |
 | RETENUE_CAUTION — JUSTIFICATIF_RETENUE | Retenue 0..N justificatifs ; justificatif 1 retenue | Preuves à l'appui de la retenue. |
 | LOCATION — SORTIE_LOCATION | Location 0..1 sortie ; sortie 1 location | Déclenche le processus de fin et restitution. |
+| COMPTE — SORTIE_LOCATION | Compte 0..N sorties constatées/validées | L'acteur de la constatation est conservé. |
 
 **Règle de rattachement :** chaque MOUVEMENT_FINANCIER porte sur un seul objet financier (échéance de loyer, échéance de caution ou cycle global de caution). Les relations vers ces objets sont mutuellement exclusives selon le type de mouvement. Cette contrainte devra être traduite et testée au MLD.
 
@@ -953,10 +968,14 @@ Cette entité est un journal transversal. Son lien vers les objets métier est c
 | Relation | Cardinalité | Règle |
 |---|---|---|
 | PERSONNE — RECLAMATION | Personne 0..N réclamations ; réclamation 1 personne concernée | Le déclarant peut ne pas posséder de compte. |
+| COMPTE — RECLAMATION | Compte 0..N saisies/traitements | L'opérateur ayant saisi et pris en charge le dossier est historisé. |
 | DEMANDE_VISITE / ANNONCE / LOCATION — RECLAMATION | Chaque objet 0..N réclamations ; réclamation 0..1 objet lié de ces types | Une réclamation peut être non liée ; au plus un contexte métier principal. |
 | RECLAMATION — PIECE_RECLAMATION | Réclamation 0..N pièces | Les pièces sont conservées sous contrôle d'accès. |
 | RECLAMATION — NOTE_INTERNE_RECLAMATION | Réclamation 0..N notes | Notes réservées à l'équipe. |
 | COMPTE interne — NOTE_INTERNE_RECLAMATION | Compte 0..N notes rédigées | L'auteur est historisé. |
+| COMPTE — VERSION_MODELE_NOTIFICATION | Compte 0..N versions éditées | L'auteur de chaque modification du modèle est conservé. |
+| PERSONNE/COMPTE — NOTIFICATION | Personne/compte 0..N notifications reçues | Le destinataire et ses coordonnées au moment de l'envoi sont historisés. |
+| COMPTE/PERSONNE — EVENEMENT_METIER | Compte/personne 0..N événements créés | L'auteur de l'événement métier est conservé. |
 | MODELE_NOTIFICATION — VERSION_MODELE_NOTIFICATION | Modèle 1..N versions | Les modifications n'altèrent pas les envois précédents. |
 | VERSION_MODELE_NOTIFICATION — CONTENU_MODELE_NOTIFICATION | Version 1..N contenus par canal | Le texte dépend du canal. |
 | MODELE_NOTIFICATION — NOTIFICATION | Modèle 0..N notifications | Chaque notification conserve la version utilisée. |
