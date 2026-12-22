@@ -40,6 +40,7 @@ La V1.0 ne réalise pas encore une location. Elle s'arrête au parcours de déco
 ### 3.1 Site public et catalogue
 
 - Pages publiques de présentation de ZEYNA et d'information de contact.
+- Formulaire de contact simple PUB-05 : nom, téléphone, e-mail facultatif, profil déclaré et message, avec états de succès et d'erreur.
 - Consultation du catalogue des seules annonces publiées et visibles.
 - Recherche simple et filtres essentiels : quartier/zone, type de logement, budget et disponibilité.
 - Consultation d'une fiche logement avec photos, description, localisation, loyer, caution, charges et disponibilité tels qu'approuvés dans l'annonce.
