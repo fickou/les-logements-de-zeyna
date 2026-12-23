@@ -148,7 +148,7 @@ Attributs proposés :
 - état : actif, utilisé, expiré, invalidé ;
 - date de validation ou d'invalidation.
 
-Les durées, tentatives et limites d'émission suivent DEC-005 à DEC-010.
+Les durées, tentatives et limites d'émission suivent DEC-005 à DEC-008 ; les dispositions CAPTCHA de DEC-008 à DEC-010 sont remplacées pour la V1.0 par DEC-077.
 
 #### 7. EVENEMENT_SECURITE
 
@@ -158,13 +158,13 @@ Attributs proposés :
 - identifiant ;
 - compte associé, facultatif ;
 - identifiant de session pseudonymisé, facultatif ;
-- type d'événement (demande de code, échec, CAPTCHA, suspension, validation) ;
+- type d'événement (demande de code, échec de vérification, limite d'émission, suspension temporaire éventuelle, validation) ;
 - horodatage ;
 - empreinte pseudonymisée de l'origine technique ;
 - résultat ;
 - date de purge prévue.
 
-Un événement peut être rattaché à un compte, à une session pseudonymisée ou aux deux ; il ne doit pas être rendu impossible par l'absence de compte, notamment avant la connexion ou après un échec de CAPTCHA. Les événements de session restent pseudonymisés. Les journaux de sécurité sont conservés 90 jours selon DEC-010. Les codes et secrets ne sont jamais consignés en clair.
+Un événement peut être rattaché à un compte, à une session pseudonymisée ou aux deux ; il ne doit pas être rendu impossible par l'absence de compte, notamment avant la connexion ou après un échec de vérification. Les événements de session restent pseudonymisés. Les journaux de sécurité sont conservés 90 jours selon DEC-010 et DEC-077. Aucun événement CAPTCHA n'est produit en V1.0. Les codes et secrets ne sont jamais consignés en clair.
 
 ### 3.2 Candidature et validation du bailleur
 
@@ -440,7 +440,7 @@ Attributs proposés :
 
 L'e-mail est obligatoire selon DEC-005 et doit être renseigné dès le dépôt. Une demande créée sans compte ne peut être rattachée au compte qu'après vérification. La règle métier et sa représentation dans DEMANDE_VISITE sont résolues ; l'absence du champ dans PUB-03 reste un ajustement d'interface à transmettre au responsable frontend.
 
-Conformément à DEC-072, une même PERSONNE ne peut avoir qu'une seule demande active pour une même VERSION_ANNONCE publiée. Une nouvelle tentative pendant que le dossier correspondant est actif ne crée pas de dossier supplémentaire. Si la demande est déjà rattachée au compte du demandeur, elle est visible dans LOC-01 ; sinon, l'accès passe par le rattachement sécurisé par e-mail de DEC-004 à DEC-010. La seule connaissance de la référence n'autorise aucun accès. Après annulation, refus ou clôture, un nouveau dossier peut être créé si la version est toujours publiée et disponible ; une visite effectuée ne clôture pas automatiquement le dossier. Cette règle porte sur le même identifiant PERSONNE déjà associé : aucun rapprochement ou fusion de fiches distinctes n'est ajouté (MCD-OPEN-01). Une demande représente un seul demandeur principal ; les accompagnants ne sont ni modélisés ni enregistrés en V1.0. Aucune entité ni aucun attribut supplémentaire n'est ajouté.
+Conformément à DEC-072, une même PERSONNE ne peut avoir qu'une seule demande active pour une même VERSION_ANNONCE publiée. Une nouvelle tentative pendant que le dossier correspondant est actif ne crée pas de dossier supplémentaire. Si la demande est déjà rattachée au compte du demandeur, elle est visible dans LOC-01 ; sinon, l'accès passe par le rattachement sécurisé par e-mail de DEC-004 à DEC-008 et DEC-077. La seule connaissance de la référence n'autorise aucun accès. Après annulation, refus ou clôture, un nouveau dossier peut être créé si la version est toujours publiée et disponible ; une visite effectuée ne clôture pas automatiquement le dossier. Cette règle porte sur le même identifiant PERSONNE déjà associé : aucun rapprochement ou fusion de fiches distinctes n'est ajouté (MCD-OPEN-01). Une demande représente un seul demandeur principal ; les accompagnants ne sont ni modélisés ni enregistrés en V1.0. Aucune entité ni aucun attribut supplémentaire n'est ajouté.
 
 #### 23. CRENEAU_VISITE
 
@@ -1187,7 +1187,7 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 
 ### 5.3 Visites et demandes de location
 
-- Une demande de visite peut être créée sans compte étudiant ; le rattachement au compte exige la vérification par code e-mail (DEC-004 à DEC-010).
+- Une demande de visite peut être créée sans compte étudiant ; le rattachement au compte exige la vérification par code e-mail (DEC-004 à DEC-008 et DEC-077).
 - Une demande vise une version publiée déterminée de l'annonce ; son contact et son message sont conservés au dépôt.
 - Pour un même couple PERSONNE/VERSION_ANNONCE, une seule DEMANDE_VISITE peut être active. Une nouvelle tentative pendant que ce dossier reste actif renvoie à celui-ci ; après annulation, refus ou clôture, un nouveau dossier est possible si la version reste publiée et disponible (DEC-072). La règle s'appuie sur le même identifiant PERSONNE et n'ajoute aucun rapprochement de fiches distinctes.
 - Chaque DEMANDE_VISITE représente un demandeur principal unique ; les accompagnants éventuels ne sont ni collectés ni représentés dans le modèle V1.0 (DEC-072).
