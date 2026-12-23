@@ -803,6 +803,9 @@ Les points suivants ne sont pas clos par la validation des routes API. Ils reste
 | OPEN-052 | Champs modifiables du profil étudiant | Finaliser les champs PATCH de LOC-03, sans autoriser le changement d'e-mail avant OPEN-015 |
 | OPEN-053 | Codes d'état des demandes de visite | Stabiliser les états exposés par les routes Student et les transitions associées |
 | OPEN-054 | Saisie d'une demande d'autre moment | Confirmer si l'étudiant indique ses disponibilités en texte libre ou en données structurées |
+| OPEN-055 | Champs modifiables du profil bailleur | Confirmer les champs modifiables du profil bailleur ; le changement d'e-mail reste soumis à OPEN-015 |
+| OPEN-056 | Consultation des bâtiments réutilisables | Décider si une route GET dédiée est nécessaire pour sélectionner les bâtiments liés aux logements du bailleur |
+| OPEN-057 | Format des autres disponibilités du bailleur | Confirmer les champs et la structure de saisie des disponibilités avant de figer ce contrat |
 
 Les entités PIECE_DEMANDE_LOCATION, DECLARATION_PAIEMENT_DIRECT et PIECE_RECLAMATION restent provisoires selon les points ouverts correspondants. Leur présence dans le MLD ne vaut pas autorisation de collecte ni d'activation.
 
