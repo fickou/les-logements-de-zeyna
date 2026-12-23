@@ -858,8 +858,7 @@ components:
       properties:
         montantInitialPropose:
           type: string
-          pattern: '^[1-9][0-9]*
-          type: string
+          pattern: '^[1-9][0-9]*$'
           minLength: 1
         justificatifs:
           type: array
