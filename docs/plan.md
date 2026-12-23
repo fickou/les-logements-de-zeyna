@@ -809,6 +809,8 @@ Les points suivants ne sont pas clos par la validation des routes API. Ils reste
 | OPEN-058 | Continuité d'identité des candidatures bailleur sans compte | Définir le rattachement des demandes successives et le contrôle d'accès d'un candidat sans compte |
 | OPEN-059 | Activation initiale après acceptation sans compte | Définir le contrôle d'accès au dossier accepté et la création initiale des identifiants |
 | OPEN-060 | Champs et validations du formulaire PRO-01 | Confirmer les champs obligatoires et les contraintes du formulaire de candidature |
+| OPEN-061 | Variables contextuelles pour le test des modèles | Définir comment fournir logement, créneaux et référence au test sans créer de notification métier ni envoyer à un tiers |
+| OPEN-062 | Export du journal des notifications | Déterminer si l'export est produit côté client ou par une route API dédiée, ainsi que son format et les champs autorisés |
 
 Les entités PIECE_DEMANDE_LOCATION, DECLARATION_PAIEMENT_DIRECT et PIECE_RECLAMATION restent provisoires selon les points ouverts correspondants. Leur présence dans le MLD ne vaut pas autorisation de collecte ni d'activation.
 
