@@ -230,6 +230,8 @@ Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points o
 
 ### 5.1 Conventions communes
 
+Les dix contrats OpenAPI de domaine sont la référence de l'API. Ils suivent les conventions communes décrites ci-dessous et sont relus transversalement dans [REV-API-001](04-api/revue-transversale.md). La validation formelle avec un parseur OpenAPI 3.1.0 et la génération de prévisualisation du client TypeScript restent des prérequis avant implémentation.
+
 - Préfixe : /api/v1.
 - Format de représentation : JSON UTF-8, sauf routes de fichiers explicitement prévues.
 - Erreurs : application/problem+json selon RFC 9457 ; les détails ne doivent pas exposer de secrets ou de traces internes.
@@ -868,3 +870,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI Finance](04-api/finance.openapi.yaml)
 - [Contrat OpenAPI Complaints](04-api/complaints.openapi.yaml)
 - [Contrat OpenAPI Notifications](04-api/notifications.openapi.yaml)
+- [Revue transversale des contrats API](04-api/revue-transversale.md)
