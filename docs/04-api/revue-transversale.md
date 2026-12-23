@@ -3,7 +3,7 @@
 **Référence :** REV-API-001  
 **Version :** 1.0  
 **Date :** 23 décembre 2026  
-**Statut :** Revue structurelle réalisée après validation des dix domaines API  
+**Statut :** Revue structurelle, lint OpenAPI et génération des déclarations de types terminés le 23 décembre 2026  
 **Périmètre :** les dix contrats de `docs/04-api/`  
 **Références :** PLAN-MVP-001, MCD-MVP-002 v3.9, MLD-MVP-001 v0.12, MPD-MVP-001 v1.0, DEC-063 à DEC-077 et décisions propres aux domaines.
 
@@ -49,6 +49,7 @@ Le nombre d'opérations peut être supérieur au nombre de chemins lorsqu'un mê
 | Contrôle | Résultat |
 |---|---|
 | Version OpenAPI | 10/10 en 3.1.0 |
+| Lint Redocly CLI (`lint --extends minimal`) | 10/10 validés le 23 décembre 2026 |
 | Préfixe serveur | 10/10 en `/api/v1` |
 | Identifiants `operationId` uniques dans chaque contrat | Conforme |
 | Identifiants `operationId` uniques entre les contrats | Conforme |
@@ -130,17 +131,39 @@ La validation des dix contrats ne clôt pas les arbitrages métier. Les élémen
 
 Les points ouverts doivent être résolus dans leurs domaines respectifs, sans ajout implicite au périmètre MVP V1.0.
 
-## 8. Contrôles restant à exécuter avant génération du client et implémentation
+## 8. Résultats du lint OpenAPI et de la génération des types
 
-1. Exécuter un validateur formel OpenAPI 3.1.0 sur les dix fichiers et corriger toutes les erreurs de syntaxe ou de sémantique.
-2. Générer un aperçu du client TypeScript depuis les contrats validés et vérifier les types, notamment les montants FCFA, les dates civiles et les réponses d'erreur.
-3. Vérifier les contrats contre les spécifications, le MCD/MLD/MPD et les écrans Figma lors de la revue finale de chaque domaine.
-4. Faire approuver les éventuels changements contractuels avant que les responsables backend et frontend ne les implémentent.
+Les contrôles suivants ont été exécutés le 23 décembre 2026 depuis la racine du dépôt.
 
-Aucune implémentation, migration, dépendance ou modification du modèle de données n'est autorisée par cette revue.
+### 8.1 Lint des dix contrats
+
+Commande exécutée :
+
+```powershell
+npx --yes @redocly/cli@latest lint --extends minimal $files
+```
+
+Résultat : les dix fichiers ont été validés, dont `finance.openapi.yaml` après correction de ses deux erreurs YAML. La commande s'est terminée sur le message de succès Redocly : `Woohoo! Your API descriptions are valid.`
+
+### 8.2 Génération des déclarations TypeScript
+
+La commande `openapi-typescript@latest` a généré les dix fichiers suivants sans erreur : `admin.d.ts`, `authentication.d.ts`, `complaints.d.ts`, `finance.d.ts`, `landlord-application.d.ts`, `landlord.d.ts`, `notifications.d.ts`, `public.d.ts`, `rental.d.ts` et `student.d.ts`.
+
+Les fichiers ont été créés dans le répertoire temporaire local `%TEMP%\\zeyna-openapi-preview`. Ils ne sont pas versionnés dans le dépôt.
+
+**Portée de ces résultats :** Redocly confirme que les descriptions OpenAPI passent le lint exécuté. `openapi-typescript` produit des déclarations de types à partir des contrats ; il ne génère pas à lui seul un client HTTP, des validateurs Zod à l'exécution ni des tests d'intégration. La génération ne clôt pas les points métier ouverts.
+
+### 8.3 Vérifications restant à effectuer avant l'implémentation
+
+1. Relire les types générés, en particulier les montants FCFA, les dates civiles, les erreurs et les réponses des opérations.
+2. Décider le flux unique de génération entre les contrats OpenAPI approuvés, les schémas Zod d'exécution et le client TypeScript. Le plan retient actuellement Zod comme source de vérité tandis que les dix fichiers OpenAPI sont déjà approuvés comme contrats de référence ; ce mécanisme doit être clarifié avant T3/T13 afin d'éviter une double source divergente.
+3. Vérifier chaque lot contre ses spécifications, le MCD/MLD/MPD et les écrans Figma ; résoudre ou exclure explicitement les points ouverts bloquants pour ce lot.
+4. Faire approuver tout changement de contrat avant son implémentation par les responsables backend et frontend.
+
+Aucune implémentation applicative, migration, dépendance ou modification du modèle de données n'a été réalisée par ces contrôles.
 
 ## 9. Conclusion
 
-Les dix domaines API ont chacun un contrat de référence approuvé. La revue structurelle ne met en évidence aucune collision de route, aucun identifiant d'opération dupliqué ni aucune référence interne non résolue. Les conventions communes de sécurité et d'erreur sont cohérentes avec le plan d'architecture.
+Les dix domaines API ont chacun un contrat de référence approuvé. La revue structurelle ne met en évidence aucune collision de route, aucun identifiant d'opération dupliqué ni aucune référence interne non résolue. Le lint Redocly des dix fichiers et la génération des dix déclarations de types TypeScript ont également réussi le 23 décembre 2026. Les fichiers générés restent temporaires et ne constituent pas encore un client HTTP intégré au dépôt.
 
-**État : contrats API préparés et approuvés par domaine ; validation formelle OpenAPI et génération du client TypeScript restent des prérequis avant implémentation.**
+**État : contrats approuvés, lintés et types prévisualisés. Avant T3/T13, il reste à relire les types générés, à fixer la source de vérité entre OpenAPI et Zod, et à résoudre les points ouverts propres à chaque lot.**
