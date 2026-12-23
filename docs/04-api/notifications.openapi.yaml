@@ -1,0 +1,1091 @@
+openapi: 3.1.0
+info:
+  title: Les Logements de ZEYNA — API Notifications
+  version: 1.0.0-draft
+  description: |
+    Contrat du domaine Notifications pour le MVP V1.0.
+    Il couvre la consultation et le versionnement des modèles, leur
+    désactivation, l'envoi de test à l'administrateur déclencheur, la
+    consultation du journal, la vérification d'une tentative, le renvoi
+    manuel après échec définitif et la relance manuelle d'une partie dont
+    la réponse est attendue.
+
+    Les neuf modèles actifs sont ceux de DEC-074. Le modèle « Visite
+    effectuée » reste désactivé. WhatsApp et e-mail sont les seuls canaux
+    autorisés ; SMS n'est jamais activé. Les quatre seules variables sont
+    prenom, logement, creneaux et reference, correspondant aux libellés
+    {prénom}, {logement}, {créneaux} et {référence} de la spécification.
+
+    Les fournisseurs WhatsApp et e-mail ne sont pas sélectionnés par les
+    décisions actuelles. Les opérations de vérification, renvoi et test
+    dépendent donc de l'intégration avec le fournisseur finalement retenu.
+    Aucune capacité de remise, de lecture ou de consultation de statut
+    n'est supposée tant qu'elle n'a pas été vérifiée.
+
+    Aucune reprise automatique n'est réalisée. Une tentative incertaine
+    doit être vérifiée sans nouvel envoi ; un renvoi manuel n'est permis
+    qu'après un échec définitif confirmé. L'idempotence s'applique à la
+    notification logique par événement/modèle/personne, et l'ordre des
+    tentatives est indépendant par notification et canal (DEC-075).
+
+    Les durées de conservation et les règles d'archivage/suppression restent
+    soumises à OPEN-020. Aucun contenu intégral, adresse complète, note
+    interne, secret ou jeton fournisseur n'est exposé dans le journal ou
+    son export.
+servers:
+  - url: /api/v1
+    description: API versionnée
+tags:
+  - name: NotificationTemplates
+    description: Consultation, versionnement, désactivation et test des modèles.
+  - name: NotificationJournal
+    description: Journal des notifications logiques et des tentatives par canal.
+  - name: ManualReminders
+    description: Relances manuelles sans délai ni déclenchement automatique.
+
+paths:
+  /admin/notifications/modeles:
+    get:
+      tags: [NotificationTemplates]
+      operationId: listAdminNotificationTemplates
+      summary: Lister les modèles de notification
+      description: |
+        Retourne le catalogue fixe des modèles de notification ADM-07,
+        y compris le modèle « Visite effectuée » qui reste désactivé en V1.0.
+        Neuf modèles sont actifs conformément à DEC-074. Cette route ne
+        permet pas de créer un nouveau modèle ni de modifier le catalogue
+        des déclencheurs ou destinataires.
+
+        Accès réservé à un compte ADMINISTRATEUR actif.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: etat
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ACTIF, DESACTIVE]
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Catalogue des modèles.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/modeles/{modeleId}:
+    get:
+      tags: [NotificationTemplates]
+      operationId: getAdminNotificationTemplate
+      summary: Consulter un modèle et ses versions
+      description: |
+        Retourne le modèle, son déclencheur et son destinataire prévus,
+        son état, ses versions et les contenus par canal. Les contenus des
+        versions enregistrées sont immuables. Toute nouvelle sauvegarde
+        crée une nouvelle VERSION_MODELE_NOTIFICATION ; elle ne modifie
+        jamais les notifications déjà préparées.
+
+        Les informations de contact des destinataires ne font pas partie
+        de cette ressource.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationTemplateId'
+      responses:
+        '200':
+          description: Détail du modèle.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationTemplateDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/modeles/{modeleId}/versions:
+    post:
+      tags: [NotificationTemplates]
+      operationId: createAdminNotificationTemplateVersion
+      summary: Enregistrer une nouvelle version d'un modèle
+      description: |
+        Enregistre une nouvelle version immuable du modèle existant, avec
+        ses contenus WhatsApp et/ou e-mail. Le numéro de version, le compte
+        auteur et la date de création sont déterminés côté serveur.
+        Chaque version conserve son propre contenu par canal ; les contenus
+        précédents ne sont jamais écrasés.
+
+        Seuls WhatsApp et e-mail sont autorisés. SMS et tout autre canal sont
+        refusés. Les seules variables utilisables sont {prénom}, {logement},
+        {créneaux} et {référence}. Chaque variable déclarée doit apparaître
+        dans le contenu et chaque variable présente dans le contenu doit
+        être déclarée ; le serveur vérifie également qu'elle peut être
+        résolue pour le déclencheur et le destinataire concernés.
+
+        Un contenu qui exige une variable indisponible pour l'événement
+        concerné ne doit jamais être envoyé. Aucun message incomplet ni
+        valeur inventée n'est autorisé (DEC-074).
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationTemplateId'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNotificationTemplateVersionInput'
+      responses:
+        '201':
+          description: Nouvelle version enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationTemplateVersionDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/modeles/{modeleId}/desactivation:
+    post:
+      tags: [NotificationTemplates]
+      operationId: deactivateAdminNotificationTemplate
+      summary: Désactiver un modèle de notification
+      description: |
+        Désactive le modèle pour les événements futurs. Les notifications
+        et tentatives déjà enregistrées restent inchangées et consultables.
+        La désactivation ne supprime aucune version ni aucun contenu
+        historique. L'opération ne crée pas de nouveau contenu de version ;
+        elle met à jour l'état du modèle existant.
+        
+        Cette opération ne crée pas de nouveau modèle et ne permet pas de
+        désactiver un canal isolément : l'activation de chaque contenu par
+        canal est gérée dans une nouvelle version du modèle.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationTemplateId'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: Modèle désactivé.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/modeles/{modeleId}/tests:
+    post:
+      tags: [NotificationTemplates]
+      operationId: sendAdminNotificationTemplateTest
+      summary: Envoyer un test au compte administrateur déclencheur
+      description: |
+        Envoie le contenu enregistré du canal demandé uniquement au compte
+        ADMINISTRATEUR actif qui déclenche l'action, sur son propre contact
+        utilisable pour ce canal. Le destinataire et sa destination sont
+        toujours déterminés côté serveur ; le client ne peut fournir ni
+        adresse ni numéro de téléphone tiers.
+
+        Le test n'est adressé à aucun étudiant ou bailleur. Il ne crée ni
+        EVENEMENT_METIER, ni NOTIFICATION, ni TENTATIVE_ENVOI_NOTIFICATION
+        et n'apparaît pas dans le journal ADM-07 (DEC-074). Le résultat
+        temporaire est retourné uniquement à l'administrateur déclencheur.
+
+        Le test utilise le dernier contenu enregistré et actif pour le canal.
+        Si une variable nécessaire ne peut pas être résolue dans le contexte
+        du test, l'envoi est bloqué plutôt que de fabriquer une valeur.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationTemplateId'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationTestInput'
+      responses:
+        '200':
+          description: Résultat du test retourné à l'administrateur déclencheur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationTestResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ChannelUnavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/envois:
+    get:
+      tags: [NotificationJournal]
+      operationId: listAdminNotifications
+      summary: Consulter le journal des notifications
+      description: |
+        Retourne une ligne par NOTIFICATION logique, avec l'événement,
+        la référence métier, le destinataire affiché, l'état global et le
+        résumé des tentatives engagées par canal. Les filtres portent sur
+        le type d'événement, le canal et les statuts.
+
+        Le journal ne retourne jamais les adresses de contact complètes,
+        le contenu intégral des messages, les notes internes ni les secrets
+        ou jetons des fournisseurs. Les erreurs présentées sont limitées
+        aux informations utiles au suivi. L'accès est réservé à un compte
+        ADMINISTRATEUR actif.
+
+        L'ordre par défaut est date de création décroissante, puis identifiant
+        de notification pour stabiliser la pagination.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: typeEvenement
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Type d'événement métier associé.
+        - name: canal
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [WHATSAPP, EMAIL]
+          description: Retourne les notifications disposant d'une tentative sur ce canal.
+        - name: statutTentative
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/NotificationAttemptStatus'
+        - name: etatGlobal
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/NotificationGlobalStatus'
+        - name: dateDepuis
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: dateJusqua
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+          description: Recherche dans la référence métier ou la référence affichable de la notification, sans recherche par adresse complète.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Page de notifications logiques.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationJournalPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/envois/{notificationId}:
+    get:
+      tags: [NotificationJournal]
+      operationId: getAdminNotification
+      summary: Consulter le détail d'une notification et de ses tentatives
+      description: |
+        Retourne l'instantané du modèle/version et du contenu final utilisés,
+        le destinataire affiché, une destination masquée, l'événement métier
+        associé et toutes les tentatives par canal dans leur ordre.
+        L'instantané est consultable par les administrateurs actifs pour
+        expliquer ce qui a été préparé et transmis.
+
+        La destination complète, les secrets fournisseur et les notes
+        internes restent masqués. Le contenu final de cette notification
+        n'est exposé que dans ce détail authentifié ; il est exclu de la
+        liste et de l'export du journal.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+      responses:
+        '200':
+          description: Détail de la notification logique et de ses tentatives.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/envois/{notificationId}/tentatives/{tentativeId}/verification:
+    post:
+      tags: [NotificationJournal]
+      operationId: verifyAdminNotificationAttempt
+      summary: Vérifier le statut d'une tentative incertaine
+      description: |
+        Interroge le fournisseur du canal concerné pour actualiser le résultat
+        d'une tentative existante. Cette action ne déclenche aucun nouvel
+        envoi et ne crée aucune nouvelle tentative. Elle n'est autorisée que
+        lorsque le résultat nécessite une vérification ou demeure indéterminé.
+
+        Le serveur vérifie que la tentative appartient à la notification
+        indiquée. Le résultat brut et le statut normalisé sont mis à jour
+        lorsqu'une correspondance fiable existe. Si le fournisseur ne permet
+        pas de vérifier l'état, aucune remise, lecture ou défaillance n'est
+        inventée (DEC-075).
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+        - $ref: '#/components/parameters/NotificationAttemptId'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '200':
+          description: État actualisé ou maintenu comme indéterminé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationAttemptDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ChannelUnavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/envois/{notificationId}/tentatives/{tentativeId}/renvoi:
+    post:
+      tags: [NotificationJournal]
+      operationId: resendAdminNotificationAttempt
+      summary: Déclencher un renvoi manuel après échec définitif
+      description: |
+        Crée une nouvelle TENTATIVE_ENVOI_NOTIFICATION sur le même canal,
+        uniquement si la tentative indiquée est en échec définitif confirmé
+        (statut normalisé ECHEC). Une issue incertaine ou EN_COURS impose
+        d'utiliser d'abord l'action de vérification ; elle ne permet jamais
+        de renvoyer.
+
+        Le nouveau numéro est le suivant dans la séquence propre au couple
+        notification/canal. Les tentatives précédentes restent conservées.
+        Le renvoi est manuel, sans délai ni reprise automatique et sans
+        nombre maximal prédéfini en V1.0 (DEC-075).
+
+        Le serveur vérifie l'appartenance de la tentative à la notification,
+        la disponibilité du canal, la version et le contenu instantanés de
+        la notification. Il ne reconstruit pas le message à partir d'un
+        modèle plus récent.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+        - $ref: '#/components/parameters/NotificationAttemptId'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '202':
+          description: Nouvelle tentative manuelle créée et soumise au canal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationAttemptDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ChannelUnavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/notifications/relances-sans-reponse:
+    post:
+      tags: [ManualReminders]
+      operationId: createAdminManualNoResponseReminder
+      summary: Déclencher une relance manuelle sur un dossier
+      description: |
+        Déclenche le modèle « Relance sans réponse » uniquement à la suite
+        d'une action explicite d'un compte ADMINISTRATEUR actif. Aucun délai,
+        ordonnanceur, seuil d'ancienneté ou déclenchement automatique n'est
+        créé par cette opération.
+
+        Le client indique le dossier concerné et la partie dont la réponse
+        est attendue. Le serveur vérifie que le dossier existe, qu'il
+        appartient à l'un des contextes métier autorisés, que la réponse de
+        cette partie est effectivement attendue et qu'une destination
+        utilisable est disponible. La PERSONNE destinataire, ses coordonnées,
+        l'événement métier et le modèle sont déterminés côté serveur ; le
+        client ne peut pas imposer une autre personne ou destination.
+
+        La relance est historisée dans le contexte métier existant et produit
+        une notification selon les règles d'idempotence DEC-075. Les échanges
+        entre étudiant et bailleur restent médiatisés par ZEYNA.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateManualReminderInput'
+      responses:
+        '202':
+          description: Relance manuelle enregistrée et notification préparée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManualReminderResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ChannelUnavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-zeyna_session
+      description: Session opaque d'un compte disposant d'une affectation ADMINISTRATEUR active.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Jeton CSRF lié à la session, selon DEC-077.
+
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Origine autorisée par la configuration de déploiement.
+      schema:
+        type: string
+        format: uri
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    NotificationTemplateId:
+      name: modeleId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    NotificationAttemptId:
+      name: tentativeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Pagination:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, totalItems, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalItems:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+
+    NotificationChannel:
+      type: string
+      enum: [WHATSAPP, EMAIL]
+
+    NotificationVariable:
+      type: string
+      enum: [PRENOM, LOGEMENT, CRENEAUX, REFERENCE]
+
+    NotificationAttemptStatus:
+      type: string
+      enum: [EN_ATTENTE, EN_COURS, REMIS, LU, ECHEC]
+
+    NotificationGlobalStatus:
+      type: string
+      enum: [EN_ATTENTE, EN_COURS, REMIS, PARTIEL, ECHEC]
+
+    NotificationTemplateCode:
+      type: string
+      enum:
+        - COMPTE_BAILLEUR_VALIDE
+        - PRECISIONS_DEMANDEES_COMPTE
+        - COMPTE_BAILLEUR_REFUSE
+        - ANNONCE_PUBLIEE
+        - CORRECTION_DEMANDEE_ANNONCE
+        - DEMANDE_VISITE_RECUE
+        - CRENEAUX_PROPOSES
+        - CRENEAU_CONFIRME
+        - RELANCE_SANS_REPONSE
+        - VISITE_EFFECTUEE
+
+    NotificationTemplateState:
+      type: string
+      enum: [ACTIF, DESACTIVE]
+
+    NotificationTemplatePage:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationTemplateSummary'
+
+    NotificationTemplateSummary:
+      type: object
+      additionalProperties: false
+      required: [modeleId, code, libelle, etat, destinataire, declencheur, numeroVersionCourante, canaux]
+      properties:
+        modeleId:
+          type: string
+          format: uuid
+        code:
+          $ref: '#/components/schemas/NotificationTemplateCode'
+        libelle:
+          type: string
+        etat:
+          $ref: '#/components/schemas/NotificationTemplateState'
+        destinataire:
+          type: string
+        declencheur:
+          type: string
+        numeroVersionCourante:
+          type: [integer, "null"]
+          minimum: 1
+        canaux:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationTemplateChannelState'
+      description: Le catalogue V1.0 comprend neuf modèles actifs et « Visite effectuée » désactivé.
+
+    NotificationTemplateChannelState:
+      type: object
+      additionalProperties: false
+      required: [canal, estActif]
+      properties:
+        canal:
+          $ref: '#/components/schemas/NotificationChannel'
+        estActif:
+          type: boolean
+
+    NotificationTemplateDetail:
+      type: object
+      additionalProperties: false
+      required: [modeleId, code, libelle, etat, destinataire, declencheur, versions]
+      properties:
+        modeleId:
+          type: string
+          format: uuid
+        code:
+          $ref: '#/components/schemas/NotificationTemplateCode'
+        libelle:
+          type: string
+        etat:
+          $ref: '#/components/schemas/NotificationTemplateState'
+        destinataire:
+          type: string
+        declencheur:
+          type: string
+        dateCreation:
+          type: string
+          format: date-time
+        dateDerniereModification:
+          type: [string, "null"]
+          format: date-time
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationTemplateVersionDetail'
+
+    NotificationTemplateVersionDetail:
+      type: object
+      additionalProperties: false
+      required: [versionId, numeroVersion, auteurCompteId, dateCreation, contenus]
+      properties:
+        versionId:
+          type: string
+          format: uuid
+        numeroVersion:
+          type: integer
+          minimum: 1
+        auteurCompteId:
+          type: string
+          format: uuid
+        dateCreation:
+          type: string
+          format: date-time
+        etatVersion:
+          type: [string, "null"]
+        contenus:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationTemplateContent'
+
+    NotificationTemplateContent:
+      oneOf:
+        - $ref: '#/components/schemas/WhatsAppTemplateContent'
+        - $ref: '#/components/schemas/EmailTemplateContent'
+
+    WhatsAppTemplateContent:
+      type: object
+      additionalProperties: false
+      required: [canal, corpsMessage, variablesAutorisees, estActif]
+      properties:
+        canal:
+          type: string
+          const: WHATSAPP
+        corpsMessage:
+          type: string
+          minLength: 1
+        variablesAutorisees:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/NotificationVariable'
+        estActif:
+          type: boolean
+
+    EmailTemplateContent:
+      type: object
+      additionalProperties: false
+      required: [canal, objetEmail, corpsMessage, variablesAutorisees, estActif]
+      properties:
+        canal:
+          type: string
+          const: EMAIL
+        objetEmail:
+          type: string
+          minLength: 1
+        corpsMessage:
+          type: string
+          minLength: 1
+        variablesAutorisees:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/NotificationVariable'
+        estActif:
+          type: boolean
+
+    CreateNotificationTemplateVersionInput:
+      type: object
+      additionalProperties: false
+      required: [contenus]
+      properties:
+        contenus:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/NotificationTemplateContent'
+          description: Snapshot complet des contenus de cette version ; un canal ne peut figurer qu'une fois.
+      description: Le compte auteur, le numéro de version et la date sont générés côté serveur.
+
+    NotificationTestInput:
+      type: object
+      additionalProperties: false
+      required: [canal]
+      properties:
+        canal:
+          $ref: '#/components/schemas/NotificationChannel'
+
+    NotificationTestResult:
+      type: object
+      additionalProperties: false
+      required: [canal, statut, dateTest]
+      properties:
+        canal:
+          $ref: '#/components/schemas/NotificationChannel'
+        statut:
+          $ref: '#/components/schemas/NotificationAttemptStatus'
+        dateTest:
+          type: string
+          format: date-time
+        messageResultat:
+          type: [string, "null"]
+          description: Message de résultat assaini, sans secret ni destination complète.
+
+    NotificationJournalPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationJournalSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    NotificationJournalSummary:
+      type: object
+      additionalProperties: false
+      required: [notificationId, typeEvenement, referenceMetierAffichable, destinataireAffiche, dateCreation, etatGlobal, canaux]
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+        typeEvenement:
+          type: string
+        referenceMetierAffichable:
+          type: [string, "null"]
+        destinataireAffiche:
+          type: string
+        dateCreation:
+          type: string
+          format: date-time
+        etatGlobal:
+          $ref: '#/components/schemas/NotificationGlobalStatus'
+        canaux:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationChannelSummary'
+
+    NotificationChannelSummary:
+      type: object
+      additionalProperties: false
+      required: [canal, nombreTentatives, statutDerniereTentative]
+      properties:
+        canal:
+          $ref: '#/components/schemas/NotificationChannel'
+        nombreTentatives:
+          type: integer
+          minimum: 1
+        statutDerniereTentative:
+          $ref: '#/components/schemas/NotificationAttemptStatus'
+        dateDerniereTentative:
+          type: [string, "null"]
+          format: date-time
+        erreurUtile:
+          type: [string, "null"]
+
+    NotificationDetail:
+      type: object
+      additionalProperties: false
+      required: [notificationId, modeleId, versionId, typeEvenement, destinataire, dateCreation, etatGlobal, tentatives]
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+        modeleId:
+          type: string
+          format: uuid
+        versionId:
+          type: string
+          format: uuid
+        numeroVersion:
+          type: integer
+          minimum: 1
+        typeEvenement:
+          type: string
+        dateEvenement:
+          type: string
+          format: date-time
+        referenceMetierAffichable:
+          type: [string, "null"]
+        destinataire:
+          $ref: '#/components/schemas/NotificationRecipient'
+        dateCreation:
+          type: string
+          format: date-time
+        objetInstantane:
+          type: [string, "null"]
+        contenuFinalInstantane:
+          type: string
+        etatGlobal:
+          $ref: '#/components/schemas/NotificationGlobalStatus'
+        tentatives:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationAttemptDetail'
+      description: Contenu final visible uniquement dans le détail authentifié ; la destination complète n'est pas renvoyée.
+
+    NotificationRecipient:
+      type: object
+      additionalProperties: false
+      required: [personneId, nomAffiche, categorieProfil]
+      properties:
+        personneId:
+          type: string
+          format: uuid
+        nomAffiche:
+          type: string
+        categorieProfil:
+          type: string
+        destinationMasquee:
+          type: [string, "null"]
+          description: Destination masquée pour aider à identifier le canal utilisé sans exposer le contact complet.
+
+    NotificationAttemptDetail:
+      type: object
+      additionalProperties: false
+      required: [tentativeId, canal, numeroTentative, dateTentative, statutNormalise]
+      properties:
+        tentativeId:
+          type: string
+          format: uuid
+        canal:
+          $ref: '#/components/schemas/NotificationChannel'
+        numeroTentative:
+          type: integer
+          minimum: 1
+        dateTentative:
+          type: string
+          format: date-time
+        fournisseur:
+          type: [string, "null"]
+        referenceExterne:
+          type: [string, "null"]
+          description: Référence externe non secrète, après assainissement.
+        statutNormalise:
+          $ref: '#/components/schemas/NotificationAttemptStatus'
+        resultatFournisseur:
+          type: [string, "null"]
+          description: Résultat brut assaini, sans jeton ni donnée d'accès.
+        codeErreur:
+          type: [string, "null"]
+        messageErreur:
+          type: [string, "null"]
+          description: Erreur utile à l'exploitation, assainie des secrets et données non nécessaires.
+        dateRemise:
+          type: [string, "null"]
+          format: date-time
+        dateLecture:
+          type: [string, "null"]
+          format: date-time
+        dateMiseAJourResultat:
+          type: [string, "null"]
+          format: date-time
+
+    CreateManualReminderInput:
+      type: object
+      additionalProperties: false
+      required: [typeDossier, dossierId, partieAttendue]
+      properties:
+        typeDossier:
+          type: string
+          enum: [DEMANDE_BAILLEUR, ANNONCE, DEMANDE_VISITE, DEMANDE_LOCATION, LOCATION, RECLAMATION]
+        dossierId:
+          type: string
+          format: uuid
+        partieAttendue:
+          type: string
+          enum: [ETUDIANT, BAILLEUR]
+      description: |
+        Le serveur vérifie que le dossier correspond au type annoncé et que
+        la réponse de cette partie est effectivement attendue. La personne
+        destinataire, ses coordonnées et le modèle sont déterminés côté serveur.
+
+    ManualReminderResult:
+      type: object
+      additionalProperties: false
+      required: [evenementId, notificationId, dateDeclenchement, etatGlobal]
+      properties:
+        evenementId:
+          type: string
+          format: uuid
+        notificationId:
+          type: string
+          format: uuid
+        dateDeclenchement:
+          type: string
+          format: date-time
+        etatGlobal:
+          $ref: '#/components/schemas/NotificationGlobalStatus'
+
+    Problem:
+      type: object
+      description: Erreur conforme à RFC 9457.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        erreurs:
+          type: array
+          items:
+            type: object
+            required: [champ, message]
+            properties:
+              champ:
+                type: string
+              message:
+                type: string
+
+  responses:
+    BadRequest:
+      description: Requête invalide ou valeur non autorisée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthenticated:
+      description: Session absente, expirée ou révoquée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AdminRoleRequired:
+      description: Une affectation ADMINISTRATEUR active est obligatoire.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Modèle, notification, tentative ou dossier inexistant.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: État métier incompatible, tentative déjà vérifiée ou renvoi non autorisé.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ChannelUnavailable:
+      description: Canal non configuré, destination indisponible ou capacité fournisseur non disponible.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: Erreur technique non détaillée au client.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
