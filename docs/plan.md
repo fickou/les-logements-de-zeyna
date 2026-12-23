@@ -255,7 +255,7 @@ Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points o
 | GET | /public/annonces/{annonceId}/photos/{photoId} | Délivrance d'une variante de photo |
 | POST | /public/messages | Envoi d'un message à ZEYNA |
 
-Filtres de liste : quartier, typeLogement, budgetMax, disponibleAu, page, pageSize. Le budget est comparé au loyer mensuel affiché à l'étudiant. Les données internes du bailleur, marges, références de stockage et annonces non publiées ne sont jamais exposées. Les variantes de photo, ETag et cache sont conformes aux règles déjà spécifiées.
+Filtres de liste : quartier, typeLogement, budgetMax, disponibleAu, page, pageSize. Le budget est comparé au loyer mensuel affiché à l'étudiant. Les données internes du bailleur, marges, références de stockage et annonces non publiées ne sont jamais exposées. Les variantes de photo, ETag et cache sont conformes aux règles déjà spécifiées. Le contrat détaillé est documenté dans [OpenAPI Public](04-api/public.openapi.yaml). Le corps de POST /public/messages et le rattachement à PERSONNE restent soumis à OPEN-050.
 
 ### 5.3 Domaine 2 — Authentication
 
@@ -842,3 +842,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Spécification des notifications](02-specifications/processus-notifications.md)
 - [Méthode de contribution](CONTRIBUTING.md)
 - [Contrat OpenAPI Authentication](04-api/authentication.openapi.yaml)
+- [Contrat OpenAPI Public](04-api/public.openapi.yaml)
