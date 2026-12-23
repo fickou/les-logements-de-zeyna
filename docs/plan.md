@@ -440,7 +440,7 @@ Les circuits du loyer et de la caution suivent DEC-014, DEC-059 et DEC-076. La d
 | POST | /admin/reclamations/{reclamationId}/decision | Enregistrer une décision |
 | POST | /admin/reclamations/{reclamationId}/cloture | Clôturer le dossier |
 
-La saisie est réalisée par ZEYNA à partir d'un signalement externe. Les types, transitions, conditions de clôture, réouverture et pièces restent soumis à OPEN-035 à OPEN-037.
+La saisie est réalisée par ZEYNA à partir d'un signalement externe. Les types, transitions, conditions de clôture, réouverture et pièces restent soumis à OPEN-035 à OPEN-037. Le contrat détaillé est documenté dans [OpenAPI Complaints](04-api/complaints.openapi.yaml).
 
 ### 5.11 Domaine 10 — Notifications
 
@@ -864,3 +864,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI Administration](04-api/admin.openapi.yaml)
 - [Contrat OpenAPI Rental](04-api/rental.openapi.yaml)
 - [Contrat OpenAPI Finance](04-api/finance.openapi.yaml)
+- [Contrat OpenAPI Complaints](04-api/complaints.openapi.yaml)
