@@ -214,8 +214,17 @@ Les règles déjà validées d'identifiant, de mot de passe, de cookie, d'expira
 
 | Référence | Sujet | Question restante | Impact |
 |---|---|---|---|
-| OPEN-050 | Formulaire public de contact et personne expéditrice | Confirmer les champs exacts de PUB-05 et leur caractère obligatoire (prénom, nom, e-mail, téléphone), le vocabulaire du profil déclaré, les limites de longueur et le traitement de l'identité. Proposition de contrat : créer une nouvelle PERSONNE expéditrice pour chaque soumission publique, puis créer MESSAGE_CONTACT dans la même transaction, sans recherche ni fusion de personnes. Confirmer ou corriger cette proposition avant de figer POST /public/messages. | PUB-05, PERSONNE, MESSAGE_CONTACT, contrat Public |
+| OPEN-050 | Champs du formulaire public de contact | Confirmer les champs exacts de PUB-05 et leur caractère obligatoire (prénom, nom, e-mail, téléphone), le vocabulaire du profil déclaré et les limites de longueur. La création d'une nouvelle PERSONNE par soumission, sans rapprochement ni fusion, est décidée par DEC-078. | PUB-05, MESSAGE_CONTACT, contrat Public |
 | OPEN-051 | Structure des caractéristiques et équipements publics | Définir la structure typée de `VERSION_ANNONCE.equipements_caracteristiques` (clés, types et représentation) afin que le détail public soit stable et génère un client TypeScript fiable. Ne pas déduire de structure depuis le simple type JSONB. | PUB-03, VERSION_ANNONCE, contrat Public |
 
 Le contrat Public conserve les quatre routes déjà validées. OPEN-050 ne bloque pas la stabilisation des routes de lecture du catalogue, du détail et des photos ; il bloque uniquement la finalisation du corps et du traitement de POST /public/messages.
 
+
+
+## 14. Compléments restant à arbitrer pour le domaine Student
+
+| Référence | Sujet | Question restante | Impact |
+|---|---|---|---|
+| OPEN-052 | Champs modifiables du profil étudiant | Confirmer si le prénom, le nom et le téléphone principal peuvent être modifiés depuis LOC-03 et quelles validations s'appliquent. L'adresse e-mail reste non modifiable par ce contrat tant que la procédure de changement et de vérification suivie dans OPEN-015 n'est pas définie. Aucun champ spécifique étudiant supplémentaire n'est prévu dans le MLD. | GET/PATCH /etudiant/profil |
+| OPEN-053 | Vocabulaire des statuts de demande de visite exposés à l'étudiant | Stabiliser les codes et libellés des états de DEMANDE_VISITE et CRENEAU_VISITE, notamment les états terminaux, l'état après demande d'annulation et les états de confirmation. Les codes proposés dans le brouillon SPEC-VIS-001 ne sont pas réputés validés. | Liste et détail des demandes, actions de créneau, annulation |
+| OPEN-054 | Informations saisies lors d'une demande d'autre moment | Confirmer si l'étudiant indique ses nouvelles disponibilités dans un texte libre ou selon un format structuré. Le contrat propose provisoirement un message libre transmis à ZEYNA et historisé dans ECHANGE_MEDIATION ; aucune nouvelle entité ou colonne n'est ajoutée. | POST /etudiant/demandes-visite/{demandeVisiteId}/autre-moment |
