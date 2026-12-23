@@ -1,0 +1,896 @@
+openapi: 3.1.0
+info:
+  title: Les Logements de ZEYNA — API Complaints
+  version: 1.0.0-draft
+  description: |
+    Contrat du domaine Complaints pour le MVP V1.0.
+    Il couvre la saisie manuelle par ZEYNA d'un signalement reçu par un canal
+    externe, la consultation et le traitement du dossier, les échanges
+    médiatisés, les notes internes, la décision et la clôture.
+
+    La création n'est pas un formulaire public étudiant/bailleur. La personne
+    concernée doit déjà exister dans PERSONNE ; le contrat ne crée et ne
+    rapproche aucune fiche personne. Le dossier peut être relié à zéro ou
+    un seul contexte parmi une demande de visite, une annonce ou une location.
+
+    Les types complets, statuts, transitions, critères de décision, conditions
+    de clôture, responsables, délais et réouverture restent soumis à OPEN-035.
+    Les canaux d'entrée, la provenance exacte et la gestion des personnes
+    absentes restent soumis à OPEN-036. Les pièces et preuves ne sont pas
+    activées avant arbitrage d'OPEN-037. Aucune route de réouverture ou
+    d'export n'est créée dans ce contrat.
+
+    Tous les échanges entre étudiant et bailleur restent médiatisés par ZEYNA
+    (DEC-002). Les notes internes sont exclusivement visibles par les comptes
+    ADMINISTRATEUR actifs. Les événements et les données du dossier conservent
+    l'historique sans effacement silencieux.
+servers:
+  - url: /api/v1
+    description: API versionnée
+tags:
+  - name: Complaints
+    description: Saisie et consultation des réclamations par l'équipe ZEYNA.
+  - name: ComplaintHandling
+    description: Prise en charge, échanges, notes internes, décision et clôture.
+
+paths:
+  /admin/reclamations:
+    get:
+      tags: [Complaints]
+      operationId: listAdminComplaints
+      summary: Lister et filtrer les réclamations
+      description: |
+        Retourne les dossiers RECLAMATION avec la personne concernée, le
+        contexte métier unique éventuel, le type, le statut et la date réelle
+        de réception. Les filtres visibles dans ADM-10 sont le type, le statut
+        et la recherche textuelle par référence ou personne.
+
+        Les libellés de statut affichés dans la maquette sont « Ouverte »,
+        « En cours » et « Résolue », mais leurs codes, transitions et critères
+        d'appartenance à chaque filtre ne sont pas figés avant OPEN-035.
+        L'accès est réservé à un compte ADMINISTRATEUR actif.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: statut
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Code métier de statut ; vocabulaire et transitions soumis à OPEN-035.
+        - name: typeReclamation
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Code de type ; le catalogue exhaustif reste soumis à OPEN-035.
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+          description: Recherche par référence ou personne concernée.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Page de réclamations.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags: [Complaints]
+      operationId: createAdminComplaint
+      summary: Saisir manuellement une réclamation reçue par ZEYNA
+      description: |
+        Crée une RECLAMATION à partir d'un signalement déjà reçu par ZEYNA
+        (par exemple par WhatsApp, téléphone ou formulaire externe). Cette
+        opération est strictement réservée à un compte ADMINISTRATEUR actif.
+        Elle ne fournit aucun formulaire public ni aucun accès de création à
+        un étudiant ou à un bailleur.
+
+        Les champs obligatoires confirmés par ADM-10 sont le type, la personne
+        concernée et la description. La personne doit déjà exister dans
+        PERSONNE : si elle est absente, la création échoue et aucune fiche
+        PERSONNE n'est créée automatiquement (OPEN-036). Le champ de contexte
+        est facultatif et unique : demande de visite, annonce ou location,
+        jamais plusieurs à la fois.
+
+        La dateReception facultative permet de conserver l'instant réel de
+        réception lorsque la saisie est différée. Si elle est absente, le
+        serveur utilise l'instant de saisie. Le compte créateur et la date de
+        création technique sont déterminés côté serveur.
+
+        Le catalogue typeReclamation, les canaux d'entrée et le traitement de
+        la provenance restent soumis à OPEN-035 et OPEN-036. Aucun fichier
+        justificatif n'est accepté dans cette opération (OPEN-037).
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateComplaintInput'
+      responses:
+        '201':
+          description: Réclamation saisie.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          description: La personne concernée ou le contexte métier n'existe pas.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-035: fixer le catalogue exhaustif des types et les codes d'état.
+        - OPEN-036: confirmer les canaux d'entrée, la provenance et la gestion d'une personne absente.
+        - OPEN-037: aucun justificatif n'est accepté avant arbitrage des pièces et preuves.
+
+  /admin/reclamations/{reclamationId}:
+    get:
+      tags: [Complaints]
+      operationId: getAdminComplaint
+      summary: Consulter le détail d'une réclamation
+      description: |
+        Retourne les informations du signalement, la personne concernée,
+        l'éventuel contexte métier, le responsable, la décision et les dates
+        du cycle de vie. Le détail inclut les échanges médiatisés, les notes
+        internes et l'historique accessibles à l'équipe ZEYNA.
+
+        Les notes internes ne sont renvoyées qu'à un compte ADMINISTRATEUR
+        actif et ne sont jamais incluses dans les échanges relayés ou dans
+        les notifications destinées aux parties. Les pièces sont omises tant
+        qu'OPEN-037 n'est pas arbitré.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ComplaintId'
+      responses:
+        '200':
+          description: Détail du dossier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/reclamations/{reclamationId}/prise-en-charge:
+    post:
+      tags: [ComplaintHandling]
+      operationId: takeChargeAdminComplaint
+      summary: Prendre en charge une réclamation
+      description: |
+        Enregistre la prise en charge et attribue le compte ADMINISTRATEUR
+        actif de la session comme responsable du dossier. Le client ne peut
+        pas imposer un compte responsable différent. Le compte auteur de la
+        saisie initiale reste distinct du compte responsable, même lorsque
+        la même personne réalise les deux actions.
+
+        L'auteur et l'instant de prise en charge sont historisés. Les règles
+        d'attribution, de réattribution éventuelle, de délai et les conditions
+        de transition restent soumises à OPEN-035. En particulier, cette
+        opération ne doit pas inventer un état ni autoriser une transition
+        incompatible avec le cycle finalement validé.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/ComplaintId'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '200':
+          description: Prise en charge enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintActionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-035: confirmer les règles d'attribution, de réattribution, les transitions et les délais.
+
+  /admin/reclamations/{reclamationId}/echanges:
+    post:
+      tags: [ComplaintHandling]
+      operationId: addAdminComplaintExchange
+      summary: Enregistrer un échange médiatisé
+      description: |
+        Enregistre un échange externe relatif à la réclamation dans
+        ECHANGE_MEDIATION. L'action est réalisée par ZEYNA : l'étudiant et
+        le bailleur ne communiquent jamais directement entre eux. Le compte
+        relais est déterminé par la session, le contexte réclamation est
+        fixé par l'URL et l'identité de la personne externe est vérifiée
+        côté serveur lorsqu'elle est fournie.
+
+        Le canal et les modalités de relais restent soumis à OPEN-013 et
+        OPEN-036. Le contenu peut être un contenu de message ou un résumé
+        fidèle d'un échange réalisé hors plateforme, selon le canal utilisé.
+        Les notes internes ne doivent jamais être enregistrées dans cette
+        ressource.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/ComplaintId'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintExchangeInput'
+      responses:
+        '201':
+          description: Échange enregistré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintExchange'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-013: confirmer les canaux manuels réellement utilisés par ZEYNA.
+        - OPEN-036: préciser la provenance et le traitement des signalements reçus hors plateforme.
+        - OPEN-040 / OPEN-041: les notifications sont gérées par le domaine Notifications, pas par cette route.
+
+  /admin/reclamations/{reclamationId}/notes-internes:
+    post:
+      tags: [ComplaintHandling]
+      operationId: addAdminComplaintInternalNote
+      summary: Ajouter une note interne
+      description: |
+        Ajoute une NOTE_INTERNE_RECLAMATION réservée à l'équipe ZEYNA.
+        L'auteur, l'instant de création et la visibilité interne sont déterminés
+        côté serveur. La note est distincte de la description initiale, d'un
+        échange médiatisé et d'une décision.
+
+        La note n'est jamais accessible au bailleur ou à l'étudiant et ne peut
+        être insérée dans un message ou une notification sortante.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/ComplaintId'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateComplaintInternalNoteInput'
+      responses:
+        '201':
+          description: Note interne ajoutée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintInternalNote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/reclamations/{reclamationId}/decision:
+    post:
+      tags: [ComplaintHandling]
+      operationId: decideAdminComplaint
+      summary: Enregistrer la décision sur une réclamation
+      description: |
+        Enregistre le résultat de l'examen réalisé par ZEYNA dans les champs
+        de décision prévus par RECLAMATION. Le code decisionIssue reste une
+        valeur métier générique dans ce brouillon ; le catalogue exhaustif,
+        les motifs autorisés, leur caractère obligatoire et les transitions
+        associées restent soumis à OPEN-035.
+
+        Cette opération enregistre une décision mais ne clôt pas implicitement
+        le dossier. La clôture est une action distincte. Le compte auteur et
+        la date sont déterminés côté serveur et historisés. Aucune décision
+        automatique ou décision prise par le bailleur n'est autorisée.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/ComplaintId'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintDecisionInput'
+      responses:
+        '200':
+          description: Décision enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintActionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-035: fixer les issues possibles, les motifs, les informations communicables et les conditions de décision.
+
+  /admin/reclamations/{reclamationId}/cloture:
+    post:
+      tags: [ComplaintHandling]
+      operationId: closeAdminComplaint
+      summary: Clôturer une réclamation
+      description: |
+        Enregistre la clôture du dossier après examen par ZEYNA. Cette
+        opération n'efface ni le dossier, ni les échanges, ni les notes,
+        ni la décision, ni l'historique. Elle ne réalise pas une réouverture.
+
+        Les conditions de clôture, la distinction entre résolution et clôture
+        sans suite, les motifs obligatoires, les états autorisés et les
+        éventuelles conditions liées à une décision préalable restent soumis
+        à OPEN-035. Le serveur applique uniquement les règles validées à la
+        date d'implémentation ; il ne doit pas déduire un cycle complet de ce
+        contrat provisoire. Aucun endpoint de réouverture n'est défini tant
+        que cette possibilité et ses règles ne sont pas arbitrées.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/ComplaintId'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '200':
+          description: Clôture enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintActionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-035: confirmer les critères et transitions de clôture, la clôture sans suite, la résolution et la réouverture.
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-zeyna_session
+      description: Session opaque d'un compte disposant d'une affectation ADMINISTRATEUR active.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Jeton CSRF lié à la session, selon DEC-077.
+
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Origine autorisée par la configuration de déploiement.
+      schema:
+        type: string
+        format: uri
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    ComplaintId:
+      name: reclamationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Pagination:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, totalItems, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalItems:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+
+    ComplaintPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    ComplaintSummary:
+      type: object
+      additionalProperties: false
+      required: [reclamationId, referenceReclamation, typeReclamation, personne, statut, dateReception]
+      properties:
+        reclamationId:
+          type: string
+          format: uuid
+        referenceReclamation:
+          type: string
+        typeReclamation:
+          type: string
+          description: Code ou libellé de type ; catalogue à confirmer dans OPEN-035.
+        personne:
+          $ref: '#/components/schemas/ComplaintPerson'
+        contexte:
+          oneOf:
+            - $ref: '#/components/schemas/ComplaintContext'
+            - type: 'null'
+        statut:
+          type: string
+          description: Code de statut ; catalogue et transitions à confirmer dans OPEN-035.
+        dateReception:
+          type: string
+          format: date-time
+        canalEntree:
+          type: [string, "null"]
+
+    ComplaintDetail:
+      type: object
+      additionalProperties: false
+      required: [reclamationId, referenceReclamation, typeReclamation, descriptionOrigine, personne, statut, dateReception, echanges, notesInternes, historique]
+      properties:
+        reclamationId:
+          type: string
+          format: uuid
+        referenceReclamation:
+          type: string
+        typeReclamation:
+          type: string
+        descriptionOrigine:
+          type: string
+        verbatimInitial:
+          type: [string, "null"]
+          description: Verbatim d'origine lorsqu'il est distinct de la description saisie.
+        personne:
+          $ref: '#/components/schemas/ComplaintPerson'
+        contexte:
+          oneOf:
+            - $ref: '#/components/schemas/ComplaintContext'
+            - type: 'null'
+        canalEntree:
+          type: [string, "null"]
+          description: Provenance déclarée ; catalogue à confirmer dans OPEN-036.
+        statut:
+          type: string
+        dateReception:
+          type: string
+          format: date-time
+        datePriseEnCharge:
+          type: [string, "null"]
+          format: date-time
+        responsableCompteId:
+          type: [string, "null"]
+          format: uuid
+        decisionIssue:
+          type: [string, "null"]
+          description: Code de décision générique ; catalogue à confirmer dans OPEN-035.
+        motifDecisionCloture:
+          type: [string, "null"]
+        dateResolution:
+          type: [string, "null"]
+          format: date-time
+        dateCloture:
+          type: [string, "null"]
+          format: date-time
+        echanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintExchange'
+        notesInternes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintInternalNote'
+        historique:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintHistoryEvent'
+      description: |
+        Réponse complète réservée aux comptes ADMINISTRATEUR actifs.
+        Aucune pièce, référence de stockage, donnée secrète ou note interne
+        n'est exposée à une personne externe.
+
+    ComplaintPerson:
+      type: object
+      additionalProperties: false
+      required: [personneId, prenom, nom]
+      properties:
+        personneId:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+      description: L'identité et les coordonnées complètes ne sont pas exposées par défaut.
+
+    ComplaintContext:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [type, demandeVisiteId]
+          properties:
+            type:
+              type: string
+              const: VISITE
+            demandeVisiteId:
+              type: string
+              format: uuid
+            reference:
+              type: string
+        - type: object
+          additionalProperties: false
+          required: [type, annonceId]
+          properties:
+            type:
+              type: string
+              const: ANNONCE
+            annonceId:
+              type: string
+              format: uuid
+            reference:
+              type: string
+        - type: object
+          additionalProperties: false
+          required: [type, locationId]
+          properties:
+            type:
+              type: string
+              const: LOCATION
+            locationId:
+              type: string
+              format: uuid
+            reference:
+              type: string
+      description: Zéro ou un seul contexte parmi visite, annonce et location.
+
+    CreateComplaintInput:
+      type: object
+      additionalProperties: false
+      required: [typeReclamation, personneId, descriptionOrigine]
+      properties:
+        typeReclamation:
+          type: string
+          minLength: 1
+          description: Valeur du catalogue qui reste à définir dans OPEN-035.
+        personneId:
+          type: string
+          format: uuid
+          description: Identifiant d'une PERSONNE existante ; aucune création implicite.
+        contexte:
+          oneOf:
+            - $ref: '#/components/schemas/ComplaintContext'
+            - type: 'null'
+        canalEntree:
+          type: string
+          minLength: 1
+          description: Canal déclaré de réception ; catalogue et provenance à confirmer dans OPEN-036.
+        descriptionOrigine:
+          type: string
+          minLength: 1
+        verbatimInitial:
+          type: string
+          description: Verbatim reçu, si différent de la description synthétisée par ZEYNA.
+        dateReception:
+          type: string
+          format: date-time
+          description: Instant réel de réception si la saisie est différée ; à défaut, l'instant de saisie est utilisé.
+
+    ComplaintActionResult:
+      type: object
+      additionalProperties: false
+      required: [reclamationId, statut, dateAction]
+      properties:
+        reclamationId:
+          type: string
+          format: uuid
+        statut:
+          type: string
+          description: Code d'état renvoyé par le processus métier, à stabiliser dans OPEN-035.
+        responsableCompteId:
+          type: [string, "null"]
+          format: uuid
+        decisionIssue:
+          type: [string, "null"]
+        dateAction:
+          type: string
+          format: date-time
+      description: Résultat d'une prise en charge, décision ou clôture ; l'action précise est déterminée par la route appelée.
+
+    ComplaintExchangeInput:
+      type: object
+      additionalProperties: false
+      required: [sens, destinataireMetier, canal, contenuOuResume]
+      properties:
+        sens:
+          type: string
+          enum: [PARTIE_VERS_ZEYNA, ZEYNA_VERS_PARTIE]
+        destinataireMetier:
+          type: string
+          enum: [ETUDIANT, BAILLEUR]
+        personneExterneId:
+          type: string
+          format: uuid
+          description: PERSONNE concernée par l'échange si connue ; contrôlée par rapport au dossier.
+        canal:
+          type: string
+          minLength: 1
+          description: Canal manuel réellement utilisé ; catalogue à confirmer dans OPEN-013 et OPEN-036.
+        contenuOuResume:
+          type: string
+          minLength: 1
+        resultatRelais:
+          type: string
+          description: Résultat du relais lorsqu'il est connu.
+      description: |
+        L'auteur relais, la date, le lien à la réclamation et la visibilité
+        sont déterminés côté serveur. Aucun contact direct étudiant-bailleur.
+
+    ComplaintExchange:
+      type: object
+      additionalProperties: false
+      required: [echangeId, sens, destinataireMetier, canal, contenuOuResume, dateEchange]
+      properties:
+        echangeId:
+          type: string
+          format: uuid
+        sens:
+          type: string
+          enum: [PARTIE_VERS_ZEYNA, ZEYNA_VERS_PARTIE]
+        destinataireMetier:
+          type: string
+          enum: [ETUDIANT, BAILLEUR]
+        personneExterneId:
+          type: [string, "null"]
+          format: uuid
+        canal:
+          type: string
+        contenuOuResume:
+          type: string
+        resultatRelais:
+          type: [string, "null"]
+        dateEchange:
+          type: string
+          format: date-time
+
+    CreateComplaintInternalNoteInput:
+      type: object
+      additionalProperties: false
+      required: [contenu]
+      properties:
+        contenu:
+          type: string
+          minLength: 1
+
+    ComplaintInternalNote:
+      type: object
+      additionalProperties: false
+      required: [noteId, auteurCompteId, contenu, dateCreation, visibiliteInterne]
+      properties:
+        noteId:
+          type: string
+          format: uuid
+        auteurCompteId:
+          type: string
+          format: uuid
+        contenu:
+          type: string
+        dateCreation:
+          type: string
+          format: date-time
+        visibiliteInterne:
+          type: boolean
+          const: true
+      description: Note strictement interne aux comptes ADMINISTRATEUR actifs.
+
+    ComplaintDecisionInput:
+      type: object
+      additionalProperties: false
+      required: [decisionIssue]
+      properties:
+        decisionIssue:
+          type: string
+          minLength: 1
+          description: Issue métier à définir dans OPEN-035 ; aucun catalogue n'est présumé.
+        motifDecisionCloture:
+          type: string
+          description: Motif ou explication associée, caractère obligatoire à confirmer dans OPEN-035.
+
+    ComplaintHistoryEvent:
+      type: object
+      additionalProperties: false
+      required: [typeEvenement, dateEvenement]
+      properties:
+        typeEvenement:
+          type: string
+        dateEvenement:
+          type: string
+          format: date-time
+        compteAuteurId:
+          type: [string, "null"]
+          format: uuid
+        statutAvant:
+          type: [string, "null"]
+        statutApres:
+          type: [string, "null"]
+        motifInterne:
+          type: [string, "null"]
+        messageCommunicable:
+          type: [string, "null"]
+      description: Historique dérivé des EVENEMENT_METIER du dossier.
+
+    Problem:
+      type: object
+      description: Erreur conforme à RFC 9457.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        erreurs:
+          type: array
+          items:
+            type: object
+            required: [champ, message]
+            properties:
+              champ:
+                type: string
+              message:
+                type: string
+
+  responses:
+    BadRequest:
+      description: Corps invalide ou règle de validation non respectée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthenticated:
+      description: Session absente, expirée ou révoquée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AdminRoleRequired:
+      description: Une affectation ADMINISTRATEUR active est obligatoire.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Réclamation, personne ou contexte métier inexistant.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: État métier incompatible ou transition non autorisée selon le cycle validé.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: Erreur technique non détaillée au client.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
