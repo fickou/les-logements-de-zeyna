@@ -208,3 +208,12 @@ La spécification [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./pr
 | OPEN-049 | Compléments du contrat Authentication | Confirmer la liste exacte et le caractère obligatoire des champs personnels et de contact du formulaire AUTH-02 ; décider si une session est ouverte automatiquement après inscription ; fixer le format (longueur et alphabet) du code e-mail ; définir les limites de tentatives et de protection contre les échecs répétés de connexion. Ne pas inventer ces règles dans le contrat tant qu'elles ne sont pas arbitrées. | Inscription, connexion, rattachement e-mail et sécurité |
 
 Les règles déjà validées d'identifiant, de mot de passe, de cookie, d'expiration, de révocation, de CSRF et d'absence de CAPTCHA sont fixées par DEC-077 et ne font plus partie des points ouverts.
+
+
+## 13. Complément restant à arbitrer pour le domaine Public
+
+| Référence | Sujet | Question restante | Impact |
+|---|---|---|---|
+| OPEN-050 | Formulaire public de contact et personne expéditrice | Confirmer les champs exacts de PUB-05 et leur caractère obligatoire (prénom, nom, e-mail, téléphone), le vocabulaire du profil déclaré, les limites de longueur et le traitement de l'identité. Proposition de contrat : créer une nouvelle PERSONNE expéditrice pour chaque soumission publique, puis créer MESSAGE_CONTACT dans la même transaction, sans recherche ni fusion de personnes. Confirmer ou corriger cette proposition avant de figer POST /public/messages. | PUB-05, PERSONNE, MESSAGE_CONTACT, contrat Public |
+
+Le contrat Public conserve les quatre routes déjà validées. OPEN-050 ne bloque pas la stabilisation des routes de lecture du catalogue, du détail et des photos ; il bloque uniquement la finalisation du corps et du traitement de POST /public/messages.
