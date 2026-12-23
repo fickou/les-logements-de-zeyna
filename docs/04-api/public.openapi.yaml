@@ -99,6 +99,8 @@ paths:
       security: []
       parameters:
         - $ref: '#/components/parameters/AnnouncementId'
+      x-open-questions:
+        - OPEN-051: confirmer la forme JSON de equipementsCaracteristiques avant génération du client.
       responses:
         '200':
           description: Détail public de l'annonce.
@@ -428,8 +430,8 @@ components:
           type: object
           description: |
             Données de caractéristiques destinées à l'affichage public,
-            issues de la version publiée. Le détail de leur structure
-            JSONB reste à harmoniser avant la génération du client.
+            issues de la version publiée. La forme exacte du JSONB est suivie
+            dans OPEN-051 et doit être confirmée avant la génération du client.
           additionalProperties: true
         photos:
           type: array
