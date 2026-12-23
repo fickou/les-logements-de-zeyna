@@ -795,6 +795,7 @@ Les points suivants ne sont pas clos par la validation des routes API. Ils reste
 | OPEN-035 à OPEN-037 | Cycle de réclamation, saisie/personne et pièces | Bloque la finalisation des décisions et fichiers de Complaints |
 | OPEN-045 | Conformité juridique, comptable, fiscale, réglementaire et protection des données | Prérequis à toute activation de flux financiers réels en production |
 | OPEN-050 | Champs du formulaire public et création/rattachement de la PERSONNE expéditrice | Finaliser le corps et le traitement de POST /public/messages |
+| OPEN-051 | Structure typée des caractéristiques et équipements d'annonce | Finaliser equipementsCaracteristiques dans le contrat Public avant génération du client TypeScript |
 
 Les entités PIECE_DEMANDE_LOCATION, DECLARATION_PAIEMENT_DIRECT et PIECE_RECLAMATION restent provisoires selon les points ouverts correspondants. Leur présence dans le MLD ne vaut pas autorisation de collecte ni d'activation.
 
