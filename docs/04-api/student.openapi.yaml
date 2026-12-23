@@ -29,7 +29,9 @@ paths:
         et à la PERSONNE de l'étudiant ; l'e-mail transmis doit correspondre
         à l'adresse de contact enregistrée sur son compte.
         Sans session étudiante, le serveur enregistre la PERSONNE demandeuse
-        et la demande de visite sans créer de compte. Le nom et le téléphone
+        et la demande de visite sans créer de compte. Si un cookie de session
+        est présenté, il doit être valide ; une session invalide n'est jamais
+        rétrogradée silencieusement en demande anonyme. Le nom et le téléphone
         sont proposés comme champs facultatifs tant que leur caractère
         obligatoire n'est pas confirmé par OPEN-012.
         L'adresse e-mail est obligatoire (DEC-005) et est conservée dans la
@@ -627,30 +629,55 @@ components:
           format: uri-reference
 
     StudentVisitRequestDetail:
-      allOf:
-        - $ref: '#/components/schemas/StudentVisitRequestSummary'
-        - type: object
-          additionalProperties: false
-          required: [messageInitial, creneaux, historique, echanges, avis]
-          properties:
-            messageInitial:
-              type: string
-            creneaux:
-              type: array
-              items:
-                $ref: '#/components/schemas/VisitSlot'
-            historique:
-              type: array
-              items:
-                $ref: '#/components/schemas/StudentVisibleEvent'
-            echanges:
-              type: array
-              items:
-                $ref: '#/components/schemas/StudentVisibleExchange'
-            avis:
-              oneOf:
-                - $ref: '#/components/schemas/PostVisitReview'
-                - type: 'null'
+      type: object
+      additionalProperties: false
+      required:
+        - demandeVisiteId
+        - referenceDemande
+        - dateSoumission
+        - statut
+        - annonce
+        - creneaux
+        - historique
+        - echanges
+        - avis
+      properties:
+        demandeVisiteId:
+          type: string
+          format: uuid
+        referenceDemande:
+          type: string
+        dateSoumission:
+          type: string
+          format: date-time
+        statut:
+          type: string
+          description: Code de statut courant ; vocabulaire définitif OPEN-053.
+        annonce:
+          $ref: '#/components/schemas/VisitAnnouncementSummary'
+        prochainCreneau:
+          oneOf:
+            - $ref: '#/components/schemas/VisitSlot'
+            - type: 'null'
+        messageInitial:
+          type: string
+          description: Message facultatif fourni lors du dépôt initial.
+        creneaux:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisitSlot'
+        historique:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentVisibleEvent'
+        echanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentVisibleExchange'
+        avis:
+          oneOf:
+            - $ref: '#/components/schemas/PostVisitReview'
+            - type: 'null'
 
     VisitSlot:
       type: object
