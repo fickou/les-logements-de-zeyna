@@ -240,3 +240,13 @@ Le contrat Public conserve les quatre routes déjà validées. OPEN-050 ne bloqu
 | OPEN-055 | Champs modifiables du profil bailleur | Confirmer si le prénom, le nom et le téléphone principal peuvent être modifiés depuis l'espace bailleur et les validations applicables. L'e-mail et l'identifiant de connexion restent en lecture seule dans le contrat ; le changement d'e-mail dépend d'OPEN-015. | GET/PATCH /bailleur/profil |
 | OPEN-056 | Consultation des bâtiments réutilisables | DEC-068 permet de sélectionner un BATIMENT existant ou d'en créer un, mais le contrat de routes validées ne prévoit pas de lecture des bâtiments. Décider si une route GET dédiée est nécessaire, son périmètre de visibilité (bâtiments liés aux logements du bailleur) et ses filtres/pagination. Aucune route non validée n'est ajoutée au contrat à ce stade. | Création d'annonce et réutilisation de BATIMENT |
 | OPEN-057 | Format des autres disponibilités proposées par le bailleur | Confirmer si BAI-03 demande une liste d'intervalles précis (date/heure de début et de fin) ou une autre saisie. Le contrat propose provisoirement un tableau d'intervalles ISO 8601 relayés à ZEYNA et historisés dans CRENEAU_VISITE ; aucun échange direct avec l'étudiant n'est créé. | POST /bailleur/demandes-visite/{demandeVisiteId}/autres-disponibilites |
+
+
+## 16. Compléments restant à arbitrer pour le domaine Notifications
+
+| Référence | Sujet | Question restante | Impact |
+|---|---|---|---|
+| OPEN-061 | Données contextuelles pour l'envoi de test | Le test d'un modèle est adressé uniquement à l'administrateur déclencheur (DEC-074), alors que les variables `{logement}`, `{créneaux}` et `{référence}` dépendent d'un événement métier. Définir si le test utilise un dossier réel sélectionné, des valeurs d'aperçu explicitement saisies ou une autre méthode sans créer de notification métier, sans adresser le test à un tiers et sans inventer de valeur. | POST /admin/notifications/modeles/{modeleId}/tests |
+| OPEN-062 | Transport de l'export du journal de notifications | DEC-075 et SPEC-NOT-001 définissent les données exclues de l'export et ADM-07 présente une action d'export, mais la liste des routes du plan ne prévoit pas de route dédiée. Décider si l'export est produit côté client à partir de la liste paginée ou par une opération API dédiée ; fixer le format et le traitement des filtres sans exposer les contacts complets, le contenu intégral, les notes internes ou les secrets fournisseurs. | Journal ADM-07, GET /admin/notifications/envois |
+
+Le contrat Notifications conserve les dix opérations déjà inscrites au plan. Aucune route d'export ni aucune donnée de test synthétique n'est ajoutée avant résolution d'OPEN-061 et OPEN-062.
