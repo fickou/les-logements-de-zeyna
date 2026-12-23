@@ -1133,3 +1133,25 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Le format précis du code e-mail, la liste exacte des champs personnels obligatoires du formulaire AUTH-02, l'ouverture automatique d'une session après inscription et les limites d'échecs de connexion restent ouverts sous OPEN-049.
   - Le traitement des adresses e-mail inaccessibles ou modifiées et de plusieurs demandes de visite associées à une même adresse reste suivi dans OPEN-015.
   - Cette décision n'ajoute aucune route métier et ne modifie pas les règles de rattachement de DEC-004 et DEC-005.
+
+
+## DEC-078 — Contrat public du catalogue et création du message de contact
+
+- **Date :** 23 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le contrat OpenAPI Public nécessitait de confirmer le tri déterministe du catalogue ainsi que la manière de traiter la personne expéditrice d'un message général PUB-05, puisque MESSAGE_CONTACT référence obligatoirement PERSONNE.
+- **Décision — tri du catalogue :**
+  - La liste publique est triée par date de création de l'annonce décroissante.
+  - En cas d'égalité, l'identifiant d'annonce croissant assure un ordre stable entre les pages.
+  - Ce tri ne change pas les règles d'éligibilité : seules les annonces publiées, visibles et disponibles sont retournées.
+- **Décision — message public :**
+  - Chaque soumission de POST /public/messages crée une nouvelle fiche PERSONNE expéditrice et un nouvel enregistrement MESSAGE_CONTACT dans la même transaction.
+  - Aucun rapprochement, recherche ou fusion de fiches PERSONNE n'est effectué, même lorsque des coordonnées ressemblent à une fiche existante.
+  - Le client ne transmet aucun identifiant interne PERSONNE.
+- **Limites :**
+  - La décision ne fixe pas encore la liste exacte des champs de PUB-05, leur caractère obligatoire, les longueurs maximales ni le vocabulaire définitif du profil déclaré ; ces éléments restent suivis dans OPEN-050.
+  - La structure JSONB des caractéristiques et équipements d'annonce reste suivie dans OPEN-051.
+- **Conséquences :**
+  - Le contrat OpenAPI Public utilise un tri stable et crée PERSONNE + MESSAGE_CONTACT atomiquement.
+  - Aucun attribut, écran, table ou nouvelle fonctionnalité métier n'est ajouté.
