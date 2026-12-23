@@ -328,7 +328,7 @@ Les échanges restent relayés par ZEYNA. Le bailleur ne clôture pas lui-même 
 | POST | /candidatures-bailleurs/{demandeId}/reexamen | Demander le réexamen autorisé |
 | POST | /candidatures-bailleurs/activation | Activer le compte après acceptation |
 
-Une candidature associée à un compte étudiant réutilise ce compte. Une demande de réexamen initial est limitée aux conditions et à l'unicité de DEC-052. Le passage étudiant vers bailleur se fait sur le même compte après approbation définitive, selon DEC-058. Les preuves exactes d'identité et d'activation restent ouvertes.
+Une candidature associée à un compte étudiant réutilise sa PERSONNE et son compte ; le profil étudiant reste actif pendant l'instruction. Une demande de réexamen motivée est possible une seule fois après un refus, distinctement d'une nouvelle candidature (DEC-051/052). Après approbation définitive, le profil étudiant est clôturé et le profil bailleur est activé sur le même compte (DEC-058). Les candidatures anonymes n'activent aucun compte au dépôt. La continuité d'identité des candidatures sans compte et leur activation après acceptation restent ouvertes dans OPEN-058/059. Contrat détaillé : [OpenAPI LandlordApplication](04-api/landlord-application.openapi.yaml).
 
 ### 5.7 Domaine 6 — Administration
 
@@ -806,6 +806,9 @@ Les points suivants ne sont pas clos par la validation des routes API. Ils reste
 | OPEN-055 | Champs modifiables du profil bailleur | Confirmer les champs modifiables du profil bailleur ; le changement d'e-mail reste soumis à OPEN-015 |
 | OPEN-056 | Consultation des bâtiments réutilisables | Décider si une route GET dédiée est nécessaire pour sélectionner les bâtiments liés aux logements du bailleur |
 | OPEN-057 | Format des autres disponibilités du bailleur | Confirmer les champs et la structure de saisie des disponibilités avant de figer ce contrat |
+| OPEN-058 | Continuité d'identité des candidatures bailleur sans compte | Définir le rattachement des demandes successives et le contrôle d'accès d'un candidat sans compte |
+| OPEN-059 | Activation initiale après acceptation sans compte | Définir le contrôle d'accès au dossier accepté et la création initiale des identifiants |
+| OPEN-060 | Champs et validations du formulaire PRO-01 | Confirmer les champs obligatoires et les contraintes du formulaire de candidature |
 
 Les entités PIECE_DEMANDE_LOCATION, DECLARATION_PAIEMENT_DIRECT et PIECE_RECLAMATION restent provisoires selon les points ouverts correspondants. Leur présence dans le MLD ne vaut pas autorisation de collecte ni d'activation.
 
@@ -857,3 +860,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI Public](04-api/public.openapi.yaml)
 - [Contrat OpenAPI Student](04-api/student.openapi.yaml)
 - [Contrat OpenAPI Landlord](04-api/landlord.openapi.yaml)
+- [Contrat OpenAPI LandlordApplication](04-api/landlord-application.openapi.yaml)
