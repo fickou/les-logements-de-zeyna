@@ -121,7 +121,7 @@ Ces services sont des responsabilités internes du système. Ils ne représenten
 |---|---|---|---|---|
 | UC-SYS-01 | Contrôler les données soumises | Soumission d'un formulaire ou d'une action | Validation côté serveur, refus des données invalides et messages d'erreur maîtrisés | Inclus V1.0 |
 | UC-SYS-02 | Contrôler les photos d'annonce | Dépôt ou remplacement de photos | Vérification du format réel, du poids, des dimensions et du nombre ; génération des variantes optimisées et retrait des métadonnées personnelles | Inclus V1.0 |
-| UC-SYS-03 | Vérifier le code de rattachement d'une demande | Demande de rattachement | Contrôle du code, expiration, tentatives et limites d'émission selon DEC-005 à DEC-010 | Inclus V1.0 |
+| UC-SYS-03 | Vérifier le code de rattachement d'une demande | Demande de rattachement | Contrôle du code, expiration, tentatives et limites d'émission selon DEC-005 à DEC-008 et DEC-077 (sans CAPTCHA en V1.0) | Inclus V1.0 |
 | UC-SYS-04 | Appliquer les autorisations d'accès | Toute lecture ou action protégée | Vérification du rôle, de la propriété de la ressource et de l'autorisation côté serveur | Inclus V1.0 |
 | UC-SYS-05 | Historiser les événements métier sensibles | Décision de modération, relais, changement d'état, action de compte | Conservation minimale de l'auteur, de la date, de l'action, du résultat et du motif lorsque requis | Inclus V1.0 |
 
@@ -215,7 +215,7 @@ Les relations ci-dessous seront représentées dans les diagrammes UML. Le mot �
 
 1. Le visiteur peut envoyer une demande de visite sans compte (DEC-004).
 2. Le rattachement ultérieur exige la même adresse e-mail que celle de la demande et la validation d'un code (DEC-005).
-3. Le code est valable cinq minutes, autorise cinq tentatives au maximum et respecte les limites d'émission, CAPTCHA et journalisation de DEC-006 à DEC-010.
+3. Le code est valable cinq minutes, autorise cinq tentatives au maximum et respecte les limites d'émission et la journalisation de DEC-006 à DEC-010, avec exclusion de tout CAPTCHA en V1.0 conformément à DEC-077.
 4. La vérification d'adresse prouve le contrôle de l'adresse e-mail ; elle ne prouve pas l'identité civile.
 5. Le compte étudiant et le profil opérationnel bailleur sont exclusifs pour un même compte (DEC-001).
 
@@ -285,7 +285,7 @@ Les scénarios ci-dessous sont les candidats prioritaires pour les fiches détai
 6. Si le code est valide, la demande est rattachée au compte étudiant.
 7. L'étudiant peut alors consulter cette demande dans son espace.
 
-**Variantes :** adresse différente, code expiré, code erroné, limite de renvoi atteinte, CAPTCHA requis ou demande déjà rattachée.
+**Variantes :** adresse différente, code expiré, code erroné, limite de renvoi atteinte, absence de CAPTCHA en V1.0 ou demande déjà rattachée.
 
 ### SC-04 — Coordonner une visite de bout en bout
 
