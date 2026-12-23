@@ -228,3 +228,11 @@ Le contrat Public conserve les quatre routes déjà validées. OPEN-050 ne bloqu
 | OPEN-052 | Champs modifiables du profil étudiant | Confirmer si le prénom, le nom et le téléphone principal peuvent être modifiés depuis LOC-03 et quelles validations s'appliquent. L'adresse e-mail reste non modifiable par ce contrat tant que la procédure de changement et de vérification suivie dans OPEN-015 n'est pas définie. Aucun champ spécifique étudiant supplémentaire n'est prévu dans le MLD. | GET/PATCH /etudiant/profil |
 | OPEN-053 | Vocabulaire des statuts de demande de visite exposés à l'étudiant | Stabiliser les codes et libellés des états de DEMANDE_VISITE et CRENEAU_VISITE, notamment les états terminaux, l'état après demande d'annulation et les états de confirmation. Les codes proposés dans le brouillon SPEC-VIS-001 ne sont pas réputés validés. | Liste et détail des demandes, actions de créneau, annulation |
 | OPEN-054 | Informations saisies lors d'une demande d'autre moment | Confirmer si l'étudiant indique ses nouvelles disponibilités dans un texte libre ou selon un format structuré. Le contrat propose provisoirement un message libre transmis à ZEYNA et historisé dans ECHANGE_MEDIATION ; aucune nouvelle entité ou colonne n'est ajoutée. | POST /etudiant/demandes-visite/{demandeVisiteId}/autre-moment |
+
+
+## 15. Compléments restant à arbitrer pour le domaine Landlord
+
+| Référence | Sujet | Question restante | Impact |
+|---|---|---|---|
+| OPEN-055 | Champs modifiables du profil bailleur | Confirmer si le prénom, le nom et le téléphone principal peuvent être modifiés depuis l'espace bailleur et les validations applicables. L'e-mail et l'identifiant de connexion restent en lecture seule dans le contrat ; le changement d'e-mail dépend d'OPEN-015. | GET/PATCH /bailleur/profil |
+| OPEN-056 | Consultation des bâtiments réutilisables | DEC-068 permet de sélectionner un BATIMENT existant ou d'en créer un, mais le contrat de routes validées ne prévoit pas de lecture des bâtiments. Décider si une route GET dédiée est nécessaire, son périmètre de visibilité (bâtiments liés aux logements du bailleur) et ses filtres/pagination. Aucune route non validée n'est ajoutée au contrat à ce stade. | Création d'annonce et réutilisation de BATIMENT |
