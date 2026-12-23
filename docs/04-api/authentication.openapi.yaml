@@ -128,6 +128,8 @@ paths:
       description: |
         Révoque immédiatement la session côté serveur et supprime le cookie.
         Un jeton CSRF valide et une origine autorisée sont requis.
+      parameters:
+        - $ref: '#/components/parameters/Origin'
       security:
         - sessionCookie: []
           csrfToken: []
@@ -159,6 +161,8 @@ paths:
         délai minimal de 60 secondes, maximum trois codes sur 15 minutes avec
         blocage de 30 minutes à l'atteinte du seuil, et maximum dix codes sur
         24 heures. Aucun CAPTCHA n'est utilisé en V1.0.
+      parameters:
+        - $ref: '#/components/parameters/Origin'
       security:
         - sessionCookie: []
           csrfToken: []
@@ -189,6 +193,8 @@ paths:
         Le rattachement n'est exécuté qu'après validation correcte du code.
         Le format exact du code et le traitement de plusieurs demandes en
         attente pour la même adresse restent ouverts (OPEN-015 et OPEN-049).
+      parameters:
+        - $ref: '#/components/parameters/Origin'
       security:
         - sessionCookie: []
           csrfToken: []
@@ -231,7 +237,11 @@ components:
       type: apiKey
       in: header
       name: X-CSRF-Token
-      description: Jeton lié à la session, retourné par les réponses de session.
+      description: |
+        Jeton lié à la session, retourné par les réponses de session.
+        Il est dérivé par HMAC-SHA-256 du jeton opaque de session et d'une
+        clé serveur ; la valeur est conservée dans auth_session.empreinte_csrf
+        et vérifiée en comparaison à temps constant.
 
   parameters:
     Origin:
@@ -365,7 +375,9 @@ components:
             enum: [ADMINISTRATEUR]
         csrfToken:
           type: string
-          description: Jeton CSRF lié à la session, à transmettre dans X-CSRF-Token.
+          description: |
+            Jeton CSRF HMAC lié à la session, à transmettre dans X-CSRF-Token.
+            Il est réémis par GET /auth/session pour restaurer l'état après rechargement.
         expirationAbsolue:
           type: string
           format: date-time
