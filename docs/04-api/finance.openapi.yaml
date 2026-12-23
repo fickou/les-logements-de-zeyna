@@ -1,0 +1,983 @@
+openapi: 3.1.0
+info:
+  title: Les Logements de ZEYNA — API Finance
+  version: 1.0.0-draft
+  description: |
+    Contrat du domaine Finance pour le MVP V1.0.
+    Il couvre la consultation du registre des mouvements financiers, le
+    constat d'exécution d'un mouvement préparé, la consultation des cautions,
+    la proposition de retenues par le bailleur et la décision de ZEYNA.
+
+    Le contrat ne sélectionne aucun fournisseur de paiement, aucun compte de
+    cantonnement, aucun dispositif de rapprochement automatique ni aucun
+    prestataire. Les moyens visibles dans les écrans sont mobile money et
+    espèces ; les références de transaction sont conservées lorsqu'elles
+    existent.
+
+    Conformément à DEC-076, les parcours sont inclus dans la V1.0, mais aucune
+    collecte, détention, transmission, remise effective, transfert,
+    reversement ou restitution réelle de fonds n'est activable en production
+    avant la validation écrite d'OPEN-045. Avant cette validation, les essais
+    doivent rester hors production et utiliser exclusivement des données
+    fictives. La route d'enregistrement d'un mouvement est donc désactivée en
+    production tant que ce prérequis n'est pas levé.
+
+    Le loyer à marge nulle est payé directement au bailleur et ne constitue
+    jamais un encaissement ZEYNA. La déclaration et la preuve de ce paiement
+    restent soumises à OPEN-031 ; aucune route dédiée n'est créée ici.
+    La caution passe toujours par ZEYNA dans le parcours cible. Sa marge est
+    distincte de la marge de loyer et n'est pas incluse dans la restitution
+    à l'étudiant (DEC-059). Ces règles cibles ne constituent pas une
+    autorisation d'exécuter des mouvements réels avant OPEN-045.
+servers:
+  - url: /api/v1
+    description: API versionnée
+tags:
+  - name: FinancialMovements
+    description: Consultation du registre et constat des mouvements exécutés.
+  - name: RentalDeposit
+    description: Consultation de la caution et de ses échéances.
+  - name: DepositDeductions
+    description: Proposition des retenues par le bailleur et décision de ZEYNA.
+
+paths:
+  /admin/mouvements-financiers:
+    get:
+      tags: [FinancialMovements]
+      operationId: listAdminFinancialMovements
+      summary: Lister les mouvements financiers
+      description: |
+        Retourne les mouvements enregistrés dans le registre ADM-14, avec
+        les filtres de type, de mode, de bailleur et de période prévus par
+        SPEC-FIN-001. Les mouvements sont rattachés à une location et à un
+        seul objet financier : échéance de loyer, échéance de caution,
+        caution de location ou sortie de location.
+
+        Le registre ne transforme jamais un paiement direct d'un loyer à
+        marge nulle en encaissement ZEYNA. Ces paiements ne sont pas des
+        mouvements du registre et leur déclaration reste ouverte sous
+        OPEN-031.
+
+        Accès réservé à un compte disposant d'une affectation ADMINISTRATEUR
+        active (DEC-056/057). L'ordre par défaut est déterministe :
+        date effective décroissante (valeurs nulles en fin), puis date prévue
+        croissante, puis identifiant du mouvement.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: typeMouvement
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Code de type métier ; le catalogue exact reste soumis à OPEN-029, OPEN-030 et OPEN-032 à OPEN-034.
+        - name: mode
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Moyen déclaré, notamment mobile money ou espèces ; les règles de preuve sont soumises aux points ouverts financiers.
+        - name: bailleurId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: Identifiant du profil bailleur lié à la location.
+        - name: dateDepuis
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: dateJusqua
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Page de mouvements financiers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialMovementPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/mouvements-financiers/{mouvementId}:
+    get:
+      tags: [FinancialMovements]
+      operationId: getAdminFinancialMovement
+      summary: Consulter le détail d'un mouvement financier
+      description: |
+        Retourne le mouvement, sa location, son objet financier de rattachement,
+        ses parties source et destinataire, ses composantes de montant et les
+        informations d'exécution disponibles. Les clés de stockage et chemins
+        internes de justificatifs ne sont jamais exposés.
+
+        Accès réservé à un compte ADMINISTRATEUR actif.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/FinancialMovementId'
+      responses:
+        '200':
+          description: Détail du mouvement.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialMovementDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/mouvements-financiers/{mouvementId}/enregistrement:
+    post:
+      tags: [FinancialMovements]
+      operationId: recordAdminFinancialMovementExecution
+      summary: Enregistrer l'exécution constatée d'un mouvement
+      description: |
+        Enregistre les informations constatées pour un mouvement financier
+        préalablement créé par le processus métier concerné. Cette opération
+        ne crée pas un second mouvement et ne permet pas au client de choisir
+        la location, l'échéance, les parties ou les composantes de marge :
+        ces éléments proviennent du mouvement existant et sont vérifiés côté
+        serveur.
+
+        Le montant brut, la date effective, le mode et la référence disponible
+        décrivent l'exécution constatée. Le serveur conserve le compte auteur
+        depuis la session et calcule/contrôle les montants net et les marges
+        selon le mouvement préparé. Le traitement des paiements partiels,
+        doublons, corrections, annulations et preuves reste soumis à
+        OPEN-029, OPEN-030, OPEN-032 et OPEN-034 ; aucun comportement non
+        arbitré n'est déduit de ce contrat.
+
+        IMPORTANT — DEC-076 : cette opération est désactivée en production
+        tant qu'OPEN-045 n'est pas formellement clôturé. Avant cette clôture,
+        elle n'est utilisable que dans un environnement hors production avec
+        des données fictives. L'enregistrement ne doit jamais servir à
+        déclarer un mouvement de fonds réel en dehors de ce cadre.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/FinancialMovementId'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordFinancialMovementInput'
+      responses:
+        '200':
+          description: Mouvement mis à jour avec les informations d'exécution constatées.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialMovementDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/FinancialOperationsDisabled'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-029: définir les preuves, habilitations de saisie, paiements partiels, doublons, corrections et annulations.
+        - OPEN-030: définir la preuve, les délais, les reversements partiels/échoués et les reprises.
+        - OPEN-032: définir les pièces, statuts, habilitations et rapprochements des mouvements de caution.
+        - OPEN-034: définir les preuves et étapes de remise/restitution de caution.
+        - OPEN-045: validation écrite préalable à toute activation réelle en production.
+
+  /admin/locations/{locationId}/caution:
+    get:
+      tags: [RentalDeposit]
+      operationId: getAdminRentalDeposit
+      summary: Consulter la caution d'une location
+      description: |
+        Retourne la CAUTION_LOCATION, ses composantes, ses montants cumulés,
+        son régime déclaré, ses ECHEANCE_CAUTION et les mouvements financiers
+        de caution associés. La caution de base, la marge ZEYNA sur caution
+        et le montant total présenté à l'étudiant sont trois valeurs distinctes
+        (DEC-059). Le montant de marge conservé par ZEYNA n'entre pas dans la
+        base restituable à l'étudiant.
+
+        La règle cible est que la caution passe toujours par ZEYNA, quelle
+        que soit la marge du loyer. Cette consultation n'autorise toutefois
+        aucun encaissement, transfert ou remboursement réel avant OPEN-045
+        (DEC-076). Le régime juridique et l'assiette de la marge restent
+        soumis à OPEN-019.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/RentalId'
+      responses:
+        '200':
+          description: Caution et échéances de la location.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RentalDepositDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-019: confirmer le régime juridique applicable, l'assiette de la marge et les règles applicables selon la catégorie de bail.
+        - OPEN-032: confirmer les échéances, preuves, états et rapprochements des mouvements de caution.
+        - OPEN-045: aucune opération réelle de caution n'est activable avant la validation réglementaire.
+
+  /admin/sorties-location/{sortieLocationId}/retenues:
+    get:
+      tags: [DepositDeductions]
+      operationId: listAdminDepositDeductions
+      summary: Consulter les retenues proposées pour une sortie
+      description: |
+        Retourne les RETENUE_CAUTION associées à la sortie de location, leur
+        montant proposé, le motif, leur état et, lorsqu'une décision existe,
+        la décision ZEYNA et le montant final retenu. Les métadonnées des
+        justificatifs associés peuvent être retournées ; les références de
+        stockage et chemins internes ne sont jamais exposés.
+
+        L'accès est réservé aux comptes ADMINISTRATEUR actifs. Les règles
+        de recevabilité, d'évaluation et de contestation des retenues restent
+        soumises à OPEN-033. L'accès binaire et le téléchargement des pièces
+        ne sont pas exposés par une route non spécifiée ; ils doivent être
+        cadrés dans OPEN-033 avant d'ajouter un accès fichier.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/RentalExitId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Page des retenues de la sortie.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositDeductionPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-033: préciser les critères de retenue, la réponse de l'étudiant, la conservation, les règles de preuve et l'accès aux fichiers.
+        - OPEN-034: préciser la constatation de sortie et la séquence de remise/restitution.
+
+  /bailleur/sorties-location/{sortieLocationId}/retenues:
+    post:
+      tags: [DepositDeductions]
+      operationId: submitLandlordDepositDeduction
+      summary: Proposer une retenue sur la caution
+      description: |
+        Crée une RETENUE_CAUTION proposée par le bailleur pour une
+        SORTIE_LOCATION. Le profil BAILLEUR actif doit être propriétaire de
+        la location concernée. Le montant proposé et le motif sont fournis
+        par le bailleur ; l'identifiant du profil proposant et la date de
+        proposition sont déterminés côté serveur.
+
+        Les justificatifs sont transmis en multipart et liés à la retenue.
+        Leur nombre, leurs formats, leurs tailles, leur caractère obligatoire,
+        les règles de conservation et leurs droits d'accès restent à confirmer
+        dans OPEN-033 ; aucune limite technique n'est inventée ici.
+
+        Cette proposition ne vaut pas décision de retenue, n'autorise pas le
+        bailleur à prélever lui-même une somme et ne déclenche aucun transfert.
+        Tous les montants restituables et mouvements ultérieurs restent
+        soumis à la décision de ZEYNA et aux contrôles réglementaires.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/RentalExitId'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubmitDepositDeductionInput'
+            encoding:
+              justificatifs:
+                style: form
+                explode: true
+      responses:
+        '201':
+          description: Proposition de retenue enregistrée et transmise à ZEYNA.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositDeductionDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Un profil BAILLEUR actif propriétaire de la location est requis.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-033: les motifs recevables, justificatifs, critères d'évaluation, éventuel échange contradictoire, délais et règles de conservation restent à arbitrer.
+        - OPEN-034: la sortie doit exister et être constatée selon une procédure qui reste à préciser.
+        - OPEN-045: cette proposition ne constitue pas une opération réelle de remise ou de restitution de fonds.
+
+  /admin/retenues-caution/{retenueId}/decision:
+    post:
+      tags: [DepositDeductions]
+      operationId: decideAdminDepositDeduction
+      summary: Décider d'une proposition de retenue
+      description: |
+        Enregistre la décision de ZEYNA sur une proposition : valider le
+        montant proposé, modifier le montant ou refuser la retenue. L'auteur
+        et la date de décision sont déterminés par la session et conservés
+        dans RETENUE_CAUTION.
+
+        Une décision ne provoque pas, à elle seule, la remise effective de
+        la caution par le bailleur ni le remboursement de l'étudiant. La
+        restitution reste limitée à la caution de base revenant à l'étudiant,
+        diminuée uniquement des retenues acceptées ; la marge ZEYNA sur
+        caution est exclue de cette restitution (DEC-059). Toute exécution
+        réelle demeure bloquée avant OPEN-045 (DEC-076).
+
+        Les critères d'évaluation, les motifs, la contradiction éventuelle,
+        les délais et les conditions de contestation restent soumis à
+        OPEN-033. Les décisions sont historisées ; une décision déjà
+        enregistrée ne peut pas être remplacée silencieusement.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/DepositDeductionId'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideDepositDeductionInput'
+      responses:
+        '200':
+          description: Décision enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositDeductionDecisionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-033: préciser les motifs, le montant ajustable, l'éventuelle contradiction, les contestations et la conservation.
+        - OPEN-034: la remise et la restitution effectives restent distinctes de cette décision.
+        - OPEN-045: aucune restitution réelle n'est activable avant validation écrite.
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-zeyna_session
+      description: Session opaque d'un compte disposant d'un profil BAILLEUR actif ou d'une affectation ADMINISTRATEUR active selon l'opération.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Jeton CSRF lié à la session, selon DEC-077.
+
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Origine autorisée par la configuration de déploiement.
+      schema:
+        type: string
+        format: uri
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    FinancialMovementId:
+      name: mouvementId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RentalId:
+      name: locationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RentalExitId:
+      name: sortieLocationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DepositDeductionId:
+      name: retenueId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Pagination:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, totalItems, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalItems:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+
+    FcfaAmount:
+      type: string
+      pattern: '^[0-9]+$'
+      description: Montant entier en FCFA, transmis comme chaîne décimale sans flottant.
+
+    FinancialMovementPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinancialMovementSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    FinancialMovementSummary:
+      type: object
+      additionalProperties: false
+      required: [mouvementId, referenceMouvement, typeMouvement, locationId, objetFinance, source, destinataire, montants, statut]
+      properties:
+        mouvementId:
+          type: string
+          format: uuid
+        referenceMouvement:
+          type: string
+        typeMouvement:
+          type: string
+          description: Code métier ; catalogue à stabiliser avec OPEN-029, OPEN-030 et OPEN-032 à OPEN-034.
+        locationId:
+          type: string
+          format: uuid
+        referenceLocation:
+          type: string
+        objetFinance:
+          $ref: '#/components/schemas/FinancialObjectReference'
+        source:
+          $ref: '#/components/schemas/FinancialParty'
+        destinataire:
+          $ref: '#/components/schemas/FinancialParty'
+        montants:
+          $ref: '#/components/schemas/FinancialMovementAmounts'
+        mode:
+          type: [string, "null"]
+          description: Mobile money ou espèces lorsque renseigné ; catalogue détaillé non fixé.
+        datePrevue:
+          type: [string, "null"]
+          format: date
+        dateEffective:
+          type: [string, "null"]
+          format: date-time
+        statut:
+          type: string
+          description: Code d'état du mouvement ; transitions détaillées soumises aux points ouverts financiers.
+        referenceTransaction:
+          type: [string, "null"]
+          description: Référence de transaction lorsqu'elle existe ; ne constitue pas une preuve binaire.
+
+    FinancialMovementDetail:
+      allOf:
+        - $ref: '#/components/schemas/FinancialMovementSummary'
+        - type: object
+          additionalProperties: false
+          properties:
+            mouvementOrigineId:
+              type: [string, "null"]
+              format: uuid
+            compteEnregistreurId:
+              type: [string, "null"]
+              format: uuid
+            preuveAssociee:
+              type: boolean
+              description: Indique l'existence d'une référence de preuve sans exposer la clé de stockage ni un chemin interne.
+
+    FinancialObjectReference:
+      type: object
+      additionalProperties: false
+      required: [type, objetId]
+      properties:
+        type:
+          type: string
+          enum: [ECHEANCE_LOYER, ECHEANCE_CAUTION, CAUTION_LOCATION, SORTIE_LOCATION]
+        objetId:
+          type: string
+          format: uuid
+      description: Référence à l'unique objet financier lié au mouvement selon le MLD.
+
+    FinancialParty:
+      type: object
+      additionalProperties: false
+      required: [nature]
+      properties:
+        nature:
+          type: string
+          enum: [ZEYNA, PERSONNE]
+        personneId:
+          type: [string, "null"]
+          format: uuid
+        prenom:
+          type: [string, "null"]
+        nom:
+          type: [string, "null"]
+      description: Lorsque nature vaut ZEYNA, personneId, prenom et nom sont nuls ; sinon la personne source ou destinataire est identifiée.
+
+    FinancialMovementAmounts:
+      type: object
+      additionalProperties: false
+      required: [montantBrut, montantMargeLoyer, montantMargeCaution, montantNet]
+      properties:
+        montantBrut:
+          $ref: '#/components/schemas/FcfaAmount'
+        montantMargeLoyer:
+          $ref: '#/components/schemas/FcfaAmount'
+        montantMargeCaution:
+          $ref: '#/components/schemas/FcfaAmount'
+        montantNet:
+          $ref: '#/components/schemas/FcfaAmount'
+      description: Les composantes sont contrôlées et calculées côté serveur, jamais imposées par le client.
+
+    RecordFinancialMovementInput:
+      type: object
+      additionalProperties: false
+      required: [montantBrut, dateEffective, mode]
+      properties:
+        montantBrut:
+          type: string
+          pattern: '^[0-9]+$'
+          description: Montant entier constaté en FCFA. Les paiements partiels et écarts restent soumis à OPEN-029/030/032.
+        dateEffective:
+          type: string
+          format: date-time
+          description: Instant effectif constaté, avec fuseau explicite.
+        mode:
+          type: string
+          minLength: 1
+          description: Mode constaté, notamment mobile money ou espèces ; aucun fournisseur n'est présumé.
+        referenceTransaction:
+          type: string
+          minLength: 1
+          description: Référence mobile money lorsqu'elle existe.
+        referencePreuve:
+          type: string
+          minLength: 1
+          description: Référence métier externe d'une preuve, jamais une clé ou un chemin de stockage objet.
+      description: Les parties, les marges, le montant net, la location et l'objet financier sont issus du mouvement existant et contrôlés côté serveur.
+
+    RentalDepositDetail:
+      type: object
+      additionalProperties: false
+      required: [cautionLocationId, locationId, montants, statut, echeances]
+      properties:
+        cautionLocationId:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        referenceLocation:
+          type: string
+        montants:
+          $ref: '#/components/schemas/RentalDepositAmounts'
+        regimeJuridique:
+          type: [string, "null"]
+          description: Régime déclaré sur le dossier ; son applicabilité reste soumise à OPEN-019 et OPEN-045.
+        statut:
+          type: string
+          description: État de la caution ; vocabulaire détaillé à confirmer avec les règles financières.
+        echeances:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepositInstallment'
+        mouvements:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinancialMovementSummary'
+
+    RentalDepositAmounts:
+      type: object
+      additionalProperties: false
+      required: [cautionBaseBailleur, margeZeynaCaution, totalEtudiant, exigibleEntree, restantEchelonne, percuZeyna, baseTransfereeBailleur, margeConserveeZeyna, baseARestituer]
+      properties:
+        cautionBaseBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        margeZeynaCaution:
+          $ref: '#/components/schemas/FcfaAmount'
+        totalEtudiant:
+          $ref: '#/components/schemas/FcfaAmount'
+        exigibleEntree:
+          $ref: '#/components/schemas/FcfaAmount'
+        restantEchelonne:
+          $ref: '#/components/schemas/FcfaAmount'
+        percuZeyna:
+          $ref: '#/components/schemas/FcfaAmount'
+        baseTransfereeBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        margeConserveeZeyna:
+          $ref: '#/components/schemas/FcfaAmount'
+        baseARestituer:
+          $ref: '#/components/schemas/FcfaAmount'
+      description: Distinction obligatoire entre base bailleur, marge ZEYNA et montant total étudiant (DEC-059).
+
+    DepositInstallment:
+      type: object
+      additionalProperties: false
+      required: [echeanceCautionId, numeroEcheance, datePrevue, montantPrevu, statut]
+      properties:
+        echeanceCautionId:
+          type: string
+          format: uuid
+        numeroEcheance:
+          type: integer
+          minimum: 1
+        datePrevue:
+          type: string
+          format: date
+        montantPrevu:
+          $ref: '#/components/schemas/FcfaAmount'
+        statut:
+          type: string
+          description: Code d'état à confirmer dans OPEN-032.
+        dateReglement:
+          type: [string, "null"]
+          format: date
+
+    DepositDeductionPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepositDeductionDetail'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    DepositDeductionDetail:
+      type: object
+      additionalProperties: false
+      required: [retenueId, sortieLocationId, montantInitialPropose, motif, dateProposition, etat, justificatifs]
+      properties:
+        retenueId:
+          type: string
+          format: uuid
+        sortieLocationId:
+          type: string
+          format: uuid
+        montantInitialPropose:
+          $ref: '#/components/schemas/FcfaAmount'
+        motif:
+          type: string
+        dateProposition:
+          type: string
+          format: date-time
+        etat:
+          type: string
+          description: Code d'état ; transitions et terminologie restent soumises à OPEN-033.
+        bailleurProposant:
+          $ref: '#/components/schemas/LandlordIdentity'
+        justificatifs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RetentionProofSummary'
+        decision:
+          type: [string, "null"]
+          enum: [VALIDER, MODIFIER, REFUSER, null]
+        motifDecision:
+          type: [string, "null"]
+        dateDecision:
+          type: [string, "null"]
+          format: date-time
+        montantFinalRetenu:
+          oneOf:
+            - $ref: '#/components/schemas/FcfaAmount'
+            - type: 'null'
+      description: La réponse n'expose aucune référence de stockage ni aucun chemin interne de justificatif.
+
+    LandlordIdentity:
+      type: object
+      additionalProperties: false
+      required: [profilBailleurId, prenom, nom]
+      properties:
+        profilBailleurId:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+
+    RetentionProofSummary:
+      type: object
+      additionalProperties: false
+      required: [justificatifId, typePreuve, dateDepot]
+      properties:
+        justificatifId:
+          type: string
+          format: uuid
+        typePreuve:
+          type: string
+          description: Type de preuve déclaré ; catalogue à confirmer dans OPEN-033.
+        description:
+          type: [string, "null"]
+        dateDepot:
+          type: string
+          format: date-time
+      description: Métadonnées uniquement ; aucun contenu binaire, URL ou identifiant de stockage n'est exposé.
+
+    SubmitDepositDeductionInput:
+      type: object
+      additionalProperties: false
+      required: [montantInitialPropose, motif]
+      properties:
+        montantInitialPropose:
+          type: string
+          pattern: '^[0-9]+$'
+        motif:
+          type: string
+          minLength: 1
+        justificatifs:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: Fichiers justificatifs ; formats, tailles, nombre et caractère obligatoire à arbitrer dans OPEN-033.
+      description: Les justificatifs sont optionnels dans ce brouillon uniquement pour ne pas présumer de leur caractère obligatoire avant OPEN-033.
+
+    DecideDepositDeductionInput:
+      oneOf:
+        - $ref: '#/components/schemas/ApproveDepositDeductionInput'
+        - $ref: '#/components/schemas/AdjustDepositDeductionInput'
+        - $ref: '#/components/schemas/RejectDepositDeductionInput'
+
+    ApproveDepositDeductionInput:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          const: VALIDER
+        motifDecision:
+          type: string
+          description: Motif complémentaire éventuel ; caractère obligatoire à fixer dans OPEN-033.
+
+    AdjustDepositDeductionInput:
+      type: object
+      additionalProperties: false
+      required: [decision, montantFinalRetenu]
+      properties:
+        decision:
+          type: string
+          const: MODIFIER
+        montantFinalRetenu:
+          type: string
+          pattern: '^[0-9]+$'
+        motifDecision:
+          type: string
+          description: Justification de l'ajustement ; caractère obligatoire à fixer dans OPEN-033.
+
+    RejectDepositDeductionInput:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          const: REFUSER
+        motifDecision:
+          type: string
+          description: Motif du refus ; caractère obligatoire à fixer dans OPEN-033.
+
+    DepositDeductionDecisionResult:
+      type: object
+      additionalProperties: false
+      required: [retenueId, decision, dateDecision, etat]
+      properties:
+        retenueId:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum: [VALIDER, MODIFIER, REFUSER]
+        montantInitialPropose:
+          $ref: '#/components/schemas/FcfaAmount'
+        montantFinalRetenu:
+          oneOf:
+            - $ref: '#/components/schemas/FcfaAmount'
+            - type: 'null'
+        motifDecision:
+          type: [string, "null"]
+        dateDecision:
+          type: string
+          format: date-time
+        compteAdministrateurId:
+          type: string
+          format: uuid
+        etat:
+          type: string
+
+    Problem:
+      type: object
+      description: Erreur conforme à RFC 9457.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        erreurs:
+          type: array
+          items:
+            type: object
+            required: [champ, message]
+            properties:
+              champ:
+                type: string
+              message:
+                type: string
+
+  responses:
+    BadRequest:
+      description: Corps invalide ou règle de validation non respectée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthenticated:
+      description: Session absente, expirée ou révoquée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AdminRoleRequired:
+      description: Une affectation ADMINISTRATEUR active est obligatoire.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Mouvement, location, échéance, sortie ou retenue inexistant(e).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: État métier incompatible, mouvement déjà enregistré ou précondition non respectée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    FinancialOperationsDisabled:
+      description: Opération d'exécution financière désactivée en production jusqu'à la clôture formelle d'OPEN-045 (DEC-076).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: Erreur technique non détaillée au client.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
