@@ -77,7 +77,7 @@ Un compte ne peut avoir qu'un seul profil opérationnel actif à la fois. Un ét
 5. L'étudiant accepte, demande un autre moment ou annule.
 6. ZEYNA relaie le choix au bailleur et recueille sa confirmation.
 7. ZEYNA confirme le rendez-vous séparément aux parties et historise les échanges.
-8. La demande peut être rattachée ultérieurement à un compte étudiant après vérification de l'adresse e-mail (DEC-004 à DEC-010).
+8. La demande peut être rattachée ultérieurement à un compte étudiant après vérification de l'adresse e-mail (DEC-004 à DEC-008 et DEC-077).
 
 ### 5.3 Enregistrer la visite effectuée et l'avis
 
@@ -161,7 +161,7 @@ La maquette montre mobile money et espèces. Les intégrations automatiques de p
 
 - Le compte ne cumule pas les profils opérationnels étudiant et bailleur (DEC-001).
 - Les échanges étudiant–bailleur sont médiatisés par ZEYNA (DEC-002), y compris lors d'une demande de location, d'une location, d'un incident ou d'une opération financière.
-- Un visiteur peut demander une visite sans compte ; le rattachement exige une vérification e-mail (DEC-004 à DEC-010).
+- Un visiteur peut demander une visite sans compte ; le rattachement exige une vérification e-mail (DEC-004 à DEC-008 et DEC-077).
 - Le droit du bailleur à proposer le logement est contrôlé avant publication (DEC-011).
 - Les annonces suivent les règles de contenu, photos, prix, versionnement, correction, refus, retrait et publication (DEC-012 à DEC-017).
 - Une demande de visite et une demande de location sont deux processus distincts ; toute demande de location est explicitement initiée (DEC-018).
