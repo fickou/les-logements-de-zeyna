@@ -42,7 +42,7 @@ Le MVP couvre les parcours présents dans le périmètre validé DEC-054 et dans
 - Gérer les profils étudiant et bailleur selon les règles de cumul validées.
 - Appliquer les contrôles d'accès côté API, et non uniquement dans l'interface.
 
-Règles : une PERSONNE possède au maximum un COMPTE ; un compte ne possède qu'un profil opérationnel actif ; le rôle ADMINISTRATEUR ne se cumule pas avec un profil opérationnel actif. Aucun CAPTCHA n'est prévu dans la V1.0. Les limites de sécurité des codes e-mail déjà définies restent applicables.
+Règles : une PERSONNE possède au maximum un COMPTE ; un compte ne possède qu'un profil opérationnel actif ; le rôle ADMINISTRATEUR ne se cumule pas avec un profil opérationnel actif. Aucun CAPTCHA n'est utilisé dans la V1.0. Les limites des codes e-mail, les règles d'identifiant/mot de passe et la politique de session suivent DEC-077.
 
 ### 2.3 Espace étudiant
 
@@ -150,7 +150,7 @@ Le frontend consomme un client TypeScript généré à partir du contrat OpenAPI
 
 **Justification :** NestJS fournit une structure modulaire adaptée aux dix domaines fonctionnels. Zod permet de partager les schémas de validation et les types avec la génération OpenAPI, en évitant de maintenir manuellement plusieurs contrats divergents. NodeAdapter est le choix indiqué par le README ; Fastify n'est pas retenu.
 
-Le détail des attributs de sécurité du cookie, la protection CSRF et les durées de session doivent être fixés avant l'implémentation de l'authentification.
+Sécurité Authentication validée par DEC-077 : cookie __Host-zeyna_session (HttpOnly, Secure, SameSite=Lax, Path=/, sans Domain), durée absolue de 12 heures et inactivité maximale de 30 minutes ; jeton opaque dont seule l'empreinte est stockée ; rotation après authentification et changement de privilèges ; révocation immédiate côté serveur. Les opérations authentifiées qui modifient l'état exigent X-CSRF-Token ; inscription et connexion contrôlent l'origine de la requête. Aucun CAPTCHA ni option « rester connecté » n'est prévu.
 
 ### 3.3 Worker — processus Node.js séparé
 
@@ -222,6 +222,7 @@ Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points o
 - Identifiants relationnels : UUID selon le MPD.
 - Données structurées JSONB : validées par Zod ; JSONB ne remplace pas une relation métier.
 - Historique : aucune suppression ou modification ne doit effacer les décisions, mouvements, versions, notifications ou traces qui doivent rester auditables.
+- Sessions techniques : auth_session est un registre d'infrastructure PostgreSQL décrit dans le MPD uniquement ; il ne constitue pas une entité du MCD ni une relation métier du MLD. Le total de 52 relations métier reste inchangé.
 - Fichiers : clés d'objet non prédictibles, jamais une URL temporaire persistée comme référence métier.
 - Intégrité : FK, unicités simples/composites/conditionnelles et CHECK prévues par le MPD ; règles multi-lignes vérifiées dans des transactions métier.
 
@@ -266,7 +267,7 @@ Filtres de liste : quartier, typeLogement, budgetMax, disponibleAu, page, pageSi
 | POST | /auth/rattachements-demandes-visite/code | Demande d'envoi du code de rattachement |
 | POST | /auth/rattachements-demandes-visite/verification | Vérification du code et rattachement autorisé |
 
-Le code de rattachement est à durée limitée, avec contrôle du nombre de tentatives et limites d'émission déjà fixées. Aucun CAPTCHA n'est prévu. Le format de l'identifiant de connexion, la politique de mot de passe, les détails de session et la modification d'e-mail restent soumis aux arbitrages correspondants.
+Le code de rattachement est valable cinq minutes, autorise cinq tentatives au maximum et respecte les limites d'émission de DEC-008 ; aucun CAPTCHA n'est utilisé. L'identifiant et le mot de passe, la session et la protection CSRF suivent DEC-077. Les champs obligatoires d'AUTH-02, l'ouverture de session après inscription, le format du code et les limites d'échecs de connexion restent ouverts sous OPEN-049 ; la modification d'e-mail et les demandes multiples restent suivies dans OPEN-015. Contrat détaillé : [OpenAPI Authentication](04-api/authentication.openapi.yaml).
 
 ### 5.4 Domaine 3 — Student
 
@@ -574,6 +575,8 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 - Les erreurs respectent le format commun sans fuite de données sensibles.
 - Les routes privées refusent les sessions absentes ou non autorisées.
 - Les accès administrateur exigent une affectation active.
+- Le cookie de session respecte __Host-zeyna_session, Secure, HttpOnly, SameSite=Lax, Path=/ et l'absence de Domain ; les expirations absolue (12 h) et d'inactivité (30 min), la rotation et la révocation sont testées.
+- Toute mutation authentifiée exige un jeton CSRF valide ; l'inscription et la connexion vérifient l'origine autorisée.
 - Les conventions date, instant et montant sont testées.
 
 ### T4 — Domaine Public
@@ -603,7 +606,7 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 - L'identifiant de connexion est unique et indépendant de l'e-mail et du téléphone.
 - Les règles de profil actif et d'exclusivité ADMINISTRATEUR sont testées.
 - Un code expiré, déjà consommé ou au-delà des tentatives est refusé.
-- Aucun CAPTCHA n'est demandé.
+- Aucun CAPTCHA n'est demandé ; les anciennes dispositions CAPTCHA de DEC-008 à DEC-010 sont remplacées pour la V1.0 par DEC-077.
 - Les tests couvrent les accès non authentifiés, les sessions expirées et les refus d'accès.
 
 ### T6 — Domaines Student et LandlordApplication
@@ -802,7 +805,7 @@ Les choix suivants ne sont pas figés dans les références techniques consulté
 1. Gestionnaire de paquets et stratégie de workspace pour le frontend, l'API, le worker et les packages de schémas partagés.
 2. Versions exactes compatibles de Node.js, NestJS, NodeAdapter, Zod, intégration OpenAPI, Drizzle, pg-boss et React.
 3. Forme commune de l'enveloppe de pagination et règles de tri.
-4. Détails du cookie de session : durée, rotation, SameSite, Secure, politique CSRF et révocation.
+4. Limites contre les échecs répétés de connexion, format exact du code e-mail et champs personnels obligatoires d'AUTH-02, y compris la décision d'ouvrir automatiquement une session après inscription (OPEN-049).
 5. Choix du fournisseur de stockage S3 compatible et des fournisseurs WhatsApp/e-mail.
 6. Valeurs de précision NUMERIC(p,s) et structure physique de justificatif_droit_proposition.dates_utiles, selon le MPD.
 7. Mécanisme applicatif de génération UUID.
@@ -837,3 +840,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Spécification des réclamations et incidents](02-specifications/processus-reclamations-et-incidents.md)
 - [Spécification des notifications](02-specifications/processus-notifications.md)
 - [Méthode de contribution](CONTRIBUTING.md)
+- [Contrat OpenAPI Authentication](04-api/authentication.openapi.yaml)
