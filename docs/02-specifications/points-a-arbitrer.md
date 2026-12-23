@@ -16,7 +16,7 @@
 | OPEN-010 | Habilitations internes | Résolu par DEC-056/057 : un seul type de rôle ADMINISTRATEUR, attribuable à plusieurs membres avec un compte personnel chacun ; mêmes permissions internes pour tous les titulaires actifs du rôle. Les obligations de double validation restent couvertes par OPEN-045. | Sécurité, back-office |
 | OPEN-012 | Formulaire de demande de visite | Quel comportement appliquer si le champ de nom ou une autre donnée requise est vide dans la fiche logement ? | Formulaire public |
 | OPEN-013 | Médiation ZEYNA | Quels canaux manuels sont utilisés par ZEYNA pour recevoir et relayer les réponses (e-mail, téléphone ou autre canal réellement disponible), et quelles coordonnées sont visibles ? | Organisation des visites |
-| OPEN-015 | Rattachement e-mail | Quelles procédures appliquer à une adresse inaccessible ou modifiée et à plusieurs demandes associées à une même adresse ? Les contrôles de code et de sécurité de base suivent DEC-005 à DEC-010. | Inscription, sécurité |
+| OPEN-015 | Rattachement e-mail | Quelles procédures appliquer à une adresse inaccessible ou modifiée et à plusieurs demandes associées à une même adresse ? Les délais, tentatives et limites d'émission suivent DEC-005 à DEC-008 ; les dispositions CAPTCHA des décisions DEC-008 à DEC-010 sont remplacées pour la V1.0 par DEC-077. | Inscription, sécurité |
 | OPEN-016 | Droit à proposer un logement | DEC-011 définit déjà les trois situations et les familles de pièces à examiner : propriétaire (identité + preuve officielle de propriété), titulaire d'un autre droit (identité + preuve que ce droit autorise la mise en location), représentant (identité du représentant + preuve du droit du mandant + mandat écrit vérifiable). Restent à fixer les pièces exactes recevables, les contrôles auprès des émetteurs, la validité/actualité et la conservation légale. L'application V1.0 conserve la trace du contrôle sans stocker les copies sensibles. | Validation bailleur et conformité documentaire |
 | OPEN-017 | Délais de modération | Comment appliquer concrètement les objectifs de prise en charge et de décision de DEC-012 (calendrier des jours ouvrables et suivi manuel) ? | Traitement des annonces |
 | OPEN-018 | Photos d'annonce | Quels profils techniques définitifs de redimensionnement et de compression utiliser pour les variantes d'affichage prévues par DEC-013 ? | Dépôt et catalogue |
@@ -199,3 +199,12 @@ La spécification [SPEC-PRO-001 — Demande bailleur et contrôle du droit](./pr
 - aucune copie ou pièce jointe sensible n'est stockée dans le cadre de cette décision.
 
 **DATA-OPEN-07 est résolu pour la V1.0 par DEC-061 et DEC-062.** Les pièces exactes, la vérification humaine et les règles de conservation restent suivies dans OPEN-016 / OPEN-045 ; elles ne créent pas de nouveaux objets MCD pour la V1.0.
+
+
+## 12. Compléments restant à arbitrer pour le contrat Authentication
+
+| Référence | Sujet | Question restante | Impact |
+|---|---|---|---|
+| OPEN-049 | Compléments du contrat Authentication | Confirmer la liste exacte et le caractère obligatoire des champs personnels et de contact du formulaire AUTH-02 ; décider si une session est ouverte automatiquement après inscription ; fixer le format (longueur et alphabet) du code e-mail ; définir les limites de tentatives et de protection contre les échecs répétés de connexion. Ne pas inventer ces règles dans le contrat tant qu'elles ne sont pas arbitrées. | Inscription, connexion, rattachement e-mail et sécurité |
+
+Les règles déjà validées d'identifiant, de mot de passe, de cookie, d'expiration, de révocation, de CSRF et d'absence de CAPTCHA sont fixées par DEC-077 et ne font plus partie des points ouverts.
