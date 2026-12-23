@@ -316,6 +316,8 @@ Les créneaux initiaux sont préparés par ZEYNA ; le bailleur donne sa réponse
 | POST | /bailleur/demandes-visite/{demandeVisiteId}/declinaison | Décliner selon les motifs autorisés |
 | POST | /bailleur/demandes-visite/{demandeVisiteId}/reponse-au-choix-etudiant | Signaler une indisponibilité tardive selon DEC-069 |
 
+Contrat détaillé : [OpenAPI Landlord](04-api/landlord.openapi.yaml). Les points de profil et de sélection des bâtiments restent soumis à OPEN-055 et OPEN-056.
+
 Les échanges restent relayés par ZEYNA. Le bailleur ne clôture pas lui-même une demande de visite. Les contrôles du droit à proposer le logement sont réalisés pour chaque logement/version avant publication.
 
 ### 5.6 Domaine 5 — LandlordApplication
@@ -851,3 +853,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI Authentication](04-api/authentication.openapi.yaml)
 - [Contrat OpenAPI Public](04-api/public.openapi.yaml)
 - [Contrat OpenAPI Student](04-api/student.openapi.yaml)
+- [Contrat OpenAPI Landlord](04-api/landlord.openapi.yaml)
