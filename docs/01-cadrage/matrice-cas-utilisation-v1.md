@@ -285,7 +285,7 @@ Les scénarios ci-dessous sont les candidats prioritaires pour les fiches détai
 6. Si le code est valide, la demande est rattachée au compte étudiant.
 7. L'étudiant peut alors consulter cette demande dans son espace.
 
-**Variantes :** adresse différente, code expiré, code erroné, limite de renvoi atteinte, absence de CAPTCHA en V1.0 ou demande déjà rattachée.
+**Variantes :** adresse différente, code expiré, code erroné, limite de renvoi atteinte ou demande déjà rattachée.
 
 ### SC-04 — Coordonner une visite de bout en bout
 
