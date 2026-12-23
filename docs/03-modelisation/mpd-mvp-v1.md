@@ -440,7 +440,7 @@ Cette table est une structure d'infrastructure nécessaire à la révocation ser
 | `id` | UUID | PK | Identifiant technique de session |
 | `id_compte` | UUID | FK obligatoire vers `compte.id_compte`, index | Compte authentifié |
 | `empreinte_jeton` | TEXT | Obligatoire, UNIQUE | Empreinte du jeton opaque reçu dans le cookie |
-| `empreinte_csrf` | TEXT | Obligatoire | Valeur CSRF liée à la session, stockée pour être restituée au client et comparée à l'en-tête |
+| `empreinte_csrf` | TEXT | Obligatoire | Valeur HMAC-SHA-256 du jeton de session, liée à la session et restituée au client comme jeton CSRF |
 | `date_creation` | TIMESTAMPTZ | Obligatoire | Date de création |
 | `date_derniere_activite` | TIMESTAMPTZ | Obligatoire | Base de calcul de l'expiration après inactivité |
 | `date_expiration` | TIMESTAMPTZ | Obligatoire | Expiration absolue, au plus tard 12 heures après création |
@@ -450,7 +450,7 @@ Cette table est une structure d'infrastructure nécessaire à la révocation ser
 - Le jeton brut de session n'est jamais persisté ; seule son empreinte est conservée.
 - Le cookie `__Host-zeyna_session` porte `HttpOnly; Secure; SameSite=Lax; Path=/` et aucun attribut `Domain`.
 - Une session est invalide si elle est révoquée, si son expiration absolue est atteinte ou si son inactivité dépasse 30 minutes.
-- Le jeton CSRF est lié à la session et restitué par les routes de création et de consultation de session. Il est transmis par `X-CSRF-Token` pour les mutations authentifiées.
+- Le jeton CSRF est dérivé par HMAC-SHA-256 du jeton de session avec une clé serveur ; la valeur est conservée dans `empreinte_csrf`, restituée par les routes de création et de consultation de session, puis comparée en temps constant via `X-CSRF-Token` pour les mutations authentifiées.
 - La rotation après authentification et changement de privilèges invalide l'ancien jeton. La déconnexion inscrit la date de révocation.
 - Une politique de purge des lignes de sessions expirées/révoquées doit être appliquée sans effacer les journaux de sécurité qui relèvent de leur propre durée de conservation.
 - Cette table ne modifie ni les 52 relations, ni les 52 clés primaires, ni les 118 références de clés étrangères du MLD métier.
