@@ -1089,3 +1089,47 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Les spécifications peuvent décrire les états et opérations cibles sans permettre leur activation en production avant levée du prérequis OPEN-045.
   - Aucun prestataire, compte de cantonnement, moyen de paiement ou dispositif réglementaire n'est réputé sélectionné ou validé par cette décision.
   - Aucun nouvel écran, processus métier, attribut ou entité n'est ajouté.
+
+
+## DEC-077 — Politique d'authentification, de session et d'absence de CAPTCHA en V1.0
+
+- **Date :** 23 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Contexte :** Le contrat Authentication nécessite de fixer les formats d'identifiant et de mot de passe, les caractéristiques de session, la protection CSRF et la décision relative au CAPTCHA. Les décisions DEC-008 à DEC-010 contiennent des règles de CAPTCHA devenues incompatibles avec le choix explicite de ne pas utiliser ce mécanisme dans la V1.0.
+- **Décision — identifiant de connexion :**
+  - L'identifiant contient de 3 à 30 caractères parmi les lettres ASCII, les chiffres, le point, le tiret bas et le tiret.
+  - Il est normalisé en supprimant les espaces périphériques et en convertissant les lettres en minuscules.
+  - L'unicité est globale à tous les comptes COMPTE et la comparaison est insensible à la casse.
+  - L'identifiant reste indépendant de l'adresse e-mail et du téléphone. Sa modification n'est pas proposée dans la V1.0.
+- **Décision — mot de passe :**
+  - La longueur admise est de 15 à 128 caractères.
+  - Les espaces, caractères accentués et autres caractères sont autorisés ; aucune règle artificielle de composition n'est imposée.
+  - Les mots de passe courants ou manifestement compromis sont refusés.
+  - Le serveur stocke uniquement une empreinte produite par Argon2id avec un sel unique ; aucun mot de passe n'est journalisé.
+  - Aucun renouvellement périodique obligatoire n'est imposé dans la V1.0.
+- **Décision — session :**
+  - La session utilise un jeton opaque, aléatoire et non prédictible. Seule son empreinte est stockée côté serveur.
+  - Le cookie est nommé `__Host-zeyna_session` et porte les attributs `HttpOnly`, `Secure`, `SameSite=Lax` et `Path=/`. Aucun attribut `Domain` n'est défini.
+  - La durée absolue maximale est de 12 heures ; une session expire également après 30 minutes d'inactivité.
+  - La session est renouvelée après authentification et changement de privilèges. La révocation côté serveur est immédiate.
+  - Aucun mécanisme « rester connecté » n'est proposé en V1.0.
+- **Décision — protection CSRF et origine :**
+  - Toute opération modifiant l'état sous une session authentifiée exige le jeton CSRF lié à cette session dans l'en-tête `X-CSRF-Token`.
+  - Le jeton est fourni au client lors de l'ouverture de session et lors de la consultation de la session courante.
+  - Les opérations non authentifiées d'inscription et de connexion contrôlent l'en-tête `Origin` par rapport aux origines autorisées de déploiement ; les métadonnées de requête disponibles sont également contrôlées.
+  - Le cookie de session n'est jamais accessible au JavaScript du navigateur.
+- **Décision — absence de CAPTCHA :**
+  - Aucun CAPTCHA, défi équivalent ou suspension fondée sur l'échec d'un CAPTCHA n'est utilisé dans le périmètre V1.0.
+  - Les règles numériques de protection de l'envoi des codes e-mail de DEC-008 restent applicables : délai minimal de 60 secondes, trois codes au maximum sur 15 minutes, blocage de 30 minutes à l'atteinte du seuil et dix codes au maximum sur 24 heures par adresse e-mail.
+  - La validité de cinq minutes (DEC-006), les cinq tentatives maximales par code (DEC-007) et la conservation des journaux de sécurité pendant 90 jours (DEC-010) sont maintenues.
+  - Les seules dispositions CAPTCHA de DEC-008, DEC-009 et DEC-010 sont remplacées pour la V1.0 par la présente décision ; les autres règles de ces décisions qui ne sont pas incompatibles restent applicables.
+- **Décision — stockage technique :**
+  - Une table technique PostgreSQL `auth_session` stocke le registre des sessions et leurs dates d'activité, d'expiration et de révocation.
+  - Cette table est documentée dans le MPD uniquement. Elle n'ajoute aucune entité au MCD, aucune relation métier au MLD et ne modifie pas le total de 52 relations métier.
+  - Elle contient notamment l'identifiant de session, la FK du compte, l'empreinte du jeton de session, la valeur liée au jeton CSRF, les dates de création, de dernière activité, d'expiration absolue et de révocation.
+- **Conséquences et limites :**
+  - Le contrat OpenAPI Authentication et le plan d'architecture sont alignés sur cette décision.
+  - Le format précis du code e-mail, la liste exacte des champs personnels obligatoires du formulaire AUTH-02, l'ouverture automatique d'une session après inscription et les limites d'échecs de connexion restent ouverts sous OPEN-049.
+  - Le traitement des adresses e-mail inaccessibles ou modifiées et de plusieurs demandes de visite associées à une même adresse reste suivi dans OPEN-015.
+  - Cette décision n'ajoute aucune route métier et ne modifie pas les règles de rattachement de DEC-004 et DEC-005.
