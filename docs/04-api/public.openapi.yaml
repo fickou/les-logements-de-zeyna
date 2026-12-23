@@ -202,14 +202,14 @@ paths:
         d'une demande de visite et d'une réclamation métier.
         Le message est adressé à l'équipe ZEYNA ; cette route ne crée aucun
         canal de communication avec un bailleur ou un autre étudiant.
-        Proposition à valider (OPEN-050) : le serveur crée une nouvelle
+        Conformément à DEC-078 : le serveur crée une nouvelle
         PERSONNE expéditrice pour chaque soumission, puis crée MESSAGE_CONTACT
         dans la même transaction. Le client ne fournit jamais d'identifiant
         interne de personne et aucune recherche, fusion ou détection de
         doublons n'est effectuée.
         La liste, le caractère obligatoire et la validation des coordonnées
         doivent être confirmés par rapport au formulaire PUB-05 avant
-        de considérer ce schéma comme définitif. Aucun CAPTCHA n'est utilisé.
+        de considérer ce schéma comme définitif. Aucun rapprochement de personnes n'est réalisé. Aucun CAPTCHA n'est utilisé.
       security: []
       parameters:
         - $ref: '#/components/parameters/Origin'
