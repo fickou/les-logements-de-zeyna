@@ -1,0 +1,2499 @@
+openapi: 3.1.0
+info:
+  title: Les Logements de ZEYNA — API Administration
+  version: 1.0.0-draft
+  description: |
+    Contrat du domaine Administration pour le MVP V1.0.
+    Il couvre le tableau de bord transversal, le traitement des candidatures
+    bailleurs, la modération des annonces et la médiation des demandes de visite.
+    Les commandes de location, finance, réclamations et notifications restent
+    dans leurs domaines propriétaires et ne sont pas dupliquées ici.
+    Toutes les opérations sont réservées à un compte disposant d'une affectation
+    ADMINISTRATEUR active (DEC-056/057).
+servers:
+  - url: /api/v1
+    description: API versionnée
+tags:
+  - name: AdminDashboard
+    description: Agrégation de pilotage sans données de synthèse persistées.
+  - name: AdminLandlordApplications
+    description: Prise en charge et décisions des candidatures bailleurs.
+  - name: AdminAnnouncementModeration
+    description: Contrôles et décisions de publication des annonces.
+  - name: AdminVisitMediation
+    description: Organisation, relais et clôture des demandes de visite.
+
+paths:
+  /admin/tableau-de-bord:
+    get:
+      tags: [AdminDashboard]
+      operationId: getAdminDashboard
+      summary: Consulter le tableau de bord administrateur
+      description: |
+        Retourne une agrégation en lecture des files métiers, des priorités,
+        des visites planifiées et des points d'attention. Aucune tâche,
+        priorité ou alerte autonome n'est créée ou persistée par cette route.
+        Chaque élément prioritaire référence un dossier de son domaine propriétaire.
+        Les formules, statuts inclus, règles de vieillissement, plages de visite
+        et critères de classement restent soumis à OPEN-047. La réponse est donc
+        volontairement générique et son contenu détaillé peut évoluer après arbitrage.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Données agrégées du tableau de bord.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboard'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/candidatures-bailleurs:
+    get:
+      tags: [AdminLandlordApplications]
+      operationId: listAdminLandlordApplications
+      summary: Lister les candidatures bailleurs
+      description: |
+        Retourne les dossiers DEMANDE_BAILLEUR, y compris les demandes
+        de changement du profil étudiant vers bailleur. Les nouvelles
+        candidatures après refus restent des dossiers séparés (DEC-051).
+        Les informations de contact sont accessibles uniquement aux comptes
+        ADMINISTRATEUR actifs et limitées au traitement du dossier.
+        Les codes de statut détaillés restent soumis à OPEN-004.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: statut
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Code d'état métier ; vocabulaire exhaustif à confirmer dans OPEN-004.
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Recherche dans la référence et les informations d'identification du candidat.
+        - name: natureDemande
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ACTIVATION_INITIALE, CHANGEMENT_PROFIL]
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Liste paginée des candidatures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminLandlordApplicationPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/candidatures-bailleurs/{demandeId}:
+    get:
+      tags: [AdminLandlordApplications]
+      operationId: getAdminLandlordApplication
+      summary: Consulter une candidature bailleur
+      description: |
+        Retourne le dossier, les coordonnées fournies, la déclaration de qualité,
+        les décisions déjà enregistrées et, s'il existe, le réexamen associé.
+        Les motifs internes sont visibles uniquement dans ce contexte administrateur.
+        Le détail n'inclut aucune copie de pièce sensible : la V1.0 conserve
+        seulement les informations génériques de contrôle prévues par le MLD.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ApplicationId'
+      responses:
+        '200':
+          description: Détail administrateur de la candidature.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminLandlordApplicationDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/candidatures-bailleurs/{demandeId}/prise-en-charge:
+    post:
+      tags: [AdminLandlordApplications]
+      operationId: takeChargeOfLandlordApplication
+      summary: Prendre en charge une candidature bailleur
+      description: |
+        Enregistre la prise en charge par le compte ADMINISTRATEUR courant
+        et la date correspondante. L'identité de l'acteur est déterminée depuis
+        la session, jamais depuis le corps de la requête. L'opération ne prend
+        aucune décision sur le dossier et ne l'active pas.
+        Le suivi repose sur les attributs existants et l'historique métier ;
+        aucune affectation persistante de dossier à un administrateur n'est
+        ajoutée au modèle.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/ApplicationId'
+      responses:
+        '200':
+          description: Prise en charge enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTakeChargeResult'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/candidatures-bailleurs/{demandeId}/decision:
+    post:
+      tags: [AdminLandlordApplications]
+      operationId: decideLandlordApplication
+      summary: Enregistrer la décision sur une candidature bailleur
+      description: |
+        Enregistre la décision initiale prise par le compte ADMINISTRATEUR courant.
+        Les issues opérationnelles représentées par les modèles de notification
+        V1.0 sont : acceptation, demande de précisions et refus (DEC-074).
+        Le motif interne et l'information communicable sont séparés.
+        Une acceptation ne crée pas automatiquement un deuxième compte :
+        le changement de profil étudiant suit DEC-058 sur le même compte ;
+        l'activation initiale sans compte reste soumise à OPEN-059.
+        Le contrôle du droit à proposer un logement reste distinct et doit être
+        effectué sur chaque logement/version avant publication (DEC-061/062).
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/ApplicationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideLandlordApplicationInput'
+      responses:
+        '200':
+          description: Décision enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminLandlordApplicationDecisionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-004: confirmer les motifs normalisés, habilitations, notifications, délais et conditions détaillées des décisions sur une candidature.
+
+  /admin/reexamens-candidatures-bailleurs/{reexamenId}/decision:
+    post:
+      tags: [AdminLandlordApplications]
+      operationId: decideLandlordApplicationReview
+      summary: Enregistrer la décision sur un réexamen
+      description: |
+        Enregistre la décision du compte ADMINISTRATEUR courant sur le
+        REEXAMEN_DEMANDE_BAILLEUR. Le réexamen reste distinct de la candidature
+        initiale et d'une nouvelle candidature ; il ne crée pas de nouveau
+        DEMANDE_BAILLEUR (DEC-051/052).
+        Lorsque cela est possible, le compte qui révise est différent de celui
+        ayant pris la décision initiale (DEC-052/057). La disponibilité d'un
+        autre administrateur et les issues exactes du réexamen restent dans OPEN-004.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/ReviewId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideLandlordApplicationReviewInput'
+      responses:
+        '200':
+          description: Décision de réexamen enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReviewDecisionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-004: préciser les issues autorisées du réexamen, son canal de notification et le cas où aucun autre administrateur n'est disponible.
+
+  /admin/annonces:
+    get:
+      tags: [AdminAnnouncementModeration]
+      operationId: listAdminAnnouncements
+      summary: Lister les annonces à traiter et les annonces suivies
+      description: |
+        Retourne les annonces et leur version de traitement courante pour
+        l'espace de modération. Une annonce publiée peut avoir une version
+        candidate en vérification ; le statut de l'annonce et celui de la
+        candidate restent distincts (DEC-016). Les filtres de statut ne figent
+        pas les transitions qui restent soumises à OPEN-021.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: statut
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Code métier de l'annonce.
+        - name: statutVersion
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Code métier de la version à traiter.
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: aPrendreEnCharge
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Liste paginée des annonces.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAnnouncementPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/annonces/{annonceId}:
+    get:
+      tags: [AdminAnnouncementModeration]
+      operationId: getAdminAnnouncement
+      summary: Consulter le dossier d'une annonce
+      description: |
+        Retourne le dossier interne, les versions, les décisions et contrôles
+        associés. Contrairement à l'espace bailleur, le back-office autorisé
+        peut consulter les montants internes de marge et les informations
+        nécessaires à la modération. Les justificatifs de droit ne sont pas
+        téléversés ni stockés en tant que copies dans la V1.0.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/AnnouncementId'
+      responses:
+        '200':
+          description: Dossier administrateur de l'annonce.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAnnouncementDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/annonces/{annonceId}/versions/{versionId}:
+    get:
+      tags: [AdminAnnouncementModeration]
+      operationId: getAdminAnnouncementVersion
+      summary: Consulter une version d'annonce
+      description: |
+        Retourne une version déterminée, son contenu soumis, ses photos,
+        sa composition de prix et les résultats de contrôle disponibles.
+        Les versions antérieures restent consultables pour reconstituer
+        l'historique ; aucune version soumise n'est écrasée (DEC-015/016).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/AnnouncementId'
+        - $ref: '#/components/parameters/VersionId'
+      responses:
+        '200':
+          description: Version d'annonce et données de modération.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAnnouncementVersionDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/annonces/{annonceId}/versions/{versionId}/prise-en-charge:
+    post:
+      tags: [AdminAnnouncementModeration]
+      operationId: takeChargeOfAnnouncementVersion
+      summary: Prendre en charge une version d'annonce
+      description: |
+        Enregistre la date et le compte administrateur qui commencent le
+        traitement de la version. La prise en charge ne vaut ni validation
+        d'un contrôle ni publication. Les délais cibles de DEC-012 s'appliquent ;
+        leur calendrier opérationnel reste soumis à OPEN-017.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/AnnouncementId'
+        - $ref: '#/components/parameters/VersionId'
+      responses:
+        '200':
+          description: Prise en charge enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTakeChargeResult'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/annonces/{annonceId}/versions/{versionId}/controle-droit:
+    post:
+      tags: [AdminAnnouncementModeration]
+      operationId: recordAnnouncementRightControl
+      summary: Enregistrer le contrôle du droit à proposer le logement
+      description: |
+        Enregistre le contrôle manuel effectué pour cette version d'annonce.
+        La personne proposante et la personne titulaire du droit sont identifiées
+        séparément ; elles peuvent être la même personne. La qualité examinée
+        est PROPRIETAIRE, TITULAIRE_AUTRE_DROIT ou REPRESENTANT_MANDATE
+        (DEC-060/061/062).
+        Seules les métadonnées génériques des justificatifs examinés sont
+        conservées : aucun fichier, scan ou copie sensible n'est téléversé.
+        Les catégories exactes de pièces recevables et les modalités juridiques
+        restent soumises à OPEN-016 / OPEN-045. Une publication exige un résultat
+        favorable explicite du contrôle humain.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/AnnouncementId'
+        - $ref: '#/components/parameters/VersionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RightControlInput'
+      responses:
+        '200':
+          description: Contrôle du droit enregistré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RightControlResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/annonces/{annonceId}/versions/{versionId}/controle-loyer:
+    post:
+      tags: [AdminAnnouncementModeration]
+      operationId: recordAnnouncementRentControl
+      summary: Enregistrer le contrôle du loyer et la marge mensuelle
+      description: |
+        Enregistre les références réellement comparables, l'analyse humaine
+        et la marge mensuelle fixe définie par ZEYNA. Le loyer comparé est le
+        montant demandé par le bailleur avant marge. La médiane, l'écart,
+        le nombre de références valides et le niveau d'alerte sont calculés
+        côté serveur à partir des références conservées (DEC-014).
+        Une médiane n'est calculée qu'avec au moins cinq références suffisamment
+        comparables ; en dessous, l'examen manuel et l'incertitude sont consignés.
+        Les seuils +25 % et +40 % déclenchent des niveaux d'attention, jamais
+        un refus automatique. L'assiette et le référentiel détaillé restent
+        soumis à OPEN-019. Les totaux affichés sont calculés côté serveur.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/AnnouncementId'
+        - $ref: '#/components/parameters/VersionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RentControlInput'
+      responses:
+        '200':
+          description: Contrôle du loyer enregistré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RentControlResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-019: confirmer le référentiel opérationnel, les critères de comparabilité pondérés et l'assiette réglementaire de la caution.
+
+  /admin/annonces/{annonceId}/versions/{versionId}/controle-caution:
+    post:
+      tags: [AdminAnnouncementModeration]
+      operationId: recordAnnouncementDepositControl
+      summary: Enregistrer le contrôle distinct de la caution
+      description: |
+        Enregistre l'examen de la caution, du régime juridique considéré,
+        de la règle ou du plafond appliqué, de l'alerte et du résultat humain.
+        La marge ZEYNA sur caution est un montant fixe distinct de la marge
+        mensuelle et le total affiché est calculé côté serveur (DEC-059).
+        Le contrôle ne dérive jamais la caution d'une médiane de loyers.
+        L'assiette de contrôle, la qualification juridique de la marge et
+        les situations au-delà de 500 000 FCFA restent soumises à OPEN-019
+        et OPEN-045. Aucun encaissement réel n'est réalisé par cette opération.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/AnnouncementId'
+        - $ref: '#/components/parameters/VersionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositControlInput'
+      responses:
+        '200':
+          description: Contrôle de la caution enregistré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositControlResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-019: confirmer le régime et l'assiette juridique de la caution avant toute automatisation.
+
+  /admin/annonces/{annonceId}/versions/{versionId}/decision-moderation:
+    post:
+      tags: [AdminAnnouncementModeration]
+      operationId: decideAnnouncementModeration
+      summary: Publier, demander une correction ou refuser une annonce
+      description: |
+        Enregistre une décision explicite prise par le compte ADMINISTRATEUR courant.
+        Issues : PUBLIER, DEMANDER_CORRECTION ou REFUSER.
+        La publication n'est possible que lorsque les contrôles requis sont
+        complets et favorables, que la composition du prix est définie et que
+        l'unicité de publication par LOGEMENT est respectée (DEC-036).
+        Une correction laisse la version hors ligne jusqu'à sa nouvelle soumission.
+        Pour une version candidate d'une annonce déjà publiée, la version publiée
+        précédente reste visible si elle demeure exacte, disponible et sans
+        risque sérieux ; elle n'est remplacée qu'après approbation explicite
+        de la candidate (DEC-015/016).
+        Une alerte de prix n'entraîne jamais un refus automatique.
+        Le motif interne et le commentaire communicable au bailleur restent distincts.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/AnnouncementId'
+        - $ref: '#/components/parameters/VersionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerationDecisionInput'
+      responses:
+        '200':
+          description: Décision de modération enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationDecisionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-003: confirmer les libellés et motifs normalisés de correction et de refus, en conservant les motifs visibles dans SPEC-ANN-001 comme base.
+
+  /admin/annonces/{annonceId}/retrait:
+    post:
+      tags: [AdminAnnouncementModeration]
+      operationId: withdrawAnnouncement
+      summary: Retirer une annonce du catalogue
+      description: |
+        Enregistre le retrait décidé par ZEYNA et retire immédiatement la
+        version diffusée du catalogue. Les motifs justifiant un retrait
+        immédiat comprennent notamment une information devenue inexacte,
+        l'indisponibilité du logement ou un risque sérieux de sécurité,
+        fraude ou absence du droit à proposer (DEC-016).
+        Une simple demande de retrait du bailleur ou un refus de visite ne
+        déclenche pas à lui seul le retrait : ZEYNA doit vérifier les faits
+        et prendre une décision (DEC-070).
+        L'auteur, la date et le motif sont historisés. Les transitions
+        détaillées de suspension et de remise en ligne restent soumises à OPEN-021.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/AnnouncementId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWithdrawalInput'
+      responses:
+        '200':
+          description: Retrait enregistré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementWithdrawalResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-021: finaliser les transitions et statuts de retrait, suspension et remise en ligne.
+
+  /admin/demandes-visite:
+    get:
+      tags: [AdminVisitMediation]
+      operationId: listAdminVisitRequests
+      summary: Lister les demandes de visite
+      description: |
+        Retourne les dossiers de visite et leurs regroupements opérationnels
+        visibles dans ADM-05 : à traiter, en attente et planifiées.
+        Les filtres et codes métier précis sont exposés comme critères de
+        recherche sans figer le vocabulaire des statuts encore soumis à OPEN-053.
+        L'accès aux coordonnées est réservé aux comptes ADMINISTRATEUR actifs.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: statut
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Code de statut métier, vocabulaire à stabiliser dans OPEN-053.
+        - name: groupeSuivi
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [A_TRAITER, EN_ATTENTE, PLANIFIEE]
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: dateDepuis
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: dateJusqua
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Liste paginée des demandes de visite.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminVisitRequestPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/demandes-visite/{demandeVisiteId}:
+    get:
+      tags: [AdminVisitMediation]
+      operationId: getAdminVisitRequest
+      summary: Consulter le détail d'une demande de visite
+      description: |
+        Retourne les coordonnées instantanées nécessaires à la médiation,
+        le statut de rattachement au compte, le logement, le bailleur,
+        le message initial, les créneaux, les échanges relayés et les notes internes.
+        Les notes internes sont séparées des échanges communicables.
+        Les avis post-visite, s'ils existent, sont visibles aux comptes
+        ADMINISTRATEUR actifs uniquement ; ils ne sont jamais exposés au bailleur
+        ni au catalogue public (DEC-073).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/VisitRequestId'
+      responses:
+        '200':
+          description: Détail interne du dossier de visite.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminVisitRequestDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/demandes-visite/{demandeVisiteId}/creneaux-initiaux:
+    post:
+      tags: [AdminVisitMediation]
+      operationId: createInitialVisitSlots
+      summary: Préparer et transmettre les trois créneaux initiaux au bailleur
+      description: |
+        Enregistre exactement trois CRENEAU_VISITE initiaux avec l'administrateur
+        courant comme auteur et le bailleur comme destinataire métier.
+        Les intervalles doivent être cohérents et chaque fin strictement postérieure
+        au début. Cette étape précède la réponse du bailleur et la transmission
+        ultérieure à l'étudiant (DEC-069).
+        Les créneaux sont ajoutés à l'historique ; ils ne remplacent ni n'écrasent
+        d'autres propositions. L'action de transmission s'appuie sur le domaine
+        Notifications pour les messages sortants autorisés ; ce contrat ne duplique
+        pas les opérations d'envoi fournisseur.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/VisitRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitialVisitSlotsInput'
+      responses:
+        '201':
+          description: Trois créneaux créés et préparés pour transmission au bailleur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitSlotsCreatedResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/demandes-visite/{demandeVisiteId}/transmission-creneaux-etudiant:
+    post:
+      tags: [AdminVisitMediation]
+      operationId: relayLandlordAcceptedSlotsToStudent
+      summary: Transmettre à l'étudiant les créneaux acceptés par le bailleur
+      description: |
+        Enregistre le relais vers l'étudiant d'un ou plusieurs créneaux déjà
+        acceptés par le bailleur. Le serveur vérifie que tous les identifiants
+        transmis appartiennent à cette demande et portent une acceptation
+        du bailleur. La transmission ne confirme pas encore le rendez-vous :
+        l'étudiant doit confirmer le même créneau auprès de ZEYNA ; la confirmation
+        finale nécessite les deux accords (DEC-069).
+        Les propositions et relais antérieurs sont conservés.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/VisitRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RelayVisitSlotsInput'
+      responses:
+        '202':
+          description: Créneaux acceptés transmis à l'étudiant par ZEYNA.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitSlotsRelayedResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/demandes-visite/{demandeVisiteId}/echanges:
+    post:
+      tags: [AdminVisitMediation]
+      operationId: recordAdminVisitMediationExchange
+      summary: Enregistrer un échange ou un relais de médiation
+      description: |
+        Enregistre dans ECHANGE_MEDIATION un échange reçu ou un message relayé
+        par ZEYNA. L'auteur interne est dérivé de la session ; le rôle de la
+        partie externe, le canal, le sens et le contenu/résumé sont conservés.
+        Cette route journalise un échange réalisé par un opérateur ; elle ne
+        crée aucun canal direct étudiant–bailleur et ne remplace pas les
+        opérations d'envoi du domaine Notifications.
+        Les canaux réellement utilisés pour les échanges manuels restent
+        soumis à OPEN-013. Les champs de contenu doivent respecter la visibilité
+        déclarée afin qu'une note interne ne puisse pas être envoyée par erreur.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/VisitRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitExchangeInput'
+      responses:
+        '201':
+          description: Échange enregistré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitExchangeResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-013: préciser les canaux manuels et les coordonnées réellement visibles aux opérateurs.
+
+  /admin/demandes-visite/{demandeVisiteId}/notes-internes:
+    post:
+      tags: [AdminVisitMediation]
+      operationId: createAdminVisitInternalNote
+      summary: Ajouter une note interne à une demande de visite
+      description: |
+        Crée une NOTE_INTERNE_VISITE associée à la demande, avec le compte
+        ADMINISTRATEUR auteur et la date serveur. Une note interne n'est
+        jamais transmise au bailleur ou à l'étudiant et n'est pas une
+        ECHANGE_MEDIATION communicable.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/VisitRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalVisitNoteInput'
+      responses:
+        '201':
+          description: Note interne créée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalVisitNoteResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/demandes-visite/{demandeVisiteId}/cloture:
+    post:
+      tags: [AdminVisitMediation]
+      operationId: closeAdminVisitRequest
+      summary: Clôturer une demande de visite
+      description: |
+        Enregistre explicitement la décision de clôture par un compte
+        ADMINISTRATEUR actif. Le motif interne et le message communicable
+        à l'étudiant sont distincts. Un refus du bailleur ne clôture pas
+        lui-même le dossier ; ZEYNA examine sa réponse et décide de l'issue
+        ainsi que de l'information communicable (DEC-053/070).
+        L'annulation après confirmation suit également une décision de
+        médiation ZEYNA (DEC-071). Le code final de statut et les transitions
+        restent soumis à OPEN-053. La clôture conserve le dossier, ses créneaux,
+        échanges et événements ; elle ne supprime pas l'historique.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/VisitRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseVisitRequestInput'
+      responses:
+        '200':
+          description: Décision de clôture enregistrée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CloseVisitRequestResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-053: stabiliser les codes de statut et transitions de DEMANDE_VISITE.
+
+  /admin/demandes-visite/{demandeVisiteId}/visite-effectuee:
+    post:
+      tags: [AdminVisitMediation]
+      operationId: confirmVisitCompleted
+      summary: Enregistrer explicitement qu'une visite a été effectuée
+      description: |
+        Enregistre l'événement « visite effectuée » après examen par ZEYNA
+        d'une information reçue de l'étudiant ou du bailleur. La confirmation
+        est explicite et attribuée au compte ADMINISTRATEUR courant, avec date
+        et transition d'état (DEC-073).
+        La date prévue du créneau ne déclenche jamais cette action automatiquement.
+        En cas d'information insuffisante ou contradictoire, la commande doit
+        être refusée sans changer le dossier. Aucun justificatif téléversé
+        n'est exigé en V1.0. Cette action est distincte de la clôture de la demande.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/VisitRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmVisitCompletedInput'
+      responses:
+        '200':
+          description: Visite déclarée effectuée et événement historisé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitCompletedResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Visite déjà effectuée, demande dans un état incompatible ou information non suffisante.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-zeyna_session
+      description: Session opaque d'un compte ayant une affectation ADMINISTRATEUR active.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Jeton CSRF lié à la session, selon DEC-077.
+
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Origine autorisée par la configuration de déploiement.
+      schema:
+        type: string
+        format: uri
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    ApplicationId:
+      name: demandeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ReviewId:
+      name: reexamenId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AnnouncementId:
+      name: annonceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    VersionId:
+      name: versionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    VisitRequestId:
+      name: demandeVisiteId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Pagination:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, totalItems, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalItems:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+
+    FcfaAmount:
+      type: string
+      pattern: '^[0-9]+$'
+      description: Montant entier en FCFA, transmis comme chaîne décimale.
+
+    AdminDashboard:
+      type: object
+      additionalProperties: false
+      required: [dateReference, messageSynthese, cartes, prioritesDuJour, visitesPlanifiees, pointsAttention]
+      properties:
+        dateReference:
+          type: string
+          format: date-time
+          description: Instant de référence utilisé par le calcul ; fuseau/règle de date à confirmer dans OPEN-047.
+        messageSynthese:
+          type: string
+        cartes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardCard'
+        prioritesDuJour:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardPriority'
+        visitesPlanifiees:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardVisit'
+        pointsAttention:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardAttention'
+      description: Agrégation en lecture ; règles de calcul et de tri soumises à OPEN-047.
+
+    DashboardCard:
+      type: object
+      additionalProperties: false
+      required: [code, libelle, total]
+      properties:
+        code:
+          type: string
+          enum: [BAILLEURS_COMPTES, LOGEMENTS, DEMANDES_VISITE, LOCATIONS, RECLAMATIONS]
+        libelle:
+          type: string
+        total:
+          type: integer
+          minimum: 0
+        aTraiter:
+          type: integer
+          minimum: 0
+        aRelancer:
+          type: integer
+          minimum: 0
+        plusAncienEnJours:
+          type: integer
+          minimum: 0
+        resume:
+          type: string
+
+    DashboardPriority:
+      type: object
+      additionalProperties: false
+      required: [domaine, typeObjet, objetId, titre, action]
+      properties:
+        domaine:
+          type: string
+          enum: [LANDLORD_APPLICATION, ANNOUNCEMENT, VISIT, RENTAL, COMPLAINT]
+        typeObjet:
+          type: string
+        objetId:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        titre:
+          type: string
+        contexte:
+          type: string
+        ageEnJours:
+          type: integer
+          minimum: 0
+        action:
+          type: string
+      description: Référence vers un objet métier existant ; aucune tâche générique n'est créée.
+
+    DashboardVisit:
+      type: object
+      additionalProperties: false
+      required: [demandeVisiteId, referenceDemande, logement, debut, fin]
+      properties:
+        demandeVisiteId:
+          type: string
+          format: uuid
+        referenceDemande:
+          type: string
+        logement:
+          type: string
+        debut:
+          type: string
+          format: date-time
+        fin:
+          type: string
+          format: date-time
+
+    DashboardAttention:
+      type: object
+      additionalProperties: false
+      required: [code, libelle, description]
+      properties:
+        code:
+          type: string
+        libelle:
+          type: string
+        description:
+          type: string
+        domaine:
+          type: string
+        objetId:
+          type: string
+          format: uuid
+        action:
+          type: string
+
+    AdminLandlordApplicationPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminLandlordApplicationSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    AdminLandlordApplicationSummary:
+      type: object
+      additionalProperties: false
+      required: [demandeId, referenceDemande, natureDemande, statut, dateDepot, candidat]
+      properties:
+        demandeId:
+          type: string
+          format: uuid
+        referenceDemande:
+          type: string
+        natureDemande:
+          type: string
+          enum: [ACTIVATION_INITIALE, CHANGEMENT_PROFIL]
+        statut:
+          type: string
+          description: Code métier, vocabulaire à stabiliser dans OPEN-004.
+        dateDepot:
+          type: string
+          format: date-time
+        datePriseEnCharge:
+          type: [string, "null"]
+          format: date-time
+        candidat:
+          $ref: '#/components/schemas/CandidateIdentity'
+
+    CandidateIdentity:
+      type: object
+      additionalProperties: false
+      required: [prenom, nom, telephonePrincipal]
+      properties:
+        personneId:
+          type: string
+          format: uuid
+        compteId:
+          type: [string, "null"]
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+        telephonePrincipal:
+          type: string
+        emailContact:
+          type: [string, "null"]
+          format: email
+
+    AdminLandlordApplicationDetail:
+      type: object
+      additionalProperties: false
+      required: [demandeId, referenceDemande, natureDemande, statut, candidat, qualiteGeneraleDeclaree, consentementRecontact, historique]
+      properties:
+        demandeId:
+          type: string
+          format: uuid
+        referenceDemande:
+          type: string
+        natureDemande:
+          type: string
+          enum: [ACTIVATION_INITIALE, CHANGEMENT_PROFIL]
+        statut:
+          type: string
+        candidat:
+          $ref: '#/components/schemas/CandidateIdentity'
+        qualiteGeneraleDeclaree:
+          type: string
+          enum: [PROPRIETAIRE, TITULAIRE_AUTRE_DROIT, REPRESENTANT_MANDATE]
+        nombreLogementsEnvisages:
+          type: integer
+          minimum: 1
+        quartierPrincipal:
+          type: string
+        message:
+          type: [string, "null"]
+        consentementRecontact:
+          type: boolean
+        dateDepot:
+          type: string
+          format: date-time
+        datePriseEnCharge:
+          type: [string, "null"]
+          format: date-time
+        dateDecision:
+          type: [string, "null"]
+          format: date-time
+        decisionInitiale:
+          oneOf:
+            - $ref: '#/components/schemas/AdminApplicationDecisionSnapshot'
+            - type: 'null'
+        reexamen:
+          oneOf:
+            - $ref: '#/components/schemas/AdminReviewSnapshot'
+            - type: 'null'
+        historique:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminHistoryEvent'
+
+    AdminApplicationDecisionSnapshot:
+      type: object
+      additionalProperties: false
+      required: [issue, dateDecision]
+      properties:
+        issue:
+          type: string
+        compteAdministrateurId:
+          type: string
+          format: uuid
+        motifInterne:
+          type: [string, "null"]
+        motifCommunicable:
+          type: [string, "null"]
+        dateDecision:
+          type: string
+          format: date-time
+
+    AdminReviewSnapshot:
+      type: object
+      additionalProperties: false
+      required: [reexamenId, statut, dateDepot]
+      properties:
+        reexamenId:
+          type: string
+          format: uuid
+        statut:
+          type: string
+        motivation:
+          type: string
+        dateDepot:
+          type: string
+          format: date-time
+        compteReviseurId:
+          type: [string, "null"]
+          format: uuid
+        decision:
+          type: [string, "null"]
+        motifDecision:
+          type: [string, "null"]
+        dateDecision:
+          type: [string, "null"]
+          format: date-time
+
+    AdminTakeChargeResult:
+      type: object
+      additionalProperties: false
+      required: [datePriseEnCharge, compteAdministrateurId]
+      properties:
+        datePriseEnCharge:
+          type: string
+          format: date-time
+        compteAdministrateurId:
+          type: string
+          format: uuid
+
+    DecideLandlordApplicationInput:
+      type: object
+      additionalProperties: false
+      required: [issue]
+      properties:
+        issue:
+          type: string
+          enum: [ACCEPTER, DEMANDER_PRECISIONS, REFUSER]
+        motifInterne:
+          type: string
+        motifCommunicable:
+          type: string
+      description: |
+        Le compte ADMINISTRATEUR auteur est dérivé de la session.
+        Motifs et habilitations détaillés restent soumis à OPEN-004.
+      x-field-rules:
+        - Pour DEMANDER_PRECISIONS, motifCommunicable doit décrire les éléments attendus.
+        - Pour REFUSER, le motif communicable doit être renseigné avant notification au candidat.
+        - Pour ACCEPTER, le dossier est éligible à l'étape d'activation prévue dans LandlordApplication, sans créer automatiquement un compte dans ce domaine.
+
+    AdminLandlordApplicationDecisionResult:
+      type: object
+      additionalProperties: false
+      required: [demandeId, issue, statut, dateDecision]
+      properties:
+        demandeId:
+          type: string
+          format: uuid
+        issue:
+          type: string
+          enum: [ACCEPTER, DEMANDER_PRECISIONS, REFUSER]
+        statut:
+          type: string
+        dateDecision:
+          type: string
+          format: date-time
+
+    DecideLandlordApplicationReviewInput:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          description: Valeur à stabiliser dans OPEN-004 ; aucune liste d'issues n'est inventée.
+        motifDecision:
+          type: string
+      description: Le compte réviseur est déterminé par la session et historisé côté serveur.
+
+    AdminReviewDecisionResult:
+      type: object
+      additionalProperties: false
+      required: [reexamenId, decision, dateDecision]
+      properties:
+        reexamenId:
+          type: string
+          format: uuid
+        decision:
+          type: string
+        dateDecision:
+          type: string
+          format: date-time
+
+    AdminAnnouncementPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminAnnouncementSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    AdminAnnouncementSummary:
+      type: object
+      additionalProperties: false
+      required: [annonceId, statut, logement, dateCreation]
+      properties:
+        annonceId:
+          type: string
+          format: uuid
+        statut:
+          type: string
+        statutVersionCandidate:
+          type: [string, "null"]
+        titre:
+          type: string
+        logement:
+          $ref: '#/components/schemas/AnnouncementHousingSummary'
+        bailleur:
+          $ref: '#/components/schemas/LandlordIdentitySummary'
+        dateCreation:
+          type: string
+          format: date-time
+        dateSoumission:
+          type: [string, "null"]
+          format: date-time
+
+    AnnouncementHousingSummary:
+      type: object
+      additionalProperties: false
+      required: [logementId, identifiantLocal, quartier]
+      properties:
+        logementId:
+          type: string
+          format: uuid
+        batimentId:
+          type: string
+          format: uuid
+        identifiantLocal:
+          type: string
+        quartier:
+          type: string
+        adresseRepere:
+          type: string
+
+    LandlordIdentitySummary:
+      type: object
+      additionalProperties: false
+      required: [prenom, nom]
+      properties:
+        compteId:
+          type: string
+          format: uuid
+        personneId:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+        telephonePrincipal:
+          type: string
+
+    AdminAnnouncementDetail:
+      type: object
+      additionalProperties: false
+      required: [annonceId, statut, logement, bailleur, historique]
+      properties:
+        annonceId:
+          type: string
+          format: uuid
+        statut:
+          type: string
+        logement:
+          $ref: '#/components/schemas/AnnouncementHousingSummary'
+        bailleur:
+          $ref: '#/components/schemas/LandlordIdentitySummary'
+        versionPubliee:
+          oneOf:
+            - $ref: '#/components/schemas/AdminAnnouncementVersionSummary'
+            - type: 'null'
+        versionCandidate:
+          oneOf:
+            - $ref: '#/components/schemas/AdminAnnouncementVersionSummary'
+            - type: 'null'
+        historique:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminHistoryEvent'
+
+    AdminAnnouncementVersionDetail:
+      type: object
+      additionalProperties: false
+      required: [annonceId, versionId, numeroVersion, statutVersion, contenu, photos]
+      properties:
+        annonceId:
+          type: string
+          format: uuid
+        versionId:
+          type: string
+          format: uuid
+        numeroVersion:
+          type: integer
+          minimum: 1
+        statutVersion:
+          type: string
+        contenu:
+          $ref: '#/components/schemas/AnnouncementVersionContent'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnouncementPhotoDetail'
+        compositionPrix:
+          $ref: '#/components/schemas/AnnouncementPriceComposition'
+        controleDroit:
+          oneOf:
+            - $ref: '#/components/schemas/RightControlResult'
+            - type: 'null'
+        controleLoyer:
+          oneOf:
+            - $ref: '#/components/schemas/RentControlResult'
+            - type: 'null'
+        controleCaution:
+          oneOf:
+            - $ref: '#/components/schemas/DepositControlResult'
+            - type: 'null'
+        decisionModeration:
+          oneOf:
+            - $ref: '#/components/schemas/ModerationDecisionResult'
+            - type: 'null'
+
+    AdminAnnouncementVersionSummary:
+      type: object
+      additionalProperties: false
+      required: [versionId, numeroVersion, statutVersion]
+      properties:
+        versionId:
+          type: string
+          format: uuid
+        numeroVersion:
+          type: integer
+        statutVersion:
+          type: string
+        titre:
+          type: string
+        dateSoumission:
+          type: [string, "null"]
+          format: date-time
+
+    AnnouncementVersionContent:
+      type: object
+      additionalProperties: false
+      required: [titre, typeLogement, estMeuble, disponibleAPartirDu, loyerMensuelBailleur, cautionBailleur]
+      properties:
+        titre:
+          type: string
+        typeLogement:
+          type: string
+        estMeuble:
+          type: boolean
+        surface:
+          type: number
+          exclusiveMinimum: 0
+        nombrePieces:
+          type: integer
+          minimum: 0
+        description:
+          type: string
+        equipementsCaracteristiques:
+          type: object
+          additionalProperties: true
+          description: Structure encore suivie dans OPEN-051.
+        quartierPublic:
+          type: string
+        adresseReperePublic:
+          type: string
+        distanceUgb:
+          type: number
+          minimum: 0
+        disponibleAPartirDu:
+          type: string
+          format: date
+        charges:
+          type: string
+        dureeMinimale:
+          type: integer
+          minimum: 1
+        loyerMensuelBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+
+    AnnouncementPhotoDetail:
+      type: object
+      additionalProperties: false
+      required: [photoId, ordrePresentation, estPrincipale, formatReel, poids, largeur, hauteur, etatConformite]
+      properties:
+        photoId:
+          type: string
+          format: uuid
+        ordrePresentation:
+          type: integer
+        estPrincipale:
+          type: boolean
+        formatReel:
+          type: string
+        poids:
+          type: integer
+        largeur:
+          type: integer
+        hauteur:
+          type: integer
+        etatConformite:
+          type: string
+        apercuUrl:
+          type: string
+          format: uri-reference
+
+    AnnouncementPriceComposition:
+      type: object
+      additionalProperties: false
+      required: [loyerMensuelBailleur, margeMensuelleZeyna, loyerMensuelAffiche, cautionBailleur, margeZeynaCaution, cautionTotaleAffichee]
+      properties:
+        loyerMensuelBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        margeMensuelleZeyna:
+          $ref: '#/components/schemas/FcfaAmount'
+        loyerMensuelAffiche:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        margeZeynaCaution:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionTotaleAffichee:
+          $ref: '#/components/schemas/FcfaAmount'
+
+    RightControlInput:
+      type: object
+      additionalProperties: false
+      required: [personneProposanteId, personneTitulaireDroitId, qualiteExaminee, resultatControle]
+      properties:
+        personneProposanteId:
+          type: string
+          format: uuid
+        personneTitulaireDroitId:
+          type: string
+          format: uuid
+        qualiteExaminee:
+          type: string
+          enum: [PROPRIETAIRE, TITULAIRE_AUTRE_DROIT, REPRESENTANT_MANDATE]
+        resultatControle:
+          type: string
+          description: Résultat de l'examen humain ; codes définitifs non figés dans le MLD.
+        motif:
+          type: string
+        reserve:
+          type: string
+        justificatifsExamines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExaminedRightDocument'
+      description: Aucune copie de pièce, URL de fichier ou référence de stockage n'est acceptée.
+
+    ExaminedRightDocument:
+      type: object
+      additionalProperties: false
+      required: [categorie, typeDocument]
+      properties:
+        categorie:
+          type: string
+        typeDocument:
+          type: string
+        emetteur:
+          type: string
+        datesUtiles:
+          type: string
+        resultatVerification:
+          type: string
+        commentaireInterne:
+          type: string
+
+    RightControlResult:
+      type: object
+      additionalProperties: false
+      required: [controleId, resultatControle, dateVerification, compteVerificateurId]
+      properties:
+        controleId:
+          type: string
+          format: uuid
+        resultatControle:
+          type: string
+        qualiteExaminee:
+          type: string
+          enum: [PROPRIETAIRE, TITULAIRE_AUTRE_DROIT, REPRESENTANT_MANDATE]
+        motif:
+          type: [string, "null"]
+        reserve:
+          type: [string, "null"]
+        dateVerification:
+          type: string
+          format: date-time
+        compteVerificateurId:
+          type: string
+          format: uuid
+
+    RentControlInput:
+      type: object
+      additionalProperties: false
+      required: [margeMensuelleZeyna, analyseManuelle, referencesComparaison]
+      properties:
+        margeMensuelleZeyna:
+          $ref: '#/components/schemas/FcfaAmount'
+        justificationBailleur:
+          type: string
+        analyseManuelle:
+          type: string
+          description: Analyse du modérateur, notamment si moins de cinq références sont disponibles.
+        referencesComparaison:
+          type: array
+          items:
+            $ref: '#/components/schemas/RentComparisonReferenceInput'
+      description: Le loyer demandé est lu depuis VERSION_ANNONCE ; la médiane, l'écart et le niveau d'alerte sont calculés par le serveur.
+
+    RentComparisonReferenceInput:
+      type: object
+      additionalProperties: false
+      required: [provenanceSource, dateCollecte, typeLogement, quartier, loyerReference]
+      properties:
+        provenanceSource:
+          type: string
+        dateCollecte:
+          type: string
+          format: date
+        typeLogement:
+          type: string
+        quartier:
+          type: string
+        distanceUgb:
+          type: number
+          minimum: 0
+        surface:
+          type: number
+          exclusiveMinimum: 0
+        estMeuble:
+          type: boolean
+        caracteristiquesComparables:
+          type: string
+        loyerReference:
+          $ref: '#/components/schemas/FcfaAmount'
+        etatValidite:
+          type: string
+        motifExclusion:
+          type: string
+
+    RentControlResult:
+      type: object
+      additionalProperties: false
+      required: [controleId, loyerDemande, nombreReferences, niveauAlerte, margeMensuelleZeyna, dateControle]
+      properties:
+        controleId:
+          type: string
+          format: uuid
+        loyerDemande:
+          $ref: '#/components/schemas/FcfaAmount'
+        medianeReference:
+          oneOf:
+            - $ref: '#/components/schemas/FcfaAmount'
+            - type: 'null'
+        nombreReferences:
+          type: integer
+          minimum: 0
+        periodeReferences:
+          type: string
+        dateReferences:
+          type: string
+          format: date
+        ecartCalculePourcentage:
+          type: number
+        niveauAlerte:
+          type: string
+          enum: [CONTROLE_ORDINAIRE, ALERTE_MODEREE, VERIFICATION_RENFORCEE]
+        margeMensuelleZeyna:
+          $ref: '#/components/schemas/FcfaAmount'
+        resultatControle:
+          type: string
+        motif:
+          type: [string, "null"]
+        dateControle:
+          type: string
+          format: date-time
+        compteAdministrateurId:
+          type: string
+          format: uuid
+
+    DepositControlInput:
+      type: object
+      additionalProperties: false
+      required: [margeZeynaCaution, regimeJuridiqueExamine, regleOuPlafondApplique, resultat, alerte]
+      properties:
+        margeZeynaCaution:
+          $ref: '#/components/schemas/FcfaAmount'
+        regimeJuridiqueExamine:
+          type: string
+        regleOuPlafondApplique:
+          type: string
+        alerte:
+          type: boolean
+        resultat:
+          type: string
+        motif:
+          type: string
+      description: Les montants de caution de base sont lus depuis la version ; les totaux sont calculés côté serveur.
+
+    DepositControlResult:
+      type: object
+      additionalProperties: false
+      required: [controleId, margeZeynaCaution, alerte, resultat, dateVerification]
+      properties:
+        controleId:
+          type: string
+          format: uuid
+        loyerReference:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionDemandeeBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        margeZeynaCaution:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionTotaleAffichee:
+          $ref: '#/components/schemas/FcfaAmount'
+        regimeJuridiqueExamine:
+          type: string
+        regleOuPlafondApplique:
+          type: string
+        alerte:
+          type: boolean
+        resultat:
+          type: string
+        motif:
+          type: [string, "null"]
+        dateVerification:
+          type: string
+          format: date-time
+        compteVerificateurId:
+          type: string
+          format: uuid
+
+    ModerationDecisionInput:
+      type: object
+      additionalProperties: false
+      required: [resultat]
+      properties:
+        resultat:
+          type: string
+          enum: [PUBLIER, DEMANDER_CORRECTION, REFUSER]
+        motifRefus:
+          type: string
+          enum:
+            - INFORMATIONS_INSUFFISANTES
+            - PHOTOS_NON_CONFORMES
+            - PRIX_INCOHERENT
+            - ADRESSE_NON_VERIFIABLE
+            - LOGEMENT_INDISPONIBLE
+            - ANNONCE_EN_DOUBLE
+            - HORS_ZONE_DE_SERVICE
+            - AUTRE_MOTIF
+        motifInterne:
+          type: string
+        commentaireBailleur:
+          type: string
+      x-field-rules:
+        - Pour DEMANDER_CORRECTION, commentaireBailleur est obligatoire et explique les corrections attendues.
+        - Pour REFUSER, motifRefus est obligatoire ; si motifRefus vaut AUTRE_MOTIF, commentaireBailleur est obligatoire.
+        - Pour PUBLIER, les contrôles obligatoires doivent être favorables et la marge définie.
+        - Les seuils d'alerte de prix ne justifient jamais automatiquement REFUSER.
+
+    ModerationDecisionResult:
+      type: object
+      additionalProperties: false
+      required: [decisionId, versionId, resultat, dateDecision, statutAnnonce, statutVersion]
+      properties:
+        decisionId:
+          type: string
+          format: uuid
+        versionId:
+          type: string
+          format: uuid
+        resultat:
+          type: string
+          enum: [PUBLIER, DEMANDER_CORRECTION, REFUSER]
+        dateDecision:
+          type: string
+          format: date-time
+        statutAnnonce:
+          type: string
+        statutVersion:
+          type: string
+
+    AnnouncementWithdrawalInput:
+      type: object
+      additionalProperties: false
+      required: [motif]
+      properties:
+        motif:
+          type: string
+          description: Cause métier du retrait ; transitions détaillées soumises à OPEN-021.
+        commentaireInterne:
+          type: string
+
+    AnnouncementWithdrawalResult:
+      type: object
+      additionalProperties: false
+      required: [annonceId, dateRetrait, statut]
+      properties:
+        annonceId:
+          type: string
+          format: uuid
+        dateRetrait:
+          type: string
+          format: date-time
+        statut:
+          type: string
+
+    AdminVisitRequestPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminVisitRequestSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    AdminVisitRequestSummary:
+      type: object
+      additionalProperties: false
+      required: [demandeVisiteId, referenceDemande, statut, dateSoumission, logement]
+      properties:
+        demandeVisiteId:
+          type: string
+          format: uuid
+        referenceDemande:
+          type: string
+        statut:
+          type: string
+        groupeSuivi:
+          type: string
+          enum: [A_TRAITER, EN_ATTENTE, PLANIFIEE]
+        dateSoumission:
+          type: string
+          format: date-time
+        logement:
+          type: string
+        bailleur:
+          type: string
+        prochainCreneau:
+          type: [string, "null"]
+          format: date-time
+
+    AdminVisitRequestDetail:
+      type: object
+      additionalProperties: false
+      required: [demandeVisiteId, referenceDemande, statut, demandeur, logement, bailleur, creneaux, echanges, notesInternes, historique]
+      properties:
+        demandeVisiteId:
+          type: string
+          format: uuid
+        referenceDemande:
+          type: string
+        statut:
+          type: string
+          description: Vocabulaire de statuts à stabiliser dans OPEN-053.
+        demandeur:
+          $ref: '#/components/schemas/VisitRequester'
+        rattachementCompteEtudiant:
+          type: string
+          description: État de rattachement du dossier au compte étudiant.
+        logement:
+          type: string
+        annonceId:
+          type: string
+          format: uuid
+        versionAnnonceId:
+          type: string
+          format: uuid
+        bailleur:
+          $ref: '#/components/schemas/LandlordIdentitySummary'
+        messageInitial:
+          type: [string, "null"]
+        creneaux:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminVisitSlot'
+        echanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisitExchange'
+        notesInternes:
+          type: array
+          items:
+            $ref: '#/components/schemas/InternalVisitNote'
+        avisPostVisite:
+          oneOf:
+            - $ref: '#/components/schemas/PostVisitReview'
+            - type: 'null'
+        historique:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminHistoryEvent'
+
+    VisitRequester:
+      type: object
+      additionalProperties: false
+      required: [personneId, nomContact, telephoneContact, emailContact]
+      properties:
+        personneId:
+          type: string
+          format: uuid
+        compteEtudiantId:
+          type: [string, "null"]
+          format: uuid
+        nomContact:
+          type: string
+        telephoneContact:
+          type: string
+        emailContact:
+          type: string
+          format: email
+
+    AdminVisitSlot:
+      type: object
+      additionalProperties: false
+      required: [creneauId, debut, fin, origine, destinataire, etat]
+      properties:
+        creneauId:
+          type: string
+          format: uuid
+        debut:
+          type: string
+          format: date-time
+        fin:
+          type: string
+          format: date-time
+        origine:
+          type: string
+          enum: [ZEYNA, BAILLEUR]
+        auteurCompteId:
+          type: [string, "null"]
+          format: uuid
+        destinataire:
+          type: string
+          enum: [BAILLEUR, ETUDIANT, ZEYNA]
+        etat:
+          type: string
+        decision:
+          type: [string, "null"]
+        dateProposition:
+          type: string
+          format: date-time
+        dateSelectionEtudiant:
+          type: [string, "null"]
+          format: date-time
+        dateValidationBailleur:
+          type: [string, "null"]
+          format: date-time
+        dateConfirmationFinale:
+          type: [string, "null"]
+          format: date-time
+
+    InitialVisitSlotsInput:
+      type: object
+      additionalProperties: false
+      required: [creneaux]
+      properties:
+        creneaux:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/VisitSlotInterval'
+      description: Exactement trois créneaux initiaux selon DEC-069.
+
+    VisitSlotInterval:
+      type: object
+      additionalProperties: false
+      required: [debut, fin]
+      properties:
+        debut:
+          type: string
+          format: date-time
+        fin:
+          type: string
+          format: date-time
+
+    VisitSlotsCreatedResult:
+      type: object
+      additionalProperties: false
+      required: [demandeVisiteId, creneaux, dateTransmission]
+      properties:
+        demandeVisiteId:
+          type: string
+          format: uuid
+        creneaux:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/AdminVisitSlot'
+        dateTransmission:
+          type: string
+          format: date-time
+
+    RelayVisitSlotsInput:
+      type: object
+      additionalProperties: false
+      required: [creneauxIds]
+      properties:
+        creneauxIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+
+    VisitSlotsRelayedResult:
+      type: object
+      additionalProperties: false
+      required: [demandeVisiteId, creneauxIds, dateTransmission]
+      properties:
+        demandeVisiteId:
+          type: string
+          format: uuid
+        creneauxIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        dateTransmission:
+          type: string
+          format: date-time
+
+    VisitExchangeInput:
+      type: object
+      additionalProperties: false
+      required: [sens, destinataireMetier, canal, contenuOuResume]
+      properties:
+        sens:
+          type: string
+          enum: [PARTIE_VERS_ZEYNA, ZEYNA_VERS_PARTIE]
+        destinataireMetier:
+          type: string
+          enum: [ETUDIANT, BAILLEUR, ZEYNA]
+        canal:
+          type: string
+          description: Canal réellement utilisé pour l'échange ; catalogue à finaliser dans OPEN-013.
+        contenuOuResume:
+          type: string
+          minLength: 1
+        visibilite:
+          type: string
+          const: PARTIE_CONCERNEE
+          description: Enregistrement d'un échange relayé, non d'une note interne.
+        resultatRelais:
+          type: string
+      description: L'auteur Administrateur et la date d'échange sont déterminés côté serveur.
+
+    VisitExchange:
+      type: object
+      additionalProperties: false
+      required: [echangeId, sens, destinataireMetier, canal, contenuOuResume, dateEchange]
+      properties:
+        echangeId:
+          type: string
+          format: uuid
+        sens:
+          type: string
+        destinataireMetier:
+          type: string
+        canal:
+          type: string
+        contenuOuResume:
+          type: string
+        visibilite:
+          type: string
+        dateEchange:
+          type: string
+          format: date-time
+        compteRelaisId:
+          type: string
+          format: uuid
+
+    VisitExchangeResult:
+      type: object
+      additionalProperties: false
+      required: [echangeId, dateEchange]
+      properties:
+        echangeId:
+          type: string
+          format: uuid
+        dateEchange:
+          type: string
+          format: date-time
+
+    InternalVisitNoteInput:
+      type: object
+      additionalProperties: false
+      required: [contenu]
+      properties:
+        contenu:
+          type: string
+          minLength: 1
+
+    InternalVisitNote:
+      type: object
+      additionalProperties: false
+      required: [noteId, contenu, dateCreation, compteAdministrateurId]
+      properties:
+        noteId:
+          type: string
+          format: uuid
+        contenu:
+          type: string
+        dateCreation:
+          type: string
+          format: date-time
+        compteAdministrateurId:
+          type: string
+          format: uuid
+
+    InternalVisitNoteResult:
+      type: object
+      additionalProperties: false
+      required: [noteId, dateCreation]
+      properties:
+        noteId:
+          type: string
+          format: uuid
+        dateCreation:
+          type: string
+          format: date-time
+
+    CloseVisitRequestInput:
+      type: object
+      additionalProperties: false
+      required: [statutFinal]
+      properties:
+        statutFinal:
+          type: string
+          description: Code final de statut ; liste et transitions à stabiliser dans OPEN-053.
+        motifInterne:
+          type: string
+        messageEtudiant:
+          type: string
+          description: Information communicable retenue par ZEYNA, distincte du motif interne.
+
+    CloseVisitRequestResult:
+      type: object
+      additionalProperties: false
+      required: [demandeVisiteId, statut, dateCloture, compteAdministrateurId]
+      properties:
+        demandeVisiteId:
+          type: string
+          format: uuid
+        statut:
+          type: string
+        dateCloture:
+          type: string
+          format: date-time
+        compteAdministrateurId:
+          type: string
+          format: uuid
+
+    ConfirmVisitCompletedInput:
+      type: object
+      additionalProperties: false
+      required: [confirmationVisiteEffectuee]
+      properties:
+        confirmationVisiteEffectuee:
+          type: boolean
+          const: true
+      description: L'information ayant permis la vérification est examinée par l'administrateur ; aucun fichier justificatif n'est requis.
+
+    VisitCompletedResult:
+      type: object
+      additionalProperties: false
+      required: [demandeVisiteId, dateConfirmation, compteAdministrateurId]
+      properties:
+        demandeVisiteId:
+          type: string
+          format: uuid
+        dateConfirmation:
+          type: string
+          format: date-time
+        compteAdministrateurId:
+          type: string
+          format: uuid
+        statut:
+          type: string
+
+    PostVisitReview:
+      type: object
+      additionalProperties: false
+      required: [reponseInteret, dateSoumission]
+      properties:
+        reponseInteret:
+          type: string
+          enum: [INTERESSE, PAS_INTERESSE]
+        commentaire:
+          type: [string, "null"]
+        dateSoumission:
+          type: string
+          format: date-time
+        etatRetour:
+          type: string
+
+    AdminHistoryEvent:
+      type: object
+      additionalProperties: false
+      required: [date, libelle]
+      properties:
+        date:
+          type: string
+          format: date-time
+        libelle:
+          type: string
+        auteurCompteId:
+          type: string
+          format: uuid
+        statutAvant:
+          type: string
+        statutApres:
+          type: string
+
+    Problem:
+      type: object
+      description: Erreur conforme à RFC 9457.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        erreurs:
+          type: array
+          items:
+            type: object
+            required: [champ, message]
+            properties:
+              champ:
+                type: string
+              message:
+                type: string
+
+  responses:
+    BadRequest:
+      description: Corps invalide ou règle de validation non respectée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthenticated:
+      description: Session absente, expirée ou révoquée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AdminRoleRequired:
+      description: Une affectation ADMINISTRATEUR active est obligatoire.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Dossier, annonce, version ou demande inexistante.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: État métier incompatible, contrôle incomplet ou opération déjà réalisée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: Erreur technique non détaillée au client.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
