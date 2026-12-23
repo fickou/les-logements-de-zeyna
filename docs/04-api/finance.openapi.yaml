@@ -669,7 +669,8 @@ components:
       properties:
         montantBrut:
           type: string
-          pattern: '^[1-9][0-9]* Les paiements partiels et écarts restent soumis à OPEN-029/030/032.
+          pattern: '^[1-9][0-9]*$'
+          description: Les paiements partiels et écarts restent soumis à OPEN-029/030/032.
         dateEffective:
           type: string
           format: date-time
