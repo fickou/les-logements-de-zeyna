@@ -827,16 +827,22 @@ components:
           type: string
 
     RentalPersonDetail:
-      allOf:
-        - $ref: '#/components/schemas/RentalPersonSummary'
-        - type: object
-          additionalProperties: false
-          properties:
-            telephonePrincipal:
-              type: string
-            emailContact:
-              type: [string, "null"]
-              format: email
+      type: object
+      additionalProperties: false
+      required: [personneId, prenom, nom]
+      properties:
+        personneId:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+        telephonePrincipal:
+          type: string
+        emailContact:
+          type: [string, "null"]
+          format: email
 
     RentalHousingSummary:
       type: object
