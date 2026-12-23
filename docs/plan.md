@@ -285,6 +285,8 @@ Le code de rattachement est valable cinq minutes, autorise cinq tentatives au ma
 | POST | /etudiant/demandes-visite/{demandeVisiteId}/demande-annulation | Demander une annulation après confirmation |
 | POST | /etudiant/demandes-visite/{demandeVisiteId}/avis | Déposer l'avis post-visite autorisé |
 
+Contrat détaillé : [OpenAPI Student](04-api/student.openapi.yaml). Les champs du formulaire de visite restent soumis à OPEN-012 ; les champs modifiables du profil, les codes d'état et la saisie d'un autre moment restent soumis à OPEN-052 à OPEN-054. Le changement d'e-mail reste soumis à OPEN-015.
+
 Les créneaux initiaux sont préparés par ZEYNA ; le bailleur donne sa réponse, puis ZEYNA relaie les choix à l'étudiant. La confirmation finale nécessite l'accord des deux parties sur le même créneau. L'avis n'est disponible qu'après confirmation explicite de la visite par ZEYNA conformément à DEC-073.
 
 ### 5.5 Domaine 4 — Landlord
@@ -796,6 +798,9 @@ Les points suivants ne sont pas clos par la validation des routes API. Ils reste
 | OPEN-045 | Conformité juridique, comptable, fiscale, réglementaire et protection des données | Prérequis à toute activation de flux financiers réels en production |
 | OPEN-050 | Champs du formulaire public et création/rattachement de la PERSONNE expéditrice | Finaliser le corps et le traitement de POST /public/messages |
 | OPEN-051 | Structure typée des caractéristiques et équipements d'annonce | Finaliser equipementsCaracteristiques dans le contrat Public avant génération du client TypeScript |
+| OPEN-052 | Champs modifiables du profil étudiant | Finaliser les champs PATCH de LOC-03, sans autoriser le changement d'e-mail avant OPEN-015 |
+| OPEN-053 | Codes d'état des demandes de visite | Stabiliser les états exposés par les routes Student et les transitions associées |
+| OPEN-054 | Saisie d'une demande d'autre moment | Confirmer si l'étudiant indique ses disponibilités en texte libre ou en données structurées |
 
 Les entités PIECE_DEMANDE_LOCATION, DECLARATION_PAIEMENT_DIRECT et PIECE_RECLAMATION restent provisoires selon les points ouverts correspondants. Leur présence dans le MLD ne vaut pas autorisation de collecte ni d'activation.
 
@@ -845,3 +850,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Méthode de contribution](CONTRIBUTING.md)
 - [Contrat OpenAPI Authentication](04-api/authentication.openapi.yaml)
 - [Contrat OpenAPI Public](04-api/public.openapi.yaml)
+- [Contrat OpenAPI Student](04-api/student.openapi.yaml)
