@@ -1,0 +1,1336 @@
+openapi: 3.1.0
+info:
+  title: Les Logements de ZEYNA — API Rental
+  version: 1.0.0-draft
+  description: |
+    Contrat du domaine Rental pour le MVP V1.0.
+    Il couvre le dépôt explicite d'une demande de location, son instruction
+    par ZEYNA, la consultation des locations, la confirmation de l'entrée,
+    le contrat et la lecture de l'échéancier de loyer.
+    Les encaissements, reversements, cautions et retenues restent dans le domaine
+    Finance. Les règles non encore arbitrées sont signalées avec OPEN-022 à
+    OPEN-028 et OPEN-045 ; le présent contrat ne les considère pas comme résolues.
+servers:
+  - url: /api/v1
+    description: API versionnée
+tags:
+  - name: RentalApplications
+    description: Demandes explicites de location et instruction par ZEYNA.
+  - name: RentalManagement
+    description: Locations validées et entrée dans les lieux.
+  - name: RentalContracts
+    description: Consultation, génération et téléchargement des contrats.
+  - name: RentalSchedule
+    description: Consultation de l'échéancier de loyer.
+
+paths:
+  /demandes-location:
+    post:
+      tags: [RentalApplications]
+      operationId: submitRentalApplication
+      summary: Déposer une demande explicite de location
+      description: |
+        Crée une DEMANDE_LOCATION distincte de la demande de visite et de
+        l'avis post-visite (DEC-018). Aucun dossier n'est créé automatiquement
+        à partir d'une visite effectuée ou d'un avis positif.
+        Le contrat provisoire exige une session portant un profil ETUDIANT actif.
+        Le caractère obligatoire du compte et le point d'entrée exact restent
+        à confirmer dans OPEN-022 ; cette restriction de session est donc
+        provisoire et doit être réexaminée avant implémentation.
+        La PERSONNE et le COMPTE demandeurs sont déterminés côté serveur.
+        Le client fournit le logement visé, la date d'entrée souhaitée et,
+        facultativement, la version publiée et la demande de visite d'origine.
+        Les montants instantanés du loyer et de la caution sont repris côté
+        serveur depuis la version d'offre concernée ; le client ne peut pas
+        les fixer ni les modifier. Aucun justificatif n'est accepté tant
+        qu'OPEN-023 n'est pas arbitré.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitRentalApplicationInput'
+      responses:
+        '201':
+          description: Demande déposée avec une référence propre.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RentalApplicationSubmitted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Profil ETUDIANT actif requis dans le contrat provisoire.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-022: confirmer le point d'entrée, les champs définitifs, l'accusé de réception et le caractère obligatoire du compte étudiant.
+        - OPEN-023: décider si des pièces ou informations complémentaires sont nécessaires, qui peut les consulter et leur durée de conservation.
+        - OPEN-028: confirmer la date d'entrée souhaitée et les informations calendaires à collecter dès le dépôt.
+
+  /admin/demandes-location:
+    get:
+      tags: [RentalApplications]
+      operationId: listAdminRentalApplications
+      summary: Lister les demandes de location
+      description: |
+        Retourne les DEMANDE_LOCATION avec leurs informations de synthèse :
+        demandeur, logement, bailleur, montants de référence, date d'entrée
+        souhaitée, statut et présence éventuelle d'autres demandes sur le logement.
+        Les filtres reflètent les éléments observés dans ADM-09 ; le vocabulaire
+        complet des états et les transitions restent soumis à OPEN-025.
+        Aucune priorité, notation ou sélection automatique d'un candidat n'est
+        déduite de l'ordre des résultats (OPEN-024).
+        Accès réservé à un compte ADMINISTRATEUR actif.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: statut
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Code métier ; transitions à stabiliser dans OPEN-025.
+        - name: bailleurId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: circuitPaiement
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filtre éventuel de lecture ; valeurs détaillées dans le domaine Finance.
+        - name: dateEntreeDepuis
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: dateEntreeJusqua
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Recherche par référence, étudiant ou logement.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Liste paginée des demandes de location.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRentalApplicationPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/demandes-location/{demandeLocationId}:
+    get:
+      tags: [RentalApplications]
+      operationId: getAdminRentalApplication
+      summary: Consulter une demande de location
+      description: |
+        Retourne le dossier, l'identité et les coordonnées de l'étudiant,
+        le logement, le bailleur, la demande de visite d'origine éventuelle,
+        les montants instantanés, les décisions historisées et la location
+        associée si elle existe.
+        Les pièces de candidature restent exclues de la réponse tant qu'OPEN-023
+        et OPEN-045 ne sont pas résolus. Les motifs internes sont réservés à ZEYNA ;
+        le message communicable et la position du bailleur relayée sont présentés
+        séparément.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/RentalApplicationId'
+      responses:
+        '200':
+          description: Détail administrateur de la demande de location.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRentalApplicationDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/demandes-location/{demandeLocationId}/echanges:
+    post:
+      tags: [RentalApplications]
+      operationId: recordRentalMediationExchange
+      summary: Enregistrer un échange médiatisé lié à une demande de location
+      description: |
+        Enregistre un échange reçu ou relayé par ZEYNA dans ECHANGE_MEDIATION.
+        L'auteur interne et l'instant sont déterminés par la session et l'horloge
+        serveur. L'échange avec le bailleur et l'étudiant reste exclusivement
+        médiatisé par ZEYNA (DEC-002). Cette route journalise l'échange ; elle ne
+        crée pas de canal direct et ne remplace pas l'envoi transactionnel du
+        domaine Notifications.
+        Les canaux, la visibilité et les données à communiquer restent à
+        préciser selon OPEN-013, OPEN-020 et OPEN-025.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/RentalApplicationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RentalExchangeInput'
+      responses:
+        '201':
+          description: Échange enregistré dans l'historique du dossier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RentalExchangeResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-013: confirmer les canaux manuels réellement utilisés et les coordonnées visibles aux opérateurs.
+        - OPEN-025: définir les règles de communication au bailleur, les réponses attendues et les données transmissibles.
+
+  /admin/demandes-location/{demandeLocationId}/decision:
+    post:
+      tags: [RentalApplications]
+      operationId: decideRentalApplication
+      summary: Enregistrer une décision sur une demande de location
+      description: |
+        Enregistre une décision explicite par un compte ADMINISTRATEUR actif.
+        Les champs reflètent DECISION_DEMANDE_LOCATION : type d'action, issue,
+        motif interne, message communicable à l'étudiant et position du bailleur
+        relayée par ZEYNA. Les codes d'issue et les transitions ne sont pas figés
+        tant qu'OPEN-025 reste ouvert ; aucune valeur d'énumération n'est inventée.
+        Une validation de demande reste distincte de la confirmation de l'entrée.
+        Elle peut rendre le dossier éligible à la préparation d'une LOCATION,
+        mais ne déclare jamais l'étudiant entré dans les lieux.
+        Le traitement des autres demandes du même logement n'est pas déclenché
+        automatiquement sur la seule base de cette commande tant qu'OPEN-024
+        n'est pas arbitré.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/RentalApplicationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RentalApplicationDecisionInput'
+      responses:
+        '200':
+          description: Décision enregistrée et historisée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RentalApplicationDecisionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-024: déterminer le traitement des autres demandes concurrentes, le retrait et les conditions de remise en ligne du logement.
+        - OPEN-025: définir les issues, motifs, transitions, rôle du bailleur, délais et effets exacts sur DEMANDE_LOCATION et LOCATION.
+
+  /admin/locations:
+    get:
+      tags: [RentalManagement]
+      operationId: listAdminRentals
+      summary: Lister les locations
+      description: |
+        Retourne les dossiers LOCATION et leur état de suivi. Les états visibles
+        dans ADM-09 et ADM-12 comprennent notamment « Prête à démarrer »,
+        « En cours », « Terminée » et « Annulée » ; ils ne sont pas encore figés
+        en codes techniques dans OPEN-025 et OPEN-028.
+        Les montants locatifs sont des instantanés convenus ; aucun montant
+        de l'annonce courante ne remplace rétroactivement les valeurs de la
+        location. Les mouvements encaissés ou reversés ne sont pas détaillés
+        par cette liste et restent dans le domaine Finance.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: statut
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: bailleurId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: dateDebutDepuis
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: dateDebutJusqua
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Recherche par référence, locataire, bailleur ou logement.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Liste paginée des locations.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRentalPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/locations/{locationId}:
+    get:
+      tags: [RentalManagement]
+      operationId: getAdminRental
+      summary: Consulter une fiche de location
+      description: |
+        Retourne les parties, le logement, les dates convenues et effectives,
+        les montants de loyer/caution convenus, le contrat associé et les
+        événements locatifs disponibles. Les mouvements financiers détaillés,
+        les preuves de paiement et les retenues appartiennent au domaine Finance
+        et ne sont pas réexposés ici.
+        Les coordonnées visibles sont réservées à ZEYNA pour l'administration
+        du dossier. Les échanges étudiant–bailleur restent médiatisés.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/RentalId'
+      responses:
+        '200':
+          description: Détail de la location.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRentalDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/locations/{locationId}/confirmation-entree:
+    post:
+      tags: [RentalManagement]
+      operationId: confirmRentalEntry
+      summary: Confirmer explicitement l'entrée dans les lieux
+      description: |
+        Enregistre une confirmation explicite de l'entrée réelle par un compte
+        ADMINISTRATEUR actif. Cette opération est distincte de la décision
+        d'acceptation de la demande et de la création/préparation de la location.
+        Les contrôles des conditions financières préalables doivent être effectués
+        par le domaine Finance et vérifiés côté serveur ; le client ne transmet
+        jamais de montants ou de preuve d'encaissement comme vérité d'autorité.
+        La date effective est conservée dans LOCATION. Les règles permettant
+        une date future, rétroactive ou un décalage par rapport à la date convenue
+        restent soumises à OPEN-028 et OPEN-045.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/RentalId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmRentalEntryInput'
+      responses:
+        '200':
+          description: Entrée confirmée et historique mis à jour.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfirmRentalEntryResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Conditions préalables non satisfaites ou location dans un état incompatible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-028: préciser les règles de date d'entrée et les effets de la confirmation sur le calendrier.
+        - OPEN-045: valider les conditions juridiques, comptables et financières préalables à toute entrée réelle.
+
+  /admin/locations/{locationId}/contrat:
+    get:
+      tags: [RentalContracts]
+      operationId: getAdminRentalContract
+      summary: Consulter le contrat d'une location
+      description: |
+        Retourne le contrat logique, ses versions et les informations disponibles
+        sur les signatures des parties. Une version finalisée demeure immuable.
+        Les clauses, annexes, langue, prérequis de génération, règles d'avenant
+        et de renouvellement restent soumis à OPEN-026. Les modalités de signature,
+        preuves et valeur juridique restent soumises à OPEN-027 et OPEN-045.
+        Aucune méthode de signature électronique ou aucun fournisseur n'est présumé.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/RentalId'
+      responses:
+        '200':
+          description: Contrat et versions liés à la location.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRentalContract'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/locations/{locationId}/contrat/generation:
+    post:
+      tags: [RentalContracts]
+      operationId: generateAdminRentalContract
+      summary: Demander la génération d'une version de contrat
+      description: |
+        Déclenche la génération d'une nouvelle VERSION_CONTRAT à partir des
+        données de LOCATION approuvées et de la version de modèle contractuel
+        applicable. Cette route ne collecte pas de signature et ne marque jamais
+        le contrat comme signé.
+        Le modèle de contrat, les clauses, les annexes et les conditions de
+        génération ne sont pas encore définis (OPEN-026) ; la méthode reste
+        contractuellement provisoire jusqu'à leur arbitrage.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/RentalId'
+      responses:
+        '201':
+          description: Version de contrat générée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RentalContractGenerationResult'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Données préalables ou modèle contractuel non disponibles.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-026: définir le modèle contractuel, les clauses, les données, les versions et les conditions de génération.
+        - OPEN-027: définir le circuit de signature et les éléments probants avant tout statut de signature définitif.
+
+  /admin/locations/{locationId}/contrat/versions/{versionId}/pdf:
+    get:
+      tags: [RentalContracts]
+      operationId: downloadAdminRentalContractPdf
+      summary: Télécharger le PDF d'une version de contrat
+      description: |
+        Retourne le document PDF associé à la version demandée, si le document
+        a été généré et finalisé. Le serveur vérifie que la version appartient
+        à la location indiquée et que le compte ADMINISTRATEUR est actif.
+        Une version inexistante, non rattachée à cette location ou sans PDF
+        disponible ne peut pas être téléchargée.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/RentalId'
+        - $ref: '#/components/parameters/ContractVersionId'
+      responses:
+        '200':
+          description: Document PDF.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+                example: attachment; filename="contrat-location.pdf"
+            ETag:
+              schema:
+                type: string
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/locations/{locationId}/echeances-loyer:
+    get:
+      tags: [RentalSchedule]
+      operationId: listAdminRentalRentDueDates
+      summary: Consulter l'échéancier de loyer d'une location
+      description: |
+        Retourne les échéances dues de la location, avec les périodes,
+        dates d'échéance, montants dus, montant bailleur, marge ZEYNA,
+        circuit de paiement et état de suivi. Une échéance n'est ni un mouvement
+        financier ni une preuve d'encaissement. Les dates de réception et les
+        mouvements effectifs relèvent du domaine Finance.
+        La périodicité, le jour d'échéance, les proratas, les échéances de
+        premier/dernier mois, les renouvellements et la clôture anticipée
+        restent soumis à OPEN-028. Aucun échéancier n'est généré sur la base
+        d'une convention implicite dans ce contrat.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/RentalId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Échéancier paginé de la location.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RentDueDatePage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/AdminRoleRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-028: finaliser les règles de génération et d'ajustement du calendrier des échéances.
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-zeyna_session
+      description: Session opaque d'un compte ayant une affectation ADMINISTRATEUR active, sauf POST /demandes-location qui exige provisoirement un profil ETUDIANT actif.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Jeton CSRF lié à la session, selon DEC-077.
+
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Origine autorisée par la configuration de déploiement.
+      schema:
+        type: string
+        format: uri
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    RentalApplicationId:
+      name: demandeLocationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RentalId:
+      name: locationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ContractVersionId:
+      name: versionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Pagination:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, totalItems, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalItems:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+
+    FcfaAmount:
+      type: string
+      pattern: '^[0-9]+$'
+      description: Montant entier en FCFA, transmis comme chaîne décimale.
+
+    SubmitRentalApplicationInput:
+      type: object
+      additionalProperties: false
+      required: [logementId, dateEntreeSouhaitee]
+      properties:
+        logementId:
+          type: string
+          format: uuid
+        versionAnnonceId:
+          type: string
+          format: uuid
+          description: Version d'offre de référence si elle est identifiée au moment du dépôt.
+        demandeVisiteOrigineId:
+          type: string
+          format: uuid
+          description: Demande de visite d'origine éventuelle.
+        dateEntreeSouhaitee:
+          type: string
+          format: date
+      description: |
+        Schéma provisoire dérivé des attributs de DEMANDE_LOCATION. Les champs
+        et validations définitifs du formulaire restent soumis à OPEN-022.
+        Les montants, la personne demandeuse, le compte et les statuts sont
+        déterminés par le serveur.
+
+    RentalApplicationSubmitted:
+      type: object
+      additionalProperties: false
+      required: [demandeLocationId, referenceDossier, dateDepot, statut]
+      properties:
+        demandeLocationId:
+          type: string
+          format: uuid
+        referenceDossier:
+          type: string
+        dateDepot:
+          type: string
+          format: date-time
+        statut:
+          type: string
+          description: Code de statut provisoire ; vocabulaire à définir dans OPEN-025.
+        logementId:
+          type: string
+          format: uuid
+        loyerInstantane:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionInstantanee:
+          $ref: '#/components/schemas/FcfaAmount'
+
+    AdminRentalApplicationPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminRentalApplicationSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    AdminRentalApplicationSummary:
+      type: object
+      additionalProperties: false
+      required: [demandeLocationId, referenceDossier, statut, dateDepot, etudiant, logement, montants]
+      properties:
+        demandeLocationId:
+          type: string
+          format: uuid
+        referenceDossier:
+          type: string
+        statut:
+          type: string
+        dateDepot:
+          type: string
+          format: date-time
+        dateEntreeSouhaitee:
+          type: [string, "null"]
+          format: date
+        etudiant:
+          $ref: '#/components/schemas/RentalPersonSummary'
+        bailleur:
+          $ref: '#/components/schemas/RentalPersonSummary'
+        logement:
+          $ref: '#/components/schemas/RentalHousingSummary'
+        montants:
+          $ref: '#/components/schemas/RentalPriceSnapshot'
+        nombreAutresDemandes:
+          type: integer
+          minimum: 0
+          description: Indicateur de concurrence descriptive, sans priorité implicite.
+        locationId:
+          type: [string, "null"]
+          format: uuid
+
+    AdminRentalApplicationDetail:
+      type: object
+      additionalProperties: false
+      required: [demandeLocationId, referenceDossier, statut, etudiant, bailleur, logement, montants, decisions]
+      properties:
+        demandeLocationId:
+          type: string
+          format: uuid
+        referenceDossier:
+          type: string
+        statut:
+          type: string
+        dateDepot:
+          type: string
+          format: date-time
+        dateEntreeSouhaitee:
+          type: [string, "null"]
+          format: date
+        etudiant:
+          $ref: '#/components/schemas/RentalPersonDetail'
+        bailleur:
+          $ref: '#/components/schemas/RentalPersonDetail'
+        logement:
+          $ref: '#/components/schemas/RentalHousingSummary'
+        versionAnnonceId:
+          type: [string, "null"]
+          format: uuid
+        demandeVisiteOrigineId:
+          type: [string, "null"]
+          format: uuid
+        montants:
+          $ref: '#/components/schemas/RentalPriceSnapshot'
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RentalDecision'
+        locationId:
+          type: [string, "null"]
+          format: uuid
+
+    RentalPersonSummary:
+      type: object
+      additionalProperties: false
+      required: [personneId, prenom, nom]
+      properties:
+        personneId:
+          type: string
+          format: uuid
+        prenom:
+          type: string
+        nom:
+          type: string
+
+    RentalPersonDetail:
+      allOf:
+        - $ref: '#/components/schemas/RentalPersonSummary'
+        - type: object
+          additionalProperties: false
+          properties:
+            telephonePrincipal:
+              type: string
+            emailContact:
+              type: [string, "null"]
+              format: email
+
+    RentalHousingSummary:
+      type: object
+      additionalProperties: false
+      required: [logementId, identifiantLocal, quartier]
+      properties:
+        logementId:
+          type: string
+          format: uuid
+        identifiantLocal:
+          type: string
+        quartier:
+          type: string
+        titreAnnonce:
+          type: string
+
+    RentalPriceSnapshot:
+      type: object
+      additionalProperties: false
+      required: [loyerBaseBailleur, margeZeynaLoyer, loyerMensuelEtudiant, cautionBaseBailleur, margeZeynaCaution, cautionTotaleConvenue]
+      properties:
+        loyerBaseBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        margeZeynaLoyer:
+          $ref: '#/components/schemas/FcfaAmount'
+        loyerMensuelEtudiant:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionBaseBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        margeZeynaCaution:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionTotaleConvenue:
+          $ref: '#/components/schemas/FcfaAmount'
+      description: |
+        Instantané des montants issus de la version d'annonce visée, jamais
+        recalculés depuis les montants d'une annonce modifiée ultérieurement.
+        Les mouvements réellement encaissés ou reversés ne sont pas inclus.
+
+    RentalDecision:
+      type: object
+      additionalProperties: false
+      required: [decisionId, typeAction, issue, dateDecision]
+      properties:
+        decisionId:
+          type: string
+          format: uuid
+        typeAction:
+          type: string
+        issue:
+          type: string
+          description: Vocabulaire à définir dans OPEN-025.
+        motifInterne:
+          type: [string, "null"]
+        messageEtudiant:
+          type: [string, "null"]
+        positionBailleurRelayee:
+          type: [string, "null"]
+        dateDecision:
+          type: string
+          format: date-time
+        compteAdministrateurId:
+          type: string
+          format: uuid
+
+    RentalExchangeInput:
+      type: object
+      additionalProperties: false
+      required: [sens, destinataireMetier, canal, contenuOuResume]
+      properties:
+        sens:
+          type: string
+          enum: [PARTIE_VERS_ZEYNA, ZEYNA_VERS_PARTIE]
+        destinataireMetier:
+          type: string
+          enum: [ETUDIANT, BAILLEUR, ZEYNA]
+        canal:
+          type: string
+          description: Canal manuel réellement utilisé ; catalogue exact soumis à OPEN-013.
+        contenuOuResume:
+          type: string
+          minLength: 1
+        visibilite:
+          type: string
+          const: PARTIE_CONCERNEE
+        resultatRelais:
+          type: string
+      description: L'auteur administratif et la date sont déterminés côté serveur.
+
+    RentalExchangeResult:
+      type: object
+      additionalProperties: false
+      required: [echangeId, dateEchange]
+      properties:
+        echangeId:
+          type: string
+          format: uuid
+        dateEchange:
+          type: string
+          format: date-time
+
+    RentalApplicationDecisionInput:
+      type: object
+      additionalProperties: false
+      required: [typeAction, issue]
+      properties:
+        typeAction:
+          type: string
+          description: Code d'action à stabiliser dans OPEN-025.
+        issue:
+          type: string
+          description: Issue métier à stabiliser dans OPEN-025 ; aucune énumération n'est présumée.
+        motifInterne:
+          type: string
+        messageEtudiant:
+          type: string
+          description: Motif ou information communicable, distincte du motif interne.
+        positionBailleurRelayee:
+          type: string
+          description: Réponse éventuelle du bailleur reçue et relayée par ZEYNA.
+      description: Le compte Administrateur auteur est déterminé par la session.
+
+    RentalApplicationDecisionResult:
+      type: object
+      additionalProperties: false
+      required: [demandeLocationId, decisionId, typeAction, issue, dateDecision, statutDemande]
+      properties:
+        demandeLocationId:
+          type: string
+          format: uuid
+        decisionId:
+          type: string
+          format: uuid
+        typeAction:
+          type: string
+        issue:
+          type: string
+        dateDecision:
+          type: string
+          format: date-time
+        statutDemande:
+          type: string
+        locationId:
+          type: [string, "null"]
+          format: uuid
+      description: L'identifiant de location est retourné uniquement si une LOCATION a effectivement été créée selon les règles validées.
+
+    AdminRentalPage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminRentalSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    AdminRentalSummary:
+      type: object
+      additionalProperties: false
+      required: [locationId, referenceLocation, statut, logement, locataire, bailleur]
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        referenceLocation:
+          type: string
+        statut:
+          type: string
+        logement:
+          $ref: '#/components/schemas/RentalHousingSummary'
+        locataire:
+          $ref: '#/components/schemas/RentalPersonSummary'
+        bailleur:
+          $ref: '#/components/schemas/RentalPersonSummary'
+        dateDebutConvenue:
+          type: [string, "null"]
+          format: date
+        dateEntreeEffective:
+          type: [string, "null"]
+          format: date
+        dateFinPrevue:
+          type: [string, "null"]
+          format: date
+        montants:
+          $ref: '#/components/schemas/RentalPriceSnapshot'
+
+    AdminRentalDetail:
+      type: object
+      additionalProperties: false
+      required: [locationId, referenceLocation, statut, logement, locataire, bailleur, montants, historique]
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        referenceLocation:
+          type: string
+        demandeLocationId:
+          type: string
+          format: uuid
+        statut:
+          type: string
+        logement:
+          $ref: '#/components/schemas/RentalHousingSummary'
+        locataire:
+          $ref: '#/components/schemas/RentalPersonDetail'
+        bailleur:
+          $ref: '#/components/schemas/RentalPersonDetail'
+        dateDebutConvenue:
+          type: [string, "null"]
+          format: date
+        dateFinPrevue:
+          type: [string, "null"]
+          format: date
+        dateEntreeEffective:
+          type: [string, "null"]
+          format: date
+        dateSortieEffective:
+          type: [string, "null"]
+          format: date
+        montants:
+          $ref: '#/components/schemas/RentalPriceSnapshot'
+        contrat:
+          oneOf:
+            - $ref: '#/components/schemas/RentalContractSummary'
+            - type: 'null'
+        historique:
+          type: array
+          items:
+            $ref: '#/components/schemas/RentalHistoryEvent'
+
+    ConfirmRentalEntryInput:
+      type: object
+      additionalProperties: false
+      required: [confirmationEntree]
+      properties:
+        confirmationEntree:
+          type: boolean
+          const: true
+        dateEntreeEffective:
+          type: string
+          format: date
+          description: Date effective ; sa règle par défaut et les dates rétroactives restent à définir dans OPEN-028.
+      description: Les montants et preuves de paiement ne sont jamais fournis par le client comme preuve d'autorité.
+
+    ConfirmRentalEntryResult:
+      type: object
+      additionalProperties: false
+      required: [locationId, dateEntreeEffective, dateConfirmation]
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        dateEntreeEffective:
+          type: string
+          format: date
+        dateConfirmation:
+          type: string
+          format: date-time
+        statut:
+          type: string
+
+    AdminRentalContract:
+      type: object
+      additionalProperties: false
+      required: [locationId, contratExiste, versions]
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        contratExiste:
+          type: boolean
+        contratId:
+          type: [string, "null"]
+          format: uuid
+        referenceContrat:
+          type: [string, "null"]
+        statut:
+          type: [string, "null"]
+        dateGeneration:
+          type: [string, "null"]
+          format: date-time
+        dateValidationFinale:
+          type: [string, "null"]
+          format: date-time
+        versionFinaleId:
+          type: [string, "null"]
+          format: uuid
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RentalContractVersionSummary'
+
+    RentalContractSummary:
+      type: object
+      additionalProperties: false
+      required: [contratId, statut]
+      properties:
+        contratId:
+          type: string
+          format: uuid
+        referenceContrat:
+          type: string
+        statut:
+          type: string
+        dateGeneration:
+          type: [string, "null"]
+          format: date-time
+        versionFinaleId:
+          type: [string, "null"]
+          format: uuid
+
+    RentalContractVersionSummary:
+      type: object
+      additionalProperties: false
+      required: [versionId, numeroVersion, etat, dateGeneration]
+      properties:
+        versionId:
+          type: string
+          format: uuid
+        numeroVersion:
+          type: integer
+          minimum: 1
+        etat:
+          type: string
+        dateGeneration:
+          type: string
+          format: date-time
+        dateFinalisation:
+          type: [string, "null"]
+          format: date-time
+        empreinteIntegrite:
+          type: [string, "null"]
+
+    RentalContractGenerationResult:
+      type: object
+      additionalProperties: false
+      required: [locationId, contratId, versionId, numeroVersion, dateGeneration, etat]
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        contratId:
+          type: string
+          format: uuid
+        versionId:
+          type: string
+          format: uuid
+        numeroVersion:
+          type: integer
+          minimum: 1
+        dateGeneration:
+          type: string
+          format: date-time
+        etat:
+          type: string
+        telechargementDisponible:
+          type: boolean
+          const: false
+          description: Le PDF ne devient téléchargeable qu'une fois effectivement généré.
+
+    RentDueDatePage:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RentDueDate'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    RentDueDate:
+      type: object
+      additionalProperties: false
+      required: [echeanceId, debutPeriode, finPeriode, dateEcheance, montantTotalDu, montantBailleur, margeZeyna, circuitPaiement, statutSuivi]
+      properties:
+        echeanceId:
+          type: string
+          format: uuid
+        debutPeriode:
+          type: string
+          format: date
+        finPeriode:
+          type: string
+          format: date
+        dateEcheance:
+          type: string
+          format: date
+        montantTotalDu:
+          $ref: '#/components/schemas/FcfaAmount'
+        montantBailleur:
+          $ref: '#/components/schemas/FcfaAmount'
+        margeZeyna:
+          $ref: '#/components/schemas/FcfaAmount'
+        circuitPaiement:
+          type: string
+          enum: [ZEYNA, DIRECT_BAILLEUR]
+        statutSuivi:
+          type: string
+          description: Code de suivi provisoire ; articulation exacte avec les mouvements financiers à préciser.
+        dateReglementConstatee:
+          type: [string, "null"]
+          format: date
+        modePreuve:
+          type: [string, "null"]
+        referencePreuve:
+          type: [string, "null"]
+          description: Ne constitue pas un document de preuve ni une référence de stockage.
+
+    RentalHistoryEvent:
+      type: object
+      additionalProperties: false
+      required: [date, libelle]
+      properties:
+        date:
+          type: string
+          format: date-time
+        libelle:
+          type: string
+        auteurCompteId:
+          type: string
+          format: uuid
+        statutAvant:
+          type: string
+        statutApres:
+          type: string
+
+    Problem:
+      type: object
+      description: Erreur conforme à RFC 9457.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        erreurs:
+          type: array
+          items:
+            type: object
+            required: [champ, message]
+            properties:
+              champ:
+                type: string
+              message:
+                type: string
+
+  responses:
+    BadRequest:
+      description: Corps invalide ou règle de validation non respectée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthenticated:
+      description: Session absente, expirée ou révoquée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AdminRoleRequired:
+      description: Une affectation ADMINISTRATEUR active est obligatoire.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Demande, location, contrat, version ou échéance inexistante.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: État métier incompatible, précondition absente ou opération déjà réalisée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: Erreur technique non détaillée au client.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
