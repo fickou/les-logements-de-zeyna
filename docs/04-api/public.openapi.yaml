@@ -207,7 +207,7 @@ paths:
         doublons n'est effectuée.
         La liste, le caractère obligatoire et la validation des coordonnées
         doivent être confirmés par rapport au formulaire PUB-05 avant
-        de considérer ce schéma comme définitif.
+        de considérer ce schéma comme définitif. Aucun CAPTCHA n'est utilisé.
       security: []
       parameters:
         - $ref: '#/components/parameters/Origin'
@@ -219,7 +219,7 @@ paths:
               $ref: '#/components/schemas/PublicContactMessageInput'
       responses:
         '201':
-          description: Message enregistré et reçu par ZEYNA.
+          description: Message de contact enregistré par le service ZEYNA.
           content:
             application/json:
               schema:
@@ -232,6 +232,8 @@ paths:
           $ref: '#/components/responses/InternalError'
       x-open-questions:
         - OPEN-050: confirmer les coordonnées et leur caractère obligatoire, le vocabulaire du profil déclaré et la création/réutilisation de PERSONNE.
+      x-provisional-behavior:
+        - Tri catalogue proposé : date de création de l'annonce décroissante, puis identifiant croissant.
 
 components:
   parameters:
@@ -363,35 +365,77 @@ components:
           $ref: '#/components/schemas/PublicPhotoReference'
 
     PublicAnnouncementDetail:
-      allOf:
-        - $ref: '#/components/schemas/PublicAnnouncementSummary'
-        - type: object
-          additionalProperties: false
-          required: [description, adresseRepere, photos]
-          properties:
-            description:
-              type: string
-            adresseRepere:
-              type: string
-              description: Repère public de localisation, sans adresse privée du bailleur.
-            charges:
-              type: string
-              description: Description facultative des charges comprises.
-            dureeMinimaleMois:
-              type: integer
-              minimum: 1
-            equipementsCaracteristiques:
-              type: object
-              description: |
-                Données de caractéristiques destinées à l'affichage public,
-                issues de la version publiée. Le détail de leur structure
-                JSONB reste à harmoniser avant la génération du client.
-              additionalProperties: true
-            photos:
-              type: array
-              minItems: 3
-              items:
-                $ref: '#/components/schemas/PublicPhotoReference'
+      type: object
+      additionalProperties: false
+      required:
+        - annonceId
+        - titre
+        - typeLogement
+        - estMeuble
+        - surface
+        - nombrePieces
+        - quartier
+        - distanceUgb
+        - disponibleAPartirDu
+        - loyerMensuelAffiche
+        - cautionTotaleAffichee
+        - photoPrincipale
+        - description
+        - adresseRepere
+        - photos
+      properties:
+        annonceId:
+          type: string
+          format: uuid
+        titre:
+          type: string
+        typeLogement:
+          type: string
+        estMeuble:
+          type: boolean
+        surface:
+          type: number
+          description: Surface en m².
+        nombrePieces:
+          type: integer
+          minimum: 0
+        quartier:
+          type: string
+        distanceUgb:
+          type: number
+          description: Valeur numérique enregistrée pour la distance à l'UGB ; unité d'affichage alignée sur la maquette.
+        disponibleAPartirDu:
+          type: string
+          format: date
+        loyerMensuelAffiche:
+          $ref: '#/components/schemas/FcfaAmount'
+        cautionTotaleAffichee:
+          $ref: '#/components/schemas/FcfaAmount'
+        photoPrincipale:
+          $ref: '#/components/schemas/PublicPhotoReference'
+        description:
+          type: string
+        adresseRepere:
+          type: string
+          description: Repère public de localisation, sans adresse privée du bailleur.
+        charges:
+          type: string
+          description: Description facultative des charges comprises.
+        dureeMinimaleMois:
+          type: integer
+          minimum: 1
+        equipementsCaracteristiques:
+          type: object
+          description: |
+            Données de caractéristiques destinées à l'affichage public,
+            issues de la version publiée. Le détail de leur structure
+            JSONB reste à harmoniser avant la génération du client.
+          additionalProperties: true
+        photos:
+          type: array
+          minItems: 3
+          items:
+            $ref: '#/components/schemas/PublicPhotoReference'
 
     PublicPhotoReference:
       type: object
