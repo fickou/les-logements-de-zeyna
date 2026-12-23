@@ -1,0 +1,488 @@
+openapi: 3.1.0
+info:
+  title: Les Logements de ZEYNA — API Authentication
+  version: 1.0.0-draft
+  description: |
+    Contrat du domaine Authentication pour le MVP V1.0.
+    Les routes et règles explicitement validées sont décrites ici.
+    Les questions ouvertes sont indiquées par x-open-questions et dans OPEN-049.
+    Les schémas Zod du backend devront produire un contrat équivalent et vérifiable.
+servers:
+  - url: /api/v1
+    description: API versionnée
+tags:
+  - name: Authentication
+    description: Inscription, sessions et rattachement sécurisé des demandes de visite.
+
+paths:
+  /auth/inscriptions/etudiants:
+    post:
+      tags: [Authentication]
+      operationId: registerStudent
+      summary: Créer un compte étudiant
+      description: |
+        Crée le compte étudiant à partir des données du formulaire AUTH-02.
+        L'identifiant est normalisé en minuscules après suppression des espaces
+        périphériques. Le mot de passe est haché côté serveur avec Argon2id.
+        Cette opération ne crée pas automatiquement une session dans le contrat
+        courant ; ce comportement reste à arbitrer (OPEN-049).
+        L'origine de la requête est contrôlée côté serveur.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentRegistrationInput'
+      responses:
+        '201':
+          description: Compte étudiant créé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentRegistrationCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-049: caractère obligatoire des champs personnels et coordonnées à confirmer avec AUTH-02.
+        - OPEN-049: ouverture automatique ou non d'une session après inscription.
+
+  /auth/sessions:
+    post:
+      tags: [Authentication]
+      operationId: createSession
+      summary: Ouvrir une session
+      description: |
+        Vérifie l'identifiant et le mot de passe. Les erreurs d'authentification
+        sont génériques et ne permettent pas de distinguer un identifiant inconnu
+        d'un mot de passe incorrect.
+        En cas de succès, le serveur crée une session opaque persistée dans
+        PostgreSQL et pose le cookie __Host-zeyna_session.
+        L'origine de la requête est contrôlée côté serveur ; la protection CSRF
+        des opérations authentifiées s'applique ensuite à partir du jeton lié
+        à la session.
+        Les limites contre les échecs répétés de connexion restent à arbitrer
+        avant production (OPEN-049).
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionCredentials'
+      responses:
+        '200':
+          description: Session ouverte.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionView'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/InvalidCredentials'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /auth/session:
+    get:
+      tags: [Authentication]
+      operationId: getCurrentSession
+      summary: Consulter la session courante
+      description: |
+        Retourne les informations minimales du compte authentifié et un jeton
+        CSRF lié à la session. Cette route permet au frontend de restaurer
+        l'état d'authentification après un rechargement de page.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Session active.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionView'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Authentication]
+      operationId: deleteCurrentSession
+      summary: Fermer la session courante
+      description: |
+        Révoque immédiatement la session côté serveur et supprime le cookie.
+        Un jeton CSRF valide et une origine autorisée sont requis.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        '204':
+          description: Session révoquée et cookie supprimé.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/ClearedSessionCookie'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /auth/rattachements-demandes-visite/code:
+    post:
+      tags: [Authentication]
+      operationId: requestVisitRequestAttachmentCode
+      summary: Demander un code de rattachement
+      description: |
+        Demande l'envoi d'un code à l'adresse e-mail de contact du compte
+        authentifié. L'adresse cible n'est pas fournie par le client.
+        La réponse reste neutre et ne révèle pas si des demandes admissibles
+        existent pour cette adresse.
+        Le code est valable cinq minutes et autorise au maximum cinq tentatives.
+        Les limites d'émission sont appliquées atomiquement par adresse :
+        délai minimal de 60 secondes, maximum trois codes sur 15 minutes avec
+        blocage de 30 minutes à l'atteinte du seuil, et maximum dix codes sur
+        24 heures. Aucun CAPTCHA n'est utilisé en V1.0.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        '202':
+          description: Demande acceptée sans révéler l'existence d'un dossier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeRequestAccepted'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /auth/rattachements-demandes-visite/verification:
+    post:
+      tags: [Authentication]
+      operationId: verifyVisitRequestAttachmentCode
+      summary: Vérifier le code et rattacher les demandes admissibles
+      description: |
+        Vérifie le code associé au compte et à son adresse e-mail de contact.
+        Le contrôle établit la maîtrise de cette adresse, pas l'identité civile.
+        Le rattachement n'est exécuté qu'après validation correcte du code.
+        Le format exact du code et le traitement de plusieurs demandes en
+        attente pour la même adresse restent ouverts (OPEN-015 et OPEN-049).
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailAttachmentCodeInput'
+      responses:
+        '200':
+          description: Adresse vérifiée ; rattachement des demandes admissibles effectué.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailAttachmentVerificationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-zeyna_session
+      description: |
+        Cookie opaque de session. Attributs obligatoires :
+        HttpOnly; Secure; SameSite=Lax; Path=/ ; aucun attribut Domain.
+        Durée absolue maximale : 12 heures. Expiration après 30 minutes
+        d'inactivité, contrôlée côté serveur.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Jeton lié à la session, retourné par les réponses de session.
+
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Origine autorisée par la configuration de déploiement.
+      schema:
+        type: string
+        format: uri
+
+  headers:
+    SessionCookie:
+      description: |
+        Cookie __Host-zeyna_session ; Max-Age=43200 ; Path=/ ; Secure ;
+        HttpOnly ; SameSite=Lax. Aucun attribut Domain.
+      schema:
+        type: string
+      example: "__Host-zeyna_session=<opaque>; Max-Age=43200; Path=/; Secure; HttpOnly; SameSite=Lax"
+    ClearedSessionCookie:
+      description: Suppression du cookie de session.
+      schema:
+        type: string
+      example: "__Host-zeyna_session=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax"
+
+  schemas:
+    StudentRegistrationInput:
+      type: object
+      additionalProperties: false
+      properties:
+        prenom:
+          type: string
+          minLength: 1
+          maxLength: 100
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 100
+        emailContact:
+          type: string
+          format: email
+          maxLength: 254
+        telephonePrincipal:
+          type: string
+          minLength: 1
+          maxLength: 32
+        identifiantConnexion:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: '^[A-Za-z0-9._-]{3,30}$'
+          description: |
+            Comparaison insensible à la casse. Le serveur supprime les espaces
+            périphériques et stocke l'identifiant normalisé en minuscules.
+        motDePasse:
+          type: string
+          minLength: 15
+          maxLength: 128
+          description: |
+            Tous les caractères sont autorisés, y compris les espaces et
+            caractères accentués. Refuser les valeurs courantes ou manifestement
+            compromises. Hachage serveur Argon2id avec sel unique.
+      required:
+        - identifiantConnexion
+        - motDePasse
+      x-provisional-requiredness:
+        - prenom
+        - nom
+        - emailContact
+        - telephonePrincipal
+      description: |
+        La présence et le caractère obligatoire des champs personnels et de
+        contact doivent être confirmés par confrontation exacte au formulaire
+        AUTH-02 (OPEN-049).
+
+    StudentRegistrationCreated:
+      type: object
+      additionalProperties: false
+      required: [idCompte, dateCreation]
+      properties:
+        idCompte:
+          type: string
+          format: uuid
+        dateCreation:
+          type: string
+          format: date-time
+
+    SessionCredentials:
+      type: object
+      additionalProperties: false
+      required: [identifiantConnexion, motDePasse]
+      properties:
+        identifiantConnexion:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: '^[A-Za-z0-9._-]{3,30}$'
+        motDePasse:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+
+    SessionView:
+      type: object
+      additionalProperties: false
+      required:
+        - compte
+        - profilActif
+        - rolesInternes
+        - csrfToken
+        - expirationAbsolue
+      properties:
+        compte:
+          type: object
+          additionalProperties: false
+          required: [id, identifiantConnexion]
+          properties:
+            id:
+              type: string
+              format: uuid
+            identifiantConnexion:
+              type: string
+        profilActif:
+          type: [string, "null"]
+          enum: [ETUDIANT, BAILLEUR, null]
+        rolesInternes:
+          type: array
+          items:
+            type: string
+            enum: [ADMINISTRATEUR]
+        csrfToken:
+          type: string
+          description: Jeton CSRF lié à la session, à transmettre dans X-CSRF-Token.
+        expirationAbsolue:
+          type: string
+          format: date-time
+
+    CodeRequestAccepted:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: "Si un rattachement est possible, un code sera envoyé à l'adresse de contact du compte."
+
+    EmailAttachmentCodeInput:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code:
+          type: string
+          minLength: 1
+          description: |
+            Le format (longueur et alphabet) reste à arbitrer (OPEN-049).
+            Durée de validité : cinq minutes ; cinq tentatives au maximum.
+
+    EmailAttachmentVerificationResult:
+      type: object
+      additionalProperties: false
+      required: [adresseVerifiee]
+      properties:
+        adresseVerifiee:
+          type: boolean
+          const: true
+
+    Problem:
+      type: object
+      description: Erreur conforme à RFC 9457.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        erreurs:
+          type: array
+          description: Détails de validation non sensibles, lorsqu'ils sont utiles.
+          items:
+            type: object
+            required: [champ, message]
+            properties:
+              champ:
+                type: string
+              message:
+                type: string
+
+  responses:
+    BadRequest:
+      description: Requête invalide ou code de rattachement incorrect/expiré.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidCredentials:
+      description: Identifiant ou mot de passe incorrect ; réponse volontairement générique.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthenticated:
+      description: Session absente, expirée ou révoquée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Jeton CSRF invalide ou origine non autorisée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ForbiddenOrigin:
+      description: Origine de la requête non autorisée.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Conflit avec un compte ou un rattachement existant.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RateLimited:
+      description: Limite d'émission des codes e-mail atteinte.
+      headers:
+        Retry-After:
+          description: Délai avant une nouvelle tentative, en secondes, lorsqu'il peut être déterminé.
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: Erreur technique non détaillée au client.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
