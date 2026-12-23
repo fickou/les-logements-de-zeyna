@@ -813,6 +813,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/OtherVisitAvailabilityInput'
+      x-open-questions:
+        - OPEN-057: confirmer si les autres disponibilités sont saisies comme intervalles début/fin ou selon une autre forme du formulaire.
       responses:
         '202':
           description: Disponibilités reçues par ZEYNA pour reprise de la coordination.
