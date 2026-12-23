@@ -567,20 +567,55 @@ components:
           description: Référence de transaction lorsqu'elle existe ; ne constitue pas une preuve binaire.
 
     FinancialMovementDetail:
-      allOf:
-        - $ref: '#/components/schemas/FinancialMovementSummary'
-        - type: object
-          additionalProperties: false
-          properties:
-            mouvementOrigineId:
-              type: [string, "null"]
-              format: uuid
-            compteEnregistreurId:
-              type: [string, "null"]
-              format: uuid
-            preuveAssociee:
-              type: boolean
-              description: Indique l'existence d'une référence de preuve sans exposer la clé de stockage ni un chemin interne.
+      type: object
+      additionalProperties: false
+      required: [mouvementId, referenceMouvement, typeMouvement, locationId, objetFinance, source, destinataire, montants, statut]
+      properties:
+        mouvementId:
+          type: string
+          format: uuid
+        referenceMouvement:
+          type: string
+        typeMouvement:
+          type: string
+          description: Code métier ; catalogue à stabiliser avec OPEN-029, OPEN-030 et OPEN-032 à OPEN-034.
+        locationId:
+          type: string
+          format: uuid
+        referenceLocation:
+          type: string
+        objetFinance:
+          $ref: '#/components/schemas/FinancialObjectReference'
+        source:
+          $ref: '#/components/schemas/FinancialParty'
+        destinataire:
+          $ref: '#/components/schemas/FinancialParty'
+        montants:
+          $ref: '#/components/schemas/FinancialMovementAmounts'
+        mode:
+          type: [string, "null"]
+          description: Mobile money ou espèces lorsque renseigné ; catalogue détaillé non fixé.
+        datePrevue:
+          type: [string, "null"]
+          format: date
+        dateEffective:
+          type: [string, "null"]
+          format: date-time
+        statut:
+          type: string
+          description: Code d'état du mouvement ; transitions détaillées soumises aux points ouverts financiers.
+        referenceTransaction:
+          type: [string, "null"]
+          description: Référence de transaction lorsqu'elle existe ; ne constitue pas une preuve binaire.
+        mouvementOrigineId:
+          type: [string, "null"]
+          format: uuid
+        compteEnregistreurId:
+          type: [string, "null"]
+          format: uuid
+        preuveAssociee:
+          type: boolean
+          description: Indique l'existence d'une référence de preuve sans exposer la clé de stockage ni un chemin interne.
 
     FinancialObjectReference:
       type: object
