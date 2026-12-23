@@ -231,6 +231,8 @@ paths:
         Le test utilise le dernier contenu enregistré et actif pour le canal.
         Si une variable nécessaire ne peut pas être résolue dans le contexte
         du test, l'envoi est bloqué plutôt que de fabriquer une valeur.
+        La méthode permettant de fournir les variables contextuelles au test
+        reste soumise à OPEN-061.
       security:
         - sessionCookie: []
           csrfToken: []
@@ -264,6 +266,8 @@ paths:
           $ref: '#/components/responses/ChannelUnavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-061: définir la source des variables métier nécessaires à un test sans créer de notification métier ni adresser le message à un tiers.
 
   /admin/notifications/envois:
     get:
@@ -284,6 +288,11 @@ paths:
 
         L'ordre par défaut est date de création décroissante, puis identifiant
         de notification pour stabiliser la pagination.
+
+        La spécification prévoit également un export ADM-07 avec des champs
+        strictement limités. Aucune route dédiée n'est ajoutée ici, car le
+        plan validé ne la répertorie pas ; son mode de production reste soumis
+        à OPEN-062.
       security:
         - sessionCookie: []
       parameters:
@@ -346,6 +355,8 @@ paths:
           $ref: '#/components/responses/AdminRoleRequired'
         '500':
           $ref: '#/components/responses/InternalError'
+      x-open-questions:
+        - OPEN-062: décider si l'export du journal est produit côté client depuis la liste paginée ou par une opération API dédiée, et fixer son format.
 
   /admin/notifications/envois/{notificationId}:
     get:
