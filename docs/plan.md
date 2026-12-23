@@ -238,7 +238,8 @@ Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points o
 - Montants : chaînes contenant des entiers FCFA.
 - Pagination : paramètres page et pageSize lorsqu'une liste est paginée. La forme commune de l'enveloppe de pagination doit être arrêtée lors de la rédaction OpenAPI, sans la deviner.
 - Validation : schémas Zod côté API ; les contrôles métier sont appliqués côté serveur.
-- Authentification : cookie de session httpOnly ; les routes privées vérifient la session et le rôle/profil requis.
+- Authentification : cookie __Host-zeyna_session (HttpOnly, Secure, SameSite=Lax, Path=/, sans Domain), durée absolue 12 h et inactivité maximale 30 min ; jeton opaque dont seule l'empreinte est stockée dans auth_session ; révocation immédiate côté serveur. La table auth_session est une structure technique décrite dans le MPD uniquement et ne modifie pas les 52 relations métier du MLD.
+- CSRF : toute mutation authentifiée exige X-CSRF-Token lié à la session (HMAC-SHA-256 avec clé serveur) et un Origin autorisé ; inscription et connexion vérifient également Origin. Le jeton CSRF est retourné à l'ouverture et à la consultation de session.
 - Autorisations : le rôle ADMINISTRATEUR doit être actif pour les routes d'administration. Les propriétaires de ressources ne peuvent accéder qu'à leurs propres données.
 - Identifiants et auteurs : l'identité de l'auteur d'une action sensible est déduite de la session ; le client ne peut pas s'attribuer un autre compte.
 - Transactions : les opérations multi-écritures qui forment une seule action métier sont atomiques.
