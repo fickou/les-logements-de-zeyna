@@ -4,7 +4,7 @@
 **Version :** 1.0 — spécification fonctionnelle initiale  
 **Date :** 22 décembre 2026  
 **Écrans :** LOC-02 — visite effectuée, avis ; LOC-02 — avis envoyé  
-**Décisions :** DEC-002, DEC-018, DEC-054
+**Décisions :** DEC-002, DEC-018, DEC-054, DEC-073
 
 ## 1. Objectif et portée
 
@@ -34,7 +34,7 @@ L'écran de confirmation récapitule la référence, le logement et le choix de 
 ## 4. Déroulement
 
 1. Le rendez-vous a été confirmé dans le processus de visite.
-2. Après le rendez-vous, ZEYNA enregistre que la visite a effectivement eu lieu. Le rôle habilité et la preuve éventuelle sont à préciser (OPEN-039).
+2. Après le rendez-vous, un compte disposant du rôle ADMINISTRATEUR actif examine l'information reçue de l'étudiant ou du bailleur par l'intermédiaire de ZEYNA, puis enregistre explicitement la visite comme effectuée (DEC-073). La date prévue du rendez-vous ne déclenche aucune confirmation automatique et aucune pièce justificative supplémentaire n'est imposée.
 3. Lorsque l'état « Visite effectuée » est enregistré, l'espace étudiant présente le panneau de retour.
 4. L'étudiant choisit obligatoirement l'une des deux réponses affichées.
 5. Il peut ajouter un commentaire facultatif.
@@ -69,8 +69,8 @@ L'état « Visite effectuée (variante à arbitrer) » présent dans Figma doit 
 
 ## 8. Points ouverts
 
-- OPEN-038 : visibilité, accès, conservation et modération de l'avis.
-- OPEN-039 : acteur et preuve de la visite effectuée.
+- OPEN-038 : résolu par DEC-073 pour la visibilité, les accès et le caractère définitif de l'avis. La conservation reste soumise à OPEN-020.
+- OPEN-039 : résolu par DEC-073 ; l'action explicite est réalisée par un compte ADMINISTRATEUR actif après examen d'une information reçue via ZEYNA, sans preuve supplémentaire imposée.
 - Visite effectuée (variante à arbitrer) : harmonisation de l'état et des actions avec les artboards principaux.
 - CU-OPEN-01 : parcours d'un demandeur qui n'a jamais créé de compte.
 
