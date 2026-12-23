@@ -108,9 +108,11 @@ paths:
         jamais plusieurs à la fois.
 
         La dateReception facultative permet de conserver l'instant réel de
-        réception lorsque la saisie est différée. Si elle est absente, le
-        serveur utilise l'instant de saisie. Le compte créateur et la date de
-        création technique sont déterminés côté serveur.
+        réception lorsque la saisie est différée. Le comportement lorsque
+        cette date n'est pas fournie reste provisoire : l'instant de saisie
+        peut servir de valeur par défaut, sous réserve de confirmation dans
+        OPEN-036. Le compte créateur et la date de création technique sont
+        déterminés côté serveur.
 
         Le catalogue typeReclamation, les canaux d'entrée et le traitement de
         la provenance restent soumis à OPEN-035 et OPEN-036. Aucun fichier
@@ -151,7 +153,7 @@ paths:
           $ref: '#/components/responses/InternalError'
       x-open-questions:
         - OPEN-035: fixer le catalogue exhaustif des types et les codes d'état.
-        - OPEN-036: confirmer les canaux d'entrée, la provenance et la gestion d'une personne absente.
+        - OPEN-036: confirmer les canaux d'entrée, la provenance, la gestion d'une personne absente et le comportement de dateReception lorsqu'une saisie est différée.
         - OPEN-037: aucun justificatif n'est accepté avant arbitrage des pièces et preuves.
 
   /admin/reclamations/{reclamationId}:
@@ -682,7 +684,7 @@ components:
         dateReception:
           type: string
           format: date-time
-          description: Instant réel de réception si la saisie est différée ; à défaut, l'instant de saisie est utilisé.
+          description: Instant réel de réception si la saisie est différée ; comportement en cas d'absence à confirmer dans OPEN-036.
 
     ComplaintActionResult:
       type: object
