@@ -464,7 +464,7 @@ La saisie est réalisée par ZEYNA à partir d'un signalement externe. Les types
 | POST | /admin/notifications/envois/{notificationId}/tentatives/{tentativeId}/renvoi |
 | POST | /admin/notifications/relances-sans-reponse | Relance manuelle sur un dossier éligible |
 
-Les neuf modèles actifs, les quatre variables autorisées, les statuts normalisés, l'idempotence et les règles de reprise suivent DEC-074/075. Les fournisseurs ne sont pas sélectionnés. OPEN-020 reste applicable à la conservation.
+Les neuf modèles actifs, les quatre variables autorisées, les statuts normalisés, l'idempotence et les règles de reprise suivent DEC-074/075. Les fournisseurs ne sont pas sélectionnés. OPEN-020 reste applicable à la conservation. Le contrat détaillé est documenté dans [OpenAPI Notifications](04-api/notifications.openapi.yaml).
 
 ## 6. Séparation des responsabilités entre équipes
 
@@ -865,3 +865,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI Rental](04-api/rental.openapi.yaml)
 - [Contrat OpenAPI Finance](04-api/finance.openapi.yaml)
 - [Contrat OpenAPI Complaints](04-api/complaints.openapi.yaml)
+- [Contrat OpenAPI Notifications](04-api/notifications.openapi.yaml)
