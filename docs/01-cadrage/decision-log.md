@@ -1116,7 +1116,7 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
   - Aucun mécanisme « rester connecté » n'est proposé en V1.0.
 - **Décision — protection CSRF et origine :**
   - Toute opération modifiant l'état sous une session authentifiée exige le jeton CSRF lié à cette session dans l'en-tête `X-CSRF-Token`.
-  - Le jeton est fourni au client lors de l'ouverture de session et lors de la consultation de la session courante.
+  - Le jeton est dérivé par HMAC-SHA-256 du jeton opaque de session avec une clé serveur ; cette valeur est persistée dans auth_session.empreinte_csrf, fournie au client lors de l'ouverture de session et lors de la consultation de la session courante, puis comparée en temps constant.
   - Les opérations non authentifiées d'inscription et de connexion contrôlent l'en-tête `Origin` par rapport aux origines autorisées de déploiement ; les métadonnées de requête disponibles sont également contrôlées.
   - Le cookie de session n'est jamais accessible au JavaScript du navigateur.
 - **Décision — absence de CAPTCHA :**
