@@ -862,3 +862,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI Landlord](04-api/landlord.openapi.yaml)
 - [Contrat OpenAPI LandlordApplication](04-api/landlord-application.openapi.yaml)
 - [Contrat OpenAPI Administration](04-api/admin.openapi.yaml)
+- [Contrat OpenAPI Rental](04-api/rental.openapi.yaml)
