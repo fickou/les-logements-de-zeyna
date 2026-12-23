@@ -3,7 +3,8 @@
 **Référence :** PLAN-MVP-001  
 **Version :** 1.0  
 **Périmètre :** MVP V1.0  
-**Statut :** Plan consolidé après validation des dix domaines API. Les points ouverts listés à la fin restent des prérequis aux fonctionnalités qu'ils affectent.  
+**Statut :** Plan consolidé après validation des dix domaines API. Les points ouverts listés à la fin restent des prérequis aux fonctionnalités qu'ils affectent.
+**État des contrôles API (23 décembre 2026) :** lint Redocly réussi sur les dix contrats et génération des déclarations de types TypeScript réussie sur les dix contrats. Les fichiers générés sont restés dans le répertoire temporaire local et ne sont pas intégrés au dépôt.  
 **Références normatives :** PER-MVP-001, journal des décisions, spécifications de processus, MCD-MVP-002 v3.9, MLD-MVP-001 v0.12 et MPD-MVP-001 v1.0.
 
 ---
@@ -230,7 +231,7 @@ Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points o
 
 ### 5.1 Conventions communes
 
-Les dix contrats OpenAPI de domaine sont la référence de l'API. Ils suivent les conventions communes décrites ci-dessous et sont relus transversalement dans [REV-API-001](04-api/revue-transversale.md). La validation formelle avec un parseur OpenAPI 3.1.0 et la génération de prévisualisation du client TypeScript restent des prérequis avant implémentation.
+Les dix contrats OpenAPI de domaine ont été approuvés et relus transversalement dans [REV-API-001](04-api/revue-transversale.md). Le lint des dix fichiers avec Redocly CLI et la génération des déclarations de types TypeScript avec openapi-typescript ont tous deux réussi le 23 décembre 2026. Les fichiers `.d.ts` ont été produits dans un répertoire temporaire local et ne sont pas versionnés. Cette génération fournit des types, pas un client HTTP ni une validation d'exécution ; leur mécanisme de production et leur intégration restent à définir avant les tâches T3 et T13.
 
 - Préfixe : /api/v1.
 - Format de représentation : JSON UTF-8, sauf routes de fichiers explicitement prévues.
@@ -527,12 +528,14 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 - Corriger les incohérences documentaires, notamment la référence résiduelle à Prisma dans .env.example, pour correspondre à Drizzle.
 - Vérifier les mentions CAPTCHA et les harmoniser avec l'exclusion validée de la V1.0.
 - Confirmer les versions compatibles, le gestionnaire de paquets et l'organisation des workspaces avant le bootstrap.
+- Fixer un flux de génération sans double source de vérité entre les dix contrats OpenAPI approuvés, les schémas Zod d'exécution et le client TypeScript consommé par le frontend.
 
 **Critères d'acceptation :**
 - Les documents de référence ne se contredisent pas.
 - Les points ouverts sont listés avec leur responsable et leur condition de clôture.
 - Aucun choix technique non validé n'est présenté comme acquis.
 - Les versions et outils retenus sont compatibles et verrouillables.
+- Le dépôt définit explicitement la source de vérité des schémas et le sens de génération OpenAPI/types/client ; aucune duplication manuelle non contrôlée ne subsiste entre contrats, validations Zod et types frontend.
 
 ### T1 — Initialiser la structure technique commune
 
@@ -830,6 +833,7 @@ Les choix suivants ne sont pas figés dans les références techniques consulté
 6. Valeurs de précision NUMERIC(p,s) et structure physique de justificatif_droit_proposition.dates_utiles, selon le MPD.
 7. Mécanisme applicatif de génération UUID.
 8. Stratégie précise de pré-rendu et d'hébergement des pages publiques.
+9. Source de vérité et flux de génération entre les contrats OpenAPI approuvés, les schémas Zod d'exécution et le client TypeScript : décider si OpenAPI est généré depuis Zod ou si les schémas/types d'exécution sont dérivés des contrats, puis documenter les contrôles anti-dérive.
 
 Ces choix doivent être arbitrés, documentés et vérifiés par compatibilité avant l'installation des dépendances. Ils ne modifient pas le périmètre fonctionnel.
 
