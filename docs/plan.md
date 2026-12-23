@@ -425,7 +425,7 @@ Le serveur dérive les prix et montants des données métier publiées et accept
 | POST | /bailleur/sorties-location/{sortieLocationId}/retenues | Proposer une retenue |
 | POST | /admin/retenues-caution/{retenueId}/decision | Décider d'une retenue |
 
-Les circuits du loyer et de la caution suivent DEC-014, DEC-059 et DEC-076. La déclaration d'un paiement de loyer direct au bailleur ne reçoit pas de route dédiée tant qu'OPEN-031 n'est pas résolu. Les corrections, annulations, preuves, délais et rapprochements suivent OPEN-029 à OPEN-034. Les opérations réelles restent bloquées en production avant OPEN-045.
+Les circuits du loyer et de la caution suivent DEC-014, DEC-059 et DEC-076. La déclaration d'un paiement de loyer direct au bailleur ne reçoit pas de route dédiée tant qu'OPEN-031 n'est pas résolu. Les corrections, annulations, preuves, délais et rapprochements suivent OPEN-029 à OPEN-034. Les opérations réelles restent bloquées en production avant OPEN-045. Le contrat détaillé est documenté dans [OpenAPI Finance](04-api/finance.openapi.yaml).
 
 ### 5.10 Domaine 9 — Complaints
 
@@ -863,3 +863,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI LandlordApplication](04-api/landlord-application.openapi.yaml)
 - [Contrat OpenAPI Administration](04-api/admin.openapi.yaml)
 - [Contrat OpenAPI Rental](04-api/rental.openapi.yaml)
+- [Contrat OpenAPI Finance](04-api/finance.openapi.yaml)
