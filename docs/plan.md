@@ -143,13 +143,16 @@ Le frontend consomme un client TypeScript généré à partir du contrat OpenAPI
 - Node.js ;
 - NestJS exécuté avec NodeAdapter ;
 - API REST versionnée sous /api/v1 ;
-- Zod comme source de vérité des schémas, validations et types ;
-- génération du contrat OpenAPI à partir des schémas Zod au moyen de l'intégration documentée dans le dépôt ;
-- génération d'un client TypeScript consommé par le frontend ;
+- les dix contrats OpenAPI 3.1.0 versionnés dans `docs/04-api/` constituent la source contractuelle unique des routes, paramètres, corps, réponses, règles de sécurité et formats échangés ;
+- génération automatisée du client TypeScript frontend et des schémas Zod de validation d'exécution à partir de ces contrats ; `typed-openapi` est le candidat retenu pour le prototype T0, sans version verrouillée avant vérification de compatibilité ;
+- NestJS consomme les schémas Zod générés pour valider les entrées ; les règles métier complexes restent contrôlées dans les services métier ;
+- les fichiers générés ne sont jamais édités manuellement et aucun contrat OpenAPI concurrent n'est régénéré depuis les contrôleurs NestJS ;
 - session par cookie httpOnly ;
 - contrôle des habilitations et règles métier sur chaque route.
 
-**Justification :** NestJS fournit une structure modulaire adaptée aux dix domaines fonctionnels. Zod permet de partager les schémas de validation et les types avec la génération OpenAPI, en évitant de maintenir manuellement plusieurs contrats divergents. NodeAdapter est le choix indiqué par le README ; Fastify n'est pas retenu.
+**Justification :** NestJS fournit une structure modulaire adaptée aux dix domaines fonctionnels. Les dix contrats OpenAPI ont déjà été approuvés par domaine, validés par Redocly et utilisés pour générer les déclarations TypeScript ; les conserver comme référence évite de les retranscrire manuellement dans un second format. La génération depuis OpenAPI doit fournir à la fois le client frontend et les validateurs Zod utilisés à l'exécution. NodeAdapter est le choix indiqué par le README ; Fastify n'est pas retenu.
+
+**Garde-fou T0 :** le prototype du générateur doit démontrer la prise en charge des schémas OpenAPI 3.1.0 effectivement utilisés, des paramètres de chemin/requête/en-têtes, des corps JSON et multipart, des réponses et erreurs, ainsi que des mécanismes de session/CSRF. Il doit respecter la sémantique OpenAPI de `additionalProperties` : lorsqu'elle est omise, sa valeur par défaut est `true` ; la configuration du générateur ne doit pas fermer implicitement ces objets. Si le candidat ne passe pas ces vérifications, un autre générateur sera évalué avant toute installation durable.
 
 Sécurité Authentication validée par DEC-077 : cookie __Host-zeyna_session (HttpOnly, Secure, SameSite=Lax, Path=/, sans Domain), durée absolue de 12 heures et inactivité maximale de 30 minutes ; jeton opaque dont seule l'empreinte est stockée ; rotation après authentification et changement de privilèges ; révocation immédiate côté serveur. Les opérations authentifiées qui modifient l'état exigent X-CSRF-Token ; inscription et connexion contrôlent l'origine de la requête. Aucun CAPTCHA ni option « rester connecté » n'est prévu.
 
@@ -231,7 +234,7 @@ Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points o
 
 ### 5.1 Conventions communes
 
-Les dix contrats OpenAPI de domaine ont été approuvés et relus transversalement dans [REV-API-001](04-api/revue-transversale.md). Le lint des dix fichiers avec Redocly CLI et la génération des déclarations de types TypeScript avec openapi-typescript ont tous deux réussi le 23 décembre 2026. Les fichiers `.d.ts` ont été produits dans un répertoire temporaire local et ne sont pas versionnés. Cette génération fournit des types, pas un client HTTP ni une validation d'exécution ; leur mécanisme de production et leur intégration restent à définir avant les tâches T3 et T13.
+Les dix contrats OpenAPI de domaine sont la référence normative et ont été relus transversalement dans [REV-API-001](04-api/revue-transversale.md). Le lint des dix fichiers avec Redocly CLI et la génération des déclarations de types avec `openapi-typescript` ont réussi le 23 décembre 2026. Ces fichiers `.d.ts` sont restés dans un répertoire temporaire local. La stratégie retenue est de dériver du même OpenAPI le client frontend et les validateurs Zod backend ; le générateur et sa configuration doivent encore réussir le prototype T0 avant d'être verrouillés.
 
 - Préfixe : /api/v1.
 - Format de représentation : JSON UTF-8, sauf routes de fichiers explicitement prévues.
@@ -528,14 +531,16 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 - Corriger les incohérences documentaires, notamment la référence résiduelle à Prisma dans .env.example, pour correspondre à Drizzle.
 - Vérifier les mentions CAPTCHA et les harmoniser avec l'exclusion validée de la V1.0.
 - Confirmer les versions compatibles, le gestionnaire de paquets et l'organisation des workspaces avant le bootstrap.
-- Fixer un flux de génération sans double source de vérité entre les dix contrats OpenAPI approuvés, les schémas Zod d'exécution et le client TypeScript consommé par le frontend.
+- Prototyper le flux unique OpenAPI → schémas Zod d'exécution + client TypeScript, puis vérifier les cas représentatifs avant de verrouiller le générateur et sa version.
 
 **Critères d'acceptation :**
 - Les documents de référence ne se contredisent pas.
 - Les points ouverts sont listés avec leur responsable et leur condition de clôture.
 - Aucun choix technique non validé n'est présenté comme acquis.
 - Les versions et outils retenus sont compatibles et verrouillables.
-- Le dépôt définit explicitement la source de vérité des schémas et le sens de génération OpenAPI/types/client ; aucune duplication manuelle non contrôlée ne subsiste entre contrats, validations Zod et types frontend.
+- Les contrats OpenAPI sont la source contractuelle unique.
+- Le prototype du générateur passe les tests de compatibilité représentatifs ; la version et la configuration du générateur sont documentées et verrouillables.
+- Les schémas Zod backend et le client frontend sont générés depuis les contrats, sans duplication manuelle non contrôlée.
 
 ### T1 — Initialiser la structure technique commune
 
@@ -574,14 +579,15 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 
 **Travail :**
 - Initialiser NestJS avec NodeAdapter et l'organisation modulaire par domaine.
-- Intégrer Zod, la génération OpenAPI et le client TypeScript.
+- Intégrer les schémas Zod générés depuis OpenAPI et le client TypeScript généré depuis les mêmes contrats.
 - Appliquer les conventions communes de réponse, erreur RFC 9457, validation, journalisation et configuration.
 - Implémenter la session cookie httpOnly, les contrôles d'accès et la protection CSRF décidée.
 - Mettre en place les tests du socle et les mécanismes d'identifiant de requête.
 
 **Critères d'acceptation :**
-- Le contrat OpenAPI est généré de manière reproductible à partir des schémas de référence.
-- Le client frontend est généré sans édition manuelle de ses fichiers générés.
+- Les contrats OpenAPI versionnés restent la source contractuelle unique.
+- Les schémas Zod backend et le client TypeScript frontend sont générés de manière reproductible depuis ces contrats.
+- Les fichiers générés ne sont jamais édités manuellement ; leur régénération ne produit aucune dérive contractuelle.
 - Les erreurs respectent le format commun sans fuite de données sensibles.
 - Les routes privées refusent les sessions absentes ou non autorisées.
 - Les accès administrateur exigent une affectation active.
@@ -833,7 +839,7 @@ Les choix suivants ne sont pas figés dans les références techniques consulté
 6. Valeurs de précision NUMERIC(p,s) et structure physique de justificatif_droit_proposition.dates_utiles, selon le MPD.
 7. Mécanisme applicatif de génération UUID.
 8. Stratégie précise de pré-rendu et d'hébergement des pages publiques.
-9. Source de vérité et flux de génération entre les contrats OpenAPI approuvés, les schémas Zod d'exécution et le client TypeScript : décider si OpenAPI est généré depuis Zod ou si les schémas/types d'exécution sont dérivés des contrats, puis documenter les contrôles anti-dérive.
+9. Prototype et sélection finale du générateur OpenAPI → Zod/client TypeScript : vérifier la compatibilité avec les dix contrats, les schémas multipart, les réponses d'erreur, les paramètres, la sécurité, les références partagées et la sémantique `additionalProperties`, puis verrouiller une version compatible. Le principe d'une source contractuelle unique OpenAPI est retenu.
 
 Ces choix doivent être arbitrés, documentés et vérifiés par compatibilité avant l'installation des dépendances. Ils ne modifient pas le périmètre fonctionnel.
 
