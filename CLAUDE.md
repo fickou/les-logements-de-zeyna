@@ -9,6 +9,8 @@
 
 Lire le dépôt avant de proposer un modèle, un contrat ou un plan. Ne jamais en créer un second à côté de l’existant.
 
+Le plan d’architecture est `docs/plan.md` (PLAN-MVP-001) : le compléter, ne jamais le remplacer.
+
 ## Décisions
 Claude tranche les points ouverts nécessaires à la tâche, avec une justification, et les inscrit dans le journal comme prises par délégation. Les points juridiques, l’argent réel et les données personnelles restent soumis à validation (DEC-076).
 
