@@ -156,7 +156,7 @@ Les fichiers ont été créés dans le répertoire temporaire local `%TEMP%\\zey
 ### 8.3 Vérifications restant à effectuer avant l'implémentation
 
 1. Relire les types générés, en particulier les montants FCFA, les dates civiles, les erreurs et les réponses des opérations.
-2. Décider le flux unique de génération entre les contrats OpenAPI approuvés, les schémas Zod d'exécution et le client TypeScript. Le plan retient actuellement Zod comme source de vérité tandis que les dix fichiers OpenAPI sont déjà approuvés comme contrats de référence ; ce mécanisme doit être clarifié avant T3/T13 afin d'éviter une double source divergente.
+2. Le principe de génération est arrêté : les dix contrats OpenAPI versionnés sont la source contractuelle unique ; le client TypeScript frontend et les schémas Zod backend doivent être dérivés de ces mêmes fichiers. Le candidat `typed-openapi` doit encore passer un prototype T0 : compatibilité avec les constructions utilisées, paramètres, corps JSON/multipart, erreurs, sécurité/CSRF et sémantique `additionalProperties` (valeur OpenAPI par défaut `true` lorsqu'elle est omise).
 3. Vérifier chaque lot contre ses spécifications, le MCD/MLD/MPD et les écrans Figma ; résoudre ou exclure explicitement les points ouverts bloquants pour ce lot.
 4. Faire approuver tout changement de contrat avant son implémentation par les responsables backend et frontend.
 
@@ -166,4 +166,4 @@ Aucune implémentation applicative, migration, dépendance ou modification du mo
 
 Les dix domaines API ont chacun un contrat de référence approuvé. La revue structurelle ne met en évidence aucune collision de route, aucun identifiant d'opération dupliqué ni aucune référence interne non résolue. Le lint Redocly des dix fichiers et la génération des dix déclarations de types TypeScript ont également réussi le 23 décembre 2026. Les fichiers générés restent temporaires et ne constituent pas encore un client HTTP intégré au dépôt.
 
-**État : contrats approuvés, lintés et types prévisualisés. Avant T3/T13, il reste à relire les types générés, à fixer la source de vérité entre OpenAPI et Zod, et à résoudre les points ouverts propres à chaque lot.**
+**État : contrats approuvés, lintés et types prévisualisés. La source contractuelle unique OpenAPI est retenue. Avant T3/T13, le prototype du générateur OpenAPI → client TypeScript + validateurs Zod doit réussir, les types générés doivent être relus et les points ouverts bloquants du lot doivent être résolus ou explicitement exclus.**
