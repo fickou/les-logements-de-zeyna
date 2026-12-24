@@ -1,96 +1,32 @@
 @startuml
-title ZEYNA V1.0 — Cycle de vie d'une demande de visite
-
+title ZEYNA V1.0 — Cycle de vie d'une demande de visite (DEC-079)
 hide empty description
-skinparam shadowing false
-skinparam state {
-  BackgroundColor #F6F1E8
-  BorderColor #1F3A5F
-  FontColor #1C1A17
-}
-
-[*] --> Recue : visiteur ou étudiant\nsoumet la demande sans compte requis
-
-state "Nouvelle / reçue\n(RECEIVED)" as Recue
-state "En vérification\n(UNDER_REVIEW)" as Verification
-state "En attente du bailleur\n(AWAITING_LANDLORD)" as AttenteBailleur
-state "Créneau à convenir\n(SLOT_NEGOTIATION)" as Negociation
-state "En attente de l'étudiant\n(AWAITING_STUDENT)" as AttenteEtudiant
-state "Planifiée / confirmée\n(SCHEDULED)" as Planifiee
-state "Annulée\n(CANCELLED)\n[proposition de statut]" as Annulee <<Proposition>>
-state "Refusée\n(DECLINED)\n[proposition à arbitrer]" as Refusee <<Proposition>>
-state "Logement indisponible\n(PROPERTY_UNAVAILABLE)" as Indisponible
-
-Recue --> Verification : prise en charge par ZEYNA
-Verification --> AttenteBailleur : logement publié et disponible\n/ ZEYNA transmet la demande
-Verification --> Indisponible : logement déjà indisponible
-Verification --> Refusee : clôture après contrôle\n[motifs et règle à arbitrer]
-
-AttenteBailleur --> Negociation : le bailleur communique\nses disponibilités à ZEYNA
-AttenteBailleur --> Refusee : refus motivé transmis à ZEYNA\n/ ZEYNA contrôle, décide et informe l'étudiant (DEC-053)
-AttenteBailleur --> Indisponible : le bailleur signale\nl'indisponibilité du logement
-
-Negociation --> AttenteEtudiant : ZEYNA propose un créneau
-AttenteEtudiant --> AttenteBailleur : l'étudiant accepte\n/ ZEYNA demande la confirmation finale
-AttenteEtudiant --> Negociation : l'étudiant demande un autre moment\n/ ZEYNA relaie sa demande
-AttenteBailleur --> Negociation : le créneau retenu n'est plus possible\n/ rechercher une nouvelle disponibilité
-
-AttenteBailleur --> Planifiee : le bailleur confirme\n/ ZEYNA informe les deux parties
-
-Recue --> Annulee : annulation avant traitement\n[règle à confirmer]
-Verification --> Annulee : annulation par le demandeur\n[règle à confirmer]
-AttenteBailleur --> Annulee : annulation relayée par ZEYNA\n[règle à confirmer]
-Negociation --> Annulee : annulation relayée par ZEYNA\n[règle à confirmer]
-AttenteEtudiant --> Annulee : l'étudiant annule\n[règle à confirmer]
-Planifiee --> Annulee : annulation après confirmation\n[VIS-OPEN-06]
-
-Planifiee --> [*] : fin du parcours V1.0
-
-note right of Planifiee
-  Frontière du MVP V1.0 (DEC-049) :
-  le parcours aboutit à un créneau confirmé
-  par le bailleur et communiqué séparément
-  aux deux parties par ZEYNA.
-
-  Le statut « visite effectuée » (COMPLETED)
-  et la preuve de réalisation sont hors du
-  parcours V1.0 et restent à arbitrer
-  (VIS-OPEN-04).
-end note
-
-note left of AttenteBailleur
-  DEC-002 : aucun échange direct entre
-  étudiant et bailleur.
-  Les demandes, disponibilités, réponses
-  et confirmations passent par ZEYNA.
-end note
-
-note bottom of Refusee
-  DEC-053 : le bailleur transmet son refus
-  motivé à ZEYNA uniquement.
-
-  ZEYNA contrôle le motif, décide de clôturer
-  la demande et choisit l'information utile à
-  communiquer à l'étudiant. Le motif interne
-  n'est pas transmis automatiquement mot pour
-  mot ; les notes internes et données sensibles
-  restent non communicables.
-
-  Le refus de cette demande ne signifie pas
-  que le logement est indisponible. La liste
-  normalisée des motifs et les formulations
-  types restent à préciser.
-
-  Le code DECLINED demeure proposé tant que
-  l'énumération définitive de SPEC-VIS-001
-  n'est pas stabilisée.
-end note
-
-note bottom
-  Les codes d'état de la SPEC-VIS-001 sont
-  des propositions de travail, non des enums
-  validés. Les annulations, refus et relances
-  doivent être confirmés avant implémentation
-  (VIS-OPEN-03, VIS-OPEN-05 et VIS-OPEN-06).
-end note
+[*] --> NOUVELLE
+NOUVELLE --> EN_VERIFICATION
+NOUVELLE --> ANNULEE
+EN_VERIFICATION --> ATTENTE_BAILLEUR
+EN_VERIFICATION --> REFUSEE
+EN_VERIFICATION --> LOGEMENT_INDISPONIBLE
+EN_VERIFICATION --> ANNULEE
+ATTENTE_BAILLEUR --> ATTENTE_ETUDIANT
+ATTENTE_BAILLEUR --> CRENEAU_A_CONVENIR
+ATTENTE_BAILLEUR --> PLANIFIEE
+ATTENTE_BAILLEUR --> REFUSEE
+ATTENTE_BAILLEUR --> LOGEMENT_INDISPONIBLE
+ATTENTE_BAILLEUR --> ANNULEE
+ATTENTE_ETUDIANT --> ATTENTE_BAILLEUR
+ATTENTE_ETUDIANT --> CRENEAU_A_CONVENIR
+ATTENTE_ETUDIANT --> PLANIFIEE
+ATTENTE_ETUDIANT --> ANNULEE
+CRENEAU_A_CONVENIR --> ATTENTE_BAILLEUR
+CRENEAU_A_CONVENIR --> CLOTUREE
+CRENEAU_A_CONVENIR --> ANNULEE
+PLANIFIEE --> CRENEAU_A_CONVENIR
+PLANIFIEE --> EFFECTUEE
+PLANIFIEE --> CLOTUREE
+EFFECTUEE --> CLOTUREE
+CLOTUREE --> [*]
+ANNULEE --> [*]
+REFUSEE --> [*]
+LOGEMENT_INDISPONIBLE --> [*]
 @enduml

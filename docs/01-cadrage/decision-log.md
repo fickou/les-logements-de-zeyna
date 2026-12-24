@@ -99,6 +99,8 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 
 ## DEC-008 — Renvoi des codes et protection contre les demandes automatisées
 
+> Dispositions CAPTCHA remplacées par DEC-077.
+
 - **Date :** 21 décembre 2026
 - **Statut :** Acceptée
 - **Décideur :** Porteur du projet
@@ -123,6 +125,8 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 
 ## DEC-009 — Déclenchement du CAPTCHA et suspension temporaire après échec
 
+> Dispositions CAPTCHA remplacées par DEC-077.
+
 - **Date :** 21 décembre 2026
 - **Statut :** Acceptée
 - **Décideur :** Porteur du projet
@@ -142,6 +146,8 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Évolution :** les délais de suspension et la conservation des journaux de sécurité sont fixés par `DEC-010`. Les critères techniques permettant d'identifier un comportement suspect persistant, la durée exacte des contrôles renforcés en cas de récidive au-delà des règles prévues par `DEC-010`, ainsi que les procédures pour les adresses e-mail inaccessibles ou modifiées et les demandes multiples restent à spécifier.
 
 ## DEC-010 — Renforcement après échecs répétés et conservation des journaux de sécurité
+
+> Dispositions CAPTCHA remplacées par DEC-077.
 
 - **Date :** 21 décembre 2026
 - **Statut :** Acceptée
@@ -1155,3 +1161,26 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Conséquences :**
   - Le contrat OpenAPI Public utilise un tri stable et crée PERSONNE + MESSAGE_CONTACT atomiquement.
   - Aucun attribut, écran, table ou nouvelle fonctionnalité métier n'est ajouté.
+
+## DEC-079 — Statuts et transitions d'une demande de visite
+
+- **Date :** 24 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** Les statuts de la demande de visite n'étaient que des propositions, alors que l'unicité de DEC-072 et les filtres d'ADM-05 en dépendent.
+- **Décision :**
+
+| Statut | Terminal | Groupe ADM-05 | Transitions possibles |
+|---|---|---|---|
+| NOUVELLE | non | À traiter | EN_VERIFICATION, ANNULEE |
+| EN_VERIFICATION | non | À traiter | ATTENTE_BAILLEUR, REFUSEE, LOGEMENT_INDISPONIBLE, ANNULEE |
+| ATTENTE_BAILLEUR | non | En attente | ATTENTE_ETUDIANT, CRENEAU_A_CONVENIR, PLANIFIEE, REFUSEE, LOGEMENT_INDISPONIBLE, ANNULEE |
+| ATTENTE_ETUDIANT | non | En attente | ATTENTE_BAILLEUR, CRENEAU_A_CONVENIR, PLANIFIEE, ANNULEE |
+| CRENEAU_A_CONVENIR | non | En attente | ATTENTE_BAILLEUR, CLOTUREE, ANNULEE |
+| PLANIFIEE | non | Planifiées | CRENEAU_A_CONVENIR, EFFECTUEE, CLOTUREE |
+| EFFECTUEE | non | — | CLOTUREE |
+| CLOTUREE, ANNULEE, REFUSEE, LOGEMENT_INDISPONIBLE | oui | — | aucune |
+
+- **Règles :** PLANIFIEE exige l'accord des deux parties sur le même créneau (DEC-069). REFUSEE exige une décision de ZEYNA (DEC-053). Après confirmation, l'annulation passe par la médiation (DEC-071). EFFECTUEE est enregistrée par un administrateur (DEC-073).
+- **Justification :** reprend les propositions de SPEC-VIS-001, en français comme les autres valeurs des contrats.
+- **Livrables concernés :** SPEC-VIS-001, diagramme d'états 06, MPD, contrats Student, Administration et Landlord.

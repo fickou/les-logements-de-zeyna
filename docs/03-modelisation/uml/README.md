@@ -17,7 +17,6 @@ Les diagrammes de cas d'utilisation et d'états 01 à 06 couvrent encore princip
 | [04-etats-annonce-v1.puml](./04-etats-annonce-v1.puml) | Cycle de vie des annonces et versions candidates |
 | [05-etats-compte-bailleur-v1.puml](./05-etats-compte-bailleur-v1.puml) | Examen d'une demande bailleur, activation et suspension du compte |
 | [06-etats-demande-visite-v1.puml](./06-etats-demande-visite-v1.puml) | Réception, médiation, refus et confirmation d'une demande de visite |
-| [07-mcd-mvp-v1.puml](./07-mcd-mvp-v1.puml) | Ancienne proposition partielle, conservée comme historique ; supersédée |
 | [08-mcd-mvp-complet-v1.puml](./08-mcd-mvp-complet-v1.puml) | MCD complet validé, révision 3.0 ; référentiel conceptuel à utiliser avec [MCD-MVP-002](../mcd-mvp-complet-v1.md) |
 
 ## 2. Règles de lecture

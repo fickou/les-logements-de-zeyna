@@ -71,17 +71,16 @@ Le détail et l'historique des décisions applicables sont dans le [journal des 
 - [Journal des décisions](docs/01-cadrage/decision-log.md) — décisions métier applicables au MVP.
 - [Points à arbitrer](docs/02-specifications/points-a-arbitrer.md) — questions encore nécessaires à la réalisation de la V1.0.
 - [Processus de publication d'une annonce](docs/02-specifications/processus-publication-annonce.md).
-- [Processus de demande et d'organisation d'une visite](docs/02-specifications/processus-demande-visite.md).
+- [Processus de demande et d'organisation d'une visite](docs/02-specifications/processus-visites-et-mediation.md).
 - [Processus de visite effectuée et avis post-visite](docs/02-specifications/processus-avis-post-visite.md).
-- [Processus de demande de location](docs/02-specifications/processus-demande-location.md).
-- [Gestion d'une location et du contrat](docs/02-specifications/processus-gestion-location-et-contrat.md).
+- [Processus de demande de location](docs/02-specifications/processus-demande-location-et-attribution.md).
+- [Gestion d'une location et du contrat](docs/02-specifications/processus-location-contrat-et-echeancier.md).
 - [Paiements, loyers et cautions](docs/02-specifications/processus-paiements-et-caution.md).
-- [Réclamations et incidents](docs/02-specifications/processus-reclamations-incidents.md).
+- [Réclamations et incidents](docs/02-specifications/processus-reclamations-et-incidents.md).
 - [Notifications et journal d'envoi](docs/02-specifications/processus-notifications.md).
 - [MCD complet proposé V1.0](docs/03-modelisation/mcd-mvp-complet-v1.md) — modèle conceptuel de référence couvrant les domaines du MVP.
 - [MLD MVP V1.0](docs/03-modelisation/mld-mvp-v1.md) — 52 relations, 52 clés primaires et 118 références de clés étrangères.
 - [MPD MVP V1.0](docs/03-modelisation/mpd-mvp-v1.md) — typage PostgreSQL, contraintes physiques, stockage, transactions, migrations et points à préciser.
-- [MCD v0.1 historique](docs/03-modelisation/mcd-mvp-v1.md) — ancienne proposition partielle, supersédée.
 - [Diagrammes UML V1.0](docs/03-modelisation/uml/README.md).
 - [Méthode de travail](docs/CONTRIBUTING.md).
 
