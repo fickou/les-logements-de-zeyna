@@ -1,0 +1,185 @@
+openapi: 3.1.0
+info: {title: Les Logements de ZEYNA, version: 0.1.0}
+servers: [{url: /api/v1}]
+paths:
+  /logements:
+    get:
+      operationId: listerLogements
+      parameters:
+        - {name: zone, in: query, schema: {type: string}}
+        - {name: type, in: query, schema: {$ref: '#/components/schemas/TypeLogement'}}
+        - {name: loyerMax, in: query, schema: {type: integer, minimum: 0}}
+        - {name: disponibleAvant, in: query, schema: {type: string, format: date}}
+        - {$ref: '#/components/parameters/Page'}
+      responses:
+        '200':
+          description: Logements publiés
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, total]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Logement'}}
+                  page: {type: integer}
+                  total: {type: integer}
+              example: {items: [], page: 1, total: 0}
+        '400': {$ref: '#/components/responses/Erreur'}
+  /logements/{slug}:
+    parameters: [{$ref: '#/components/parameters/Slug'}]
+    get:
+      operationId: lireLogement
+      responses:
+        '200':
+          description: Détail
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Logement'}
+              example:
+                slug: studio-meuble-sanar
+                titre: Studio meublé à Sanar
+                type: STUDIO
+                zone: Sanar
+                description: Studio lumineux près du campus.
+                caracteristiques: [Coin cuisine équipé, Salle d’eau privative]
+                loyerMensuel: 60000
+                caution: 55000
+                charges: Eau et électricité incluses
+                dureeMinMois: 6
+                disponibleLe: '2027-01-01'
+                photos: []
+        '404': {$ref: '#/components/responses/Erreur'}
+  /logements/{slug}/demandes-visite:
+    parameters: [{$ref: '#/components/parameters/Slug'}]
+    post:
+      operationId: creerDemandeVisite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NouvelleDemande'}
+            example: {nom: Awa Diop, telephone: '+221770000000', email: awa@example.com}
+      responses:
+        '201':
+          description: Demande reçue
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reference, logement]
+                properties:
+                  reference: {type: string}
+                  logement: {type: string}
+                  message: {type: string}
+              example: {reference: ZY-0412, logement: Studio meublé à Sanar}
+        '400': {$ref: '#/components/responses/Erreur'}
+        '404': {$ref: '#/components/responses/Erreur'}
+        '429': {$ref: '#/components/responses/Erreur'}
+  /admin/session:
+    post:
+      operationId: ouvrirSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, motDePasse]
+              properties:
+                email: {type: string, format: email}
+                motDePasse: {type: string}
+      responses:
+        '204': {description: Cookie de session posé}
+        '401': {$ref: '#/components/responses/Erreur'}
+        '429': {$ref: '#/components/responses/Erreur'}
+    delete:
+      operationId: fermerSession
+      security: [{session: []}]
+      responses:
+        '204': {description: Session fermée}
+        '401': {$ref: '#/components/responses/Erreur'}
+  /admin/demandes-visite:
+    get:
+      operationId: listerDemandes
+      security: [{session: []}]
+      parameters: [{$ref: '#/components/parameters/Page'}]
+      responses:
+        '200':
+          description: Plus récentes d’abord
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, total]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Demande'}}
+                  page: {type: integer}
+                  total: {type: integer}
+              example: {items: [], page: 1, total: 0}
+        '401': {$ref: '#/components/responses/Erreur'}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: session}
+  parameters:
+    Page: {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+    Slug: {name: slug, in: path, required: true, schema: {type: string}}
+  responses:
+    Erreur:
+      description: Erreur
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message]
+            properties:
+              code: {type: string}
+              message: {type: string}
+              champs: {type: object, additionalProperties: {type: string}}
+          example: {code: ERREUR, message: La demande n’a pas abouti.}
+  schemas:
+    TypeLogement: {type: string, enum: [CHAMBRE, STUDIO, APPARTEMENT]}
+    Logement:
+      type: object
+      required: [slug, titre, type, zone, description, caracteristiques, loyerMensuel, caution, charges, dureeMinMois, disponibleLe, photos]
+      properties:
+        slug: {type: string}
+        titre: {type: string}
+        type: {$ref: '#/components/schemas/TypeLogement'}
+        zone: {type: string}
+        description: {type: string}
+        caracteristiques: {type: array, items: {type: string}}
+        loyerMensuel: {type: integer}
+        caution: {type: integer}
+        charges: {type: string}
+        dureeMinMois: {type: integer}
+        disponibleLe: {type: string, format: date}
+        photos:
+          type: array
+          items:
+            type: object
+            required: [url, texteAlternatif]
+            properties:
+              url: {type: string}
+              texteAlternatif: {type: string}
+    NouvelleDemande:
+      type: object
+      additionalProperties: false
+      required: [nom, telephone, email]
+      properties:
+        nom: {type: string, minLength: 2, maxLength: 100}
+        telephone: {type: string, pattern: '^(\+221)?7[0-9]{8}$'}
+        email: {type: string, format: email, maxLength: 254}
+        message: {type: string, maxLength: 1000}
+    Demande:
+      allOf:
+        - type: object
+          required: [reference, logement, statut, creeLe, nom, telephone, email]
+          properties:
+            reference: {type: string}
+            logement: {type: string}
+            statut: {type: string, enum: [RECUE]}
+            creeLe: {type: string, format: date-time}
+            nom: {type: string}
+            telephone: {type: string}
+            email: {type: string}
+            message: {type: string}
