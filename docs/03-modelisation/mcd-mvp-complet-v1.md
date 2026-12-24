@@ -977,7 +977,7 @@ Cette entité est un journal transversal rattaché à l'un des six dossiers mét
 
 **Séparation obligatoire :** une entrée d'historique, une note interne et une notification envoyée sont trois données différentes. Les notes internes des dossiers (visite, réclamation, sortie) ne sont jamais transformées en messages destinés à l'étudiant ou au bailleur. Tout échange entre ces deux parties continue de passer par ZEYNA (DEC-002).
 
-**Spécification du processus :** [processus-notifications-et-historique.md](../02-specifications/processus-notifications-et-historique.md).
+**Spécification du processus :** [processus-notifications.md](../02-specifications/processus-notifications.md).
 
 ### 3.10 Notes internes liées à la sortie
 

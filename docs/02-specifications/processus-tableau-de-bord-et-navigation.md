@@ -1,6 +1,6 @@
 # Processus du tableau de bord administrateur et de la navigation — MVP V1.0
 
-**Référence :** SPEC-ADM-001  
+**Référence :** SPEC-ADM-002  
 **Version :** 1.0 — analyse des écrans ADM-00 et ADM-08  
 **Date :** 22 décembre 2026  
 **Statut :** Spécification proposée ; règles de calcul et destinations de navigation restant à arbitrer  
@@ -161,7 +161,7 @@ Confirmer la destination de Suivi financier, Utilisateurs et rôles, Journal d'a
 - [MCD MVP complet — version 2.5](../03-modelisation/mcd-mvp-complet-v1.md)
 - [Diagramme UML — révision 2.5](../03-modelisation/uml/08-mcd-mvp-complet-v1.puml)
 - [Registre des points à arbitrer](./points-a-arbitrer.md)
-- [Processus des notifications et historique](./processus-notifications-et-historique.md)
+- [Processus des notifications et historique](./processus-notifications.md)
 - [Processus des demandes de location et attribution](./processus-demande-location-et-attribution.md)
 - [Processus de location, contrat et échéancier](./processus-location-contrat-et-echeancier.md)
 - [Processus des réclamations et incidents](./processus-reclamations-et-incidents.md)

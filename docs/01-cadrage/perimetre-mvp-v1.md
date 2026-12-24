@@ -183,13 +183,12 @@ Le MVP peut être livré lorsque :
 - [Matrice des cas d'utilisation](./matrice-cas-utilisation-v1.md)
 - [Journal des décisions](./decision-log.md)
 - [Points à arbitrer](../02-specifications/points-a-arbitrer.md)
-- [Processus de demande et d'organisation d'une visite](../02-specifications/processus-demande-visite.md)
+- [Processus de demande et d'organisation d'une visite](../02-specifications/processus-visites-et-mediation.md)
 - [Avis post-visite](../02-specifications/processus-avis-post-visite.md)
-- [Demande de location](../02-specifications/processus-demande-location.md)
-- [Gestion de location et contrat](../02-specifications/processus-gestion-location-et-contrat.md)
+- [Demande de location](../02-specifications/processus-demande-location-et-attribution.md)
+- [Gestion de location et contrat](../02-specifications/processus-location-contrat-et-echeancier.md)
 - [Paiements et caution](../02-specifications/processus-paiements-et-caution.md)
-- [Réclamations et incidents](../02-specifications/processus-reclamations-incidents.md)
+- [Réclamations et incidents](../02-specifications/processus-reclamations-et-incidents.md)
 - [Notifications](../02-specifications/processus-notifications.md)
 - [MCD complet proposé V1.0](../03-modelisation/mcd-mvp-complet-v1.md) — 50 entités proposées, à valider avant le MLD
-- [MCD v0.1 partiel et supersédé](../03-modelisation/mcd-mvp-v1.md) — conservé comme historique
 - [Diagrammes UML](../03-modelisation/uml/README.md)
