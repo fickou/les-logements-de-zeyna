@@ -14,53 +14,13 @@ La maquette et le Design System de référence sont conservés dans [Figma — L
 
 La règle de travail est : **écran Figma → parcours → règle métier indispensable → spécification → modélisation V1.0 → contrat API → implémentation**. Une fonctionnalité ou un écran non nécessaire au MVP n'est pas ajouté au produit.
 
-## Architecture technique de référence
+## Phase actuelle et équipe
 
-L'architecture est organisée en quatre couches indépendantes. Le découpage technique ne modifie pas le périmètre fonctionnel du MVP V1.0.
+Cadrage et modélisation uniquement : aucun code avant validation de l’ensemble. Une seule personne mène la conception ; une seconde rejoindra pour l’implémentation, l’une au front, l’autre au backend. Leur seule frontière est le contrat d’API (`docs/04-api/`).
 
-### 1. Frontend — React, TypeScript et Vite
+## Architecture cible
 
-- Application monopage construite avec React et TypeScript.
-- Navigation avec React Router ; appels et cache de données avec TanStack Query.
-- Tailwind CSS, en utilisant les variables du Design System Figma.
-- Pré-rendu au build des pages publiques concernées pour limiter le poids et améliorer l'affichage sur mobile.
-- Le frontend communique exclusivement avec l'API REST ; il n'accède jamais directement à PostgreSQL.
-
-### 2. API — Node.js, NestJS et NodeAdapter
-
-- API REST construite avec NestJS et exécutée avec NodeAdapter ; Fastify n'est pas retenu.
-- Les dix contrats OpenAPI 3.1.0 versionnés dans `docs/04-api/` sont la source contractuelle unique de l'API.
-- Types du front générés depuis ces contrats (openapi-typescript, openapi-fetch) ; validation dans NestJS par Ajv directement sur les schémas (DEC-080).
-- Les fichiers générés ne sont pas modifiés manuellement ; les règles métier restent vérifiées dans les services backend.
-- Authentification par cookie de session `httpOnly`, contrôle des rôles sur chaque route, validation des entrées et application des règles métier.
-- Réception des webhooks, vérification de leur signature puis mise en file pour traitement différé.
-
-### 3. Worker — processus Node.js séparé
-
-- Processus indépendant de l'API pour les tâches longues ou différées déjà prévues par le produit : génération de PDF, envoi des e-mails, relances, rapports et traitements autorisés.
-- File de tâches avec pg-boss, stockée dans PostgreSQL ; aucun Redis n'est prévu.
-- Les traitements doivent être rejouables et idempotents afin d'éviter les doublons.
-
-### 4. Données — PostgreSQL et stockage objet
-
-- PostgreSQL est l'unique base de données relationnelle.
-- Modélisation et migrations versionnées avec Drizzle ORM.
-- Docker / Docker Compose pour l'environnement local de développement ; le déploiement de production pourra utiliser un service PostgreSQL managé avec sauvegardes automatiques.
-- Photos et PDF conservés dans un stockage objet compatible S3, hors de PostgreSQL.
-
-Les versions précises des dépendances seront verrouillées dans les fichiers de configuration après vérification de compatibilité. Le traitement de paiements réels et l'activation de webhooks de paiement restent soumis aux arbitrages et validations FIN-OPEN-02 et OPEN-045.
-
-## Principes validés du MVP
-
-- Un compte ne cumule pas les profils opérationnels étudiant et bailleur (DEC-001).
-- Tous les échanges entre étudiant et bailleur passent par ZEYNA ; aucun échange direct n'est proposé (DEC-002).
-- Un visiteur peut demander une visite sans compte ; le rattachement ultérieur à un compte étudiant exige la vérification de l'adresse e-mail (DEC-004 à DEC-010).
-- Le droit du bailleur à proposer le logement est vérifié par ZEYNA avant publication (DEC-011).
-- Les règles de dépôt, de contrôle, de versionnement, de correction, de refus et de publication des annonces sont fixées par DEC-012 à DEC-017.
-- Une seule annonce publiée au maximum est autorisée par logement ; les annonces portent sur une unité locative précisément identifiée (DEC-036 à DEC-038).
-- La suspension d'un bailleur, les nouvelles demandes après refus, le réexamen d'un refus et le traitement médiatisé d'un refus de visite suivent DEC-050 à DEC-053.
-
-Le détail et l'historique des décisions applicables sont dans le [journal des décisions](docs/01-cadrage/decision-log.md).
+Voir [ADR-001](docs/adr/ADR-001-architecture.md).
 
 ## Documentation du MVP
 
