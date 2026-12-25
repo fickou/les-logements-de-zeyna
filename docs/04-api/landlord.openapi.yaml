@@ -698,8 +698,7 @@ paths:
           in: query
           required: false
           schema:
-            type: string
-          description: Filtre sur le statut métier courant.
+            $ref: '#/components/schemas/VisitRequestStatus'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -942,8 +941,8 @@ components:
     Origin:
       name: Origin
       in: header
-      required: true
-      description: Origine autorisée par la configuration de déploiement.
+      required: false
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
       schema:
         type: string
         format: uri
@@ -1001,6 +1000,10 @@ components:
         default: 20
 
   schemas:
+    VisitRequestStatus:
+      type: string
+      description: Statut d'une demande de visite (DEC-079).
+      enum: [NOUVELLE, EN_VERIFICATION, ATTENTE_BAILLEUR, ATTENTE_ETUDIANT, CRENEAU_A_CONVENIR, PLANIFIEE, EFFECTUEE, CLOTUREE, ANNULEE, REFUSEE, LOGEMENT_INDISPONIBLE]
     Pagination:
       type: object
       additionalProperties: false
@@ -1413,8 +1416,7 @@ components:
           type: string
           format: date-time
         statut:
-          type: string
-          description: Code de statut courant ; vocabulaire détaillé de visite non figé.
+          $ref: '#/components/schemas/VisitRequestStatus'
         logement:
           $ref: '#/components/schemas/LandlordHousingSummary'
         nombreCreneauxTransmis:
@@ -1432,7 +1434,7 @@ components:
         referenceDemande:
           type: string
         statut:
-          type: string
+          $ref: '#/components/schemas/VisitRequestStatus'
         logement:
           $ref: '#/components/schemas/LandlordHousingSummary'
         messageRelayeParZeyna:
@@ -1546,8 +1548,7 @@ components:
           type: string
           format: date-time
         statut:
-          type: string
-          description: Code courant ; le bailleur ne peut pas clôturer la demande.
+          $ref: '#/components/schemas/VisitRequestStatus'
 
     LandlordAnnouncementEvent:
       type: object

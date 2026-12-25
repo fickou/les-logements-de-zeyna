@@ -17,7 +17,7 @@
 | OPEN-008 | Coordonnées ZEYNA | Quels téléphone, adresse e-mail et horaires officiels afficher dans les pages publiques et les notifications ? | Site public |
 | OPEN-009 | Responsive back-office | Quelles actions du back-office doivent être pleinement opérables sur tablette et mobile selon les écrans Figma disponibles ? | Responsive |
 | OPEN-010 | Habilitations internes | Résolu par DEC-056/057 : un seul type de rôle ADMINISTRATEUR, attribuable à plusieurs membres avec un compte personnel chacun ; mêmes permissions internes pour tous les titulaires actifs du rôle. Les obligations de double validation restent couvertes par OPEN-045. | Sécurité, back-office |
-| OPEN-012 | Formulaire de demande de visite | Quel comportement appliquer si le champ de nom ou une autre donnée requise est vide dans la fiche logement ? | Formulaire public |
+| OPEN-012 | Formulaire de demande de visite | Résolu par DEC-083. | Formulaire public |
 | OPEN-013 | Médiation ZEYNA | Quels canaux manuels sont utilisés par ZEYNA pour recevoir et relayer les réponses (e-mail, téléphone ou autre canal réellement disponible), et quelles coordonnées sont visibles ? | Organisation des visites |
 | OPEN-015 | Rattachement e-mail | Quelles procédures appliquer à une adresse inaccessible ou modifiée et à plusieurs demandes associées à une même adresse ? Les délais, tentatives et limites d'émission suivent DEC-005 à DEC-008 ; les dispositions CAPTCHA des décisions DEC-008 à DEC-010 sont remplacées pour la V1.0 par DEC-077. | Inscription, sécurité |
 | OPEN-016 | Droit à proposer un logement | DEC-011 définit déjà les trois situations et les familles de pièces à examiner : propriétaire (identité + preuve officielle de propriété), titulaire d'un autre droit (identité + preuve que ce droit autorise la mise en location), représentant (identité du représentant + preuve du droit du mandant + mandat écrit vérifiable). Restent à fixer les pièces exactes recevables, les contrôles auprès des émetteurs, la validité/actualité et la conservation légale. L'application V1.0 conserve la trace du contrôle sans stocker les copies sensibles. | Validation bailleur et conformité documentaire |
@@ -217,7 +217,7 @@ Les règles déjà validées d'identifiant, de mot de passe, de cookie, d'expira
 
 | Référence | Sujet | Question restante | Impact |
 |---|---|---|---|
-| OPEN-050 | Champs du formulaire public de contact | Confirmer les champs exacts de PUB-05 et leur caractère obligatoire (prénom, nom, e-mail, téléphone), le vocabulaire du profil déclaré et les limites de longueur. La création d'une nouvelle PERSONNE par soumission, sans rapprochement ni fusion, est décidée par DEC-078. | PUB-05, MESSAGE_CONTACT, contrat Public |
+| OPEN-050 | Champs du formulaire public de contact | Résolu par DEC-083. | PUB-05, MESSAGE_CONTACT, contrat Public |
 | OPEN-051 | Structure des caractéristiques et équipements publics | Définir la structure typée de `VERSION_ANNONCE.equipements_caracteristiques` (clés, types et représentation) afin que le détail public soit stable et génère un client TypeScript fiable. Ne pas déduire de structure depuis le simple type JSONB. | PUB-03, VERSION_ANNONCE, contrat Public |
 
 Le contrat Public conserve les quatre routes déjà validées. OPEN-050 ne bloque pas la stabilisation des routes de lecture du catalogue, du détail et des photos ; il bloque uniquement la finalisation du corps et du traitement de POST /public/messages.
@@ -229,7 +229,7 @@ Le contrat Public conserve les quatre routes déjà validées. OPEN-050 ne bloqu
 | Référence | Sujet | Question restante | Impact |
 |---|---|---|---|
 | OPEN-052 | Champs modifiables du profil étudiant | Confirmer si le prénom, le nom et le téléphone principal peuvent être modifiés depuis LOC-03 et quelles validations s'appliquent. L'adresse e-mail reste non modifiable par ce contrat tant que la procédure de changement et de vérification suivie dans OPEN-015 n'est pas définie. Aucun champ spécifique étudiant supplémentaire n'est prévu dans le MLD. | GET/PATCH /etudiant/profil |
-| OPEN-053 | Vocabulaire des statuts de demande de visite exposés à l'étudiant | Stabiliser les codes et libellés des états de DEMANDE_VISITE et CRENEAU_VISITE, notamment les états terminaux, l'état après demande d'annulation et les états de confirmation. Les codes proposés dans le brouillon SPEC-VIS-001 ne sont pas réputés validés. | Liste et détail des demandes, actions de créneau, annulation |
+| OPEN-053 | Vocabulaire des statuts de demande de visite exposés à l'étudiant | Stabiliser les codes et libellés des états de DEMANDE_VISITE et CRENEAU_VISITE, notamment les états terminaux, l'état après demande d'annulation et les états de confirmation. Les statuts de DEMANDE_VISITE sont fixés par DEC-079 ; ils sont énumérés dans les contrats. Restent les statuts de CRENEAU_VISITE et les libellés. | Liste et détail des demandes, actions de créneau, annulation |
 | OPEN-054 | Informations saisies lors d'une demande d'autre moment | Confirmer si l'étudiant indique ses nouvelles disponibilités dans un texte libre ou selon un format structuré. Le contrat propose provisoirement un message libre transmis à ZEYNA et historisé dans ECHANGE_MEDIATION ; aucune nouvelle entité ou colonne n'est ajoutée. | POST /etudiant/demandes-visite/{demandeVisiteId}/autre-moment |
 
 

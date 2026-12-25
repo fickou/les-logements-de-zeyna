@@ -268,8 +268,8 @@ components:
     Origin:
       name: Origin
       in: header
-      required: true
-      description: Origine autorisée par la configuration de déploiement.
+      required: false
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
       schema:
         type: string
         format: uri
@@ -465,47 +465,33 @@ components:
     PublicContactMessageInput:
       type: object
       additionalProperties: false
-      required:
-        - prenom
-        - nom
-        - emailContact
-        - telephonePrincipal
-        - contenu
+      required: [nom, telephonePrincipal, contenu]
       properties:
         prenom:
           type: string
-          minLength: 1
-          description: |
-            Champ proposé ; présence obligatoire à confirmer dans PUB-05 (OPEN-050).
+          maxLength: 100
         nom:
           type: string
           minLength: 1
-          description: |
-            Champ proposé ; présence obligatoire à confirmer dans PUB-05 (OPEN-050).
+          maxLength: 100
+          description: Champ « Nom » de PUB-05.
         emailContact:
           type: string
           format: email
-          description: |
-            Champ proposé ; caractère obligatoire et règles de normalisation
-            à confirmer dans PUB-05 (OPEN-050).
+          maxLength: 254
         telephonePrincipal:
           type: string
           minLength: 1
-          description: |
-            Champ proposé ; caractère obligatoire et format à confirmer
-            dans PUB-05 (OPEN-050).
+          maxLength: 32
         profilDeclare:
           type: string
           enum: [ETUDIANT, BAILLEUR, AUTRE]
-          description: Facultatif ; profil déclaré par l'expéditeur, non vérifié.
+          description: Profil déclaré par l'expéditeur, non vérifié.
         contenu:
           type: string
           minLength: 1
-          description: Texte libre destiné à l'équipe ZEYNA.
-      x-provisional-schema: true
-      description: |
-        Schéma provisoire : les coordonnées, leur caractère obligatoire,
-        les limites de longueur et le profil déclaré sont à confirmer (OPEN-050).
+          maxLength: 2000
+      description: Champs de l’écran PUB-05 (DEC-083).
 
     PublicContactMessageCreated:
       type: object

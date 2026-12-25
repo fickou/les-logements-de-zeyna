@@ -18,4 +18,4 @@ Statut : acceptée (24/12/2026, par délégation du porteur du projet). Reprend 
 
 ## À vérifier avant de figer les versions
 
-Prototype T0 : génération des types et des schémas depuis les dix contrats (`typed-openapi` est candidat).
+Voir ADR-003 pour les outils de contrat retenus.

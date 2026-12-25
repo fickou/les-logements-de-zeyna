@@ -1184,3 +1184,40 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Règles :** PLANIFIEE exige l'accord des deux parties sur le même créneau (DEC-069). REFUSEE exige une décision de ZEYNA (DEC-053). Après confirmation, l'annulation passe par la médiation (DEC-071). EFFECTUEE est enregistrée par un administrateur (DEC-073).
 - **Justification :** reprend les propositions de SPEC-VIS-001, en français comme les autres valeurs des contrats.
 - **Livrables concernés :** SPEC-VIS-001, diagramme d'états 06, MPD, contrats Student, Administration et Landlord.
+
+## DEC-080 — Outils de contrat et de validation
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** Le prototype T0 montre que typed-openapi 4.1.0 ferme des objets ouverts et désactive la vérification des types.
+- **Décision :** Types par openapi-typescript, client openapi-fetch, validation de l'API par Ajv 2020-12 depuis les contrats. Les dix contrats restent la source unique.
+- **Justification :** aucune traduction des schémas, donc aucun écart de sémantique.
+- **Livrables concernés :** PLAN-MVP-001, ADR-001, ADR-003, tools/t0.
+
+## DEC-081 — Correction des contrats : Origin et statuts de visite
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** 68 opérations exigeaient du client l'en-tête Origin, que le navigateur interdit au code. Les statuts de visite restaient des chaînes libres malgré DEC-079.
+- **Décision :** Origin reste documenté et contrôlé par le serveur, sans être exigé du client. `VisitRequestStatus` énumère les statuts dans les contrats Student, Administration et Landlord. Les statuts des créneaux restent ouverts (OPEN-053).
+- **Justification :** le client typé devient utilisable par le front, et les statuts sont vérifiables.
+- **Livrables concernés :** les dix contrats, points à arbitrer.
+
+## DEC-082 — Choix physiques du schéma
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Décision :** `NUMERIC(7,2)` pour les surfaces (m²) et l'écart (%), `NUMERIC(6,2)` pour les distances (km) ; `JSONB` pour `dates_utiles` ; UUID générés par PostgreSQL ; profil actif = `ACTIF` ; affectation active = sans date de fin ; annonce publiée = `PUBLIEE`.
+- **Livrables concernés :** MPD-MVP-001, src/database/schema.ts.
+
+## DEC-083 — Champs obligatoires des formulaires publics
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Décision :** demande de visite : nom, téléphone, e-mail obligatoires, message facultatif ; inscription étudiant : prénom, nom, e-mail, téléphone, identifiant, mot de passe ; message de contact : nom, téléphone, contenu obligatoires, e-mail facultatif.
+- **Justification :** reprend les champs de la maquette ; l'e-mail de la visite est exigé par DEC-005.
+- **Livrables concernés :** contrats Student, Authentication et Public ; écrans PUB-03, PUB-05, AUTH-02.

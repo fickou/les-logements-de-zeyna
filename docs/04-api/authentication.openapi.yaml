@@ -247,8 +247,8 @@ components:
     Origin:
       name: Origin
       in: header
-      required: true
-      description: Origine autorisée par la configuration de déploiement.
+      required: false
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
       schema:
         type: string
         format: uri
@@ -304,18 +304,8 @@ components:
             Tous les caractères sont autorisés, y compris les espaces et
             caractères accentués. Refuser les valeurs courantes ou manifestement
             compromises. Hachage serveur Argon2id avec sel unique.
-      required:
-        - identifiantConnexion
-        - motDePasse
-      x-provisional-requiredness:
-        - prenom
-        - nom
-        - emailContact
-        - telephonePrincipal
-      description: |
-        La présence et le caractère obligatoire des champs personnels et de
-        contact doivent être confirmés par confrontation exacte au formulaire
-        AUTH-02 (OPEN-049).
+      required: [prenom, nom, emailContact, telephonePrincipal, identifiantConnexion, motDePasse]
+      description: Champs de l’écran AUTH-02 (DEC-083).
 
     StudentRegistrationCreated:
       type: object

@@ -30,7 +30,7 @@ L'architecture est organisée en quatre couches indépendantes. Le découpage te
 
 - API REST construite avec NestJS et exécutée avec NodeAdapter ; Fastify n'est pas retenu.
 - Les dix contrats OpenAPI 3.1.0 versionnés dans `docs/04-api/` sont la source contractuelle unique de l'API.
-- Génération depuis ces contrats du client TypeScript frontend et des schémas Zod utilisés pour la validation d'exécution dans NestJS. `typed-openapi` est le candidat du prototype T0 ; son adoption et sa version restent conditionnées aux tests de compatibilité sur les contrats du projet.
+- Types du front générés depuis ces contrats (openapi-typescript, openapi-fetch) ; validation dans NestJS par Ajv directement sur les schémas (DEC-080).
 - Les fichiers générés ne sont pas modifiés manuellement ; les règles métier restent vérifiées dans les services backend.
 - Authentification par cookie de session `httpOnly`, contrôle des rôles sur chaque route, validation des entrées et application des règles métier.
 - Réception des webhooks, vérification de leur signature puis mise en file pour traitement différé.

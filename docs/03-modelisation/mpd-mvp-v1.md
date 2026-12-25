@@ -454,3 +454,7 @@ Cette table est une structure d'infrastructure nécessaire à la révocation ser
 - La rotation après authentification et changement de privilèges invalide l'ancien jeton. La déconnexion inscrit la date de révocation.
 - Une politique de purge des lignes de sessions expirées/révoquées doit être appliquée sans effacer les journaux de sécurité qui relèvent de leur propre durée de conservation.
 - Cette table ne modifie ni les 52 relations, ni les 52 clés primaires, ni les 118 références de clés étrangères du MLD métier.
+
+## 18. Précisions de DEC-082
+
+Les précisions `NUMERIC`, le type de `dates_utiles`, la génération des UUID et les prédicats des index partiels sont fixés par DEC-082. Ils remplacent les mentions « à préciser » des sections précédentes.
