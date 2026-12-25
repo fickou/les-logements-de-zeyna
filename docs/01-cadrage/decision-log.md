@@ -1363,3 +1363,13 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Contexte :** La relecture de SPEC-ANN-001 montre que DEC-086 énonçait des motifs différents de ceux de la maquette.
 - **Décision :** les motifs de refus d'annonce sont les huit motifs de SPEC-ANN-001, section 6.2 (remplace la ligne OPEN-003 de DEC-086). Le refus est notifié par e-mail et WhatsApp. Les statuts d'annonce sont ceux de SPEC-ANN-001, section 10. Un créneau remplacé ou sans objet prend le statut CADUC, en complément de DEC-087.
 - **Livrables concernés :** SPEC-ANN-001, SPEC-VIS-001, modèles et contrats.
+
+## DEC-093 — Statuts de la location, du contrat et des flux
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** DEC-088 et DEC-089 ne nommaient pas les états que les écrans et les contrats doivent partager.
+- **Décision :** les statuts de la location, du contrat, des échéances, des mouvements, des retenues et de la sortie sont ceux de SPEC-LOC-003, SPEC-LOC-004 et SPEC-FIN-001 version 2.0. Le contrat signé et les sommes d'entrée réglées sont exigés avant la confirmation d'entrée. La caution restituée se calcule sur la part réellement encaissée.
+- **Justification :** éviter une entrée sans contrat ni paiement, et la restitution d'une somme jamais reçue.
+- **Livrables concernés :** spécifications, modèles, contrats Rental et Finance.
