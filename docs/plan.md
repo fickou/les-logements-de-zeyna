@@ -9,6 +9,12 @@
 
 ---
 
+## Amendement du 25 décembre 2026 (DEC-080)
+
+[ADR-003](adr/ADR-003-pile-et-contrats.md) remplace la génération de schémas Zod depuis OpenAPI (sections 3.2, 5.1, T0, T3 et question 9) : l'API valide avec Ajv 2020-12 directement depuis les contrats, et le front utilise openapi-typescript avec openapi-fetch. Zod reste utilisé pour les données JSONB. Docker suit [ADR-004](adr/ADR-004-docker.md).
+
+---
+
 ## 1. Objectif
 
 Ce document fixe l'ordre de réalisation du MVP V1.0 de la plateforme Les Logements de ZEYNA. Il traduit les écrans et parcours Figma, les règles métier validées, le modèle de données et les dix domaines API validés en un plan de travail exécutable par les équipes frontend et backend.
@@ -809,10 +815,10 @@ Les points suivants ne sont pas clos par la validation des routes API. Ils reste
 | OPEN-029 à OPEN-034 | Preuves, corrections, reversements, paiement direct, caution, retenues et restitution | Bloque les opérations financières correspondantes |
 | OPEN-035 à OPEN-037 | Cycle de réclamation, saisie/personne et pièces | Bloque la finalisation des décisions et fichiers de Complaints |
 | OPEN-045 | Conformité juridique, comptable, fiscale, réglementaire et protection des données | Prérequis à toute activation de flux financiers réels en production |
-| OPEN-050 | Champs du formulaire public et création/rattachement de la PERSONNE expéditrice | Finaliser le corps et le traitement de POST /public/messages |
+| OPEN-050 | Résolu par DEC-083 | Aucun |
 | OPEN-051 | Structure typée des caractéristiques et équipements d'annonce | Finaliser equipementsCaracteristiques dans le contrat Public avant génération du client TypeScript |
 | OPEN-052 | Champs modifiables du profil étudiant | Finaliser les champs PATCH de LOC-03, sans autoriser le changement d'e-mail avant OPEN-015 |
-| OPEN-053 | Codes d'état des demandes de visite | Stabiliser les états exposés par les routes Student et les transitions associées |
+| OPEN-053 | Codes d'état des demandes de visite | Demandes fixées par DEC-079 ; stabiliser les états des créneaux |
 | OPEN-054 | Saisie d'une demande d'autre moment | Confirmer si l'étudiant indique ses disponibilités en texte libre ou en données structurées |
 | OPEN-055 | Champs modifiables du profil bailleur | Confirmer les champs modifiables du profil bailleur ; le changement d'e-mail reste soumis à OPEN-015 |
 | OPEN-056 | Consultation des bâtiments réutilisables | Décider si une route GET dédiée est nécessaire pour sélectionner les bâtiments liés aux logements du bailleur |
@@ -831,7 +837,7 @@ Les fournisseurs WhatsApp et e-mail ne sont pas encore sélectionnés. Les duré
 
 Les choix suivants ne sont pas figés dans les références techniques consultées et ne doivent pas être devinés :
 
-1. Gestionnaire de paquets et stratégie de workspace pour le frontend, l'API, le worker et les packages de schémas partagés.
+1. Gestionnaire de paquets et workspaces : décidés par [ADR-002](adr/ADR-002-workspace.md).
 2. Versions exactes compatibles de Node.js, NestJS, NodeAdapter, Zod, intégration OpenAPI, Drizzle, pg-boss et React.
 3. Forme commune de l'enveloppe de pagination et règles de tri.
 4. Limites contre les échecs répétés de connexion, format exact du code e-mail et champs personnels obligatoires d'AUTH-02, y compris la décision d'ouvrir automatiquement une session après inscription (OPEN-049).

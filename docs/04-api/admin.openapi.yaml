@@ -676,7 +676,7 @@ paths:
         Retourne les dossiers de visite et leurs regroupements opérationnels
         visibles dans ADM-05 : à traiter, en attente et planifiées.
         Les filtres et codes métier précis sont exposés comme critères de
-        recherche sans figer le vocabulaire des statuts encore soumis à OPEN-053.
+        recherche selon les statuts de DEC-079.
         L'accès aux coordonnées est réservé aux comptes ADMINISTRATEUR actifs.
       security:
         - sessionCookie: []
@@ -685,8 +685,7 @@ paths:
           in: query
           required: false
           schema:
-            type: string
-          description: Code de statut métier, vocabulaire à stabiliser dans OPEN-053.
+            $ref: '#/components/schemas/VisitRequestStatus'
         - name: groupeSuivi
           in: query
           required: false
@@ -952,8 +951,8 @@ paths:
         lui-même le dossier ; ZEYNA examine sa réponse et décide de l'issue
         ainsi que de l'information communicable (DEC-053/070).
         L'annulation après confirmation suit également une décision de
-        médiation ZEYNA (DEC-071). Le code final de statut et les transitions
-        restent soumis à OPEN-053. La clôture conserve le dossier, ses créneaux,
+        médiation ZEYNA (DEC-071). Le statut final et les transitions
+        suivent DEC-079. La clôture conserve le dossier, ses créneaux,
         échanges et événements ; elle ne supprime pas l'historique.
       security:
         - sessionCookie: []
@@ -986,8 +985,6 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-053: stabiliser les codes de statut et transitions de DEMANDE_VISITE.
 
   /admin/demandes-visite/{demandeVisiteId}/visite-effectuee:
     post:
@@ -1056,8 +1053,8 @@ components:
     Origin:
       name: Origin
       in: header
-      required: true
-      description: Origine autorisée par la configuration de déploiement.
+      required: false
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
       schema:
         type: string
         format: uri
@@ -1115,6 +1112,10 @@ components:
         format: uuid
 
   schemas:
+    VisitRequestStatus:
+      type: string
+      description: Statut d'une demande de visite (DEC-079).
+      enum: [NOUVELLE, EN_VERIFICATION, ATTENTE_BAILLEUR, ATTENTE_ETUDIANT, CRENEAU_A_CONVENIR, PLANIFIEE, EFFECTUEE, CLOTUREE, ANNULEE, REFUSEE, LOGEMENT_INDISPONIBLE]
     Pagination:
       type: object
       additionalProperties: false
@@ -2040,7 +2041,7 @@ components:
         referenceDemande:
           type: string
         statut:
-          type: string
+          $ref: '#/components/schemas/VisitRequestStatus'
         groupeSuivi:
           type: string
           enum: [A_TRAITER, EN_ATTENTE, PLANIFIEE]
@@ -2066,8 +2067,7 @@ components:
         referenceDemande:
           type: string
         statut:
-          type: string
-          description: Vocabulaire de statuts à stabiliser dans OPEN-053.
+          $ref: '#/components/schemas/VisitRequestStatus'
         demandeur:
           $ref: '#/components/schemas/VisitRequester'
         rattachementCompteEtudiant:
@@ -2345,7 +2345,7 @@ components:
       properties:
         statutFinal:
           type: string
-          description: Code final de statut ; liste et transitions à stabiliser dans OPEN-053.
+          enum: [CLOTUREE, ANNULEE, REFUSEE, LOGEMENT_INDISPONIBLE]
         motifInterne:
           type: string
         messageEtudiant:
@@ -2361,7 +2361,7 @@ components:
           type: string
           format: uuid
         statut:
-          type: string
+          $ref: '#/components/schemas/VisitRequestStatus'
         dateCloture:
           type: string
           format: date-time
@@ -2394,7 +2394,7 @@ components:
           type: string
           format: uuid
         statut:
-          type: string
+          $ref: '#/components/schemas/VisitRequestStatus'
 
     PostVisitReview:
       type: object

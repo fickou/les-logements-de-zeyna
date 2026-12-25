@@ -155,16 +155,15 @@ paths:
         au compte de la session. Aucune recherche par référence publique
         n'est proposée. Les éléments sont triés par date de soumission
         décroissante ; l'identifiant constitue le départage technique stable.
-        Le vocabulaire définitif des statuts reste suivi dans OPEN-053.
+        Les statuts suivent DEC-079.
       security:
         - sessionCookie: []
       parameters:
         - name: statut
           in: query
           required: false
-          description: Filtre sur le code de statut courant ; vocabulaire définitif OPEN-053.
           schema:
-            type: string
+            $ref: '#/components/schemas/VisitRequestStatus'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -448,8 +447,8 @@ components:
     Origin:
       name: Origin
       in: header
-      required: true
-      description: Origine autorisée par la configuration de déploiement.
+      required: false
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
       schema:
         type: string
         format: uri
@@ -479,10 +478,14 @@ components:
         default: 20
 
   schemas:
+    VisitRequestStatus:
+      type: string
+      description: Statut d'une demande de visite (DEC-079).
+      enum: [NOUVELLE, EN_VERIFICATION, ATTENTE_BAILLEUR, ATTENTE_ETUDIANT, CRENEAU_A_CONVENIR, PLANIFIEE, EFFECTUEE, CLOTUREE, ANNULEE, REFUSEE, LOGEMENT_INDISPONIBLE]
     VisitRequestInput:
       type: object
       additionalProperties: false
-      required: [annonceId, emailContact]
+      required: [annonceId, nomContact, telephoneContact, emailContact]
       properties:
         annonceId:
           type: string
@@ -490,18 +493,20 @@ components:
           description: Identifiant stable de l'annonce publique ; le serveur résout sa version publiée courante.
         nomContact:
           type: string
-          description: |
-            Nom du demandeur affiché dans la demande. Caractère obligatoire
-            à confirmer par OPEN-012.
+          minLength: 1
+          maxLength: 100
         telephoneContact:
           type: string
-          description: Caractère obligatoire et format à confirmer par OPEN-012.
+          minLength: 1
+          maxLength: 32
         emailContact:
           type: string
           format: email
+          maxLength: 254
           description: Obligatoire selon DEC-005. Pour une session étudiante, doit correspondre à l'e-mail de contact du compte.
         message:
           type: string
+          maxLength: 1000
           description: Précision facultative destinée à l'équipe ZEYNA.
 
     VisitRequestCreated:
@@ -518,8 +523,7 @@ components:
           type: string
           format: date-time
         statut:
-          type: string
-          description: Code de statut courant ; vocabulaire définitif OPEN-053.
+          $ref: '#/components/schemas/VisitRequestStatus'
 
     StudentProfile:
       type: object
@@ -603,8 +607,7 @@ components:
           type: string
           format: date-time
         statut:
-          type: string
-          description: Code de statut courant ; vocabulaire définitif OPEN-053.
+          $ref: '#/components/schemas/VisitRequestStatus'
         annonce:
           $ref: '#/components/schemas/VisitAnnouncementSummary'
         prochainCreneau:
@@ -651,8 +654,7 @@ components:
           type: string
           format: date-time
         statut:
-          type: string
-          description: Code de statut courant ; vocabulaire définitif OPEN-053.
+          $ref: '#/components/schemas/VisitRequestStatus'
         annonce:
           $ref: '#/components/schemas/VisitAnnouncementSummary'
         prochainCreneau:
@@ -757,8 +759,7 @@ components:
           type: string
           format: uuid
         statut:
-          type: string
-          description: Code de statut courant ; vocabulaire définitif OPEN-053.
+          $ref: '#/components/schemas/VisitRequestStatus'
         dateConfirmationFinale:
           type: string
           format: date-time
@@ -793,8 +794,7 @@ components:
           type: string
           format: date-time
         statut:
-          type: string
-          description: Code de statut courant ; vocabulaire définitif OPEN-053.
+          $ref: '#/components/schemas/VisitRequestStatus'
 
     StudentVisitActionResult:
       type: object
@@ -808,8 +808,7 @@ components:
           type: string
           format: date-time
         statut:
-          type: string
-          description: Code de statut courant ; vocabulaire définitif OPEN-053.
+          $ref: '#/components/schemas/VisitRequestStatus'
 
     PostVisitReviewInput:
       type: object
