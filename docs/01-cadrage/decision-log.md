@@ -1354,3 +1354,12 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 | OPEN-020 | Aucune purge automatique en V1.0 ; accès limité aux administrateurs. Durées à fixer avec un juriste avant production. |
 | OPEN-061 | Le test d’un modèle utilise des valeurs d’aperçu saisies. |
 | OPEN-062 | Export CSV par une route dédiée, avec les filtres affichés et contacts masqués. |
+
+## DEC-092 — Corrections : motifs de refus, notifications et statuts
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** La relecture de SPEC-ANN-001 montre que DEC-086 énonçait des motifs différents de ceux de la maquette.
+- **Décision :** les motifs de refus d'annonce sont les huit motifs de SPEC-ANN-001, section 6.2 (remplace la ligne OPEN-003 de DEC-086). Le refus est notifié par e-mail et WhatsApp. Les statuts d'annonce sont ceux de SPEC-ANN-001, section 10. Un créneau remplacé ou sans objet prend le statut CADUC, en complément de DEC-087.
+- **Livrables concernés :** SPEC-ANN-001, SPEC-VIS-001, modèles et contrats.
