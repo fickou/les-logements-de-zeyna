@@ -1,9 +1,9 @@
 # Processus métier — Dépôt, vérification et publication d'une annonce
 
 **Référence :** SPEC-ANN-001  
-**Version :** 1.7 — charges et durée minimale (DEC-067) ajoutées à l'étape 2 du dépôt  
+**Version :** 1.8 — points ouverts arbitrés (DEC-086, DEC-092)  
 **Statut :** Spécification métier validée — regroupement EnsembleImmobilier–Bâtiment ajouté par DEC-038, distinction Bâtiment–Logement par DEC-037 et unicité de publication par logement par DEC-036 ; les précisions opérationnelles, techniques, de gouvernance et juridiques listées en section 10 restent à traiter avant la mise en production  
-**Date :** 21 décembre 2026  
+**Date :** 25 décembre 2026  
 **Décisions applicables :** DEC-001, DEC-002, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-036, DEC-037, DEC-038, DEC-060, DEC-061, DEC-062 et DEC-067
 
 > Ce document décrit le processus métier validé de dépôt, de vérification, de modération, de publication et d'évolution d'une annonce. Les règles métier constituent la référence fonctionnelle ; les précisions opérationnelles, techniques, de gouvernance et juridiques encore ouvertes sont recensées en section 10.
@@ -148,7 +148,7 @@ Le bailleur doit ajouter au minimum **3 photos conformes** et peut en ajouter ju
 
 ZEYNA vérifie la conformité des photos avant publication. Elle peut les accepter, demander leur remplacement ou refuser les images trompeuses, hors sujet ou portant atteinte à la vie privée. Une annonce ne peut pas être publiée tant qu'elle ne comporte pas au moins trois photos conformes.
 
-Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante. Les profils exacts de redimensionnement, les paramètres de compression et les modalités d'échantillonnage de la modération restent à préciser lors de la conception technique.
+Le bailleur peut enregistrer un brouillon ou continuer vers l'étape suivante. Les variantes d'affichage sont en WebP, de 320, 800 et 1 600 px de large (DEC-086).
 
 ### 4.4 Étape 4 — Récapitulatif et soumission
 
@@ -331,7 +331,7 @@ Les délais ci-dessous sont des objectifs maximaux de traitement exprimés en jo
 
 **Règle impérative :** le dépassement d'un délai ne vaut jamais acceptation et ne déclenche jamais une publication automatique. La publication nécessite toujours la validation des contrôles obligatoires et une décision explicite de ZEYNA.
 
-Le calendrier exact utilisé pour déterminer les jours ouvrables (jours fériés, jours non travaillés et règles d'horodatage) ainsi que les canaux de notification des retards restent à préciser avant la mise en production.
+Les jours ouvrables vont du lundi au vendredi, hors jours fériés du Sénégal, avec un suivi manuel (DEC-086).
 
 ## 6. Issues alternatives
 
@@ -440,7 +440,7 @@ Pour une annonce déjà publiée, la version actuellement diffusée peut conserv
 |---|---|---|
 | Demande de correction | Bailleur | WhatsApp et e-mail |
 | Publication de l'annonce | Bailleur | WhatsApp et e-mail |
-| Refus de l'annonce | Bailleur | Notification avec le motif ; canal exact à confirmer |
+| Refus de l'annonce | Bailleur | E-mail et WhatsApp, avec le motif (DEC-092) |
 
 La confirmation de dépôt informe également le bailleur que ZEYNA vérifie les informations et les photos, puis le prévient lorsque l'annonce est publiée ou lorsqu'une précision est nécessaire.
 
@@ -490,17 +490,21 @@ L'accès aux versions, aux justificatifs et aux notes doit être limité aux rô
 - Un dépassement des délais de modération ne doit jamais entraîner une publication automatique.
 - Une annonce publiée dont la version candidate est en vérification doit exposer uniquement la version précédemment validée, sauf retrait immédiat ou suspension volontaire selon DEC-016.
 
-## 10. Précisions restant à définir avant la mise en production
+## 10. Statuts et points restants
 
-Les points suivants sont enregistrés dans le registre global :
+| Statut de l'annonce | Libellé bailleur |
+|---|---|
+| BROUILLON | Brouillon |
+| EN_VERIFICATION | En vérification |
+| A_CORRIGER | À corriger |
+| PUBLIEE | Publiée |
+| SUSPENDUE | Suspendue |
+| RETIREE | Retirée |
+| REFUSEE | Refusée |
 
-- **OPEN-016 — Justificatifs du bailleur :** quelles pièces exactes sont recevables dans chaque situation, quelles conditions de validité appliquer et comment vérifier juridiquement la portée d'un bail, d'un droit de superficie, d'une autorisation d'occuper ou d'un mandat ? Le principe de contrôle est fixé par DEC-011, mais les détails doivent être confirmés avant production.
-- **OPEN-017 — Délais de modération :** préciser le calendrier de référence des jours ouvrables, les canaux de notification des retards et le niveau de détail du suivi bailleur. Les objectifs de prise en charge, de décision, de relance et d'escalade sont fixés par DEC-012.
-- **OPEN-018 — Règles techniques des photos :** préciser les profils de redimensionnement, les formats et niveaux de compression finaux ainsi que les modalités d'échantillonnage/modération. Les exigences fonctionnelles sont fixées par DEC-013.
-- **OPEN-019 — Contrôle des prix et assiette de la caution :** préciser la collecte, le dédoublonnage, la gouvernance et la mise à jour du référentiel, les critères de comparabilité pondérés, le traitement des loyers anormalement bas, l'assiette de contrôle de la caution et les régimes applicables selon le bail, notamment au-delà de 500 000 FCFA. La méthode statistique et les seuils d'alerte sont fixés par DEC-014.
-- **FIN-OPEN-02 — Périmètre des encaissements/reversements :** réconcilier la phrase de DEC-014 avec le périmètre financier V1.0 de PER-MVP-001 et SPEC-FIN-001. Les flux réels restent bloqués jusqu'à validation OPEN-045.
-- **OPEN-020 — Historique et conservation :** préciser les durées de conservation des versions, justificatifs, photos, décisions et journaux, les rôles habilités à consulter chaque élément ainsi que les règles d'archivage et d'effacement. Les règles métier de correction, de refus et de versionnement sont fixées par DEC-015.
-- **OPEN-021 — Modification d'une annonce publiée :** préciser la classification exhaustive des attributs purement internes/techniques et les transitions détaillées de retrait, suspension et remise en ligne. Les règles de déclenchement, de maintien de la version publiée et de validation de la candidate sont fixées par DEC-016.
+La version candidate d'une annonce publiée porte son propre état, sans changer celui de la version visible. « Louée » et « Indisponible » relèvent de la disponibilité du logement, traitée avec la location.
+
+Les arbitrages opérationnels et techniques figurent dans DEC-086. Restent à valider juridiquement, avant la production : les pièces recevables, l'assiette de la caution et les durées de conservation (OPEN-045).
 
 ## 11. Critères d'acceptation du processus
 
@@ -526,7 +530,7 @@ La mise en œuvre du processus métier validé devra respecter les critères d'a
 - une candidate n'est publiée qu'après approbation explicite de ZEYNA ; si elle est refusée ou renvoyée en correction, l'ancienne version reste active lorsqu'elle demeure valide ;
 - une annonce devenue inexacte, indisponible ou présentant un risque sérieux peut être retirée immédiatement, et le bailleur peut la suspendre volontairement ;
 - l'historique permet de retrouver les soumissions, contrôles, modifications de prix et décisions ;
-- OPEN-016 à OPEN-021 sont arbitrés ou explicitement reportés ; OPEN-017 conserve ses précisions opérationnelles, OPEN-018 ses précisions techniques, OPEN-019 ses précisions de collecte et de validation juridique, OPEN-020 ses précisions de conservation et d'habilitation et OPEN-021 ses détails de classification et de transitions, conformément à DEC-012 à DEC-016.
+- les arbitrages de DEC-086 sont respectés.
 
 ## 12. Références et suite
 
@@ -543,5 +547,3 @@ La mise en œuvre du processus métier validé devra respecter les critères d'a
 - Décisions applicables : [Journal des décisions](../01-cadrage/decision-log.md).
 - Sujets ouverts : [Points à arbitrer](./points-a-arbitrer.md).
 - Contexte global : [Analyse fonctionnelle](../01-cadrage/analyse-fonctionnelle.md).
-
-Après consolidation des précisions restantes de ce processus, spécifier le processus de demande de location et les processus liés aux paiements et à la caution. Le MCD sera engagé lorsque les processus métier structurants auront été suffisamment stabilisés.

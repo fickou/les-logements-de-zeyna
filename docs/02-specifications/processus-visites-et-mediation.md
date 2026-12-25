@@ -1,11 +1,11 @@
 # Processus des visites et médiation — MVP V1.0
 
 **Référence :** SPEC-VIS-001  
-**Version :** 1.5 — confirmation de visite et avis post-visite arbitrés par DEC-073  
-**Date :** 22 décembre 2026  
-**Statut :** Spécification de travail ; les points signalés comme ouverts ne sont pas figés pour le MLD.  
+**Version :** 2.0 — statuts et champs arbitrés  
+**Date :** 25 décembre 2026  
+**Statut :** Spécification validée pour la modélisation.  
 **Écrans couverts :** PUB-03, LOC-00 à LOC-02, BAI-02, BAI-03, ADM-05 et ADM-06.  
-**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-016, DEC-018, DEC-053, DEC-057, DEC-069, DEC-070, DEC-071, DEC-072 et DEC-073.
+**Décisions de référence :** DEC-002, DEC-004 à DEC-010, DEC-016, DEC-018, DEC-053, DEC-057, DEC-069, DEC-070, DEC-071, DEC-072, DEC-073, DEC-077, DEC-079, DEC-085, DEC-087 et DEC-092.
 
 ## 1. Objectif et périmètre
 
@@ -23,8 +23,8 @@ Le parcours de visite est inclus dans le MVP. Il ne réalise pas une location : 
 ## 3. Dépôt d'une demande — PUB-03 et LOC-00
 
 1. La demande est créée depuis une version publiée et consultée de l'annonce.
-2. Le demandeur fournit les coordonnées exigées, notamment son nom, son téléphone et son adresse e-mail, ainsi qu'un message facultatif.
-3. L'adresse e-mail est obligatoire pour le mécanisme de rattachement sécurisé décidé par DEC-005. Le formulaire PUB-03 doit donc être aligné avec cette exigence (DATA-OPEN-01).
+2. Le demandeur saisit obligatoirement son nom, son téléphone et son adresse e-mail ; le message est facultatif (DEC-085).
+3. L'adresse e-mail sert au rattachement sécurisé décidé par DEC-005.
 4. La demande reçoit une référence unique et un accusé de réception. La création d'un compte étudiant n'est pas requise pour déposer la demande.
 5. Le rattachement ultérieur à un compte exige que l'adresse du compte corresponde à celle de la demande et que le code e-mail soit correctement vérifié, conformément à DEC-004 à DEC-010. La seule connaissance de la référence n'autorise pas l'accès.
 
@@ -82,7 +82,7 @@ Le bailleur doit obligatoirement sélectionner l'un des trois motifs normalisés
 - **Aucun créneau ne convient** ;
 - **Autre raison**.
 
-Le commentaire complémentaire est facultatif, quel que soit le motif. La réponse, le motif sélectionné et le commentaire éventuel sont conservés dans l'historique du dossier. Le refus du bailleur ne clôt pas directement la demande : un compte disposant du rôle ADMINISTRATEUR actif chez ZEYNA examine la réponse et décide de la clôture. Le statut final `DECLINED` désigne le refus de la demande de visite après cette décision ; il ne signifie pas que le logement est indisponible.
+Le commentaire complémentaire est facultatif, quel que soit le motif. La réponse, le motif sélectionné et le commentaire éventuel sont conservés dans l'historique du dossier. Le refus du bailleur ne clôt pas directement la demande : un compte disposant du rôle ADMINISTRATEUR actif chez ZEYNA examine la réponse et décide de la clôture. Le statut final `REFUSEE` désigne le refus de la demande de visite après cette décision ; il ne signifie pas que le logement est indisponible.
 
 ### Demande de retrait de l'annonce
 
@@ -90,7 +90,7 @@ L'option BAI-03 demandant le retrait de l'annonce constitue une demande adressé
 - si le logement est confirmé comme indisponible ou si un autre motif de retrait immédiat prévu par DEC-016 est établi, ZEYNA applique le retrait et en conserve la cause ;
 - si le logement reste disponible et qu'aucun risque de retrait n'est établi, le refus de visite — y compris pour incompatibilité de créneaux ou autre raison — ne retire pas l'annonce du catalogue.
 
-ZEYNA décide de l'information à communiquer à l'étudiant et peut reformuler le motif. Le motif interne, les notes et les données confidentielles ne sont jamais transmis automatiquement. Les contenus et déclencheurs des notifications restent soumis à OPEN-040.
+ZEYNA décide de l'information à communiquer à l'étudiant et peut reformuler le motif. Le motif interne, les notes et les données confidentielles ne sont jamais transmis automatiquement. Les notifications suivent DEC-074.
 
 ## 7. Attente, relance et annulation
 
@@ -124,7 +124,7 @@ La confirmation conserve dans EVENEMENT_METIER le dossier DEMANDE_VISITE concern
 
 La date ou l'heure prévue du créneau ne déclenche jamais automatiquement le statut « Visite effectuée ». En cas d'information insuffisante ou contradictoire, le statut n'est pas modifié et le formulaire d'avis reste inaccessible. Aucun justificatif à téléverser ni nouvelle entité de preuve n'est imposé en V1.0.
 
-ADM-06 doit donc proposer une action explicite d'enregistrement de la visite effectuée, distincte de « Clôturer la demande ». Cette action d'interface reste à réaliser par le responsable frontend.
+ADM-06 propose une action explicite d'enregistrement de la visite effectuée, distincte de « Clôturer la demande ».
 
 ### 8.2 Saisie et visibilité de l'avis — DEC-073
 
@@ -137,39 +137,44 @@ L'avis est rattaché à DEMANDE_VISITE et au compte étudiant auteur. Il n'est n
 
 L'étudiant auteur peut consulter son avis après envoi depuis le suivi de sa demande. Les comptes disposant du rôle ADMINISTRATEUR actif peuvent consulter l'intégralité de l'avis pour le traitement interne. Le bailleur n'a pas d'accès direct à l'avis complet ni au commentaire ; aucun avis n'est publié dans le catalogue ou rendu public.
 
-Après envoi, l'avis est définitif et ne peut pas être modifié depuis l'application. Il reste rattaché à la demande avec son auteur et sa date d'envoi. Sa durée de conservation, son archivage et sa suppression restent soumis à OPEN-020 ; aucune durée distincte n'est fixée par DEC-073.
+Après envoi, l'avis est définitif et ne peut pas être modifié depuis l'application. Il reste rattaché à la demande avec son auteur et sa date d'envoi. Aucune purge automatique en V1.0 (DEC-091).
 
-## 9. Principales données associées
+## 9. États (DEC-079, DEC-087, DEC-092)
 
-- **DEMANDE_VISITE :** référence, version publiée visée, personne demandeuse, compte étudiant facultativement rattaché après vérification, instantanés de contact, message, statut et dates.
-- **CRENEAU_VISITE :** demande, dates de début/fin, origine, auteur, destinataire, état et dates des décisions disponibles.
-- **ECHANGE_MEDIATION :** contexte de la demande, auteur externe éventuel, opérateur ZEYNA, sens, destinataire, canal, contenu ou résumé, visibilité et date du relais.
-- **NOTE_INTERNE_VISITE :** demande, compte Administrateur auteur, contenu et date ; accès strictement interne.
-- **AVIS_POST_VISITE :** demande, compte étudiant auteur, réponse d'intérêt, commentaire facultatif, date et état.
+**Demande de visite :** les statuts, leurs transitions et leur regroupement dans ADM-05 sont ceux de DEC-079. Le diagramme `uml/06-etats-demande-visite-v1.puml` les représente.
 
-Les cardinalités, contraintes d'unicité et transitions finales sont à confirmer avant le modèle physique sur les points réellement ouverts ci-dessous. L'e-mail obligatoire dans DEMANDE_VISITE est déjà fixé par DEC-005 ; seul son affichage dans PUB-03 reste à aligner par le responsable frontend.
+**Créneau de visite :**
 
-## 10. Points restant ouverts
+| Statut | Signification |
+|---|---|
+| PROPOSE | Soumis, sans réponse du bailleur |
+| ACCEPTE_BAILLEUR | Accepté par le bailleur, à confirmer par l'étudiant |
+| CONFIRME | Accord des deux parties |
+| REFUSE | Écarté par une partie |
+| ANNULE | Confirmé puis annulé après médiation |
+| CADUC | Remplacé par une nouvelle proposition ou dossier terminé |
 
-**DATA-OPEN-01 est résolu par DEC-005 :** l'adresse e-mail est obligatoire au dépôt de la demande et conservée dans DEMANDE_VISITE. Le champ manquant dans PUB-03 est un ajustement de maquette relevant exclusivement du responsable frontend ; aucune règle métier supplémentaire n'est à arbitrer.
+« Autre moment » est un texte libre de 500 caractères au plus.
 
-- **DATA-OPEN-05 / VIS-OPEN-02 :** résolus par DEC-069. Seul l'alignement des écrans ADM-06, BAI-03 et LOC-02 sur Desktop, Tablette et Mobile reste à réaliser par le responsable frontend.
-- **VIS-OPEN-03 :** résolu par DEC-070. Les règles de motif, de décision de clôture et de retrait sont fixées ; les contenus et déclencheurs de notification restent suivis dans OPEN-040.
-- **VIS-OPEN-06 :** résolu par DEC-071. Seul l'alignement de l'état LOC-02 « Annulée » reste à réaliser par le responsable frontend : afficher le statut d'annulation et retirer l'action de confirmation.
-- **VIS-OPEN-09 :** résolu par DEC-072. L'unicité d'une demande active par couple PERSONNE/VERSION_ANNONCE et l'absence de gestion des accompagnants sont fixées ; aucun nouvel attribut ni écran n'est requis.
-- **OPEN-038 :** résolu par DEC-073 ; visibilité, accès et caractère définitif de l'avis fixés. Sa durée de conservation reste soumise à OPEN-020.
-- **OPEN-039 :** résolu par DEC-073 ; confirmation explicite par un compte ADMINISTRATEUR actif après information reçue et vérifiée. L'action ADM-06 reste à réaliser par le responsable frontend.
+## 10. Données associées
 
-VIS-OPEN-10 est résolu par DEC-057 : le rôle ADMINISTRATEUR unique couvre le traitement des demandes et l'auteur de chaque opération est tracé.
+- **DEMANDE_VISITE :** référence, version publiée visée, personne demandeuse, compte étudiant rattaché après vérification, instantanés de contact, message, statut et dates.
+- **CRENEAU_VISITE :** demande, début et fin, origine, auteur, destinataire, statut et dates de décision.
+- **ECHANGE_MEDIATION :** demande, auteur externe, opérateur ZEYNA, sens, destinataire, canal, résumé, visibilité et date.
+- **NOTE_INTERNE_VISITE :** demande, administrateur auteur, contenu et date ; accès interne.
+- **AVIS_POST_VISITE :** demande, étudiant auteur, intérêt, commentaire facultatif et date.
 
-## 11. Conditions de cohérence avant développement
+## 11. Règles à vérifier
 
-- Aucun échange direct étudiant–bailleur.
-- Une demande porte sur une version publiée déterminée de l'annonce ; une même PERSONNE ne dispose que d'une demande active par version publiée (DEC-072).
-- Une demande créée sans compte n'est rattachée qu'après vérification e-mail.
-- Les créneaux et les relais sont historisés, sans écrasement silencieux ; un créneau n'est confirmé qu'après acceptation du bailleur et confirmation de l'étudiant (DEC-069).
-- Les notes internes restent séparées des messages communicables.
-- Un refus de demande de visite ne rend pas automatiquement le logement indisponible et une demande de retrait du bailleur ne retire jamais automatiquement l'annonce ; ZEYNA vérifie les faits et décide selon DEC-016 (DEC-070).
-- L'annulation avant confirmation, la médiation après confirmation et l'absence d'annulation rétroactive après visite effectuée suivent DEC-071 ; l'historique est conservé.
-- L'avis post-visite n'est possible qu'après l'enregistrement explicite de la visite effectuée par ZEYNA (DEC-073) ; il est privé, non modifiable après envoi et ne crée pas de demande de location.
-- La séquence des créneaux suit DEC-069 ; les contenus et déclencheurs détaillés des notifications restent soumis aux règles de notification encore ouvertes.
+- Aucun échange direct entre étudiant et bailleur ; relais par téléphone et WhatsApp, consignés ; seules les coordonnées de ZEYNA sont visibles (DEC-087).
+- Une seule demande active par personne et par version publiée (DEC-072).
+- Une demande créée sans compte n'est rattachée qu'après vérification de l'e-mail.
+- Un créneau n'est confirmé qu'avec l'accord des deux parties (DEC-069) ; aucun historique n'est écrasé.
+- Un refus de visite ne retire jamais automatiquement l'annonce (DEC-070).
+- L'avis n'est possible qu'après enregistrement de la visite effectuée ; il est privé et non modifiable (DEC-073).
+
+## 12. Écarts de maquette à traiter
+
+- LOC-02, état « Annulée » : retirer l'action de confirmation.
+- LOC-02 : traiter la variante « Visite effectuée » selon DEC-073.
+- ADM-06, BAI-03 et LOC-02 : vérifier la séquence des créneaux sur les trois formats.
