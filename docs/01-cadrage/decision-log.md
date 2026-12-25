@@ -1221,3 +1221,136 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Décision :** demande de visite : nom, téléphone, e-mail obligatoires, message facultatif ; inscription étudiant : prénom, nom, e-mail, téléphone, identifiant, mot de passe ; message de contact : nom, téléphone, contenu obligatoires, e-mail facultatif.
 - **Justification :** reprend les champs de la maquette ; l'e-mail de la visite est exigé par DEC-005.
 - **Livrables concernés :** contrats Student, Authentication et Public ; écrans PUB-03, PUB-05, AUTH-02.
+
+## DEC-084 — Arbitrages : Authentification et identité
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Justification :** solution la plus simple compatible avec la maquette et les décisions antérieures.
+- **Livrables concernés :** contrats Authentication, Student, Landlord.
+
+| Point | Décision |
+|---|---|
+| OPEN-002 | Le personnel se connecte par AUTH-01, avec son identifiant ; la redirection dépend du rôle. |
+| OPEN-015 | Adresse inaccessible : aucune récupération automatique ; ZEYNA vérifie par téléphone puis l’étudiant refait une demande. Une vérification rattache toutes les demandes non rattachées de la même adresse. L’e-mail d’un compte n’est pas modifiable en V1.0. |
+| OPEN-049 | Champs d’AUTH-02 : prénom, nom, e-mail, téléphone, identifiant, mot de passe, tous obligatoires. Pas de session ouverte à l’inscription. Code e-mail de 6 chiffres. Connexion bloquée 15 minutes après 5 échecs. |
+| OPEN-052, OPEN-055 | Prénom, nom et téléphone modifiables (1 à 100 caractères pour les noms) ; e-mail et identifiant en lecture seule. |
+
+## DEC-085 — Arbitrages : Site public et formulaires
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Justification :** solution la plus simple compatible avec la maquette et les décisions antérieures.
+- **Livrables concernés :** contrats Public, Student, Landlord ; PUB-03, PUB-05, PRO-01.
+
+| Point | Décision |
+|---|---|
+| OPEN-012 | Demande de visite : nom, téléphone et e-mail obligatoires, message facultatif. |
+| OPEN-050 | Contact : nom, téléphone et message obligatoires, e-mail facultatif, profil ÉTUDIANT, BAILLEUR ou AUTRE. |
+| OPEN-051 | Équipements : liste d’au plus 30 libellés de 60 caractères. |
+| OPEN-060 | Candidature bailleur : quartier 100 caractères au plus, message 1 000 au plus, nombre de logements entier de 1 à 100. |
+
+## DEC-086 — Arbitrages : Bailleurs et annonces
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Justification :** solution la plus simple compatible avec la maquette et les décisions antérieures.
+- **Livrables concernés :** SPEC-PUB, SPEC-PRO-001, MCD, MLD, MPD, contrats Landlord.
+
+| Point | Décision |
+|---|---|
+| OPEN-003 | Motifs : photos insuffisantes, informations incomplètes, loyer non conforme, droit non justifié, doublon, autre (commentaire obligatoire). |
+| OPEN-004 | Suspension et refus suivent DEC-050 à DEC-052. Réactivation par un administrateur avec motif consigné ; notification par e-mail et WhatsApp. |
+| OPEN-016 | L’application conserve seulement le résultat du contrôle, la nature des pièces, la date et le contrôleur. La liste juridique des pièces reste à valider. |
+| OPEN-017 | Suivi manuel en jours ouvrables du Sénégal, du lundi au vendredi. |
+| OPEN-018 | Variantes WebP de 320, 800 et 1 600 px de large. |
+| OPEN-019 | Sans référence suffisante, ZEYNA décide et consigne sa justification. L’assiette de la caution est le loyer du bailleur, sous réserve de validation juridique. |
+| OPEN-021 | Toute modification d’un champ public crée une version à vérifier ; la version publiée reste visible. |
+| OPEN-046 | Le point d’entrée est LOC-03 ; le formulaire reprend PRO-01 prérempli. |
+| OPEN-056 | Aucune route de lecture des bâtiments en V1.0 ; les bâtiments déjà liés sont repris depuis les annonces du bailleur. |
+| OPEN-057 | Autres disponibilités : 1 à 5 intervalles datés. |
+| OPEN-058 | Aucun rapprochement automatique ; ZEYNA relie manuellement les candidatures lors de leur examen. |
+| OPEN-059 | À l’acceptation, un lien à usage unique valable 72 heures est envoyé à l’e-mail vérifié de la candidature. Le candidat y choisit identifiant et mot de passe. Une candidature acceptable exige donc un e-mail. La route et la donnée sont à ajouter aux modèles. |
+
+## DEC-087 — Arbitrages : Visites
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Justification :** solution la plus simple compatible avec la maquette et les décisions antérieures.
+- **Livrables concernés :** SPEC-VIS-001, contrats Student et Administration.
+
+| Point | Décision |
+|---|---|
+| OPEN-013 | Relais par téléphone et WhatsApp ; chaque échange utile est consigné. Seules les coordonnées de ZEYNA sont visibles. |
+| OPEN-053 | Statuts de demande fixés par DEC-079. Créneaux : PROPOSE, ACCEPTE_BAILLEUR, CONFIRME, REFUSE, ANNULE. |
+| OPEN-054 | Autre moment : texte libre de 500 caractères au plus. |
+
+## DEC-088 — Arbitrages : Demande de location et contrat
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Justification :** solution la plus simple compatible avec la maquette et les décisions antérieures.
+- **Livrables concernés :** SPEC-LOC, contrats Rental.
+
+| Point | Décision |
+|---|---|
+| OPEN-022 | Démarche depuis la fiche logement, compte étudiant obligatoire : date d’entrée souhaitée et message. |
+| OPEN-023 | Aucune pièce exigée à la soumission ; ZEYNA peut enregistrer celles reçues. |
+| OPEN-024 | Valider une demande décline les autres sur le logement et le retire de la recherche ; l’échec de la location le remet en ligne après vérification. |
+| OPEN-025 | États : SOUMISE, EN_EXAMEN, COMPLEMENT_DEMANDE, ACCEPTEE, REFUSEE, ANNULEE. ZEYNA décide après avis du bailleur, avec motif. |
+| OPEN-026 | Contrat issu d’un modèle versionné, en français ; une modification crée une nouvelle version. Clauses à valider par un juriste. |
+| OPEN-027 | Signature hors application ; ZEYNA enregistre la date et le fichier signé. Aucune signature électronique en V1.0. |
+| OPEN-028 | Échéances mensuelles, au jour d’entrée convenu ; pas de prorata automatique ; une clôture arrête les échéances futures. |
+
+## DEC-089 — Arbitrages : Finances, caution et sortie (mouvements réels désactivés, DEC-076)
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Justification :** solution la plus simple compatible avec la maquette et les décisions antérieures.
+- **Livrables concernés :** SPEC-FIN, SPEC-SORTIE, contrats Finance.
+
+| Point | Décision |
+|---|---|
+| OPEN-029, OPEN-032 | Saisie par un administrateur : montant, date, mode, référence obligatoire pour le mobile money. Aucune suppression : une correction annule puis recrée. Pas de paiement partiel. |
+| OPEN-030 | Reversement après encaissement, saisi avec sa référence ; un échec reste à reverser. |
+| OPEN-031 | Marge nulle : le bailleur ou l’étudiant déclare, ZEYNA confirme ; aucun mouvement d’encaissement. |
+| OPEN-033 | Proposition du bailleur avec motif et justificatif ; l’étudiant a 7 jours pour répondre ; décision motivée de ZEYNA. |
+| OPEN-034 | Sortie constatée par ZEYNA ; restitution après décision sur les retenues et réception de la remise. |
+
+## DEC-090 — Arbitrages : Réclamations et tableau de bord
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Justification :** solution la plus simple compatible avec la maquette et les décisions antérieures.
+- **Livrables concernés :** SPEC-ADM, contrats Complaints et Administration.
+
+| Point | Décision |
+|---|---|
+| OPEN-035 | États : OUVERTE, EN_COURS, RESOLUE ; « clôturer sans suite » exige un motif ; pas de réouverture, une nouvelle réclamation est créée. |
+| OPEN-036 | Saisie par ZEYNA ; canal WhatsApp, téléphone ou formulaire, sans valeur par défaut. |
+| OPEN-037 | Pièces importées par ZEYNA : PDF, JPG ou PNG, 5 Mo au plus, accès administrateur. |
+| OPEN-047 | Un compteur « à traiter » ne compte que les dossiers attendant une action de ZEYNA ; priorité au plus ancien. |
+
+## DEC-091 — Arbitrages : Interface et exploitation
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Justification :** solution la plus simple compatible avec la maquette et les décisions antérieures.
+- **Livrables concernés :** contrats Notifications, maquette.
+
+| Point | Décision |
+|---|---|
+| OPEN-009, OPEN-043 | Le back-office est complet sur ordinateur ; tablette et mobile reprennent les écrans existants. |
+| OPEN-044 | Les enchaînements suivent les cas d’utilisation ; liens du prototype à compléter. |
+| OPEN-048 | Les liens de menu sans écran sont retirés de la V1.0. |
+| OPEN-020 | Aucune purge automatique en V1.0 ; accès limité aux administrateurs. Durées à fixer avec un juriste avant production. |
+| OPEN-061 | Le test d’un modèle utilise des valeurs d’aperçu saisies. |
+| OPEN-062 | Export CSV par une route dédiée, avec les filtres affichés et contacts masqués. |

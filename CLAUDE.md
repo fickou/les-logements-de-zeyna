@@ -24,3 +24,8 @@ Vérifier qu’il n’existe pas déjà. Ne jamais écraser un fichier existant.
 - Une branche par tâche, créée depuis `main` à jour.
 - Le responsable du projet fait les commits et les push.
 - Claude livre un correctif (`.patch`) ou une archive, avec les commandes.
+
+## Phase actuelle
+Cadrage et modélisation. Aucun code, script, paquet ni fichier d’exécution avant validation de l’ensemble par le porteur du projet.
+Le porteur travaille seul pour le moment ; à l’implémentation, une seconde personne prendra le front ou le backend, qui restent indépendants : le contrat d’API est leur seule frontière.
+Relire chaque contenu existant au lieu de le tenir pour juste.

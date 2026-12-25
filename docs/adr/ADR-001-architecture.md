@@ -16,6 +16,6 @@ Statut : acceptée (24/12/2026, par délégation du porteur du projet). Reprend 
 
 `apps/web` et `apps/api` n’importent rien l’un de l’autre. Leur seul lien est `docs/04-api/`.
 
-## À vérifier avant de figer les versions
+## À décider avant l’implémentation
 
-Voir ADR-003 pour les outils de contrat retenus.
+Outils de génération et de validation depuis les contrats, et versions exactes.

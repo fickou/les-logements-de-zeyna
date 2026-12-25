@@ -240,7 +240,7 @@ Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points o
 
 ### 5.1 Conventions communes
 
-Les dix contrats OpenAPI de domaine sont la référence normative et ont été relus transversalement dans [REV-API-001](04-api/revue-transversale.md). Le lint des dix fichiers avec Redocly CLI et la génération des déclarations de types avec `openapi-typescript` ont réussi le 23 décembre 2026. Ces fichiers `.d.ts` sont restés dans un répertoire temporaire local. La stratégie retenue est de dériver du même OpenAPI le client frontend et les validateurs Zod backend ; le générateur et sa configuration doivent encore réussir le prototype T0 avant d'être verrouillés.
+Les dix contrats OpenAPI de domaine sont la référence normative et ont été relus transversalement dans REV-API-001 (retiré, voir Git). Le lint des dix fichiers avec Redocly CLI et la génération des déclarations de types avec `openapi-typescript` ont réussi le 23 décembre 2026. Ces fichiers `.d.ts` sont restés dans un répertoire temporaire local. La stratégie retenue est de dériver du même OpenAPI le client frontend et les validateurs Zod backend ; le générateur et sa configuration doivent encore réussir le prototype T0 avant d'être verrouillés.
 
 - Préfixe : /api/v1.
 - Format de représentation : JSON UTF-8, sauf routes de fichiers explicitement prévues.
@@ -886,4 +886,4 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI Finance](04-api/finance.openapi.yaml)
 - [Contrat OpenAPI Complaints](04-api/complaints.openapi.yaml)
 - [Contrat OpenAPI Notifications](04-api/notifications.openapi.yaml)
-- [Revue transversale des contrats API](04-api/revue-transversale.md)
+- Revue transversale des contrats API (retiré, voir Git)
