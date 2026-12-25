@@ -1,0 +1,6 @@
+{
+  "name": "t0-generation",
+  "private": true,
+  "type": "module",
+  "scripts": { "t0": "node run.mjs" }
+}

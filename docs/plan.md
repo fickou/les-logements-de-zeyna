@@ -812,7 +812,7 @@ Les points suivants ne sont pas clos par la validation des routes API. Ils reste
 | OPEN-050 | Champs du formulaire public et création/rattachement de la PERSONNE expéditrice | Finaliser le corps et le traitement de POST /public/messages |
 | OPEN-051 | Structure typée des caractéristiques et équipements d'annonce | Finaliser equipementsCaracteristiques dans le contrat Public avant génération du client TypeScript |
 | OPEN-052 | Champs modifiables du profil étudiant | Finaliser les champs PATCH de LOC-03, sans autoriser le changement d'e-mail avant OPEN-015 |
-| OPEN-053 | Codes d'état des demandes de visite | Stabiliser les états exposés par les routes Student et les transitions associées |
+| OPEN-053 | Codes d'état des demandes de visite | Demandes fixées par DEC-079 ; stabiliser les états des créneaux |
 | OPEN-054 | Saisie d'une demande d'autre moment | Confirmer si l'étudiant indique ses disponibilités en texte libre ou en données structurées |
 | OPEN-055 | Champs modifiables du profil bailleur | Confirmer les champs modifiables du profil bailleur ; le changement d'e-mail reste soumis à OPEN-015 |
 | OPEN-056 | Consultation des bâtiments réutilisables | Décider si une route GET dédiée est nécessaire pour sélectionner les bâtiments liés aux logements du bailleur |
@@ -831,7 +831,7 @@ Les fournisseurs WhatsApp et e-mail ne sont pas encore sélectionnés. Les duré
 
 Les choix suivants ne sont pas figés dans les références techniques consultées et ne doivent pas être devinés :
 
-1. Gestionnaire de paquets et stratégie de workspace pour le frontend, l'API, le worker et les packages de schémas partagés.
+1. Gestionnaire de paquets et workspaces : décidés par [ADR-002](adr/ADR-002-workspace.md).
 2. Versions exactes compatibles de Node.js, NestJS, NodeAdapter, Zod, intégration OpenAPI, Drizzle, pg-boss et React.
 3. Forme commune de l'enveloppe de pagination et règles de tri.
 4. Limites contre les échecs répétés de connexion, format exact du code e-mail et champs personnels obligatoires d'AUTH-02, y compris la décision d'ouvrir automatiquement une session après inscription (OPEN-049).
