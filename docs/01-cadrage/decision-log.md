@@ -1412,3 +1412,11 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Décision :** réinitialisation par code e-mail à partir de l'identifiant, avec les règles de validité, d'essais et de renvoi de DEC-007 et DEC-008 ; la réponse ne révèle pas si le compte existe ; toutes les sessions sont révoquées après le changement. Le changement depuis le profil utilise ce même parcours. La suppression de compte en libre-service et les champs « Vous êtes », « Quartier principal » et « Moyen préféré » du profil bailleur sont retirés de la V1.0.
 - **Justification :** un accès perdu doit pouvoir être rétabli ; aucune donnée ni règle n'existe pour les autres éléments.
 - **Livrables concernés :** contrat Authentication, MLD (`finalite`), AUTH-01, AUTH-03, AUTH-04, LOC-03, BAI-05.
+
+## DEC-098 — Répartition : le front d'abord
+
+- **Date :** 26 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet
+- **Décision :** T0 et T1 sont traités en entier. Ensuite le porteur du projet réalise uniquement le front, sur les données simulées issues des contrats ; le coéquipier réalise le backend. L'intégration vient après.
+- **Livrables concernés :** PLAN-MVP-001, apps/web.

@@ -1,0 +1,21 @@
+{
+  "name": "@zeyna/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/generated/index.ts",
+    "./mocks.json": "./src/generated/mocks.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.0",
+    "ajv-formats": "^3.0.0",
+    "openapi-typescript": "^7.0.0",
+    "typescript": "~5.9.0",
+    "yaml": "^2.8.0"
+  }
+}
