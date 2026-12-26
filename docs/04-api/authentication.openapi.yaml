@@ -282,7 +282,6 @@ paths:
                 type: https://example.com/erreur
                 title: Requête invalide
                 status: 400
-                code: DONNEES_INVALIDES
         '429':
           description: Trop de demandes
           content:
@@ -293,7 +292,6 @@ paths:
                 type: https://example.com/erreur
                 title: Trop de demandes
                 status: 429
-                code: LIMITE_ATTEINTE
   /auth/mot-de-passe/reinitialisation:
     post:
       tags:
@@ -324,7 +322,6 @@ paths:
                 type: https://example.com/erreur
                 title: Code invalide ou expiré
                 status: 400
-                code: CODE_INVALIDE
         '429':
           description: Trop de demandes
           content:
@@ -335,7 +332,6 @@ paths:
                 type: https://example.com/erreur
                 title: Trop de demandes
                 status: 429
-                code: LIMITE_ATTEINTE
 components:
   securitySchemes:
     sessionCookie:
