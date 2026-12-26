@@ -2,76 +2,98 @@ openapi: 3.1.0
 info:
   title: Les Logements de ZEYNA — API Public
   version: 1.0.0-draft
-  description: |
-    Contrat du domaine Public pour le MVP V1.0.
-    Il couvre le catalogue public, le détail d'une annonce, la diffusion
-    des photos et le formulaire général de contact.
-    Les réponses ne révèlent que les données de la version publiée,
-    visible et disponible. Les données internes et les clés de stockage
-    ne sont jamais exposées.
-servers:
-  - url: /api/v1
-    description: API versionnée
-tags:
-  - name: Public
-    description: Consultation publique des annonces et contact de ZEYNA.
+  description: 'Contrat du domaine Public pour le MVP V1.0.
 
+    Il couvre le catalogue public, le détail d''une annonce, la diffusion
+
+    des photos et le formulaire général de contact.
+
+    Les réponses ne révèlent que les données de la version publiée,
+
+    visible et disponible. Les données internes et les clés de stockage
+
+    ne sont jamais exposées.
+
+    '
+servers:
+- url: /api/v1
+  description: API versionnée
+tags:
+- name: Public
+  description: Consultation publique des annonces et contact de ZEYNA.
 paths:
   /public/annonces:
     get:
-      tags: [Public]
+      tags:
+      - Public
       operationId: listPublicAnnouncements
       summary: Consulter et filtrer le catalogue public
-      description: |
-        Renvoie uniquement les annonces actuellement publiées, visibles
+      description: 'Renvoie uniquement les annonces actuellement publiées, visibles
+
         et disponibles. Pour une annonce publiée dont une version candidate
+
         est en cours de vérification, la réponse utilise exclusivement la
-        dernière version publiée tant qu'elle reste exacte, disponible et
+
+        dernière version publiée tant qu''elle reste exacte, disponible et
+
         sans risque sérieux connu (DEC-016).
-        Le budget maximal est comparé au loyer mensuel affiché à l'étudiant,
-        marge de loyer ZEYNA incluse ; le loyer demandé au bailleur n'est
+
+        Le budget maximal est comparé au loyer mensuel affiché à l''étudiant,
+
+        marge de loyer ZEYNA incluse ; le loyer demandé au bailleur n''est
+
         jamais exposé.
+
         Le filtre disponibleAu est la date souhaitée de disponibilité :
+
         une offre est retenue lorsque sa date disponible_a_partir_du est
+
         antérieure ou égale à la date fournie.
-        Tri stable par date de création de l'annonce décroissante, puis
-        identifiant d'annonce croissant.
+
+        Tri stable par date de création de l''annonce décroissante, puis
+
+        identifiant d''annonce croissant.
+
+        '
       security: []
       parameters:
-        - name: quartier
-          in: query
-          required: false
-          description: Filtre sur le quartier public de la version publiée.
-          schema:
-            type: string
-            minLength: 1
-        - name: typeLogement
-          in: query
-          required: false
-          description: Filtre sur le type de logement de la version publiée.
-          schema:
-            type: string
-            minLength: 1
-        - name: budgetMax
-          in: query
-          required: false
-          description: |
-            Budget mensuel maximal en FCFA. Comparé à loyerMensuelAffiche,
-            marge ZEYNA comprise. Chaîne décimale entière pour préserver
-            la précision BIGINT.
-          schema:
-            type: string
-            pattern: '^[0-9]+$'
-            example: "150000"
-        - name: disponibleAu
-          in: query
-          required: false
-          description: Date civile souhaitée de disponibilité, incluse.
-          schema:
-            type: string
-            format: date
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
+      - name: quartier
+        in: query
+        required: false
+        description: Filtre sur le quartier public de la version publiée.
+        schema:
+          type: string
+          minLength: 1
+      - name: typeLogement
+        in: query
+        required: false
+        description: Filtre sur le type de logement de la version publiée.
+        schema:
+          type: string
+          minLength: 1
+      - name: budgetMax
+        in: query
+        required: false
+        description: 'Budget mensuel maximal en FCFA. Comparé à loyerMensuelAffiche,
+
+          marge ZEYNA comprise. Chaîne décimale entière pour préserver
+
+          la précision BIGINT.
+
+          '
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+          example: '150000'
+      - name: disponibleAu
+        in: query
+        required: false
+        description: Date civile souhaitée de disponibilité, incluse.
+        schema:
+          type: string
+          format: date
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
           description: Catalogue consulté ; items vide si aucun résultat.
@@ -79,28 +101,55 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicAnnouncementPage'
+              example:
+                items:
+                - annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  titre: Studio meublé à Sanar
+                  typeLogement: Studio meublé à Sanar
+                  estMeuble: true
+                  surface: 3
+                  nombrePieces: 3
+                  quartier: Sanar
+                  distanceUgb: 3
+                  disponibleAPartirDu: '2027-01-04'
+                  loyerMensuelAffiche: '123456'
+                  cautionTotaleAffichee: '123456'
+                  photoPrincipale:
+                    photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    ordrePresentation: 1
+                    estPrincipale: true
+                    href: https://example.com/exemple
+                pagination:
+                  page: 1
+                  pageSize: 12
+                  totalItems: 3
+                  totalPages: 3
         '400':
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /public/annonces/{annonceId}:
     get:
-      tags: [Public]
+      tags:
+      - Public
       operationId: getPublicAnnouncement
       summary: Consulter une annonce publique
-      description: |
-        Retourne les informations publiques de la dernière version approuvée.
+      description: 'Retourne les informations publiques de la dernière version approuvée.
+
         Une annonce en brouillon, en vérification initiale, à corriger, refusée,
-        retirée, suspendue ou devenue indisponible n'est pas consultable ici.
+
+        retirée, suspendue ou devenue indisponible n''est pas consultable ici.
+
         Une version candidate en attente ne remplace pas la version publiée
+
         tant que les conditions de DEC-016 restent satisfaites.
+
         Toute ressource non publique ou inexistante renvoie la même réponse 404.
+
+        '
       security: []
       parameters:
-        - $ref: '#/components/parameters/AnnouncementId'
-      x-open-questions:
-        - OPEN-051: confirmer la forme JSON de equipementsCaracteristiques avant génération du client.
+      - $ref: '#/components/parameters/AnnouncementId'
       responses:
         '200':
           description: Détail public de l'annonce.
@@ -108,51 +157,100 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicAnnouncementDetail'
+              example:
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                titre: Studio meublé à Sanar
+                typeLogement: Studio meublé à Sanar
+                estMeuble: true
+                surface: 3
+                nombrePieces: 3
+                quartier: Sanar
+                distanceUgb: 3
+                disponibleAPartirDu: '2027-01-04'
+                loyerMensuelAffiche: '123456'
+                cautionTotaleAffichee: '123456'
+                photoPrincipale:
+                  photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  ordrePresentation: 1
+                  estPrincipale: true
+                  href: https://example.com/exemple
+                description: Studio lumineux à quelques minutes du campus.
+                adresseRepere: Exemple
+                charges: Exemple
+                dureeMinimaleMois: 3
+                equipementsCaracteristiques: {}
+                photos:
+                - photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  ordrePresentation: 1
+                  estPrincipale: true
+                  href: https://example.com/exemple
+                - photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  ordrePresentation: 1
+                  estPrincipale: true
+                  href: https://example.com/exemple
+                - photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  ordrePresentation: 1
+                  estPrincipale: true
+                  href: https://example.com/exemple
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /public/annonces/{annonceId}/photos/{photoId}:
     get:
-      tags: [Public]
+      tags:
+      - Public
       operationId: getPublicAnnouncementPhoto
       summary: Obtenir une variante optimisée d'une photo
-      description: |
-        Diffuse uniquement une photo rattachée à la version publiée et
-        actuellement visible de l'annonce. Les clés de stockage, chemins
+      description: 'Diffuse uniquement une photo rattachée à la version publiée et
+
+        actuellement visible de l''annonce. Les clés de stockage, chemins
+
         internes et métadonnées personnelles ne sont jamais renvoyés.
+
         Les variantes fonctionnelles sont miniature, ordinateur, tablette
+
         et mobile. Le format réellement servi peut être WebP ou AVIF, avec
+
         un format de secours adapté si nécessaire (DEC-013).
-        L'URL comprend l'identifiant stable de la photo ; le remplacement
-        d'une photo crée une nouvelle identité de photo et donc une nouvelle
+
+        L''URL comprend l''identifiant stable de la photo ; le remplacement
+
+        d''une photo crée une nouvelle identité de photo et donc une nouvelle
+
         URL. Le serveur fournit un ETag propre à la photo et à la variante.
+
         Un If-None-Match correspondant produit 304 sans corps.
+
+        '
       security: []
       parameters:
-        - $ref: '#/components/parameters/AnnouncementId'
-        - name: photoId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: variant
-          in: query
-          required: true
-          description: Variante de taille de l'image à diffuser.
-          schema:
-            type: string
-            enum: [thumbnail, desktop, tablet, mobile]
-        - name: If-None-Match
-          in: header
-          required: false
-          description: ETag précédemment reçu pour cette photo et cette variante.
-          schema:
-            type: string
+      - $ref: '#/components/parameters/AnnouncementId'
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: variant
+        in: query
+        required: true
+        description: Variante de taille de l'image à diffuser.
+        schema:
+          type: string
+          enum:
+          - thumbnail
+          - desktop
+          - tablet
+          - mobile
+      - name: If-None-Match
+        in: header
+        required: false
+        description: ETag précédemment reçu pour cette photo et cette variante.
+        schema:
+          type: string
       responses:
         '200':
           description: Binaire image de la variante demandée.
@@ -191,34 +289,54 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /public/messages:
     post:
-      tags: [Public]
+      tags:
+      - Public
       operationId: createPublicContactMessage
       summary: Envoyer un message général à ZEYNA
-      description: |
-        Enregistre une soumission du formulaire public PUB-05, distincte
-        d'une demande de visite et d'une réclamation métier.
-        Le message est adressé à l'équipe ZEYNA ; cette route ne crée aucun
+      description: 'Enregistre une soumission du formulaire public PUB-05, distincte
+
+        d''une demande de visite et d''une réclamation métier.
+
+        Le message est adressé à l''équipe ZEYNA ; cette route ne crée aucun
+
         canal de communication avec un bailleur ou un autre étudiant.
+
         Conformément à DEC-078 : le serveur crée une nouvelle
+
         PERSONNE expéditrice pour chaque soumission, puis crée MESSAGE_CONTACT
-        dans la même transaction. Le client ne fournit jamais d'identifiant
+
+        dans la même transaction. Le client ne fournit jamais d''identifiant
+
         interne de personne et aucune recherche, fusion ou détection de
-        doublons n'est effectuée.
+
+        doublons n''est effectuée.
+
         La liste, le caractère obligatoire et la validation des coordonnées
+
         doivent être confirmés par rapport au formulaire PUB-05 avant
-        de considérer ce schéma comme définitif. Aucun rapprochement de personnes n'est réalisé. Aucun CAPTCHA n'est utilisé.
+
+        de considérer ce schéma comme définitif. Aucun rapprochement de personnes n''est réalisé. Aucun
+        CAPTCHA n''est utilisé.
+
+        '
       security: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/PublicContactMessageInput'
+            example:
+              prenom: Awa
+              nom: Diop
+              emailContact: awa.diop@example.com
+              telephonePrincipal: '+221770000000'
+              profilDeclare: ETUDIANT
+              contenu: Exemple
       responses:
         '201':
           description: Message de contact enregistré par le service ZEYNA.
@@ -226,17 +344,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicContactMessageCreated'
+              example:
+                messageId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateSoumission: '2027-01-04T10:00:00Z'
         '400':
           $ref: '#/components/responses/BadRequest'
         '403':
           $ref: '#/components/responses/ForbiddenOrigin'
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-050: confirmer les coordonnées et leur caractère obligatoire, le vocabulaire du profil déclaré et la création/réutilisation de PERSONNE.
       x-provisional-behavior:
-        - Tri catalogue proposé : date de création de l'annonce décroissante, puis identifiant croissant.
-
+      - Tri catalogue proposé: date de création de l'annonce décroissante, puis identifiant croissant.
 components:
   parameters:
     AnnouncementId:
@@ -269,11 +387,11 @@ components:
       name: Origin
       in: header
       required: false
-      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine
+        non autorisée.
       schema:
         type: string
         format: uri
-
   headers:
     ETag:
       description: Identifiant de version HTTP de la photo et de sa variante.
@@ -284,13 +402,14 @@ components:
       description: Cache public pendant un an ; l'identifiant de photo change en cas de remplacement.
       schema:
         type: string
-      example: "public, max-age=31536000"
-
+      example: public, max-age=31536000
   schemas:
     PublicAnnouncementPage:
       type: object
       additionalProperties: false
-      required: [items, pagination]
+      required:
+      - items
+      - pagination
       properties:
         items:
           type: array
@@ -298,11 +417,14 @@ components:
             $ref: '#/components/schemas/PublicAnnouncementSummary'
         pagination:
           $ref: '#/components/schemas/Pagination'
-
     Pagination:
       type: object
       additionalProperties: false
-      required: [page, pageSize, totalItems, totalPages]
+      required:
+      - page
+      - pageSize
+      - totalItems
+      - totalPages
       properties:
         page:
           type: integer
@@ -317,23 +439,22 @@ components:
         totalPages:
           type: integer
           minimum: 0
-
     PublicAnnouncementSummary:
       type: object
       additionalProperties: false
       required:
-        - annonceId
-        - titre
-        - typeLogement
-        - estMeuble
-        - surface
-        - nombrePieces
-        - quartier
-        - distanceUgb
-        - disponibleAPartirDu
-        - loyerMensuelAffiche
-        - cautionTotaleAffichee
-        - photoPrincipale
+      - annonceId
+      - titre
+      - typeLogement
+      - estMeuble
+      - surface
+      - nombrePieces
+      - quartier
+      - distanceUgb
+      - disponibleAPartirDu
+      - loyerMensuelAffiche
+      - cautionTotaleAffichee
+      - photoPrincipale
       properties:
         annonceId:
           type: string
@@ -355,7 +476,8 @@ components:
           type: string
         distanceUgb:
           type: number
-          description: Valeur numérique enregistrée pour la distance à l'UGB ; unité d'affichage alignée sur la maquette.
+          description: Valeur numérique enregistrée pour la distance à l'UGB ; unité d'affichage alignée
+            sur la maquette.
         disponibleAPartirDu:
           type: string
           format: date
@@ -365,26 +487,25 @@ components:
           $ref: '#/components/schemas/FcfaAmount'
         photoPrincipale:
           $ref: '#/components/schemas/PublicPhotoReference'
-
     PublicAnnouncementDetail:
       type: object
       additionalProperties: false
       required:
-        - annonceId
-        - titre
-        - typeLogement
-        - estMeuble
-        - surface
-        - nombrePieces
-        - quartier
-        - distanceUgb
-        - disponibleAPartirDu
-        - loyerMensuelAffiche
-        - cautionTotaleAffichee
-        - photoPrincipale
-        - description
-        - adresseRepere
-        - photos
+      - annonceId
+      - titre
+      - typeLogement
+      - estMeuble
+      - surface
+      - nombrePieces
+      - quartier
+      - distanceUgb
+      - disponibleAPartirDu
+      - loyerMensuelAffiche
+      - cautionTotaleAffichee
+      - photoPrincipale
+      - description
+      - adresseRepere
+      - photos
       properties:
         annonceId:
           type: string
@@ -405,7 +526,8 @@ components:
           type: string
         distanceUgb:
           type: number
-          description: Valeur numérique enregistrée pour la distance à l'UGB ; unité d'affichage alignée sur la maquette.
+          description: Valeur numérique enregistrée pour la distance à l'UGB ; unité d'affichage alignée
+            sur la maquette.
         disponibleAPartirDu:
           type: string
           format: date
@@ -428,21 +550,22 @@ components:
           minimum: 1
         equipementsCaracteristiques:
           type: object
-          description: |
-            Données de caractéristiques destinées à l'affichage public,
-            issues de la version publiée. La forme exacte du JSONB est suivie
-            dans OPEN-051 et doit être confirmée avant la génération du client.
+          description: Données de caractéristiques destinées à l'affichage public, issues de la version
+            publiée.
           additionalProperties: true
         photos:
           type: array
           minItems: 3
           items:
             $ref: '#/components/schemas/PublicPhotoReference'
-
     PublicPhotoReference:
       type: object
       additionalProperties: false
-      required: [photoId, ordrePresentation, estPrincipale, href]
+      required:
+      - photoId
+      - ordrePresentation
+      - estPrincipale
+      - href
       properties:
         photoId:
           type: string
@@ -456,16 +579,17 @@ components:
           type: string
           format: uri-reference
           description: URL publique de la route photo ; ne révèle aucune clé de stockage.
-
     FcfaAmount:
       type: string
-      pattern: '^[0-9]+$'
+      pattern: ^[0-9]+$
       description: Montant entier en FCFA, sérialisé en chaîne décimale.
-
     PublicContactMessageInput:
       type: object
       additionalProperties: false
-      required: [nom, telephonePrincipal, contenu]
+      required:
+      - nom
+      - telephonePrincipal
+      - contenu
       properties:
         prenom:
           type: string
@@ -485,18 +609,22 @@ components:
           maxLength: 32
         profilDeclare:
           type: string
-          enum: [ETUDIANT, BAILLEUR, AUTRE]
+          enum:
+          - ETUDIANT
+          - BAILLEUR
+          - AUTRE
           description: Profil déclaré par l'expéditeur, non vérifié.
         contenu:
           type: string
           minLength: 1
           maxLength: 2000
       description: Champs de l’écran PUB-05 (DEC-083).
-
     PublicContactMessageCreated:
       type: object
       additionalProperties: false
-      required: [messageId, dateSoumission]
+      required:
+      - messageId
+      - dateSoumission
       properties:
         messageId:
           type: string
@@ -504,11 +632,13 @@ components:
         dateSoumission:
           type: string
           format: date-time
-
     Problem:
       type: object
       description: Erreur conforme à RFC 9457.
-      required: [type, title, status]
+      required:
+      - type
+      - title
+      - status
       properties:
         type:
           type: string
@@ -528,13 +658,14 @@ components:
           type: array
           items:
             type: object
-            required: [champ, message]
+            required:
+            - champ
+            - message
             properties:
               champ:
                 type: string
               message:
                 type: string
-
   responses:
     BadRequest:
       description: Paramètre ou corps invalide.
@@ -542,21 +673,57 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Requête invalide
+            status: 400
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     NotFound:
       description: Annonce/photo absente ou non publique.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Introuvable
+            status: 404
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     ForbiddenOrigin:
       description: Origine de la requête non autorisée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Exemple
+            status: 400
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     InternalError:
       description: Erreur technique non détaillée au client.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Erreur interne
+            status: 500
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.

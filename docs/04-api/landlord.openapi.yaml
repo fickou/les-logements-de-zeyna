@@ -2,39 +2,49 @@ openapi: 3.1.0
 info:
   title: Les Logements de ZEYNA — API Landlord
   version: 1.0.0-draft
-  description: |
-    Contrat du domaine Landlord pour le MVP V1.0.
-    Il couvre le profil bailleur, les annonces, les versions candidates,
-    les photos, la disponibilité des logements et les réponses du bailleur
-    aux demandes de visite. Les vérifications et décisions de publication
-    appartiennent au domaine Administration.
-    Les communications entre étudiant et bailleur restent exclusivement
-    médiatisées par ZEYNA.
-servers:
-  - url: /api/v1
-    description: API versionnée
-tags:
-  - name: LandlordProfile
-    description: Informations du profil bailleur.
-  - name: LandlordAnnouncements
-    description: Brouillons, versions candidates et photos d'annonces.
-  - name: LandlordAvailability
-    description: Indisponibilité, suspension et demande de remise en ligne.
-  - name: LandlordVisits
-    description: Consultation et réponses du bailleur aux demandes de visite.
+  description: 'Contrat du domaine Landlord pour le MVP V1.0.
 
+    Il couvre le profil bailleur, les annonces, les versions candidates,
+
+    les photos, la disponibilité des logements et les réponses du bailleur
+
+    aux demandes de visite. Les vérifications et décisions de publication
+
+    appartiennent au domaine Administration.
+
+    Les communications entre étudiant et bailleur restent exclusivement
+
+    médiatisées par ZEYNA.
+
+    '
+servers:
+- url: /api/v1
+  description: API versionnée
+tags:
+- name: LandlordProfile
+  description: Informations du profil bailleur.
+- name: LandlordAnnouncements
+  description: Brouillons, versions candidates et photos d'annonces.
+- name: LandlordAvailability
+  description: Indisponibilité, suspension et demande de remise en ligne.
+- name: LandlordVisits
+  description: Consultation et réponses du bailleur aux demandes de visite.
 paths:
   /bailleur/profil:
     get:
-      tags: [LandlordProfile]
+      tags:
+      - LandlordProfile
       operationId: getLandlordProfile
       summary: Consulter le profil bailleur
-      description: |
-        Retourne les données de PERSONNE et COMPTE nécessaires à l'espace bailleur.
+      description: 'Retourne les données de PERSONNE et COMPTE nécessaires à l''espace bailleur.
+
         La session doit porter un profil opérationnel BAILLEUR actif.
-        Les informations personnelles d'un autre acteur ne sont jamais exposées.
+
+        Les informations personnelles d''un autre acteur ne sont jamais exposées.
+
+        '
       security:
-        - sessionCookie: []
+      - sessionCookie: []
       responses:
         '200':
           description: Profil bailleur.
@@ -42,6 +52,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordProfile'
+              example:
+                prenom: Awa
+                nom: Diop
+                emailContact: awa.diop@example.com
+                telephonePrincipal: '+221770000000'
+                identifiantConnexion: awa.diop
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -49,26 +65,26 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
-      tags: [LandlordProfile]
+      tags:
+      - LandlordProfile
       operationId: updateLandlordProfile
       summary: Modifier le profil bailleur
-      description: |
-        Schéma provisoire : prénom, nom et téléphone principal.
-        L'adresse e-mail et l'identifiant de connexion ne sont pas modifiables
-        par cette route. Le changement d'adresse e-mail reste soumis à OPEN-015.
-        Les champs réellement modifiables et leurs validations restent à confirmer
-        dans OPEN-055.
+      description: L'adresse e-mail et l'identifiant de connexion ne sont pas modifiables par cette route.
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/LandlordProfilePatch'
+            example:
+              prenom: Awa
+              nom: Diop
+              telephonePrincipal: '+221770000000'
       responses:
         '200':
           description: Profil mis à jour.
@@ -76,6 +92,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordProfile'
+              example:
+                prenom: Awa
+                nom: Diop
+                emailContact: awa.diop@example.com
+                telephonePrincipal: '+221770000000'
+                identifiantConnexion: awa.diop
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -84,39 +106,33 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-055: confirmer les champs modifiables du profil bailleur.
-
   /bailleur/annonces:
     get:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: listLandlordAnnouncements
       summary: Lister les annonces du bailleur
-      description: |
-        Retourne uniquement les annonces dont le profil déposant appartient
-        au compte bailleur authentifié. Les résultats ne révèlent aucune
-        donnée d'un autre bailleur. Une annonce publiée peut avoir une version
-        candidate en cours de vérification ; les deux états sont présentés
-        séparément. Les statuts sont renvoyés comme codes métier sans figer
-        les transitions détaillées encore suivies dans OPEN-021.
+      description: Retourne uniquement les annonces dont le profil déposant appartient au compte bailleur
+        authentifié. Les résultats ne révèlent aucune donnée d'un autre bailleur. Une annonce publiée
+        peut avoir une version candidate en cours de vérification ; les deux états sont présentés séparément.
         Tri stable par date de création décroissante, puis idAnnonce croissant.
       security:
-        - sessionCookie: []
+      - sessionCookie: []
       parameters:
-        - name: statut
-          in: query
-          required: false
-          description: Filtre sur l'état courant de l'annonce.
-          schema:
-            type: string
-        - name: recherche
-          in: query
-          required: false
-          description: Recherche textuelle dans le titre et le repère du logement.
-          schema:
-            type: string
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
+      - name: statut
+        in: query
+        required: false
+        description: Filtre sur l'état courant de l'annonce.
+        schema:
+          type: string
+      - name: recherche
+        in: query
+        required: false
+        description: Recherche textuelle dans le titre et le repère du logement.
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
           description: Liste paginée des annonces du bailleur.
@@ -124,6 +140,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordAnnouncementPage'
+              example:
+                items:
+                - annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  titre: Studio meublé à Sanar
+                  statut: BROUILLON
+                  statutVersionCandidate: BROUILLON
+                  logement:
+                    logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    batimentId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    identifiantLocal: awa.diop
+                    designationBatiment: Exemple
+                    quartier: Sanar
+                  dateCreation: '2027-01-04T10:00:00Z'
+                  dateSoumission: '2027-01-04T10:00:00Z'
+                pagination:
+                  page: 1
+                  pageSize: 12
+                  totalItems: 3
+                  totalPages: 3
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -131,33 +166,51 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
     post:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: createLandlordAnnouncementDraft
       summary: Créer un brouillon d'annonce
-      description: |
-        Crée une ANNONCE associée au profil bailleur actif, à un LOGEMENT
-        et à une première VERSION_ANNONCE en état brouillon.
-        Le dépôt concerne une seule unité locative précise.
-        Le corps permet de sélectionner un bâtiment existant par batimentId
-        ou de fournir les données d'un nouveau bâtiment. L'ensemble immobilier
-        est facultatif et ne concerne qu'un regroupement d'au moins deux
-        bâtiments (DEC-038). Le repère local du LOGEMENT est obligatoire et
-        unique dans son BATIMENT (DEC-068).
-        Les champs descriptifs de la version peuvent être renseignés
-        progressivement dans le brouillon ; la soumission exige ensuite
-        les données obligatoires et les contrôles de photo.
-        La façon de lister les bâtiments réutilisables reste à arbitrer (OPEN-056).
+      description: Crée une ANNONCE associée au profil bailleur actif, à un LOGEMENT et à une première
+        VERSION_ANNONCE en état brouillon. Le dépôt concerne une seule unité locative précise. Le corps
+        permet de sélectionner un bâtiment existant par batimentId ou de fournir les données d'un nouveau
+        bâtiment. L'ensemble immobilier est facultatif et ne concerne qu'un regroupement d'au moins deux
+        bâtiments (DEC-038). Le repère local du LOGEMENT est obligatoire et unique dans son BATIMENT (DEC-068).
+        Les champs descriptifs de la version peuvent être renseignés progressivement dans le brouillon
+        ; la soumission exige ensuite les données obligatoires et les contrôles de photo.
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateLandlordAnnouncementInput'
+            example:
+              batiment:
+                batimentId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              logement:
+                designationUnite: Exemple
+                identifiantLocal: awa.diop
+                typeCategorieUnite: Exemple
+              versionInitiale:
+                titre: Studio meublé à Sanar
+                typeLogement: Studio meublé à Sanar
+                estMeuble: true
+                surface: 3
+                nombrePieces: 3
+                description: Studio lumineux à quelques minutes du campus.
+                equipementsCaracteristiques: {}
+                quartierPublic: Sanar
+                adresseReperePublic: Exemple
+                distanceUgb: 3
+                disponibleAPartirDu: '2027-01-04'
+                loyerMensuelBailleur: '123456'
+                cautionBailleur: '123456'
+                charges: Exemple
+                dureeMinimale: 3
       responses:
         '201':
           description: Brouillon créé.
@@ -165,6 +218,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordAnnouncementDetail'
+              example:
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                statut: BROUILLON
+                logement:
+                  logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  batimentId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  identifiantLocal: awa.diop
+                  designationBatiment: Exemple
+                  quartier: Sanar
+                versionBrouillon:
+                  annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  numeroVersion: 1
+                  statut: BROUILLON
+                  contenu:
+                    titre: Studio meublé à Sanar
+                    typeLogement: Studio meublé à Sanar
+                    estMeuble: true
+                    surface: 3
+                    nombrePieces: 3
+                    description: Studio lumineux à quelques minutes du campus.
+                    equipementsCaracteristiques: {}
+                    quartierPublic: Sanar
+                    adresseReperePublic: Exemple
+                    distanceUgb: 3
+                    disponibleAPartirDu: '2027-01-04'
+                    loyerMensuelBailleur: '123456'
+                    cautionBailleur: '123456'
+                    charges: Exemple
+                    dureeMinimale: 3
+                versionPubliee:
+                  versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  numeroVersion: 1
+                  titre: Studio meublé à Sanar
+                  loyerMensuelBailleur: '123456'
+                  cautionBailleur: '123456'
+                  photos:
+                  - photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    ordrePresentation: 1
+                    estPrincipale: true
+                    etatConformite: A_VERIFIER
+                    urlApercu: https://example.com/exemple
+                historiqueVisible:
+                - date: '2027-01-04T10:00:00Z'
+                  libelle: Exemple
+                  statut: Exemple
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -175,25 +274,29 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-056: confirmer le moyen de consulter les bâtiments réutilisables avant leur sélection.
-
   /bailleur/annonces/{annonceId}:
     get:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: getLandlordAnnouncement
       summary: Consulter une annonce du bailleur
-      description: |
-        La ressource doit appartenir au profil bailleur authentifié.
+      description: 'La ressource doit appartenir au profil bailleur authentifié.
+
         La réponse distingue le brouillon ou la version candidate, la dernière
+
         version publiée et leurs statuts. Les données de contrôle interne,
+
         les motifs internes ZEYNA, les justificatifs sensibles et les marges
+
         ZEYNA ne sont pas exposés.
+
         Une annonce appartenant à un autre bailleur ou inexistante retourne 404.
+
+        '
       security:
-        - sessionCookie: []
+      - sessionCookie: []
       parameters:
-        - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/AnnouncementId'
       responses:
         '200':
           description: Détail de l'annonce et de ses versions accessibles au bailleur.
@@ -201,6 +304,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordAnnouncementDetail'
+              example:
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                statut: BROUILLON
+                logement:
+                  logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  batimentId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  identifiantLocal: awa.diop
+                  designationBatiment: Exemple
+                  quartier: Sanar
+                versionBrouillon:
+                  annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  numeroVersion: 1
+                  statut: BROUILLON
+                  contenu:
+                    titre: Studio meublé à Sanar
+                    typeLogement: Studio meublé à Sanar
+                    estMeuble: true
+                    surface: 3
+                    nombrePieces: 3
+                    description: Studio lumineux à quelques minutes du campus.
+                    equipementsCaracteristiques: {}
+                    quartierPublic: Sanar
+                    adresseReperePublic: Exemple
+                    distanceUgb: 3
+                    disponibleAPartirDu: '2027-01-04'
+                    loyerMensuelBailleur: '123456'
+                    cautionBailleur: '123456'
+                    charges: Exemple
+                    dureeMinimale: 3
+                versionPubliee:
+                  versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  numeroVersion: 1
+                  titre: Studio meublé à Sanar
+                  loyerMensuelBailleur: '123456'
+                  cautionBailleur: '123456'
+                  photos:
+                  - photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    ordrePresentation: 1
+                    estPrincipale: true
+                    etatConformite: A_VERIFIER
+                    urlApercu: https://example.com/exemple
+                historiqueVisible:
+                - date: '2027-01-04T10:00:00Z'
+                  libelle: Exemple
+                  statut: Exemple
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -210,27 +359,49 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: updateLandlordAnnouncementDraft
       summary: Modifier un brouillon d'annonce
-      description: |
-        Modifie uniquement le brouillon initial appartenant au bailleur.
+      description: 'Modifie uniquement le brouillon initial appartenant au bailleur.
+
         Une annonce publiée ne peut pas être modifiée par cette opération :
-        le bailleur doit créer une version candidate avec l'opération dédiée.
+
+        le bailleur doit créer une version candidate avec l''opération dédiée.
+
         Les champs du prix restent les montants demandés par le bailleur ;
+
         le client ne peut pas définir une marge ZEYNA.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/AnnouncementId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AnnouncementContentPatch'
+            example:
+              titre: Studio meublé à Sanar
+              typeLogement: Studio meublé à Sanar
+              estMeuble: true
+              surface: 3
+              nombrePieces: 3
+              description: Studio lumineux à quelques minutes du campus.
+              equipementsCaracteristiques: {}
+              quartierPublic: Sanar
+              adresseReperePublic: Exemple
+              distanceUgb: 3
+              disponibleAPartirDu: '2027-01-04'
+              loyerMensuelBailleur: '123456'
+              cautionBailleur: '123456'
+              charges: Exemple
+              dureeMinimale: 3
       responses:
         '200':
           description: Brouillon mis à jour.
@@ -238,6 +409,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordAnnouncementDetail'
+              example:
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                statut: BROUILLON
+                logement:
+                  logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  batimentId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  identifiantLocal: awa.diop
+                  designationBatiment: Exemple
+                  quartier: Sanar
+                versionBrouillon:
+                  annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  numeroVersion: 1
+                  statut: BROUILLON
+                  contenu:
+                    titre: Studio meublé à Sanar
+                    typeLogement: Studio meublé à Sanar
+                    estMeuble: true
+                    surface: 3
+                    nombrePieces: 3
+                    description: Studio lumineux à quelques minutes du campus.
+                    equipementsCaracteristiques: {}
+                    quartierPublic: Sanar
+                    adresseReperePublic: Exemple
+                    distanceUgb: 3
+                    disponibleAPartirDu: '2027-01-04'
+                    loyerMensuelBailleur: '123456'
+                    cautionBailleur: '123456'
+                    charges: Exemple
+                    dureeMinimale: 3
+                versionPubliee:
+                  versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  numeroVersion: 1
+                  titre: Studio meublé à Sanar
+                  loyerMensuelBailleur: '123456'
+                  cautionBailleur: '123456'
+                  photos:
+                  - photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    ordrePresentation: 1
+                    estPrincipale: true
+                    etatConformite: A_VERIFIER
+                    urlApercu: https://example.com/exemple
+                historiqueVisible:
+                - date: '2027-01-04T10:00:00Z'
+                  libelle: Exemple
+                  statut: Exemple
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -250,32 +467,41 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/annonces/{annonceId}/soumission:
     post:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: submitLandlordAnnouncement
       summary: Soumettre un brouillon à ZEYNA
-      description: |
-        Enregistre la soumission et place la version dans la file de vérification.
-        La soumission ne publie jamais l'annonce.
-        Le serveur vérifie les champs obligatoires, l'identification du logement,
+      description: 'Enregistre la soumission et place la version dans la file de vérification.
+
+        La soumission ne publie jamais l''annonce.
+
+        Le serveur vérifie les champs obligatoires, l''identification du logement,
+
         au moins trois photos conformes et au plus quinze photos au total.
-        Le bailleur confirme l'exactitude des informations. Le contrôle du droit
+
+        Le bailleur confirme l''exactitude des informations. Le contrôle du droit
+
         à proposer le logement, du prix, de la caution et la décision de publication
-        relèvent de l'équipe ZEYNA dans le domaine Administration.
+
+        relèvent de l''équipe ZEYNA dans le domaine Administration.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/AnnouncementId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AnnouncementSubmissionConfirmation'
+            example:
+              confirmationExactitude: true
       responses:
         '202':
           description: Soumission acceptée pour vérification ; annonce non publiée.
@@ -283,6 +509,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnnouncementSubmissionResult'
+              example:
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateSoumission: '2027-01-04T10:00:00Z'
+                statut: BROUILLON
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -295,24 +526,29 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/annonces/{annonceId}/versions-candidates:
     post:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: createLandlordAnnouncementCandidate
       summary: Créer une version candidate d'une annonce publiée
-      description: |
-        Crée une copie de travail de la dernière version publiée sous le même
+      description: 'Crée une copie de travail de la dernière version publiée sous le même
+
         identifiant ANNONCE, avec un nouveau numéro de version immuable après
-        soumission (DEC-015/016). La version publiée continue d'être servie
-        par le catalogue tant qu'elle reste exacte, disponible et sans risque
+
+        soumission (DEC-015/016). La version publiée continue d''être servie
+
+        par le catalogue tant qu''elle reste exacte, disponible et sans risque
+
         sérieux connu. Une seule version candidate active est autorisée à la fois.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/AnnouncementId'
       responses:
         '201':
           description: Version candidate créée et prête à être modifiée.
@@ -320,6 +556,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnnouncementCandidateCreated'
+              example:
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                numeroVersion: 1
+                statut: BROUILLON
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -330,31 +571,52 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/annonces/{annonceId}/versions-candidates/{versionId}:
     patch:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: updateLandlordAnnouncementCandidate
       summary: Modifier une version candidate
-      description: |
-        Modifie uniquement la version candidate active de l'annonce.
+      description: 'Modifie uniquement la version candidate active de l''annonce.
+
         Une candidate soumise devient immuable ; toute nouvelle modification
+
         ultérieure suit un nouveau cycle de version candidate.
+
         Les champs de marge ZEYNA, les résultats de contrôle et les décisions
+
         de modération ne sont jamais acceptés depuis le client bailleur.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/AnnouncementId'
-        - $ref: '#/components/parameters/VersionId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/VersionId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AnnouncementContentPatch'
+            example:
+              titre: Studio meublé à Sanar
+              typeLogement: Studio meublé à Sanar
+              estMeuble: true
+              surface: 3
+              nombrePieces: 3
+              description: Studio lumineux à quelques minutes du campus.
+              equipementsCaracteristiques: {}
+              quartierPublic: Sanar
+              adresseReperePublic: Exemple
+              distanceUgb: 3
+              disponibleAPartirDu: '2027-01-04'
+              loyerMensuelBailleur: '123456'
+              cautionBailleur: '123456'
+              charges: Exemple
+              dureeMinimale: 3
       responses:
         '200':
           description: Version candidate mise à jour.
@@ -362,6 +624,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnnouncementCandidate'
+              example:
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                numeroVersion: 1
+                statut: BROUILLON
+                contenu:
+                  titre: Studio meublé à Sanar
+                  typeLogement: Studio meublé à Sanar
+                  estMeuble: true
+                  surface: 3
+                  nombrePieces: 3
+                  description: Studio lumineux à quelques minutes du campus.
+                  equipementsCaracteristiques: {}
+                  quartierPublic: Sanar
+                  adresseReperePublic: Exemple
+                  distanceUgb: 3
+                  disponibleAPartirDu: '2027-01-04'
+                  loyerMensuelBailleur: '123456'
+                  cautionBailleur: '123456'
+                  charges: Exemple
+                  dureeMinimale: 3
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -374,30 +657,36 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/annonces/{annonceId}/versions-candidates/{versionId}/soumission:
     post:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: submitLandlordAnnouncementCandidate
       summary: Soumettre une version candidate à ZEYNA
-      description: |
-        Valide les champs requis, les photos conformes et la confirmation
-        d'exactitude, puis place la candidate dans la file de vérification.
-        La candidate n'est pas publiée à la soumission. La version publiée
-        reste la référence du catalogue tant qu'elle reste valide selon DEC-016.
+      description: 'Valide les champs requis, les photos conformes et la confirmation
+
+        d''exactitude, puis place la candidate dans la file de vérification.
+
+        La candidate n''est pas publiée à la soumission. La version publiée
+
+        reste la référence du catalogue tant qu''elle reste valide selon DEC-016.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/AnnouncementId'
-        - $ref: '#/components/parameters/VersionId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/VersionId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AnnouncementSubmissionConfirmation'
+            example:
+              confirmationExactitude: true
       responses:
         '202':
           description: Candidate soumise à vérification.
@@ -405,6 +694,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnnouncementSubmissionResult'
+              example:
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                versionId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateSoumission: '2027-01-04T10:00:00Z'
+                statut: BROUILLON
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -417,29 +711,24 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/annonces/{annonceId}/photos:
     post:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: uploadLandlordAnnouncementPhoto
       summary: Déposer une photo dans le brouillon ou la version candidate
-      description: |
-        Le serveur rattache la photo à la version éditable active de l'annonce :
-        le brouillon initial ou, pour une annonce déjà publiée, la version candidate.
-        Le client ne choisit pas une référence de stockage ni une version arbitraire.
-        Formats autorisés à l'envoi : JPEG/JPG et PNG ; poids maximal 8 Mo ;
-        grand côté au moins 1 000 px et petit côté au moins 700 px.
-        Le serveur vérifie le contenu réel, corrige l'orientation et supprime
-        les métadonnées personnelles, notamment GPS, avant stockage/diffusion.
-        Entre 3 et 15 photos conformes sont nécessaires à la soumission.
-        Les paramètres détaillés de redimensionnement et de compression restent
-        soumis à OPEN-018.
+      description: 'Le serveur rattache la photo à la version éditable active de l''annonce : le brouillon
+        initial ou, pour une annonce déjà publiée, la version candidate. Le client ne choisit pas une
+        référence de stockage ni une version arbitraire. Formats autorisés à l''envoi : JPEG/JPG et PNG
+        ; poids maximal 8 Mo ; grand côté au moins 1 000 px et petit côté au moins 700 px. Le serveur
+        vérifie le contenu réel, corrige l''orientation et supprime les métadonnées personnelles, notamment
+        GPS, avant stockage/diffusion. Entre 3 et 15 photos conformes sont nécessaires à la soumission.'
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/AnnouncementId'
       requestBody:
         required: true
         content:
@@ -447,7 +736,8 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [photo]
+              required:
+              - photo
               properties:
                 photo:
                   type: string
@@ -460,6 +750,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordPhoto'
+              example:
+                photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                ordrePresentation: 1
+                estPrincipale: true
+                etatConformite: A_VERIFIER
+                urlApercu: https://example.com/exemple
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -474,36 +770,51 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/exemple
+                title: Conflit
+                status: 409
+                detail: Exemple
+                instance: https://example.com/exemple
+                erreurs:
+                - champ: Exemple
+                  message: Je souhaite visiter le logement cette semaine.
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/annonces/{annonceId}/photos/{photoId}/ordre:
     patch:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: reorderLandlordAnnouncementPhoto
       summary: Modifier l'ordre des photos
-      description: |
-        Réordonne les photos de la version éditable active de l'annonce.
+      description: 'Réordonne les photos de la version éditable active de l''annonce.
+
         La première photo constitue la photo principale. Le serveur recalcule
+
         les ordres et le marqueur de photo principale dans une même transaction.
-        Une photo appartenant à une autre annonce ou version n'est jamais déplacée.
+
+        Une photo appartenant à une autre annonce ou version n''est jamais déplacée.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/AnnouncementId'
-        - $ref: '#/components/parameters/PhotoId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/PhotoId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ReorderPhotoInput'
+            example:
+              nouvelOrdre: 1
       responses:
         '200':
           description: Ordre des photos mis à jour.
@@ -511,6 +822,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PhotoOrderResult'
+              example:
+                photos:
+                - photoId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  ordrePresentation: 1
+                  estPrincipale: true
+                  etatConformite: A_VERIFIER
+                  urlApercu: https://example.com/exemple
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -523,26 +841,32 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/annonces/{annonceId}/photos/{photoId}:
     delete:
-      tags: [LandlordAnnouncements]
+      tags:
+      - LandlordAnnouncements
       operationId: deleteLandlordAnnouncementPhoto
       summary: Supprimer une photo du brouillon ou de la candidate
-      description: |
-        La suppression est autorisée uniquement sur la version éditable active.
-        Les photos d'une version soumise ou publiée sont immuables.
+      description: 'La suppression est autorisée uniquement sur la version éditable active.
+
+        Les photos d''une version soumise ou publiée sont immuables.
+
         Un brouillon peut temporairement contenir moins de trois photos ;
+
         la soumission reste refusée tant que trois photos conformes ne sont
+
         pas présentes. Le serveur empêche de dépasser les règles de cohérence
+
         et conserve les références historiques des versions déjà soumises.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/AnnouncementId'
-        - $ref: '#/components/parameters/PhotoId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/AnnouncementId'
+      - $ref: '#/components/parameters/PhotoId'
       responses:
         '204':
           description: Photo supprimée de la version éditable.
@@ -556,30 +880,37 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/logements/{logementId}/indisponibilite:
     post:
-      tags: [LandlordAvailability]
+      tags:
+      - LandlordAvailability
       operationId: reportLandlordPropertyUnavailable
       summary: Signaler l'indisponibilité d'un logement
-      description: |
-        Enregistre la déclaration du bailleur selon laquelle le logement n'est
+      description: 'Enregistre la déclaration du bailleur selon laquelle le logement n''est
+
         plus disponible. Le serveur retire immédiatement du catalogue la version
-        publiée concernée lorsque l'information rend son affichage inexact,
+
+        publiée concernée lorsque l''information rend son affichage inexact,
+
         conformément à DEC-016. Le signalement est historisé ; il ne supprime
-        ni l'annonce ni ses versions.
+
+        ni l''annonce ni ses versions.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/HousingId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/HousingId'
       requestBody:
         required: false
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AvailabilityComment'
+            example:
+              commentaire: Vérification effectuée.
       responses:
         '200':
           description: Indisponibilité enregistrée et dossier historisé.
@@ -587,6 +918,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AvailabilityChangeResult'
+              example:
+                logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: DISPONIBLE
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -597,30 +933,29 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/logements/{logementId}/suspension:
     post:
-      tags: [LandlordAvailability]
+      tags:
+      - LandlordAvailability
       operationId: suspendLandlordPropertyAnnouncement
       summary: Suspendre volontairement une annonce publiée
-      description: |
-        Enregistre la suspension volontaire demandée par le bailleur et retire
-        l'annonce du catalogue. La suspension et sa date sont historisées ;
-        elle ne vaut ni suppression de l'annonce ni clôture d'un dossier de visite.
-        Les règles détaillées de réactivation et de transition restent soumises
-        à OPEN-021. Le logement doit appartenir au profil bailleur authentifié.
+      description: Enregistre la suspension volontaire demandée par le bailleur et retire l'annonce du
+        catalogue. La suspension et sa date sont historisées ; elle ne vaut ni suppression de l'annonce
+        ni clôture d'un dossier de visite. Le logement doit appartenir au profil bailleur authentifié.
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/HousingId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/HousingId'
       requestBody:
         required: false
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AvailabilityComment'
+            example:
+              commentaire: Vérification effectuée.
       responses:
         '200':
           description: Suspension enregistrée.
@@ -628,6 +963,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AvailabilityChangeResult'
+              example:
+                logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: DISPONIBLE
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -638,30 +978,29 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/logements/{logementId}/remise-en-ligne:
     post:
-      tags: [LandlordAvailability]
+      tags:
+      - LandlordAvailability
       operationId: requestLandlordPropertyRelisting
       summary: Demander la remise en ligne d'un logement
-      description: |
-        Enregistre la demande du bailleur de remettre en ligne son annonce.
-        Cette action ne publie pas automatiquement l'annonce : ZEYNA vérifie
-        la disponibilité et les contrôles nécessaires avant une nouvelle
-        visibilité publique. Les transitions détaillées restent suivies
-        dans OPEN-021.
+      description: 'Enregistre la demande du bailleur de remettre en ligne son annonce. Cette action ne
+        publie pas automatiquement l''annonce : ZEYNA vérifie la disponibilité et les contrôles nécessaires
+        avant une nouvelle visibilité publique.'
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/HousingId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/HousingId'
       requestBody:
         required: false
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AvailabilityComment'
+            example:
+              commentaire: Vérification effectuée.
       responses:
         '202':
           description: Demande de remise en ligne enregistrée pour traitement ZEYNA.
@@ -669,6 +1008,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AvailabilityChangeResult'
+              example:
+                logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: DISPONIBLE
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -679,28 +1023,33 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/demandes-visite:
     get:
-      tags: [LandlordVisits]
+      tags:
+      - LandlordVisits
       operationId: listLandlordVisitRequests
       summary: Lister les demandes de visite concernant ses logements
-      description: |
-        Retourne uniquement les demandes de visite liées aux annonces du
+      description: 'Retourne uniquement les demandes de visite liées aux annonces du
+
         profil bailleur authentifié. Les demandes sont triées par date de
+
         soumission décroissante, puis identifiant croissant.
+
         Les coordonnées personnelles du demandeur ne sont pas exposées.
+
         Toute information destinée au bailleur est transmise par ZEYNA.
+
+        '
       security:
-        - sessionCookie: []
+      - sessionCookie: []
       parameters:
-        - name: statut
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/VisitRequestStatus'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
+      - name: statut
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/VisitRequestStatus'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
           description: Liste paginée des demandes destinées au bailleur.
@@ -708,28 +1057,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordVisitRequestPage'
+              example:
+                items:
+                - demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  referenceDemande: ZY-0412
+                  dateSoumission: '2027-01-04T10:00:00Z'
+                  statut: NOUVELLE
+                  logement:
+                    logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    batimentId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    identifiantLocal: awa.diop
+                    designationBatiment: Exemple
+                    quartier: Sanar
+                  nombreCreneauxTransmis: 3
+                pagination:
+                  page: 1
+                  pageSize: 12
+                  totalItems: 3
+                  totalPages: 3
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/demandes-visite/{demandeVisiteId}:
     get:
-      tags: [LandlordVisits]
+      tags:
+      - LandlordVisits
       operationId: getLandlordVisitRequest
       summary: Consulter une demande de visite concernant son logement
-      description: |
-        La demande doit concerner un logement associé à une annonce du bailleur.
-        Le détail ne retourne pas l'e-mail, le téléphone ni les coordonnées directes
-        de l'étudiant. Il ne présente que les informations que ZEYNA a choisi
+      description: 'La demande doit concerner un logement associé à une annonce du bailleur.
+
+        Le détail ne retourne pas l''e-mail, le téléphone ni les coordonnées directes
+
+        de l''étudiant. Il ne présente que les informations que ZEYNA a choisi
+
         de relayer au bailleur, les créneaux concernés et les décisions utiles.
-        Une demande d'un autre bailleur ou inexistante retourne 404.
+
+        Une demande d''un autre bailleur ou inexistante retourne 404.
+
+        '
       security:
-        - sessionCookie: []
+      - sessionCookie: []
       parameters:
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/VisitRequestId'
       responses:
         '200':
           description: Détail de la demande de visite côté bailleur.
@@ -737,6 +1109,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordVisitRequestDetail'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                referenceDemande: ZY-0412
+                statut: NOUVELLE
+                logement:
+                  logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  batimentId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  identifiantLocal: awa.diop
+                  designationBatiment: Exemple
+                  quartier: Sanar
+                messageRelayeParZeyna: Je souhaite visiter le logement cette semaine.
+                creneaux:
+                - creneauId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  debut: '2027-01-04T10:00:00Z'
+                  fin: '2027-01-04T10:00:00Z'
+                  origine: ZEYNA
+                  destinataire: BAILLEUR
+                  etat: PROPOSE
+                  decision: Exemple
+                  estSelectionEtudiant: true
+                  estAccepteBailleur: true
+                dateChoixEtudiant: '2027-01-04T10:00:00Z'
+                reponseDejaEnregistree: true
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -745,29 +1140,35 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/demandes-visite/{demandeVisiteId}/choix-creneau:
     post:
-      tags: [LandlordVisits]
+      tags:
+      - LandlordVisits
       operationId: acceptLandlordVisitSlot
       summary: Accepter un créneau initial proposé par ZEYNA
-      description: |
-        Permet au bailleur d'accepter l'un des créneaux initiaux préparés
+      description: 'Permet au bailleur d''accepter l''un des créneaux initiaux préparés
+
         et transmis par ZEYNA (DEC-069). La réponse est adressée à ZEYNA ;
-        elle n'est pas envoyée directement à l'étudiant. ZEYNA relaie ensuite
-        les créneaux acceptés à l'étudiant.
+
+        elle n''est pas envoyée directement à l''étudiant. ZEYNA relaie ensuite
+
+        les créneaux acceptés à l''étudiant.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AcceptVisitSlotInput'
+            example:
+              creneauId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
       responses:
         '200':
           description: Acceptation enregistrée pour traitement et relais par ZEYNA.
@@ -775,6 +1176,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordVisitActionResult'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -787,33 +1192,42 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/demandes-visite/{demandeVisiteId}/autres-disponibilites:
     post:
-      tags: [LandlordVisits]
+      tags:
+      - LandlordVisits
       operationId: proposeOtherVisitAvailability
       summary: Proposer d'autres disponibilités à ZEYNA
-      description: |
-        Enregistre une ou plusieurs disponibilités alternatives proposées
+      description: 'Enregistre une ou plusieurs disponibilités alternatives proposées
+
         par le bailleur. Elles sont transmises à ZEYNA uniquement, qui décide
-        de la suite de la coordination et de leur présentation à l'étudiant.
+
+        de la suite de la coordination et de leur présentation à l''étudiant.
+
         Les créneaux sont historisés ; ils ne remplacent pas les précédentes
+
         propositions. Le format exact de saisie doit rester compatible
+
         avec les périodes de disponibilité réellement fournies par le bailleur.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/OtherVisitAvailabilityInput'
-      x-open-questions:
-        - OPEN-057: confirmer si les autres disponibilités sont saisies comme intervalles début/fin ou selon une autre forme du formulaire.
+            example:
+              disponibilites:
+              - debut: '2027-01-04T10:00:00Z'
+                fin: '2027-01-04T10:00:00Z'
+              commentaire: Vérification effectuée.
       responses:
         '202':
           description: Disponibilités reçues par ZEYNA pour reprise de la coordination.
@@ -821,6 +1235,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordVisitActionResult'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -833,32 +1251,42 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/demandes-visite/{demandeVisiteId}/declinaison:
     post:
-      tags: [LandlordVisits]
+      tags:
+      - LandlordVisits
       operationId: declineLandlordVisitRequest
       summary: Décliner une demande de visite
-      description: |
-        Le bailleur doit choisir l'un des trois motifs de DEC-070 :
+      description: 'Le bailleur doit choisir l''un des trois motifs de DEC-070 :
+
         LOGEMENT_PLUS_DISPONIBLE, AUCUN_CRENEAU_NE_CONVIENT ou AUTRE_RAISON.
+
         Un commentaire complémentaire est facultatif.
+
         Le motif et le commentaire sont transmis à ZEYNA uniquement.
+
         Le refus du bailleur ne clôture pas la demande et ne retire pas
-        automatiquement l'annonce. ZEYNA décide de la clôture et de toute
-        information communicable à l'étudiant.
+
+        automatiquement l''annonce. ZEYNA décide de la clôture et de toute
+
+        information communicable à l''étudiant.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DeclineVisitRequestInput'
+            example:
+              motif: LOGEMENT_PLUS_DISPONIBLE
+              commentaire: Vérification effectuée.
       responses:
         '202':
           description: Déclinaison reçue par ZEYNA pour examen.
@@ -866,6 +1294,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordVisitActionResult'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -878,32 +1310,43 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /bailleur/demandes-visite/{demandeVisiteId}/reponse-au-choix-etudiant:
     post:
-      tags: [LandlordVisits]
+      tags:
+      - LandlordVisits
       operationId: reportLateLandlordSlotUnavailability
       summary: Signaler qu'un créneau choisi par l'étudiant n'est plus possible
-      description: |
-        Cette opération est réservée au cas où le bailleur ne peut finalement
-        plus honorer le créneau que l'étudiant vient de choisir parmi ceux
-        acceptés et relayés par ZEYNA. Il ne s'agit pas d'une seconde confirmation
-        redondante : l'acceptation initiale du bailleur est déjà enregistrée.
-        Le bailleur signale uniquement l'indisponibilité tardive à ZEYNA.
-        Celle-ci informe l'étudiant et reprend la coordination conformément
-        à DEC-069. Aucune communication directe n'est établie.
+      description: 'Cette opération est réservée au cas où le bailleur ne peut finalement
+
+        plus honorer le créneau que l''étudiant vient de choisir parmi ceux
+
+        acceptés et relayés par ZEYNA. Il ne s''agit pas d''une seconde confirmation
+
+        redondante : l''acceptation initiale du bailleur est déjà enregistrée.
+
+        Le bailleur signale uniquement l''indisponibilité tardive à ZEYNA.
+
+        Celle-ci informe l''étudiant et reprend la coordination conformément
+
+        à DEC-069. Aucune communication directe n''est établie.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/LateSlotUnavailabilityInput'
+            example:
+              creneauId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              indisponible: true
+              commentaire: Vérification effectuée.
       responses:
         '202':
           description: Indisponibilité tardive enregistrée et transmise à ZEYNA.
@@ -911,6 +1354,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordVisitActionResult'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -923,7 +1370,52 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
+  /bailleur/echeances/{echeanceId}/declaration-paiement:
+    post:
+      tags:
+      - V1
+      operationId: declareDirectPaymentLandlord
+      summary: Déclarer un loyer reçu
+      security:
+      - sessionCookie: []
+        csrfToken: []
+      parameters:
+      - name: echeanceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeclareDirectPaymentLandlordInput'
+            example:
+              datePaiement: '2027-01-04'
+              mode: MOBILE_MONEY
+              reference: ZY-0412
+      responses:
+        '201':
+          description: Succès.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeclareDirectPaymentLandlordResult'
+              example:
+                statut: A_CONFIRMER
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 components:
   securitySchemes:
     sessionCookie:
@@ -936,13 +1428,13 @@ components:
       in: header
       name: X-CSRF-Token
       description: Jeton CSRF lié à la session, selon DEC-077.
-
   parameters:
     Origin:
       name: Origin
       in: header
       required: false
-      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine
+        non autorisée.
       schema:
         type: string
         format: uri
@@ -998,16 +1490,30 @@ components:
         minimum: 1
         maximum: 100
         default: 20
-
   schemas:
     VisitRequestStatus:
       type: string
       description: Statut d'une demande de visite (DEC-079).
-      enum: [NOUVELLE, EN_VERIFICATION, ATTENTE_BAILLEUR, ATTENTE_ETUDIANT, CRENEAU_A_CONVENIR, PLANIFIEE, EFFECTUEE, CLOTUREE, ANNULEE, REFUSEE, LOGEMENT_INDISPONIBLE]
+      enum:
+      - NOUVELLE
+      - EN_VERIFICATION
+      - ATTENTE_BAILLEUR
+      - ATTENTE_ETUDIANT
+      - CRENEAU_A_CONVENIR
+      - PLANIFIEE
+      - EFFECTUEE
+      - CLOTUREE
+      - ANNULEE
+      - REFUSEE
+      - LOGEMENT_INDISPONIBLE
     Pagination:
       type: object
       additionalProperties: false
-      required: [page, pageSize, totalItems, totalPages]
+      required:
+      - page
+      - pageSize
+      - totalItems
+      - totalPages
       properties:
         page:
           type: integer
@@ -1022,11 +1528,15 @@ components:
         totalPages:
           type: integer
           minimum: 0
-
     LandlordProfile:
       type: object
       additionalProperties: false
-      required: [prenom, nom, emailContact, telephonePrincipal, identifiantConnexion]
+      required:
+      - prenom
+      - nom
+      - emailContact
+      - telephonePrincipal
+      - identifiantConnexion
       properties:
         prenom:
           type: string
@@ -1041,7 +1551,6 @@ components:
         identifiantConnexion:
           type: string
           readOnly: true
-
     LandlordProfilePatch:
       type: object
       additionalProperties: false
@@ -1056,47 +1565,55 @@ components:
         telephonePrincipal:
           type: string
           minLength: 1
-      description: Schéma provisoire, à confirmer dans OPEN-055.
-
+      description: Succès.
     CreateLandlordAnnouncementInput:
       type: object
       additionalProperties: false
-      required: [batiment, logement]
+      required:
+      - batiment
+      - logement
       properties:
         batiment:
           oneOf:
-            - type: object
-              additionalProperties: false
-              required: [batimentId]
-              properties:
-                batimentId:
-                  type: string
-                  format: uuid
-            - type: object
-              additionalProperties: false
-              required: [nouveauBatiment]
-              properties:
-                nouveauBatiment:
-                  type: object
-                  additionalProperties: false
-                  required: [quartierZone, adresseReference]
-                  properties:
-                    designation:
-                      type: string
-                    quartierZone:
-                      type: string
-                    adresseReference:
-                      type: string
-                    coordonneesOuRepere:
-                      type: string
-                    ensembleImmobilierId:
-                      type: [string, "null"]
-                      format: uuid
+          - type: object
+            additionalProperties: false
+            required:
+            - batimentId
+            properties:
+              batimentId:
+                type: string
+                format: uuid
+          - type: object
+            additionalProperties: false
+            required:
+            - nouveauBatiment
+            properties:
+              nouveauBatiment:
+                type: object
+                additionalProperties: false
+                required:
+                - quartierZone
+                - adresseReference
+                properties:
+                  designation:
+                    type: string
+                  quartierZone:
+                    type: string
+                  adresseReference:
+                    type: string
+                  coordonneesOuRepere:
+                    type: string
+                  ensembleImmobilierId:
+                    type:
+                    - string
+                    - 'null'
+                    format: uuid
           description: Sélection d'un bâtiment existant ou création d'un bâtiment.
         logement:
           type: object
           additionalProperties: false
-          required: [identifiantLocal]
+          required:
+          - identifiantLocal
           properties:
             designationUnite:
               type: string
@@ -1109,10 +1626,11 @@ components:
               description: Catégorie descriptive de l'unité locative.
         versionInitiale:
           $ref: '#/components/schemas/AnnouncementContentPatch'
-      description: |
-        Le brouillon concerne un seul logement d'un seul bâtiment. Les données
+      description: 'Le brouillon concerne un seul logement d''un seul bâtiment. Les données
+
         de version peuvent être complétées progressivement avant la soumission.
 
+        '
     AnnouncementContentPatch:
       type: object
       additionalProperties: false
@@ -1135,7 +1653,7 @@ components:
           type: string
         equipementsCaracteristiques:
           type: object
-          description: Structure JSONB encore à stabiliser dans OPEN-051.
+          description: Succès.
           additionalProperties: true
         quartierPublic:
           type: string
@@ -1158,20 +1676,23 @@ components:
           type: integer
           minimum: 1
           description: Facultatif, durée exprimée en mois (DEC-067).
-
     AnnouncementSubmissionConfirmation:
       type: object
       additionalProperties: false
-      required: [confirmationExactitude]
+      required:
+      - confirmationExactitude
       properties:
         confirmationExactitude:
           type: boolean
           const: true
-
     AnnouncementSubmissionResult:
       type: object
       additionalProperties: false
-      required: [annonceId, versionId, dateSoumission, statut]
+      required:
+      - annonceId
+      - versionId
+      - dateSoumission
+      - statut
       properties:
         annonceId:
           type: string
@@ -1184,12 +1705,23 @@ components:
           format: date-time
         statut:
           type: string
-          description: État du dossier après soumission ; valeurs détaillées OPEN-021.
-
+          description: Succès.
+          enum:
+          - BROUILLON
+          - EN_VERIFICATION
+          - A_CORRIGER
+          - PUBLIEE
+          - SUSPENDUE
+          - RETIREE
+          - REFUSEE
     AnnouncementCandidateCreated:
       type: object
       additionalProperties: false
-      required: [annonceId, versionId, numeroVersion, statut]
+      required:
+      - annonceId
+      - versionId
+      - numeroVersion
+      - statut
       properties:
         annonceId:
           type: string
@@ -1202,11 +1734,21 @@ components:
           minimum: 1
         statut:
           type: string
-
+          enum:
+          - BROUILLON
+          - EN_VERIFICATION
+          - A_CORRIGER
+          - VALIDEE
+          - REFUSEE
+          - REMPLACEE
     AnnouncementCandidate:
       type: object
       additionalProperties: false
-      required: [annonceId, versionId, numeroVersion, statut]
+      required:
+      - annonceId
+      - versionId
+      - numeroVersion
+      - statut
       properties:
         annonceId:
           type: string
@@ -1218,13 +1760,21 @@ components:
           type: integer
         statut:
           type: string
+          enum:
+          - BROUILLON
+          - EN_VERIFICATION
+          - A_CORRIGER
+          - VALIDEE
+          - REFUSEE
+          - REMPLACEE
         contenu:
           $ref: '#/components/schemas/AnnouncementContentPatch'
-
     LandlordAnnouncementPage:
       type: object
       additionalProperties: false
-      required: [items, pagination]
+      required:
+      - items
+      - pagination
       properties:
         items:
           type: array
@@ -1232,11 +1782,14 @@ components:
             $ref: '#/components/schemas/LandlordAnnouncementSummary'
         pagination:
           $ref: '#/components/schemas/Pagination'
-
     LandlordAnnouncementSummary:
       type: object
       additionalProperties: false
-      required: [annonceId, titre, statut, dateCreation]
+      required:
+      - annonceId
+      - titre
+      - statut
+      - dateCreation
       properties:
         annonceId:
           type: string
@@ -1245,47 +1798,79 @@ components:
           type: string
         statut:
           type: string
+          enum:
+          - BROUILLON
+          - EN_VERIFICATION
+          - A_CORRIGER
+          - PUBLIEE
+          - SUSPENDUE
+          - RETIREE
+          - REFUSEE
         statutVersionCandidate:
-          type: [string, "null"]
+          type:
+          - string
+          - 'null'
+          enum:
+          - BROUILLON
+          - EN_VERIFICATION
+          - A_CORRIGER
+          - VALIDEE
+          - REFUSEE
+          - REMPLACEE
+          - null
         logement:
           $ref: '#/components/schemas/LandlordHousingSummary'
         dateCreation:
           type: string
           format: date-time
         dateSoumission:
-          type: [string, "null"]
+          type:
+          - string
+          - 'null'
           format: date-time
-
     LandlordAnnouncementDetail:
       type: object
       additionalProperties: false
-      required: [annonceId, statut, logement]
+      required:
+      - annonceId
+      - statut
+      - logement
       properties:
         annonceId:
           type: string
           format: uuid
         statut:
           type: string
+          enum:
+          - BROUILLON
+          - EN_VERIFICATION
+          - A_CORRIGER
+          - PUBLIEE
+          - SUSPENDUE
+          - RETIREE
+          - REFUSEE
         logement:
           $ref: '#/components/schemas/LandlordHousingSummary'
         versionBrouillon:
           oneOf:
-            - $ref: '#/components/schemas/AnnouncementCandidate'
-            - type: 'null'
+          - $ref: '#/components/schemas/AnnouncementCandidate'
+          - type: 'null'
           description: Brouillon initial ou candidate éditable.
         versionPubliee:
           oneOf:
-            - $ref: '#/components/schemas/PublishedAnnouncementSnapshot'
-            - type: 'null'
+          - $ref: '#/components/schemas/PublishedAnnouncementSnapshot'
+          - type: 'null'
         historiqueVisible:
           type: array
           items:
             $ref: '#/components/schemas/LandlordAnnouncementEvent'
-
     LandlordHousingSummary:
       type: object
       additionalProperties: false
-      required: [logementId, batimentId, identifiantLocal]
+      required:
+      - logementId
+      - batimentId
+      - identifiantLocal
       properties:
         logementId:
           type: string
@@ -1299,11 +1884,16 @@ components:
           type: string
         quartier:
           type: string
-
     PublishedAnnouncementSnapshot:
       type: object
       additionalProperties: false
-      required: [versionId, numeroVersion, titre, loyerMensuelBailleur, cautionBailleur, photos]
+      required:
+      - versionId
+      - numeroVersion
+      - titre
+      - loyerMensuelBailleur
+      - cautionBailleur
+      - photos
       properties:
         versionId:
           type: string
@@ -1320,11 +1910,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LandlordPhoto'
-
     LandlordPhoto:
       type: object
       additionalProperties: false
-      required: [photoId, ordrePresentation, estPrincipale]
+      required:
+      - photoId
+      - ordrePresentation
+      - estPrincipale
       properties:
         photoId:
           type: string
@@ -1336,46 +1928,51 @@ components:
           type: boolean
         etatConformite:
           type: string
+          enum:
+          - A_VERIFIER
+          - CONFORME
+          - NON_CONFORME
         urlApercu:
           type: string
           format: uri-reference
           description: URL d'aperçu adaptée à l'espace bailleur ; aucune référence de stockage interne.
-
     ReorderPhotoInput:
       type: object
       additionalProperties: false
-      required: [nouvelOrdre]
+      required:
+      - nouvelOrdre
       properties:
         nouvelOrdre:
           type: integer
           minimum: 1
-
     PhotoOrderResult:
       type: object
       additionalProperties: false
-      required: [photos]
+      required:
+      - photos
       properties:
         photos:
           type: array
           items:
             $ref: '#/components/schemas/LandlordPhoto'
-
     FcfaAmount:
       type: string
-      pattern: '^[0-9]+$'
+      pattern: ^[0-9]+$
       description: Montant entier en FCFA, transmis comme chaîne décimale.
-
     AvailabilityComment:
       type: object
       additionalProperties: false
       properties:
         commentaire:
           type: string
-
     AvailabilityChangeResult:
       type: object
       additionalProperties: false
-      required: [logementId, annonceId, dateEnregistrement, statut]
+      required:
+      - logementId
+      - annonceId
+      - dateEnregistrement
+      - statut
       properties:
         logementId:
           type: string
@@ -1388,12 +1985,17 @@ components:
           format: date-time
         statut:
           type: string
-          description: Code d'état de disponibilité ; transitions détaillées OPEN-021.
-
+          description: Succès.
+          enum:
+          - DISPONIBLE
+          - INDISPONIBLE
+          - SUSPENDU
     LandlordVisitRequestPage:
       type: object
       additionalProperties: false
-      required: [items, pagination]
+      required:
+      - items
+      - pagination
       properties:
         items:
           type: array
@@ -1401,11 +2003,15 @@ components:
             $ref: '#/components/schemas/LandlordVisitRequestSummary'
         pagination:
           $ref: '#/components/schemas/Pagination'
-
     LandlordVisitRequestSummary:
       type: object
       additionalProperties: false
-      required: [demandeVisiteId, referenceDemande, dateSoumission, statut, logement]
+      required:
+      - demandeVisiteId
+      - referenceDemande
+      - dateSoumission
+      - statut
+      - logement
       properties:
         demandeVisiteId:
           type: string
@@ -1422,11 +2028,15 @@ components:
         nombreCreneauxTransmis:
           type: integer
           minimum: 0
-
     LandlordVisitRequestDetail:
       type: object
       additionalProperties: false
-      required: [demandeVisiteId, referenceDemande, statut, logement, creneaux]
+      required:
+      - demandeVisiteId
+      - referenceDemande
+      - statut
+      - logement
+      - creneaux
       properties:
         demandeVisiteId:
           type: string
@@ -1445,15 +2055,22 @@ components:
           items:
             $ref: '#/components/schemas/LandlordVisitSlot'
         dateChoixEtudiant:
-          type: [string, "null"]
+          type:
+          - string
+          - 'null'
           format: date-time
         reponseDejaEnregistree:
           type: boolean
-
     LandlordVisitSlot:
       type: object
       additionalProperties: false
-      required: [creneauId, debut, fin, origine, destinataire, etat]
+      required:
+      - creneauId
+      - debut
+      - fin
+      - origine
+      - destinataire
+      - etat
       properties:
         creneauId:
           type: string
@@ -1466,32 +2083,44 @@ components:
           format: date-time
         origine:
           type: string
-          enum: [ZEYNA, BAILLEUR]
+          enum:
+          - ZEYNA
+          - BAILLEUR
         destinataire:
           type: string
-          enum: [BAILLEUR, ZEYNA, ETUDIANT]
+          enum:
+          - BAILLEUR
+          - ZEYNA
+          - ETUDIANT
         etat:
           type: string
+          enum:
+          - PROPOSE
+          - ACCEPTE_BAILLEUR
+          - CONFIRME
+          - REFUSE
+          - ANNULE
+          - CADUC
         decision:
           type: string
         estSelectionEtudiant:
           type: boolean
         estAccepteBailleur:
           type: boolean
-
     AcceptVisitSlotInput:
       type: object
       additionalProperties: false
-      required: [creneauId]
+      required:
+      - creneauId
       properties:
         creneauId:
           type: string
           format: uuid
-
     OtherVisitAvailabilityInput:
       type: object
       additionalProperties: false
-      required: [disponibilites]
+      required:
+      - disponibilites
       properties:
         disponibilites:
           type: array
@@ -1499,7 +2128,9 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [debut, fin]
+            required:
+            - debut
+            - fin
             properties:
               debut:
                 type: string
@@ -1510,22 +2141,26 @@ components:
         commentaire:
           type: string
       description: Structure proposée ; confirmer le mode de saisie opérationnel des disponibilités.
-
     DeclineVisitRequestInput:
       type: object
       additionalProperties: false
-      required: [motif]
+      required:
+      - motif
       properties:
         motif:
           type: string
-          enum: [LOGEMENT_PLUS_DISPONIBLE, AUCUN_CRENEAU_NE_CONVIENT, AUTRE_RAISON]
+          enum:
+          - LOGEMENT_PLUS_DISPONIBLE
+          - AUCUN_CRENEAU_NE_CONVIENT
+          - AUTRE_RAISON
         commentaire:
           type: string
-
     LateSlotUnavailabilityInput:
       type: object
       additionalProperties: false
-      required: [creneauId, indisponible]
+      required:
+      - creneauId
+      - indisponible
       properties:
         creneauId:
           type: string
@@ -1535,11 +2170,12 @@ components:
           const: true
         commentaire:
           type: string
-
     LandlordVisitActionResult:
       type: object
       additionalProperties: false
-      required: [demandeVisiteId, dateEnregistrement]
+      required:
+      - demandeVisiteId
+      - dateEnregistrement
       properties:
         demandeVisiteId:
           type: string
@@ -1549,11 +2185,12 @@ components:
           format: date-time
         statut:
           $ref: '#/components/schemas/VisitRequestStatus'
-
     LandlordAnnouncementEvent:
       type: object
       additionalProperties: false
-      required: [date, libelle]
+      required:
+      - date
+      - libelle
       properties:
         date:
           type: string
@@ -1562,11 +2199,13 @@ components:
           type: string
         statut:
           type: string
-
     Problem:
       type: object
       description: Erreur conforme à RFC 9457.
-      required: [type, title, status]
+      required:
+      - type
+      - title
+      - status
       properties:
         type:
           type: string
@@ -1586,13 +2225,43 @@ components:
           type: array
           items:
             type: object
-            required: [champ, message]
+            required:
+            - champ
+            - message
             properties:
               champ:
                 type: string
               message:
                 type: string
-
+    DeclareDirectPaymentLandlordInput:
+      type: object
+      additionalProperties: false
+      required:
+      - datePaiement
+      - mode
+      properties:
+        datePaiement:
+          type: string
+          format: date
+        mode:
+          type: string
+          enum:
+          - MOBILE_MONEY
+          - ESPECES
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 100
+    DeclareDirectPaymentLandlordResult:
+      type: object
+      additionalProperties: false
+      required:
+      - statut
+      properties:
+        statut:
+          type: string
+          enum:
+          - A_CONFIRMER
   responses:
     BadRequest:
       description: Paramètre ou corps invalide.
@@ -1600,45 +2269,117 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Requête invalide
+            status: 400
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     Unauthenticated:
       description: Session absente, expirée ou révoquée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Session requise
+            status: 401
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     Forbidden:
       description: Profil bailleur actif requis, jeton CSRF invalide ou origine non autorisée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Accès refusé
+            status: 403
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     NotFound:
       description: Ressource inexistante ou non accessible au compte courant.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Introuvable
+            status: 404
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     Conflict:
       description: État métier incompatible, contrainte de photos ou opération déjà effectuée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Conflit
+            status: 409
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     PayloadTooLarge:
       description: Fichier supérieur à la taille maximale acceptée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Exemple
+            status: 400
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     UnsupportedMediaType:
       description: Format de fichier non accepté.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Exemple
+            status: 400
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     InternalError:
       description: Erreur technique non détaillée au client.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Erreur interne
+            status: 500
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.

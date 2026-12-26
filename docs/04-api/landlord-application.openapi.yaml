@@ -2,61 +2,68 @@ openapi: 3.1.0
 info:
   title: Les Logements de ZEYNA — API LandlordApplication
   version: 1.0.0-draft
-  description: |
-    Contrat du domaine LandlordApplication pour le MVP V1.0.
-    Il couvre le dépôt d'une candidature bailleur, la demande de réexamen
-    unique d'un refus et l'activation du profil bailleur après acceptation.
-    Les opérations internes de prise en charge, de décision et d'affectation
-    d'un réviseur appartiennent au domaine Administration.
-    Les champs et modalités non décidés restent signalés comme points ouverts.
-servers:
-  - url: /api/v1
-    description: API versionnée
-tags:
-  - name: LandlordApplications
-    description: Dépôt et suivi procédural de la demande d'accès bailleur.
-  - name: LandlordActivation
-    description: Activation du profil bailleur après décision favorable.
+  description: 'Contrat du domaine LandlordApplication pour le MVP V1.0.
 
+    Il couvre le dépôt d''une candidature bailleur, la demande de réexamen
+
+    unique d''un refus et l''activation du profil bailleur après acceptation.
+
+    Les opérations internes de prise en charge, de décision et d''affectation
+
+    d''un réviseur appartiennent au domaine Administration.
+
+    Les champs et modalités non décidés restent signalés comme points ouverts.
+
+    '
+servers:
+- url: /api/v1
+  description: API versionnée
+tags:
+- name: LandlordApplications
+  description: Dépôt et suivi procédural de la demande d'accès bailleur.
+- name: LandlordActivation
+  description: Activation du profil bailleur après décision favorable.
 paths:
   /candidatures-bailleurs:
     post:
-      tags: [LandlordApplications]
+      tags:
+      - LandlordApplications
       operationId: submitLandlordApplication
       summary: Déposer une candidature pour devenir bailleur
-      description: |
-        Crée un nouveau dossier DEMANDE_BAILLEUR et retourne sa référence.
-        Le parcours public ne crée pas de COMPTE avant acceptation.
-        Si une session ETUDIANT valide est fournie, la candidature est rattachée
-        à la PERSONNE et au COMPTE existants ; aucun deuxième compte ni aucune
-        nouvelle PERSONNE n'est créé. Le profil étudiant reste actif pendant
-        l'instruction et après un éventuel refus (DEC-055/058).
-        Sans session, la candidature est déposée au nom des coordonnées saisies.
-        Si un cookie de session est présent, il doit être valide ; une session
-        invalide n'est pas traitée comme un dépôt anonyme. Une session ETUDIANT
-        valide exige également le jeton CSRF.
-        Le client ne fournit jamais idPersonneCandidate ou idCompteConcerne :
-        ces liens sont déterminés côté serveur.
-        La qualité déclarée décrit la situation générale du candidat ; elle ne
-        prouve pas le droit sur un logement précis et ne remplace pas le contrôle
-        manuel requis avant publication de chaque annonce (DEC-011/061/062).
-        Une candidature après un refus antérieur crée un nouveau dossier et
-        ne réouvre pas l'ancien (DEC-051).
-        L'e-mail et le message sont facultatifs selon SPEC-PRO-001.
-        La règle de continuité d'identité entre candidatures anonymes successives
-        reste à arbitrer (OPEN-058).
+      description: 'Crée un nouveau dossier DEMANDE_BAILLEUR et retourne sa référence. Le parcours public
+        ne crée pas de COMPTE avant acceptation. Si une session ETUDIANT valide est fournie, la candidature
+        est rattachée à la PERSONNE et au COMPTE existants ; aucun deuxième compte ni aucune nouvelle
+        PERSONNE n''est créé. Le profil étudiant reste actif pendant l''instruction et après un éventuel
+        refus (DEC-055/058). Sans session, la candidature est déposée au nom des coordonnées saisies.
+        Si un cookie de session est présent, il doit être valide ; une session invalide n''est pas traitée
+        comme un dépôt anonyme. Une session ETUDIANT valide exige également le jeton CSRF. Le client ne
+        fournit jamais idPersonneCandidate ou idCompteConcerne : ces liens sont déterminés côté serveur.
+        La qualité déclarée décrit la situation générale du candidat ; elle ne prouve pas le droit sur
+        un logement précis et ne remplace pas le contrôle manuel requis avant publication de chaque annonce
+        (DEC-011/061/062). Une candidature après un refus antérieur crée un nouveau dossier et ne réouvre
+        pas l''ancien (DEC-051). L''e-mail et le message sont facultatifs selon SPEC-PRO-001.'
       security:
-        - {}
-        - sessionCookie: []
-          csrfToken: []
+      - {}
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/SubmitLandlordApplicationInput'
+            example:
+              prenom: Awa
+              nom: Diop
+              telephonePrincipal: '+221770000000'
+              emailContact: awa.diop@example.com
+              nombreLogementsEnvisages: 3
+              quartierPrincipal: Sanar
+              message: Je souhaite visiter le logement cette semaine.
+              qualiteGeneraleDeclaree: PROPRIETAIRE
+              consentementRecontact: true
       responses:
         '201':
           description: Candidature déposée ; elle n'est pas acceptée ni activée automatiquement.
@@ -64,6 +71,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordApplicationSubmitted'
+              example:
+                demandeId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                referenceDemande: ZY-0412
+                natureDemande: ACTIVATION_INITIALE
+                dateDepot: '2027-01-04T10:00:00Z'
+                statut: SOUMISE
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -74,47 +87,46 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/exemple
+                title: Accès refusé
+                status: 403
+                detail: Exemple
+                instance: https://example.com/exemple
+                erreurs:
+                - champ: Exemple
+                  message: Je souhaite visiter le logement cette semaine.
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-058: établir la continuité d'identité d'un candidat sans compte entre plusieurs candidatures successives et autoriser de manière sûre les actions ultérieures sur son dossier.
-        - OPEN-060: confirmer les champs obligatoires et contraintes métier des coordonnées et données approximatives du formulaire PRO-01 si une règle plus précise que SPEC-PRO-001 est nécessaire.
-
   /candidatures-bailleurs/{demandeId}/reexamen:
     post:
-      tags: [LandlordApplications]
+      tags:
+      - LandlordApplications
       operationId: requestLandlordApplicationReview
       summary: Demander le réexamen unique d'un refus
-      description: |
-        Dépose un REEXAMEN_DEMANDE_BAILLEUR rattaché à la candidature refusée.
-        Cette opération est distincte du dépôt d'une nouvelle candidature
-        (DEC-051/052) : elle ne crée pas de DEMANDE_BAILLEUR et ne modifie
-        pas la décision initiale.
-        Elle est autorisée une seule fois pour une demande donnée, uniquement
-        lorsque cette demande a fait l'objet d'un refus. La motivation est
-        obligatoire. Aucun justificatif ou fichier n'est ajouté par cette route.
-        Le réviseur et la décision de réexamen sont gérés par le domaine
-        Administration. Lorsque cela est possible, le réviseur doit être un
-        autre compte ADMINISTRATEUR que celui de la décision initiale (DEC-052/057).
-        Pour une candidature déposée sans compte, le moyen de prouver que la
-        personne qui demande le réexamen est bien la personne candidate n'est
-        pas encore défini ; le contrat limite donc provisoirement cette route
-        aux candidats authentifiés dont la PERSONNE correspond au dossier
-        (OPEN-058).
+      description: 'Dépose un REEXAMEN_DEMANDE_BAILLEUR rattaché à la candidature refusée. Cette opération
+        est distincte du dépôt d''une nouvelle candidature (DEC-051/052) : elle ne crée pas de DEMANDE_BAILLEUR
+        et ne modifie pas la décision initiale. Elle est autorisée une seule fois pour une demande donnée,
+        uniquement lorsque cette demande a fait l''objet d''un refus. La motivation est obligatoire. Aucun
+        justificatif ou fichier n''est ajouté par cette route. Le réviseur et la décision de réexamen
+        sont gérés par le domaine Administration. Lorsque cela est possible, le réviseur doit être un
+        autre compte ADMINISTRATEUR que celui de la décision initiale (DEC-052/057).'
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/ApplicationId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/ApplicationId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/RequestLandlordApplicationReviewInput'
+            example:
+              motivation: Exemple
       responses:
         '202':
           description: Réexamen enregistré pour traitement par ZEYNA ; aucune acceptation n'est présumée.
@@ -122,6 +134,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordApplicationReviewRequested'
+              example:
+                reexamenId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                demandeId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateDepot: '2027-01-04T10:00:00Z'
+                statut: EN_ATTENTE
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -132,6 +149,15 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/exemple
+                title: Accès refusé
+                status: 403
+                detail: Exemple
+                instance: https://example.com/exemple
+                erreurs:
+                - champ: Exemple
+                  message: Je souhaite visiter le logement cette semaine.
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -140,43 +166,44 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/exemple
+                title: Conflit
+                status: 409
+                detail: Exemple
+                instance: https://example.com/exemple
+                erreurs:
+                - champ: Exemple
+                  message: Je souhaite visiter le logement cette semaine.
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-004: compléter les modalités du réexamen, les issues possibles, les conditions d'information et la conduite à tenir si aucun autre administrateur n'est disponible.
-        - OPEN-058: définir l'authentification du candidat initialement anonyme avant toute action sur un dossier refusé.
-
   /candidatures-bailleurs/activation:
     post:
-      tags: [LandlordActivation]
+      tags:
+      - LandlordActivation
       operationId: activateStudentAccountAsLandlord
       summary: Activer le profil bailleur sur un compte étudiant existant
-      description: |
-        Confirme l'activation d'une candidature acceptée dont la nature est
-        CHANGEMENT_PROFIL. La session doit appartenir au compte étudiant lié
-        à cette candidature.
-        Le serveur clôt le PROFIL_COMPTE ETUDIANT et active un PROFIL_COMPTE
-        BAILLEUR sur le même COMPTE, dans une seule transaction. L'identifiant
-        de connexion et le compte sont conservés ; aucun deuxième compte
-        n'est créé (DEC-055/058/066).
-        La demande doit avoir reçu une décision favorable définitive dans
-        le domaine Administration. Cette route ne décide jamais de la candidature.
-        Le présent contrat couvre le changement depuis un compte étudiant
-        existant. L'activation initiale d'un candidat qui ne possède aucun
-        compte nécessite encore de définir la preuve de contrôle du dossier,
-        la création des identifiants d'accès et le contrôle d'unicité ;
-        ce parcours reste ouvert dans OPEN-059.
+      description: Confirme l'activation d'une candidature acceptée dont la nature est CHANGEMENT_PROFIL.
+        La session doit appartenir au compte étudiant lié à cette candidature. Le serveur clôt le PROFIL_COMPTE
+        ETUDIANT et active un PROFIL_COMPTE BAILLEUR sur le même COMPTE, dans une seule transaction. L'identifiant
+        de connexion et le compte sont conservés ; aucun deuxième compte n'est créé (DEC-055/058/066).
+        La demande doit avoir reçu une décision favorable définitive dans le domaine Administration. Cette
+        route ne décide jamais de la candidature. Le présent contrat couvre le changement depuis un compte
+        étudiant existant.
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ActivateExistingStudentAccountInput'
+            example:
+              demandeId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              confirmationActivation: true
       responses:
         '200':
           description: Profil étudiant clôturé et profil bailleur activé sur le même compte.
@@ -184,6 +211,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandlordProfileActivated'
+              example:
+                demandeId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                compteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                profilActif: BAILLEUR
+                dateActivation: '2027-01-04T10:00:00Z'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -194,6 +226,15 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/exemple
+                title: Accès refusé
+                status: 403
+                detail: Exemple
+                instance: https://example.com/exemple
+                erreurs:
+                - champ: Exemple
+                  message: Je souhaite visiter le logement cette semaine.
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -202,12 +243,43 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/exemple
+                title: Conflit
+                status: 409
+                detail: Exemple
+                instance: https://example.com/exemple
+                erreurs:
+                - champ: Exemple
+                  message: Je souhaite visiter le logement cette semaine.
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-046: confirmer le point d'entrée et les états visibles du parcours de changement de profil dans l'espace étudiant.
-        - OPEN-059: définir le parcours d'activation initiale d'un candidat sans compte après acceptation.
-
+  /candidatures-bailleurs/activation-initiale:
+    post:
+      tags:
+      - V1
+      operationId: activateNewLandlord
+      summary: Activer un bailleur sans compte avec le lien reçu
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivateNewLandlordInput'
+            example:
+              jeton: jeton-exemple-a-usage-unique
+              identifiantConnexion: awa.diop
+              motDePasse: exemple-phrase-secrete-2027
+      responses:
+        '204':
+          description: Succès.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
 components:
   securitySchemes:
     sessionCookie:
@@ -220,13 +292,13 @@ components:
       in: header
       name: X-CSRF-Token
       description: Jeton CSRF lié à la session, selon DEC-077.
-
   parameters:
     Origin:
       name: Origin
       in: header
       required: false
-      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine
+        non autorisée.
       schema:
         type: string
         format: uri
@@ -237,19 +309,18 @@ components:
       schema:
         type: string
         format: uuid
-
   schemas:
     SubmitLandlordApplicationInput:
       type: object
       additionalProperties: false
       required:
-        - prenom
-        - nom
-        - telephonePrincipal
-        - nombreLogementsEnvisages
-        - quartierPrincipal
-        - qualiteGeneraleDeclaree
-        - consentementRecontact
+      - prenom
+      - nom
+      - telephonePrincipal
+      - nombreLogementsEnvisages
+      - quartierPrincipal
+      - qualiteGeneraleDeclaree
+      - consentementRecontact
       properties:
         prenom:
           type: string
@@ -277,36 +348,40 @@ components:
           description: Facultatif selon SPEC-PRO-001.
         qualiteGeneraleDeclaree:
           type: string
-          enum: [PROPRIETAIRE, TITULAIRE_AUTRE_DROIT, REPRESENTANT_MANDATE]
+          enum:
+          - PROPRIETAIRE
+          - TITULAIRE_AUTRE_DROIT
+          - REPRESENTANT_MANDATE
         consentementRecontact:
           type: boolean
           const: true
           description: Le candidat confirme pouvoir être recontacté par ZEYNA.
-      description: |
-        Le client ne transmet ni identifiant PERSONNE, ni identifiant COMPTE,
-        ni état de candidature. Pour une session étudiant, le serveur vérifie
-        que les données personnelles transmises correspondent à la PERSONNE
-        du compte ; il ne change pas silencieusement les données du profil.
-        Pour un dépôt public sans session, la continuité d'identité entre
-        plusieurs demandes reste soumise à OPEN-058.
+      description: Le client ne transmet ni identifiant PERSONNE, ni identifiant COMPTE, ni état de candidature.
+        Pour une session étudiant, le serveur vérifie que les données personnelles transmises correspondent
+        à la PERSONNE du compte ; il ne change pas silencieusement les données du profil.
       x-provisional-requiredness:
         required:
-          - prenom
-          - nom
-          - telephonePrincipal
-          - nombreLogementsEnvisages
-          - quartierPrincipal
-          - qualiteGeneraleDeclaree
-          - consentementRecontact
+        - prenom
+        - nom
+        - telephonePrincipal
+        - nombreLogementsEnvisages
+        - quartierPrincipal
+        - qualiteGeneraleDeclaree
+        - consentementRecontact
         optional:
-          - emailContact
-          - message
-        note: Les champs obligatoires, les bornes numériques et les limites de longueur restent à confirmer dans OPEN-060.
-
+        - emailContact
+        - message
+        note: Les champs obligatoires, les bornes numériques et les limites de longueur restent à confirmer
+          dans OPEN-060.
     LandlordApplicationSubmitted:
       type: object
       additionalProperties: false
-      required: [demandeId, referenceDemande, natureDemande, dateDepot, statut]
+      required:
+      - demandeId
+      - referenceDemande
+      - natureDemande
+      - dateDepot
+      - statut
       properties:
         demandeId:
           type: string
@@ -315,29 +390,41 @@ components:
           type: string
         natureDemande:
           type: string
-          enum: [ACTIVATION_INITIALE, CHANGEMENT_PROFIL]
+          enum:
+          - ACTIVATION_INITIALE
+          - CHANGEMENT_PROFIL
         dateDepot:
           type: string
           format: date-time
         statut:
           type: string
-          description: Code de statut de la demande ; la liste exhaustive reste soumise à OPEN-004.
-      description: La référence permet de rappeler le numéro du dossier ; elle ne constitue pas un moyen d'accès au dossier.
-
+          description: Succès.
+          enum:
+          - SOUMISE
+          - EN_EXAMEN
+          - PRECISIONS_DEMANDEES
+          - ACCEPTEE
+          - REFUSEE
+      description: La référence permet de rappeler le numéro du dossier ; elle ne constitue pas un moyen
+        d'accès au dossier.
     RequestLandlordApplicationReviewInput:
       type: object
       additionalProperties: false
-      required: [motivation]
+      required:
+      - motivation
       properties:
         motivation:
           type: string
           minLength: 1
           description: Motivation obligatoire de la demande de réexamen (DEC-052).
-
     LandlordApplicationReviewRequested:
       type: object
       additionalProperties: false
-      required: [reexamenId, demandeId, dateDepot, statut]
+      required:
+      - reexamenId
+      - demandeId
+      - dateDepot
+      - statut
       properties:
         reexamenId:
           type: string
@@ -350,12 +437,17 @@ components:
           format: date-time
         statut:
           type: string
-          description: Code d'état du réexamen ; les issues restent soumises à OPEN-004.
-
+          description: Succès.
+          enum:
+          - EN_ATTENTE
+          - MAINTENUE
+          - INFIRMEE
     ActivateExistingStudentAccountInput:
       type: object
       additionalProperties: false
-      required: [demandeId, confirmationActivation]
+      required:
+      - demandeId
+      - confirmationActivation
       properties:
         demandeId:
           type: string
@@ -363,11 +455,14 @@ components:
         confirmationActivation:
           type: boolean
           const: true
-
     LandlordProfileActivated:
       type: object
       additionalProperties: false
-      required: [demandeId, compteId, profilActif, dateActivation]
+      required:
+      - demandeId
+      - compteId
+      - profilActif
+      - dateActivation
       properties:
         demandeId:
           type: string
@@ -381,14 +476,18 @@ components:
         dateActivation:
           type: string
           format: date-time
-      description: |
-        La réponse confirme l'activation sur le compte existant.
+      description: 'La réponse confirme l''activation sur le compte existant.
+
         Le client peut relire GET /auth/session pour actualiser le profil courant.
 
+        '
     Problem:
       type: object
       description: Erreur conforme à RFC 9457.
-      required: [type, title, status]
+      required:
+      - type
+      - title
+      - status
       properties:
         type:
           type: string
@@ -408,13 +507,34 @@ components:
           type: array
           items:
             type: object
-            required: [champ, message]
+            required:
+            - champ
+            - message
             properties:
               champ:
                 type: string
               message:
                 type: string
-
+    ActivateNewLandlordInput:
+      type: object
+      additionalProperties: false
+      required:
+      - jeton
+      - identifiantConnexion
+      - motDePasse
+      properties:
+        jeton:
+          type: string
+          minLength: 1
+          maxLength: 200
+        identifiantConnexion:
+          type: string
+          minLength: 1
+          maxLength: 100
+        motDePasse:
+          type: string
+          minLength: 15
+          maxLength: 128
   responses:
     BadRequest:
       description: Corps invalide ou motivation absente.
@@ -422,27 +542,72 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Requête invalide
+            status: 400
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     Unauthenticated:
       description: Session absente, expirée ou révoquée pour une opération authentifiée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Session requise
+            status: 401
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     NotFound:
       description: Candidature inexistante ou non accessible au compte courant.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Introuvable
+            status: 404
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     Conflict:
       description: État de candidature incompatible ou opération unique déjà effectuée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Conflit
+            status: 409
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     InternalError:
       description: Erreur technique non détaillée au client.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Erreur interne
+            status: 500
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
