@@ -122,23 +122,9 @@ Les principes suivants doivent être repris dans les spécifications métier ava
 
 Ces principes sont des règles de cadrage issues de Figma et des décisions du porteur de projet. Les processus de location, paiement, caution et réclamation doivent encore formaliser leurs transitions, autorisations, preuves et exceptions.
 
-## 6. Écrans présents mais parcours incomplets ou non reliés
+## 6. Parcours complétés
 
-La présence d'un écran dans Figma suffit à le maintenir dans le périmètre. Elle ne signifie pas que son workflow est complètement défini.
-
-Constats à traiter dans les spécifications :
-
-- La documentation Figma signale explicitement que les liens des parcours ADM-09 (locations) et ADM-10/ADM-11 (réclamations) restent à créer ou à compléter.
-- Les trois écrans ADM-09 existent, mais leur sous-arbre de prototype ne présente pas d'interactions navigables.
-- ADM-13 présente des actions de fin de location et de caution ; la séquence complète doit être spécifiée avec ADM-12 et ADM-14.
-- ADM-14 possède un écran Desktop d'enregistrement de paiement, absent des pages Tablette et Mobile.
-- L'écran de demande de location côté étudiant ou la manière dont une demande arrive dans ADM-09 n'est pas identifié comme un parcours complet dans les pages actuelles.
-- La saisie des réclamations est illustrée comme une saisie manuelle par l'équipe ZEYNA ; les parcours d'envoi depuis l'espace étudiant ou bailleur ne sont pas représentés.
-- La génération du contrat est visible dans ADM-12, mais les écrans ou mécanismes de signature ne sont pas détaillés.
-- ADM-07 montre l'édition de modèles WhatsApp et e-mail et un journal d'envoi ; les fournisseurs, accusés de réception, échecs, essais et règles de conservation sont à spécifier.
-- La page « À traiter » relève également des liens non reliés et des actions encore à définir dans les parcours existants.
-
-Ces lacunes deviennent des points à arbitrer ou des tâches de conception complémentaires. Elles ne justifient plus l'exclusion du domaine correspondant.
+Les parcours auparavant incomplets sont décrits par les spécifications version 2.0 et les écrans listés en fin de document. Les liens du prototype Figma restent à créer.
 
 ## 7. Règle de traçabilité
 
@@ -168,4 +154,6 @@ Les écrans purement informatifs, comme PUB-04, et les menus, comme PUB-06, LOC-
 | ADM-12 Constater la sortie | Ordinateur | `POST /admin/locations/{locationId}/sortie` |
 | ADM-11 Importer une pièce | Ordinateur | `POST /admin/reclamations/{reclamationId}/pieces` |
 
-La variante LOC-02 « Visite effectuée (à arbitrer) » est supprimée. ADM-07 liste 16 modèles, dont « Visite effectuée » désactivé.
+La variante LOC-02 « Visite effectuée » (variante) est supprimée. ADM-07 liste 16 modèles, dont « Visite effectuée » désactivé.
+
+AUTH-03 (`POST /auth/mot-de-passe/code`) et AUTH-04 (`POST /auth/mot-de-passe/reinitialisation`) existent sur les trois formats.

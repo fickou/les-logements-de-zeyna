@@ -254,6 +254,88 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
+  /auth/mot-de-passe/code:
+    post:
+      tags:
+      - V1
+      operationId: requestPasswordResetCode
+      summary: Demander un code de réinitialisation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetCodeInput'
+            example:
+              identifiantConnexion: awa.diop
+      responses:
+        '202':
+          description: Demande prise en compte, que le compte existe ou non.
+        '400':
+          description: Requête invalide
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/erreur
+                title: Requête invalide
+                status: 400
+                code: DONNEES_INVALIDES
+        '429':
+          description: Trop de demandes
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/erreur
+                title: Trop de demandes
+                status: 429
+                code: LIMITE_ATTEINTE
+  /auth/mot-de-passe/reinitialisation:
+    post:
+      tags:
+      - V1
+      operationId: resetPassword
+      summary: Choisir un nouveau mot de passe
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetInput'
+            example:
+              identifiantConnexion: awa.diop
+              code: '123456'
+              motDePasse: exemple-phrase-secrete-2027
+      responses:
+        '204':
+          description: Mot de passe changé, sessions révoquées.
+        '400':
+          description: Code invalide ou expiré
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/erreur
+                title: Code invalide ou expiré
+                status: 400
+                code: CODE_INVALIDE
+        '429':
+          description: Trop de demandes
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/erreur
+                title: Trop de demandes
+                status: 429
+                code: LIMITE_ATTEINTE
 components:
   securitySchemes:
     sessionCookie:
@@ -496,6 +578,35 @@ components:
                 type: string
               message:
                 type: string
+    PasswordResetCodeInput:
+      type: object
+      additionalProperties: false
+      required:
+      - identifiantConnexion
+      properties:
+        identifiantConnexion:
+          type: string
+          minLength: 1
+          maxLength: 100
+    PasswordResetInput:
+      type: object
+      additionalProperties: false
+      required:
+      - identifiantConnexion
+      - code
+      - motDePasse
+      properties:
+        identifiantConnexion:
+          type: string
+          minLength: 1
+          maxLength: 100
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+        motDePasse:
+          type: string
+          minLength: 15
+          maxLength: 128
   responses:
     BadRequest:
       description: Requête invalide ou code de rattachement incorrect/expiré.

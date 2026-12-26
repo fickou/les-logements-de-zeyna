@@ -59,7 +59,7 @@ L'écran de confirmation récapitule la référence, le logement et le choix de 
 - avis attendu ;
 - avis envoyé.
 
-La variante Figma « Visite effectuée (variante à arbitrer) » est à supprimer : l’écran principal fait foi.
+La variante Figma « Visite effectuée (variante à arbitrer) » a été supprimée.
 
 ## 7. Exceptions
 - Demande annulée ou logement indisponible sans visite effectuée : aucun avis.

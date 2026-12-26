@@ -1402,3 +1402,13 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Contexte :** Des décisions n'avaient aucune route et la plupart des statuts étaient du texte libre.
 - **Décision :** ajouter les routes d'activation, de suivi étudiant, de paiement direct, de réponse à une retenue, de signature, d'annulation, de sortie, de pièces et d'export ; fixer les statuts (MPD section 14) ; chaque requête et réponse JSON porte un exemple, qui sert de données de simulation au front.
 - **Livrables concernés :** les dix contrats, MPD.
+
+## DEC-097 — Mot de passe oublié et champs de profil
+
+- **Date :** 26 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** La maquette proposait un mot de passe oublié, un champ mot de passe au profil, une suppression de compte et des champs de profil bailleur sans règle ni route.
+- **Décision :** réinitialisation par code e-mail à partir de l'identifiant, avec les règles de validité, d'essais et de renvoi de DEC-007 et DEC-008 ; la réponse ne révèle pas si le compte existe ; toutes les sessions sont révoquées après le changement. Le changement depuis le profil utilise ce même parcours. La suppression de compte en libre-service et les champs « Vous êtes », « Quartier principal » et « Moyen préféré » du profil bailleur sont retirés de la V1.0.
+- **Justification :** un accès perdu doit pouvoir être rétabli ; aucune donnée ni règle n'existe pour les autres éléments.
+- **Livrables concernés :** contrat Authentication, MLD (`finalite`), AUTH-01, AUTH-03, AUTH-04, LOC-03, BAI-05.

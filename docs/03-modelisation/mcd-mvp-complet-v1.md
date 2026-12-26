@@ -885,7 +885,7 @@ Attributs proposés :
 - état actif/inactif ;
 - dates de création et de dernière modification.
 
-ADM-07 conserve ces dix modèles : les neuf modèles « Compte bailleur validé », « Précisions demandées sur un compte », « Compte bailleur refusé », « Annonce publiée », « Correction demandée sur une annonce », « Demande de visite reçue », « Créneaux proposés », « Créneau confirmé » et « Relance sans réponse » sont actifs en V1.0 ; « Visite effectuée » reste désactivé (DEC-074). Les destinataires et événements déclencheurs sont définis dans SPEC-NOT-001 v1.1. La relance est manuelle et ne crée aucune relance automatique.
+ADM-07 liste seize modèles : les quinze modèles actifs de DEC-074 et DEC-094, et « Visite effectuée » désactivé. Les destinataires et déclencheurs sont définis dans SPEC-NOT-001.
 
 #### 47. VERSION_MODELE_NOTIFICATION
 
