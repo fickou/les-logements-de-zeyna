@@ -197,7 +197,7 @@ Le dépôt racine ne présente pas encore de manifeste de workspace/package clai
 
 Le modèle de données de référence est :
 - MCD-MVP-002 v3.9 ;
-- MLD-MVP-001 v0.12 : 52 relations, 52 clés primaires et 118 références de clés étrangères ;
+- MLD-MVP-001 : 53 relations, 53 clés primaires et 119 références de clés étrangères ;
 - MPD-MVP-001 v1.0 : PostgreSQL, types, contraintes, transactions, migrations et stockage.
 
 Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points ouverts ou entités provisoires ne sont pas activés par leur seule présence dans le modèle.
@@ -242,7 +242,7 @@ Les dix contrats OpenAPI de domaine sont la référence normative. Ils ont été
 - Montants : chaînes contenant des entiers FCFA.
 - Pagination : paramètres page (défaut 1) et pageSize (défaut 20, maximum 100). Réponse commune : { items: [], pagination: { page, pageSize, totalItems, totalPages } }. Le tri par défaut est défini par domaine et doit être documenté dans chaque contrat de liste.
 - Validation : selon les schémas des contrats côté API ; les contrôles métier sont appliqués côté serveur.
-- Authentification : cookie __Host-zeyna_session (HttpOnly, Secure, SameSite=Lax, Path=/, sans Domain), durée absolue 12 h et inactivité maximale 30 min ; jeton opaque dont seule l'empreinte est stockée dans auth_session ; révocation immédiate côté serveur. La table auth_session est une structure technique décrite dans le MPD uniquement et ne modifie pas les 52 relations métier du MLD.
+- Authentification : cookie __Host-zeyna_session (HttpOnly, Secure, SameSite=Lax, Path=/, sans Domain), durée absolue 12 h et inactivité maximale 30 min ; jeton opaque dont seule l'empreinte est stockée dans auth_session ; révocation immédiate côté serveur. La table auth_session est une structure technique décrite dans le MPD uniquement et ne modifie pas les 53 relations métier du MLD.
 - CSRF : toute mutation authentifiée exige X-CSRF-Token lié à la session (HMAC-SHA-256 avec clé serveur) et un Origin autorisé ; inscription et connexion vérifient également Origin. Le jeton CSRF est retourné à l'ouverture et à la consultation de session.
 - Autorisations : le rôle ADMINISTRATEUR doit être actif pour les routes d'administration. Les propriétaires de ressources ne peuvent accéder qu'à leurs propres données.
 - Identifiants et auteurs : l'identité de l'auteur d'une action sensible est déduite de la session ; le client ne peut pas s'attribuer un autre compte.
@@ -291,7 +291,7 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 ### T2 — Implémenter la base relationnelle selon MPD
 
 **Travail :**
-- Traduire les 52 relations, clés et contraintes du MPD dans Drizzle.
+- Traduire les 53 relations, clés et contraintes du MPD dans Drizzle.
 - Définir les types UUID, BIGINT, DATE, TIMESTAMPTZ, NUMERIC et JSONB conformément au MPD.
 - Résoudre les précisions numériques et types encore ouverts avant leur DDL.
 - Produire les migrations versionnées ; relire le SQL généré avant application.

@@ -323,26 +323,9 @@ Les scénarios ci-dessous sont les candidats prioritaires pour les fiches détai
 
 Cette matrice couvre tous les domaines et états fonctionnels de Figma conformément à DEC-054 et à FIGMA-INV-001. Les écrans présents sans parcours complet (notamment la demande de location, la signature du contrat, les liens ADM-09 et le cycle de réclamation) restent inclus et doivent être spécifiés avant leur réalisation.
 
-## 8. Points à arbitrer avant les spécifications détaillées
+## 8. Arbitrages
 
-| ID | Sujet | Décision nécessaire | Cas concernés | Impact |
-|---|---|---|---|---|
-| CU-OPEN-01 | Suivi d'un demandeur sans compte | Définir comment un visiteur non inscrit reçoit les propositions et répond : relais manuel par ZEYNA uniquement, lien sécurisé temporaire ou autre mécanisme. Aucun accès public de suivi ne doit être inventé. | UC-VIS-01, UC-VIS-06, UC-VIS-07 | Important pour le parcours visiteur |
-| CU-OPEN-02 | Champs du formulaire de visite | Confirmer les champs obligatoires, notamment téléphone, nom et e-mail, et le caractère facultatif du message. | UC-VIS-01 | Important avant la conception du formulaire et de l'API |
-| CU-OPEN-03 | Créneaux souhaités | Décider si le demandeur indique ses préférences dès la demande ou seulement après le retour du bailleur. | UC-VIS-05, UC-VIS-06 | Modèle et séquence métier |
-| CU-OPEN-04 | Refus d'une visite | Définir les motifs qui peuvent être saisis par le bailleur et ceux qui peuvent être communiqués à l'étudiant. | UC-BAI-13, UC-VIS-10 | États, confidentialité et notifications |
-| CU-OPEN-05 | Authentification interne | Définir le parcours de connexion des membres ZEYNA disposant chacun de leur compte Administrateur et l'écran de connexion correspondant ; Figma ne prévoit pas encore d'écran dédié. | UC-OPS-01 | Accès au back-office |
-| CU-OPEN-06 | Rôles internes | **Résolu par DEC-057 :** un seul type de rôle ADMINISTRATEUR, attribuable à plusieurs membres avec un compte personnel chacun ; pas de cumul avec un profil opérationnel actif. Les obligations de double validation restent à examiner dans OPEN-045. | UC-OPS-01 à UC-VIS-10 | Accès interne unique en type de rôle |
-| CU-OPEN-14 | Parcours de changement de profil | Définir le point d'entrée, la confirmation et le suivi d'une demande de passage étudiant vers bailleur, sans créer de deuxième compte. | UC-ETU-06, UC-BAI-01 | Interface et continuité du parcours |
-| CU-OPEN-07 | Délais et relances des visites | Définir les délais opérationnels, relances et escalades lorsqu'un bailleur ou un étudiant ne répond pas. | UC-VIS-03 à UC-VIS-10 | Exploitation du service |
-| CU-OPEN-08 | Annulation et replanification | Fixer les règles après confirmation, y compris les conséquences d'une annulation par le bailleur ou par l'étudiant. | UC-ETU-03, UC-BAI-14, UC-VIS-10 | Transitions d'état |
-| CU-OPEN-09 | Variante de l'état « visite effectuée » | Harmoniser les deux artboards LOC-02 : état visite effectuée avec avis et variante à arbitrer ; le recueil d'un avis est inclus dans la V1.0. | UC-VIS-11, UC-ETU-05 | Cohérence des transitions et du contenu affiché |
-| CU-OPEN-10 | Marge et publication | Confirmer les champs, contrôles et validations nécessaires pour établir le prix affiché sans activer les flux de paiement. | UC-OPS-08 | Publication et transparence du prix |
-| CU-OPEN-11 | Notification par e-mail | Définir les événements, destinataires, contenus, tentatives en cas d'échec et données de suivi conservées. | UC-NOT-01 | Fiabilité et protection des données |
-| CU-OPEN-12 | États du bailleur | Définir les états, notifications et effets opérationnels d'un refus ou d'une suspension du compte. | UC-OPS-05, UC-OPS-06 | Accès et sécurité |
-| CU-OPEN-13 | Disponibilité d'une annonce publiée | Définir le traitement opérationnel des annonces devenues indisponibles et leur réactivation éventuelle. | UC-BAI-11, UC-OPS-12 | Exactitude du catalogue |
-
-Un point est bloquant uniquement pour le cas d'utilisation qu'il concerne. Les éléments non nécessaires à un parcours du MVP peuvent rester reportés selon PER-MVP-001.
+Les questions de cette matrice sont tranchées par le journal des décisions (DEC-079 à DEC-097).
 
 ## 9. Traçabilité vers Figma et les spécifications
 
@@ -385,12 +368,3 @@ Les trois diagrammes de cas d'utilisation correspondant à cette matrice sont di
 
 Les sources sont en PlantUML pour rester modifiables et versionnables. Le rendu SVG/PNG n'est pas encore généré ni validé visuellement ; les sources doivent être rendues puis relues avant de considérer les diagrammes comme graphiquement finalisés.
 
-## 12. Étape suivante
-
-La suite du travail consiste à :
-
-1. spécifier les parcours incomplets de location, contrat, paiement, caution, réclamation et avis post-visite ;
-2. établir les diagrammes d'état de ces domaines et les liens avec les écrans ;
-3. reconstruire un MCD complet couvrant tous les processus avant tout MLD et contrat OpenAPI.
-
-Aucun endpoint, table ou composant ne doit être décidé uniquement à partir du nom d'un cas d'utilisation. Ces choix seront faits dans les livrables techniques correspondants.

@@ -104,7 +104,7 @@ La demande de location ne peut pas être créée automatiquement à partir d'un 
 2. La demande est reliée à son compte actuel ; aucune création de deuxième compte n'est autorisée.
 3. Le profil étudiant reste actif pendant l'examen et en cas de refus.
 4. Après acceptation définitive, le profil étudiant est clôturé et un profil bailleur est activé sur le même compte. L'historique des deux périodes est conservé.
-5. Le point d'entrée de ce parcours et ses états visibles restent à concevoir dans OPEN-046 / DATA-OPEN-08.
+5. Le point d'entrée est le profil étudiant LOC-03 (DEC-086).
 
 ### 5.5 Générer et gérer le contrat
 

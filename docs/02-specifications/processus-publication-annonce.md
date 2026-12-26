@@ -88,7 +88,7 @@ Le formulaire actuel de BAI-04 présente dans Figma les champs suivants. La colo
 | Nombre de pièces | Oui | Nombre de pièces de l'unité, repris dans l'instantané de la version d'annonce. |
 | Description | Oui | Description de l'unité locative, historisée dans VERSION_ANNONCE. |
 
-**Écart à résoudre — DATA-OPEN-04 :** les écrans Figma actuels ne comportent pas de champs explicites pour choisir ou créer le bâtiment, rattacher éventuellement ce bâtiment à un ensemble immobilier, ni identifier l'unité précise. La spécification métier ne doit donc pas présenter ces informations comme déjà collectées.
+L'étape 1 de BAI-04 porte les champs bâtiment, résidence ou ensemble (facultatif) et repère du logement.
 
 Pour rester dans le parcours BAI-04 en quatre étapes, les champs ou interactions nécessaires peuvent être intégrés aux étapes existantes :
 
@@ -114,10 +114,10 @@ Les caractéristiques physiques propres à l'unité (type, surface, nombre de pi
 | Loyer mensuel | Oui | Montant en FCFA. |
 | Caution | Oui | Montant en FCFA. |
 | Disponible à partir du | Oui | Date de disponibilité du logement. |
-| Charges comprises | Non | Facultatif ; texte libre décrivant les charges comprises dans l'offre, conservé dans `VERSION_ANNONCE.charges` (DEC-067). |
-| Durée minimale | Non | Facultatif ; nombre entier de mois, conservé dans `VERSION_ANNONCE.duree_minimale` et affiché sur PUB-03 (DEC-067). |
+| Charges comprises | Oui | Facultatif ; texte libre décrivant les charges comprises dans l'offre, conservé dans `VERSION_ANNONCE.charges` (DEC-067). |
+| Durée minimale | Oui | Facultatif ; nombre entier de mois, conservé dans `VERSION_ANNONCE.duree_minimale` et affiché sur PUB-03 (DEC-067). |
 
-Les champs « Charges comprises » et « Durée minimale » doivent être ajoutés à l'étape 2 de BAI-04 dans les variantes Desktop, Tablette et Mobile. Ils restent facultatifs. DEC-067 ne fixe ni liste fermée des charges, ni valeur par défaut, ni borne minimale ou maximale de durée.
+Les champs « Charges comprises » et « Durée minimale » de l'étape 2 sont facultatifs. DEC-067 ne fixe ni liste fermée des charges, ni valeur par défaut, ni borne minimale ou maximale de durée.
 
 Le bailleur peut revenir à l'étape précédente, enregistrer un brouillon ou continuer.
 
