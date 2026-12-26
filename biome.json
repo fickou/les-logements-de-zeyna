@@ -1,0 +1,7 @@
+{
+  "files": {
+    "includes": ["apps/**", "packages/**", "!**/generated", "!**/dist", "!**/mockServiceWorker.js"]
+  },
+  "javascript": { "parser": { "unsafeParameterDecoratorsEnabled": true } },
+  "css": { "parser": { "tailwindDirectives": true } }
+}

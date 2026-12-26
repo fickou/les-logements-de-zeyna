@@ -34,3 +34,9 @@ postgres-data/
 
 # Logs
 *.log
+
+# Fichiers générés depuis les contrats
+packages/contracts/src/generated/
+
+# Généré par MSW
+apps/web/public/mockServiceWorker.js

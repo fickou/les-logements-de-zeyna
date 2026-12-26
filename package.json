@@ -1,0 +1,23 @@
+{
+  "name": "zeyna",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "generate": "pnpm --filter @zeyna/contracts generate",
+    "dev:web": "pnpm generate && pnpm --filter @zeyna/web dev",
+    "dev:api": "pnpm --filter @zeyna/api dev",
+    "dev:worker": "pnpm --filter @zeyna/worker dev",
+    "build": "pnpm generate && pnpm -r --if-present build",
+    "typecheck": "pnpm generate && pnpm -r --if-present typecheck",
+    "test": "pnpm generate && pnpm -r --if-present test",
+    "lint": "biome lint .",
+    "lint:api": "redocly lint docs/04-api/admin.openapi.yaml docs/04-api/authentication.openapi.yaml docs/04-api/complaints.openapi.yaml docs/04-api/finance.openapi.yaml docs/04-api/landlord-application.openapi.yaml docs/04-api/landlord.openapi.yaml docs/04-api/notifications.openapi.yaml docs/04-api/public.openapi.yaml docs/04-api/rental.openapi.yaml docs/04-api/student.openapi.yaml",
+    "verify": "pnpm lint:api && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "@redocly/cli": "^2.0.0",
+    "typescript": "~5.9.0"
+  }
+}

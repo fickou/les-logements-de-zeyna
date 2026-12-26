@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: true
+  msw: true
+  '@biomejs/biome': true
+  core-js: false
+  protobufjs: false

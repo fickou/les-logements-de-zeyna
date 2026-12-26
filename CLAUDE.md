@@ -26,6 +26,6 @@ Vérifier qu’il n’existe pas déjà. Ne jamais écraser un fichier existant.
 - Claude livre un correctif (`.patch`) ou une archive, avec les commandes.
 
 ## Phase actuelle
-Cadrage et modélisation. Aucun code, script, paquet ni fichier d’exécution avant validation de l’ensemble par le porteur du projet.
-Le porteur travaille seul pour le moment ; à l’implémentation, une seconde personne prendra le front ou le backend, qui restent indépendants : le contrat d’API est leur seule frontière.
-Relire chaque contenu existant au lieu de le tenir pour juste.
+T0 et T1 posent le socle commun. Ensuite, **front uniquement** (DEC-098) : le backend est tenu par le coéquipier.
+Après T1, ne rien écrire dans `apps/api`, `apps/worker` ni `packages/database`.
+Le front se développe sur les exemples des contrats et ne les modifie que par une pull request dédiée.
