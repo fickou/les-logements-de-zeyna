@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+/* Jetons de la maquette Figma (collection de variables). */
+@theme {
+  --color-brand: #1f3a5f;
+  --color-accent: #a4511f;
+  --color-accent-light: #e9a45b;
+  --color-sand: #f6f1e8;
+  --color-ink: #121212;
+  --color-ink-secondary: #333333;
+  --color-ink-muted: #666666;
+  --color-line: #d1d1d1;
+  --color-field: #8f8575;
+  --color-success: #2f6b52;
+  --color-success-bg: #e5f1ea;
+  --color-warning: #7a5200;
+  --color-warning-bg: #fbf0d6;
+  --color-error: #a12a22;
+  --color-error-bg: #fbe9e7;
+  --color-neutral: #5e5850;
+  --color-neutral-bg: #ece4d6;
+  --radius-md: 6px;
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --font-serif: 'DM Serif Display', Georgia, serif;
+}
