@@ -5,13 +5,7 @@
 **Périmètre :** MVP V1.0  
 **Statut :** Plan consolidé après validation des dix domaines API. Les points ouverts listés à la fin restent des prérequis aux fonctionnalités qu'ils affectent.
 **État des contrôles API (23 décembre 2026) :** lint Redocly réussi sur les dix contrats et génération des déclarations de types TypeScript réussie sur les dix contrats. Les fichiers générés sont restés dans le répertoire temporaire local et ne sont pas intégrés au dépôt.  
-**Références normatives :** PER-MVP-001, journal des décisions, spécifications de processus, MCD-MVP-002 v3.9, MLD-MVP-001 v0.12 et MPD-MVP-001 v1.0.
-
----
-
-## Amendement du 25 décembre 2026 (DEC-080)
-
-[ADR-003](adr/ADR-003-pile-et-contrats.md) remplace la génération de schémas Zod depuis OpenAPI (sections 3.2, 5.1, T0, T3 et question 9) : l'API valide avec Ajv 2020-12 directement depuis les contrats, et le front utilise openapi-typescript avec openapi-fetch. Zod reste utilisé pour les données JSONB. Docker suit [ADR-004](adr/ADR-004-docker.md).
+**Références normatives :** PER-MVP-001, journal des décisions, spécifications de processus, le MCD, le MLD et le MPD du dépôt (DEC-079 à DEC-096).
 
 ---
 
@@ -117,7 +111,7 @@ Aucun formulaire public autonome de réclamation ni téléversement de pièce no
 
 ### 2.9 Notifications
 
-- Administrer les neuf modèles actifs définis par DEC-074.
+- Administrer les quinze modèles actifs définis par DEC-074.
 - Versionner les modifications sans altérer les notifications déjà produites.
 - Déclencher les notifications à partir des événements métier éligibles.
 - Utiliser WhatsApp et e-mail uniquement ; SMS et le modèle « Visite effectuée » restent désactivés.
@@ -150,15 +144,13 @@ Le frontend consomme un client TypeScript généré à partir du contrat OpenAPI
 - NestJS exécuté avec NodeAdapter ;
 - API REST versionnée sous /api/v1 ;
 - les dix contrats OpenAPI 3.1.0 versionnés dans `docs/04-api/` constituent la source contractuelle unique des routes, paramètres, corps, réponses, règles de sécurité et formats échangés ;
-- génération automatisée du client TypeScript frontend et des schémas Zod de validation d'exécution à partir de ces contrats ; `typed-openapi` est le candidat retenu pour le prototype T0, sans version verrouillée avant vérification de compatibilité ;
-- NestJS consomme les schémas Zod générés pour valider les entrées ; les règles métier complexes restent contrôlées dans les services métier ;
+- types du front et validations de l’API dérivés de ces contrats ; les outils sont choisis en T0.
+- Les validations de l’API et les types du front dérivent des contrats ; les outils sont choisis en T0.
 - les fichiers générés ne sont jamais édités manuellement et aucun contrat OpenAPI concurrent n'est régénéré depuis les contrôleurs NestJS ;
 - session par cookie httpOnly ;
 - contrôle des habilitations et règles métier sur chaque route.
 
-**Justification :** NestJS fournit une structure modulaire adaptée aux dix domaines fonctionnels. Les dix contrats OpenAPI ont déjà été approuvés par domaine, validés par Redocly et utilisés pour générer les déclarations TypeScript ; les conserver comme référence évite de les retranscrire manuellement dans un second format. La génération depuis OpenAPI doit fournir à la fois le client frontend et les validateurs Zod utilisés à l'exécution. NodeAdapter est le choix indiqué par le README ; Fastify n'est pas retenu.
-
-**Garde-fou T0 :** le prototype du générateur doit démontrer la prise en charge des schémas OpenAPI 3.1.0 effectivement utilisés, des paramètres de chemin/requête/en-têtes, des corps JSON et multipart, des réponses et erreurs, ainsi que des mécanismes de session/CSRF. Il doit respecter la sémantique OpenAPI de `additionalProperties` : lorsqu'elle est omise, sa valeur par défaut est `true` ; la configuration du générateur ne doit pas fermer implicitement ces objets. Si le candidat ne passe pas ces vérifications, un autre générateur sera évalué avant toute installation durable.
+**Justification :** NestJS fournit une structure modulaire adaptée aux dix domaines fonctionnels. NodeAdapter est le choix indiqué par le README ; Fastify n'est pas retenu.
 
 Sécurité Authentication validée par DEC-077 : cookie __Host-zeyna_session (HttpOnly, Secure, SameSite=Lax, Path=/, sans Domain), durée absolue de 12 heures et inactivité maximale de 30 minutes ; jeton opaque dont seule l'empreinte est stockée ; rotation après authentification et changement de privilèges ; révocation immédiate côté serveur. Les opérations authentifiées qui modifient l'état exigent X-CSRF-Token ; inscription et connexion contrôlent l'origine de la requête. Aucun CAPTCHA ni option « rester connecté » n'est prévu.
 
@@ -240,7 +232,7 @@ Le plan ne crée aucune table, colonne ou relation supplémentaire. Les points o
 
 ### 5.1 Conventions communes
 
-Les dix contrats OpenAPI de domaine sont la référence normative et ont été relus transversalement dans REV-API-001 (retiré, voir Git). Le lint des dix fichiers avec Redocly CLI et la génération des déclarations de types avec `openapi-typescript` ont réussi le 23 décembre 2026. Ces fichiers `.d.ts` sont restés dans un répertoire temporaire local. La stratégie retenue est de dériver du même OpenAPI le client frontend et les validateurs Zod backend ; le générateur et sa configuration doivent encore réussir le prototype T0 avant d'être verrouillés.
+Les dix contrats OpenAPI de domaine sont la référence normative. Ils ont été complétés par DEC-096 et doivent être validés par un outil OpenAPI reconnu avant l’implémentation.
 
 - Préfixe : /api/v1.
 - Format de représentation : JSON UTF-8, sauf routes de fichiers explicitement prévues.
@@ -249,7 +241,7 @@ Les dix contrats OpenAPI de domaine sont la référence normative et ont été r
 - Instants : ISO 8601 avec fuseau explicite.
 - Montants : chaînes contenant des entiers FCFA.
 - Pagination : paramètres page (défaut 1) et pageSize (défaut 20, maximum 100). Réponse commune : { items: [], pagination: { page, pageSize, totalItems, totalPages } }. Le tri par défaut est défini par domaine et doit être documenté dans chaque contrat de liste.
-- Validation : schémas Zod côté API ; les contrôles métier sont appliqués côté serveur.
+- Validation : selon les schémas des contrats côté API ; les contrôles métier sont appliqués côté serveur.
 - Authentification : cookie __Host-zeyna_session (HttpOnly, Secure, SameSite=Lax, Path=/, sans Domain), durée absolue 12 h et inactivité maximale 30 min ; jeton opaque dont seule l'empreinte est stockée dans auth_session ; révocation immédiate côté serveur. La table auth_session est une structure technique décrite dans le MPD uniquement et ne modifie pas les 52 relations métier du MLD.
 - CSRF : toute mutation authentifiée exige X-CSRF-Token lié à la session (HMAC-SHA-256 avec clé serveur) et un Origin autorisé ; inscription et connexion vérifient également Origin. Le jeton CSRF est retourné à l'ouverture et à la consultation de session.
 - Autorisations : le rôle ADMINISTRATEUR doit être actif pour les routes d'administration. Les propriétaires de ressources ne peuvent accéder qu'à leurs propres données.
@@ -258,295 +250,28 @@ Les dix contrats OpenAPI de domaine sont la référence normative et ont été r
 - Fichiers : multipart uniquement sur les opérations explicitement conçues pour le dépôt ; l'accès au fichier est contrôlé par l'API.
 - Aucune route du frontend ne contourne l'API pour lire ou écrire dans PostgreSQL.
 
-### 5.2 Domaine 1 — Public
+### 5.2 Routes et schémas
+La liste des routes, leurs schémas, statuts et exemples sont dans `docs/04-api/`. Ils ne sont pas recopiés ici.
 
-| Méthode | Route | Fonction |
+## 6. Répartition entre les deux personnes
+
+| | Front | Backend |
 |---|---|---|
-| GET | /public/annonces | Liste filtrable et paginée des annonces publiées et disponibles |
-| GET | /public/annonces/{annonceId} | Détail public d'une annonce |
-| GET | /public/annonces/{annonceId}/photos/{photoId} | Délivrance d'une variante de photo |
-| POST | /public/messages | Envoi d'un message à ZEYNA |
+| S’appuie sur | Maquette, contrats et leurs exemples | Contrats, spécifications, MPD |
+| Dossier | `apps/web` | `apps/api`, `apps/worker`, `packages/database` |
+| Teste avec | Simulations issues des exemples | PostgreSQL et contrats |
+| N’a pas besoin de | Backend ni base | Écrans |
 
-Filtres de liste : quartier, typeLogement, budgetMax, disponibleAu, page, pageSize. Le budget est comparé au loyer mensuel affiché à l'étudiant. Les données internes du bailleur, marges, références de stockage et annonces non publiées ne sont jamais exposées. Les variantes de photo, ETag et cache sont conformes aux règles déjà spécifiées. Le contrat détaillé est documenté dans [OpenAPI Public](04-api/public.openapi.yaml). Le corps de POST /public/messages et le rattachement à PERSONNE restent soumis à OPEN-050.
-
-### 5.3 Domaine 2 — Authentication
-
-| Méthode | Route | Fonction |
-|---|---|---|
-| POST | /auth/inscriptions/etudiants | Inscription étudiant |
-| POST | /auth/sessions | Ouverture de session |
-| GET | /auth/session | Consultation de la session courante |
-| DELETE | /auth/session | Fermeture de session |
-| POST | /auth/rattachements-demandes-visite/code | Demande d'envoi du code de rattachement |
-| POST | /auth/rattachements-demandes-visite/verification | Vérification du code et rattachement autorisé |
-
-Le code de rattachement est valable cinq minutes, autorise cinq tentatives au maximum et respecte les limites d'émission de DEC-008 ; aucun CAPTCHA n'est utilisé. L'identifiant et le mot de passe, la session et la protection CSRF suivent DEC-077. Les champs obligatoires d'AUTH-02, l'ouverture de session après inscription, le format du code et les limites d'échecs de connexion restent ouverts sous OPEN-049 ; la modification d'e-mail et les demandes multiples restent suivies dans OPEN-015. Contrat détaillé : [OpenAPI Authentication](04-api/authentication.openapi.yaml).
-
-### 5.4 Domaine 3 — Student
-
-| Méthode | Route | Fonction |
-|---|---|---|
-| POST | /visites/demandes | Déposer une demande de visite, avec ou sans session |
-| GET | /etudiant/profil | Consulter le profil étudiant |
-| PATCH | /etudiant/profil | Modifier le profil étudiant |
-| GET | /etudiant/demandes-visite | Lister les demandes rattachées |
-| GET | /etudiant/demandes-visite/{demandeVisiteId} | Consulter une demande |
-| POST | /etudiant/demandes-visite/{demandeVisiteId}/choix-creneau | Choisir un créneau proposé |
-| POST | /etudiant/demandes-visite/{demandeVisiteId}/autre-moment | Demander un autre moment |
-| POST | /etudiant/demandes-visite/{demandeVisiteId}/annulation | Annuler avant confirmation définitive |
-| POST | /etudiant/demandes-visite/{demandeVisiteId}/demande-annulation | Demander une annulation après confirmation |
-| POST | /etudiant/demandes-visite/{demandeVisiteId}/avis | Déposer l'avis post-visite autorisé |
-
-Contrat détaillé : [OpenAPI Student](04-api/student.openapi.yaml). Les champs du formulaire de visite restent soumis à OPEN-012 ; les champs modifiables du profil, les codes d'état et la saisie d'un autre moment restent soumis à OPEN-052 à OPEN-054. Le changement d'e-mail reste soumis à OPEN-015.
-
-Les créneaux initiaux sont préparés par ZEYNA ; le bailleur donne sa réponse, puis ZEYNA relaie les choix à l'étudiant. La confirmation finale nécessite l'accord des deux parties sur le même créneau. L'avis n'est disponible qu'après confirmation explicite de la visite par ZEYNA conformément à DEC-073.
-
-### 5.5 Domaine 4 — Landlord
-
-| Méthode | Route | Fonction |
-|---|---|---|
-| GET | /bailleur/profil | Consulter le profil bailleur |
-| PATCH | /bailleur/profil | Modifier le profil bailleur |
-| GET | /bailleur/annonces | Lister les annonces du bailleur |
-| POST | /bailleur/annonces | Créer un brouillon |
-| GET | /bailleur/annonces/{annonceId} | Consulter une annonce |
-| PATCH | /bailleur/annonces/{annonceId} | Modifier le brouillon autorisé |
-| POST | /bailleur/annonces/{annonceId}/soumission | Soumettre l'annonce |
-| POST | /bailleur/annonces/{annonceId}/versions-candidates | Créer une version candidate |
-| PATCH | /bailleur/annonces/{annonceId}/versions-candidates/{versionId} | Modifier la version candidate |
-| POST | /bailleur/annonces/{annonceId}/versions-candidates/{versionId}/soumission | Soumettre la version candidate |
-| POST | /bailleur/annonces/{annonceId}/photos | Déposer une photo au format multipart |
-| PATCH | /bailleur/annonces/{annonceId}/photos/{photoId}/ordre | Modifier l'ordre d'une photo |
-| DELETE | /bailleur/annonces/{annonceId}/photos/{photoId} | Supprimer une photo selon les états autorisés |
-| POST | /bailleur/logements/{logementId}/indisponibilite | Signaler une indisponibilité |
-| POST | /bailleur/logements/{logementId}/suspension | Demander ou enregistrer une suspension selon le processus validé |
-| POST | /bailleur/logements/{logementId}/remise-en-ligne | Demander la remise en ligne |
-| GET | /bailleur/demandes-visite | Lister les demandes de visite concernées |
-| GET | /bailleur/demandes-visite/{demandeVisiteId} | Consulter une demande de visite |
-| POST | /bailleur/demandes-visite/{demandeVisiteId}/choix-creneau | Répondre aux créneaux transmis |
-| POST | /bailleur/demandes-visite/{demandeVisiteId}/autres-disponibilites | Proposer d'autres disponibilités |
-| POST | /bailleur/demandes-visite/{demandeVisiteId}/declinaison | Décliner selon les motifs autorisés |
-| POST | /bailleur/demandes-visite/{demandeVisiteId}/reponse-au-choix-etudiant | Signaler une indisponibilité tardive selon DEC-069 |
-
-Contrat détaillé : [OpenAPI Landlord](04-api/landlord.openapi.yaml). Les points de profil et de sélection des bâtiments restent soumis à OPEN-055 et OPEN-056.
-
-Les échanges restent relayés par ZEYNA. Le bailleur ne clôture pas lui-même une demande de visite. Les contrôles du droit à proposer le logement sont réalisés pour chaque logement/version avant publication.
-
-### 5.6 Domaine 5 — LandlordApplication
-
-| Méthode | Route | Fonction |
-|---|---|---|
-| POST | /candidatures-bailleurs | Déposer une candidature bailleur |
-| POST | /candidatures-bailleurs/{demandeId}/reexamen | Demander le réexamen autorisé |
-| POST | /candidatures-bailleurs/activation | Activer le compte après acceptation |
-
-Une candidature associée à un compte étudiant réutilise sa PERSONNE et son compte ; le profil étudiant reste actif pendant l'instruction. Une demande de réexamen motivée est possible une seule fois après un refus, distinctement d'une nouvelle candidature (DEC-051/052). Après approbation définitive, le profil étudiant est clôturé et le profil bailleur est activé sur le même compte (DEC-058). Les candidatures anonymes n'activent aucun compte au dépôt. La continuité d'identité des candidatures sans compte et leur activation après acceptation restent ouvertes dans OPEN-058/059. Contrat détaillé : [OpenAPI LandlordApplication](04-api/landlord-application.openapi.yaml).
-
-### 5.7 Domaine 6 — Administration
-
-**Tableau de bord et files de travail**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/tableau-de-bord |
-| GET | /admin/candidatures-bailleurs |
-| GET | /admin/annonces |
-| GET | /admin/demandes-visite |
-
-**Candidatures bailleurs et réexamens**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/candidatures-bailleurs/{demandeId} |
-| POST | /admin/candidatures-bailleurs/{demandeId}/prise-en-charge |
-| POST | /admin/candidatures-bailleurs/{demandeId}/decision |
-| POST | /admin/reexamens-candidatures-bailleurs/{reexamenId}/decision |
-
-**Modération des annonces**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/annonces/{annonceId} |
-| GET | /admin/annonces/{annonceId}/versions/{versionId} |
-| POST | /admin/annonces/{annonceId}/versions/{versionId}/prise-en-charge |
-| POST | /admin/annonces/{annonceId}/versions/{versionId}/controle-droit |
-| POST | /admin/annonces/{annonceId}/versions/{versionId}/controle-loyer |
-| POST | /admin/annonces/{annonceId}/versions/{versionId}/controle-caution |
-| POST | /admin/annonces/{annonceId}/versions/{versionId}/decision-moderation |
-| POST | /admin/annonces/{annonceId}/retrait |
-
-**Demandes de visite et médiation**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/demandes-visite/{demandeVisiteId} |
-| POST | /admin/demandes-visite/{demandeVisiteId}/creneaux-initiaux |
-| POST | /admin/demandes-visite/{demandeVisiteId}/transmission-creneaux-etudiant |
-| POST | /admin/demandes-visite/{demandeVisiteId}/echanges |
-| POST | /admin/demandes-visite/{demandeVisiteId}/notes-internes |
-| POST | /admin/demandes-visite/{demandeVisiteId}/cloture |
-| POST | /admin/demandes-visite/{demandeVisiteId}/visite-effectuee |
-
-Les opérations locatives, financières, de réclamation et de notification restent exposées par leurs domaines propriétaires ; Administration ne duplique pas leurs commandes métier.
-
-### 5.8 Domaine 7 — Rental
-
-**Demandes de location**
-
-| Méthode | Route |
-|---|---|
-| POST | /demandes-location |
-| GET | /admin/demandes-location |
-| GET | /admin/demandes-location/{demandeLocationId} |
-| POST | /admin/demandes-location/{demandeLocationId}/echanges |
-| POST | /admin/demandes-location/{demandeLocationId}/decision |
-
-**Locations et entrée dans les lieux**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/locations |
-| GET | /admin/locations/{locationId} |
-| POST | /admin/locations/{locationId}/confirmation-entree |
-
-**Contrat**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/locations/{locationId}/contrat |
-| POST | /admin/locations/{locationId}/contrat/generation |
-| GET | /admin/locations/{locationId}/contrat/versions/{versionId}/pdf |
-
-**Échéancier de loyer**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/locations/{locationId}/echeances-loyer |
-
-Le serveur dérive les prix et montants des données métier publiées et acceptées ; le client ne peut pas imposer un loyer ou une caution instantanée. Les décisions, états de location, signatures, génération d'échéancier, prorata et règles de période ne doivent pas être figés avant la résolution des OPEN-022 à OPEN-028.
-
-### 5.9 Domaine 8 — Finance
-
-| Méthode | Route | Fonction |
-|---|---|---|
-| GET | /admin/mouvements-financiers | Liste et filtres du registre |
-| GET | /admin/mouvements-financiers/{mouvementId} | Détail d'un mouvement |
-| POST | /admin/mouvements-financiers/{mouvementId}/enregistrement | Enregistrer l'exécution constatée d'un mouvement |
-| GET | /admin/locations/{locationId}/caution | Consulter la caution et ses échéances |
-| GET | /admin/sorties-location/{sortieLocationId}/retenues | Consulter les retenues |
-| POST | /bailleur/sorties-location/{sortieLocationId}/retenues | Proposer une retenue |
-| POST | /admin/retenues-caution/{retenueId}/decision | Décider d'une retenue |
-
-Les circuits du loyer et de la caution suivent DEC-014, DEC-059 et DEC-076. La déclaration d'un paiement de loyer direct au bailleur ne reçoit pas de route dédiée tant qu'OPEN-031 n'est pas résolu. Les corrections, annulations, preuves, délais et rapprochements suivent OPEN-029 à OPEN-034. Les opérations réelles restent bloquées en production avant OPEN-045. Le contrat détaillé est documenté dans [OpenAPI Finance](04-api/finance.openapi.yaml).
-
-### 5.10 Domaine 9 — Complaints
-
-| Méthode | Route | Fonction |
-|---|---|---|
-| GET | /admin/reclamations | Liste, recherche et filtres |
-| POST | /admin/reclamations | Saisie manuelle par ZEYNA |
-| GET | /admin/reclamations/{reclamationId} | Détail du dossier |
-| POST | /admin/reclamations/{reclamationId}/prise-en-charge | Prise en charge |
-| POST | /admin/reclamations/{reclamationId}/echanges | Échange médiatisé |
-| POST | /admin/reclamations/{reclamationId}/notes-internes | Note interne |
-| POST | /admin/reclamations/{reclamationId}/decision | Enregistrer une décision |
-| POST | /admin/reclamations/{reclamationId}/cloture | Clôturer le dossier |
-
-La saisie est réalisée par ZEYNA à partir d'un signalement externe. Les types, transitions, conditions de clôture, réouverture et pièces restent soumis à OPEN-035 à OPEN-037. Le contrat détaillé est documenté dans [OpenAPI Complaints](04-api/complaints.openapi.yaml).
-
-### 5.11 Domaine 10 — Notifications
-
-**Modèles**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/notifications/modeles |
-| GET | /admin/notifications/modeles/{modeleId} |
-| POST | /admin/notifications/modeles/{modeleId}/versions |
-| POST | /admin/notifications/modeles/{modeleId}/desactivation |
-| POST | /admin/notifications/modeles/{modeleId}/tests |
-
-**Journal et tentatives**
-
-| Méthode | Route |
-|---|---|
-| GET | /admin/notifications/envois |
-| GET | /admin/notifications/envois/{notificationId} |
-| POST | /admin/notifications/envois/{notificationId}/tentatives/{tentativeId}/verification |
-| POST | /admin/notifications/envois/{notificationId}/tentatives/{tentativeId}/renvoi |
-| POST | /admin/notifications/relances-sans-reponse | Relance manuelle sur un dossier éligible |
-
-Les neuf modèles actifs, les quatre variables autorisées, les statuts normalisés, l'idempotence et les règles de reprise suivent DEC-074/075. Les fournisseurs ne sont pas sélectionnés. OPEN-020 reste applicable à la conservation. Le contrat détaillé est documenté dans [OpenAPI Notifications](04-api/notifications.openapi.yaml).
-
-## 6. Séparation des responsabilités entre équipes
-
-Les deux membres de l'équipe travaillent sur des périmètres distincts. Aucun membre ne modifie le domaine attribué à l'autre, même si une modification voisine semble nécessaire.
-
-### 6.1 Architecte
-
-- Maintient ce plan, les décisions et la cohérence du contrat API.
-- Signale les incompatibilités entre spécifications, MLD, MPD et contrats.
-- Ne développe pas l'application et ne modifie pas le backend ou le frontend.
-
-### 6.2 Développeur backend
-
-- Travaille exclusivement sur l'API, les services métier, le worker, les accès aux données et les migrations approuvées.
-- Suit le contrat API et le modèle validés.
-- Valide les entrées, contrôle les autorisations, gère les erreurs et protège les secrets.
-- Lance les tests pertinents et vérifie le fonctionnement.
-- Signale tout besoin de modification du plan avant de dévier du contrat.
-- Termine chaque intervention par la liste des fichiers backend modifiés.
-
-### 6.3 Développeur frontend
-
-- Travaille exclusivement sur l'application React.
-- Consomme le client généré depuis OpenAPI.
-- Respecte les écrans et variables du Design System Figma.
-- Implémente les états de chargement, erreur, absence de données et succès.
-- Rend les interfaces accessibles et adaptées aux formats requis.
-- Ne modifie pas le backend, les migrations ou les services API.
-- Signale les routes, champs ou comportements manquants au lieu de les inventer.
-- Termine chaque intervention par la liste des fichiers frontend modifiés.
-
-### 6.4 Testeur
-
-- Vérifie les critères d'acceptation sans ajouter de fonctionnalités.
-- Exécute les tests API, intégration, interface et parcours pertinents.
-- Documente les étapes de reproduction et les résultats.
-- Ne modifie pas le code métier pendant la phase de vérification ; les anomalies sont transmises au responsable du périmètre concerné.
-
-### 6.5 Relecteur
-
-- Effectue une revue en lecture seule.
-- Classe chaque constat en bloquant, important ou mineur.
-- Vérifie le périmètre, les contrats, la sécurité, la cohérence des données et les critères d'acceptation.
-- Déclare « Validé » lorsqu'aucun point bloquant ne subsiste.
-
-### 6.6 Chef d'orchestre
-
-Ordre de passage : architecte → validation du plan/contrat → backend et frontend selon leurs tâches séparées → testeur → relecteur. Deux cycles de correction au maximum avant une nouvelle décision d'architecture.
+Aucun des deux n’importe le code de l’autre. Tout changement de contrat passe par une pull request dédiée. Tant que la seconde personne n’est pas arrivée, la première choisit sa piste et l’ordre des tâches.
 
 ## 7. Tâches ordonnées et critères d'acceptation
 
 Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commence que lorsque ses prérequis sont satisfaits et que le livrable précédent a été relu.
 
-### T0 — Fermer les décisions préalables et harmoniser les références
-
-**Travail :**
-- Confirmer les arbitrages encore bloquants pour les parcours concernés.
-- Corriger les incohérences documentaires, notamment la référence résiduelle à Prisma dans .env.example, pour correspondre à Drizzle.
-- Vérifier les mentions CAPTCHA et les harmoniser avec l'exclusion validée de la V1.0.
-- Confirmer les versions compatibles, le gestionnaire de paquets et l'organisation des workspaces avant le bootstrap.
-- Prototyper le flux unique OpenAPI → schémas Zod d'exécution + client TypeScript, puis vérifier les cas représentatifs avant de verrouiller le générateur et sa version.
-
-**Critères d'acceptation :**
-- Les documents de référence ne se contredisent pas.
-- Les points ouverts sont listés avec leur responsable et leur condition de clôture.
-- Aucun choix technique non validé n'est présenté comme acquis.
-- Les versions et outils retenus sont compatibles et verrouillables.
-- Les contrats OpenAPI sont la source contractuelle unique.
-- Le prototype du générateur passe les tests de compatibilité représentatifs ; la version et la configuration du générateur sont documentées et verrouillables.
-- Les schémas Zod backend et le client frontend sont générés depuis les contrats, sans duplication manuelle non contrôlée.
+### T0 — Outils depuis les contrats
+- Choisir et prouver les outils de types, de simulation et de validation depuis les dix contrats, sans modifier leur sémantique.
+- Valider les dix contrats avec un outil OpenAPI reconnu.
+- Fixer les versions et le gestionnaire de paquets.
 
 ### T1 — Initialiser la structure technique commune
 
@@ -585,14 +310,14 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 
 **Travail :**
 - Initialiser NestJS avec NodeAdapter et l'organisation modulaire par domaine.
-- Intégrer les schémas Zod générés depuis OpenAPI et le client TypeScript généré depuis les mêmes contrats.
+- Les validations de l’API et les types du front dérivent des contrats ; les outils sont choisis en T0.
 - Appliquer les conventions communes de réponse, erreur RFC 9457, validation, journalisation et configuration.
 - Implémenter la session cookie httpOnly, les contrôles d'accès et la protection CSRF décidée.
 - Mettre en place les tests du socle et les mécanismes d'identifiant de requête.
 
 **Critères d'acceptation :**
 - Les contrats OpenAPI versionnés restent la source contractuelle unique.
-- Les schémas Zod backend et le client TypeScript frontend sont générés de manière reproductible depuis ces contrats.
+- Les validations de l’API et les types du front dérivent des contrats ; les outils sont choisis en T0.
 - Les fichiers générés ne sont jamais édités manuellement ; leur régénération ne produit aucune dérive contractuelle.
 - Les erreurs respectent le format commun sans fuite de données sensibles.
 - Les routes privées refusent les sessions absentes ou non autorisées.
@@ -732,13 +457,13 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 
 **Travail :**
 - Initialiser le worker pg-boss et le traitement des tâches.
-- Implémenter les neuf modèles actifs, leurs versions et contenus.
+- Implémenter les quinze modèles actifs, leurs versions et contenus.
 - Implémenter création de notifications logiques, tentatives par canal, journal, vérification fournisseur et renvoi manuel.
 - Sélectionner/configurer les fournisseurs après validation technique et opérationnelle.
 - Conserver les restrictions d'export et les règles de confidentialité.
 
 **Critères d'acceptation :**
-- Les neuf modèles actifs correspondent à DEC-074 ; « Visite effectuée » et SMS restent désactivés.
+- Les quinze modèles actifs correspondent à DEC-074 ; « Visite effectuée » et SMS restent désactivés.
 - Les tests de modèle sont envoyés uniquement à l'administrateur déclencheur.
 - Une notification conserve son modèle/version, destinataire, destination et contenu final.
 - Les statuts n'affirment jamais une remise ou lecture non confirmée.
@@ -746,6 +471,12 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 - Le renvoi manuel exige un échec définitif confirmé.
 - Les clés d'idempotence empêchent les notifications et tentatives dupliquées.
 - Le worker peut rejouer une tâche sans produire d'effet métier en double.
+
+### Compléments à intégrer aux tâches ci-dessous
+- T5 et T6 : activation d’un bailleur par lien.
+- T9 : demandes de location côté étudiant, signature, annulation et sortie.
+- T10 : déclarations de paiement direct et réponse à une retenue.
+- T11 : pièces et export.
 
 ### T13 — Intégration frontend par parcours
 
@@ -796,73 +527,16 @@ Les tâches suivantes constituent l'ordre de réalisation. Une tâche ne commenc
 - Les opérations financières réelles ne sont activées qu'après clôture formelle d'OPEN-045.
 - Aucun point bloquant de sécurité, conformité ou recette ne subsiste.
 
-## 8. Points ouverts et garde-fous
+## 8. Points ouverts
+Voir `docs/02-specifications/points-a-arbitrer.md` : coordonnées officielles et validations juridiques. Aucun ne bloque le développement ; ils bloquent la mise en production.
 
-Les points suivants ne sont pas clos par la validation des routes API. Ils restent des conditions de conception ou de réalisation pour les fonctionnalités concernées.
+## 9. Choix à faire à l’implémentation
+Fournisseurs WhatsApp et e-mail, stockage S3, hébergement, analyse des fichiers déposés, supervision et sauvegardes. Chaque choix fait l’objet d’un ADR.
 
-| Référence | Sujet | Effet sur le plan |
-|---|---|---|
-| OPEN-003 / OPEN-004 | Motifs, suspensions, réactivation et réexamens bailleurs | Fixer les vocabulaires et transitions avant finalisation de la modération |
-| OPEN-008 | Coordonnées officielles ZEYNA | Nécessaire aux pages publiques et communications |
-| OPEN-009 / OPEN-043 | Responsive du back-office et écrans sans variantes Figma | Confirmer les formats opérables et les écarts frontend |
-| OPEN-016 | Pièces exactes et vérifications du droit de proposer un logement | Conserver le contrôle humain ; ne pas stocker des copies sensibles non validées |
-| OPEN-017 | Calendrier de jours ouvrables pour la modération | Définir les délais calculés et leur affichage |
-| OPEN-018 | Profils techniques des photos | Fixer compression, dimensions et variantes définitives |
-| OPEN-019 | Régime juridique de la caution et assiette de sa marge | Bloque les règles de contrôle et le traitement réel de la caution |
-| OPEN-020 | Durées de conservation et accès | Bloque les politiques définitives d'archivage, export et purge |
-| OPEN-021 | Champs d'annonce nécessitant une nouvelle vérification | Fixer les transitions de version et le comportement du catalogue |
-| OPEN-022 à OPEN-028 | Demande de location, pièces, candidatures multiples, décisions, contrat, signature et calendrier | Bloque les parties correspondantes de Rental |
-| OPEN-029 à OPEN-034 | Preuves, corrections, reversements, paiement direct, caution, retenues et restitution | Bloque les opérations financières correspondantes |
-| OPEN-035 à OPEN-037 | Cycle de réclamation, saisie/personne et pièces | Bloque la finalisation des décisions et fichiers de Complaints |
-| OPEN-045 | Conformité juridique, comptable, fiscale, réglementaire et protection des données | Prérequis à toute activation de flux financiers réels en production |
-| OPEN-050 | Résolu par DEC-083 | Aucun |
-| OPEN-051 | Structure typée des caractéristiques et équipements d'annonce | Finaliser equipementsCaracteristiques dans le contrat Public avant génération du client TypeScript |
-| OPEN-052 | Champs modifiables du profil étudiant | Finaliser les champs PATCH de LOC-03, sans autoriser le changement d'e-mail avant OPEN-015 |
-| OPEN-053 | Codes d'état des demandes de visite | Demandes fixées par DEC-079 ; stabiliser les états des créneaux |
-| OPEN-054 | Saisie d'une demande d'autre moment | Confirmer si l'étudiant indique ses disponibilités en texte libre ou en données structurées |
-| OPEN-055 | Champs modifiables du profil bailleur | Confirmer les champs modifiables du profil bailleur ; le changement d'e-mail reste soumis à OPEN-015 |
-| OPEN-056 | Consultation des bâtiments réutilisables | Décider si une route GET dédiée est nécessaire pour sélectionner les bâtiments liés aux logements du bailleur |
-| OPEN-057 | Format des autres disponibilités du bailleur | Confirmer les champs et la structure de saisie des disponibilités avant de figer ce contrat |
-| OPEN-058 | Continuité d'identité des candidatures bailleur sans compte | Définir le rattachement des demandes successives et le contrôle d'accès d'un candidat sans compte |
-| OPEN-059 | Activation initiale après acceptation sans compte | Définir le contrôle d'accès au dossier accepté et la création initiale des identifiants |
-| OPEN-060 | Champs et validations du formulaire PRO-01 | Confirmer les champs obligatoires et les contraintes du formulaire de candidature |
-| OPEN-061 | Variables contextuelles pour le test des modèles | Définir comment fournir logement, créneaux et référence au test sans créer de notification métier ni envoyer à un tiers |
-| OPEN-062 | Export du journal des notifications | Déterminer si l'export est produit côté client ou par une route API dédiée, ainsi que son format et les champs autorisés |
-
-Les entités PIECE_DEMANDE_LOCATION, DECLARATION_PAIEMENT_DIRECT et PIECE_RECLAMATION restent provisoires selon les points ouverts correspondants. Leur présence dans le MLD ne vaut pas autorisation de collecte ni d'activation.
-
-Les fournisseurs WhatsApp et e-mail ne sont pas encore sélectionnés. Les durées de conservation des notifications et des journaux restent soumises à OPEN-020.
-
-## 9. Questions techniques à confirmer avant le bootstrap
-
-Les choix suivants ne sont pas figés dans les références techniques consultées et ne doivent pas être devinés :
-
-1. Gestionnaire de paquets et workspaces : décidés par [ADR-002](adr/ADR-002-workspace.md).
-2. Versions exactes compatibles de Node.js, NestJS, NodeAdapter, Zod, intégration OpenAPI, Drizzle, pg-boss et React.
-3. Forme commune de l'enveloppe de pagination et règles de tri.
-4. Limites contre les échecs répétés de connexion, format exact du code e-mail et champs personnels obligatoires d'AUTH-02, y compris la décision d'ouvrir automatiquement une session après inscription (OPEN-049).
-5. Choix du fournisseur de stockage S3 compatible et des fournisseurs WhatsApp/e-mail.
-6. Valeurs de précision NUMERIC(p,s) et structure physique de justificatif_droit_proposition.dates_utiles, selon le MPD.
-7. Mécanisme applicatif de génération UUID.
-8. Stratégie précise de pré-rendu et d'hébergement des pages publiques.
-9. Prototype et sélection finale du générateur OpenAPI → Zod/client TypeScript : vérifier la compatibilité avec les dix contrats, les schémas multipart, les réponses d'erreur, les paramètres, la sécurité, les références partagées et la sémantique `additionalProperties`, puis verrouiller une version compatible. Le principe d'une source contractuelle unique OpenAPI est retenu.
-
-Ces choix doivent être arbitrés, documentés et vérifiés par compatibilité avant l'installation des dépendances. Ils ne modifient pas le périmètre fonctionnel.
-
-## 10. Conditions de passage à l'implémentation
-
-Le démarrage du développement métier est autorisé uniquement lorsque :
-
-- le présent plan a été relu et validé ;
-- les contrats OpenAPI détaillés nécessaires au lot sont rédigés et validés ;
-- les points ouverts bloquants pour ce lot sont résolus ou explicitement exclus de son périmètre ;
-- le schéma Drizzle et les migrations du lot sont alignés sur le MPD ;
-- le backend et le frontend ont reçu les mêmes contrats et critères d'acceptation ;
-- chaque membre connaît son périmètre et ne modifie pas le travail de l'autre.
-
-Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur des contrats stabilisés. Une divergence doit être signalée à l'architecte ; elle ne doit pas être corrigée unilatéralement dans le périmètre de l'autre membre.
-
----
+## 10. Conditions de passage à l’implémentation
+1. Maquette, spécifications, modèles et contrats alignés.
+2. Contrats validés par un outil reconnu.
+3. Accord explicite du porteur du projet.
 
 ## Références du dépôt
 
@@ -886,4 +560,3 @@ Le backend et le frontend peuvent ensuite avancer en parallèle uniquement sur d
 - [Contrat OpenAPI Finance](04-api/finance.openapi.yaml)
 - [Contrat OpenAPI Complaints](04-api/complaints.openapi.yaml)
 - [Contrat OpenAPI Notifications](04-api/notifications.openapi.yaml)
-- Revue transversale des contrats API (retiré, voir Git)

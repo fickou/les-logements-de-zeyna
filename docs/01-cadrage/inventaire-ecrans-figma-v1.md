@@ -154,3 +154,18 @@ Chaque écran et état de cet inventaire doit être rattaché à :
 
 Les écrans purement informatifs, comme PUB-04, et les menus, comme PUB-06, LOC-04, BAI-06 et ADM-08, restent couverts par la matrice d'interface même lorsqu'ils ne nécessitent pas d'entité dédiée.
 
+## Écrans ajoutés ou modifiés le 26 décembre 2026
+
+| Écran | Formats | Route principale |
+|---|---|---|
+| LOC-05 Demande de location | Trois | `POST /demandes-location` |
+| LOC-06 Suivi de la demande | Trois | `GET /etudiant/demandes-location` |
+| LOC-07 Répondre à une retenue | Trois | `POST /etudiant/retenues/{retenueId}/reponse` |
+| LOC-08 Déclarer un loyer payé | Trois | `POST /etudiant/echeances/{echeanceId}/declaration-paiement` |
+| BAI-09 Déclarer un loyer reçu | Trois | `POST /bailleur/echeances/{echeanceId}/declaration-paiement` |
+| ADM-12 Confirmer un paiement direct | Ordinateur | `POST /admin/echeances/{echeanceId}/confirmation-paiement-direct` |
+| ADM-12 Contrat signé | Ordinateur | `POST /admin/locations/{locationId}/contrat/signature` |
+| ADM-12 Constater la sortie | Ordinateur | `POST /admin/locations/{locationId}/sortie` |
+| ADM-11 Importer une pièce | Ordinateur | `POST /admin/reclamations/{reclamationId}/pieces` |
+
+La variante LOC-02 « Visite effectuée (à arbitrer) » est supprimée. ADM-07 liste 16 modèles, dont « Visite effectuée » désactivé.

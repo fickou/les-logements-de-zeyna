@@ -414,6 +414,8 @@ Les secrets et chaînes de connexion ne sont jamais commis dans Git. Ils sont fo
 | `photo_annonce` (conformité) | A_VERIFIER, CONFORME, NON_CONFORME |
 | `caution_location` (état) | A_ENCAISSER, PARTIELLE, DETENUE, A_RESTITUER, RESTITUEE |
 | `version_contrat` (état) | BROUILLON, FINALISEE |
+| `declaration_paiement_direct` (état) | A_CONFIRMER, CONFIRMEE, REJETEE |
+| `logement` (disponibilité exposée) | DISPONIBLE, INDISPONIBLE, SUSPENDU |
 
 Les surfaces et l'écart sont en `NUMERIC(7,2)`, les distances en `NUMERIC(6,2)`. Les UUID sont générés par PostgreSQL. Le profil actif vaut `ACTIF` ; une affectation active n'a pas de date de fin.
 
