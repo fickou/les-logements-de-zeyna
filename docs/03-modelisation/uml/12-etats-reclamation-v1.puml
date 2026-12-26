@@ -1,0 +1,8 @@
+@startuml
+title ZEYNA V1.0 — Réclamation
+hide empty description
+[*] --> OUVERTE
+OUVERTE --> EN_COURS
+OUVERTE --> RESOLUE
+EN_COURS --> RESOLUE
+@enduml

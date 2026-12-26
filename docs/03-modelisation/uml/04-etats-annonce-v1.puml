@@ -1,93 +1,16 @@
 @startuml
-title ZEYNA V1.0 — Cycle de vie d'une annonce
-
+title ZEYNA V1.0 — Annonce
 hide empty description
-skinparam shadowing false
-skinparam state {
-  BackgroundColor #F6F1E8
-  BorderColor #1F3A5F
-  FontColor #1C1A17
-}
-
-[*] --> Brouillon : créer une annonce
-
-state "Brouillon" as Brouillon
-state "En vérification" as EnVerification
-state "À corriger" as ACorriger
-state "Refusée\n(annonce initiale clôturée)" as Refusee
-state "Suspendue\n(par le bailleur)" as Suspendue
-state "Retirée\n(par ZEYNA)" as Retiree
-
-Brouillon --> EnVerification : soumettre à ZEYNA
-EnVerification --> ACorriger : demander une correction
-ACorriger --> EnVerification : resoumettre / nouvelle version immuable
-EnVerification --> Refusee : refuser l'annonce initiale
-EnVerification --> Publiee : approbation explicite + publication
-
-state "Publiée\n(dernière version validée visible)" as Publiee {
-  [*] --> SansCandidate
-
-  state "Aucune candidate en cours" as SansCandidate
-  state "Candidate en vérification" as CandidateVerification
-  state "Candidate à corriger" as CandidateCorrection
-  state "Candidate refusée\n(historisée, non publiée)" as CandidateRefusee
-
-  SansCandidate --> CandidateVerification : modifier une information publique\net soumettre Vn+1
-  CandidateVerification --> CandidateCorrection : demander une correction
-  CandidateCorrection --> CandidateVerification : resoumettre une nouvelle version
-  CandidateVerification --> CandidateRefusee : refuser la candidate
-  CandidateRefusee --> SansCandidate : clôturer la candidate\n(conserver la version publiée)
-  CandidateVerification --> SansCandidate : approuver la candidate\n(bascule atomique vers Vn+1)
-}
-
-Publiee --> Suspendue : suspension volontaire
-Suspendue --> EnVerification : demander la remise en ligne\n(contrôles requis)
-Publiee --> Retiree : retrait immédiat par ZEYNA\n(inexactitude, indisponibilité ou risque sérieux)
-Suspendue --> Retiree : retrait décidé par ZEYNA
-
-Refusee --> [*]
-Retiree --> [*]
-
-note right of EnVerification
-  La publication exige :
-  - les contrôles obligatoires validés ;
-  - une décision explicite de ZEYNA.
-  Un délai dépassé ne publie jamais
-  automatiquement l'annonce (DEC-012).
-end note
-
-note right of Publiee
-  La région interne décrit le cycle d'une
-  version candidate. Pendant son examen,
-  seule la dernière version publiée et
-  validée reste visible, si elle demeure
-  exacte, disponible et sans risque sérieux.
-
-  L'annonce garde le même identifiant ;
-  chaque soumission crée une version
-  immuable (DEC-015 et DEC-016).
-end note
-
-note bottom of Refusee
-  Un refus initial clôt l'annonce.
-  Toute nouvelle proposition crée une
-  nouvelle annonce avec un nouvel identifiant
-  et repasse par tous les contrôles (DEC-015).
-end note
-
-note bottom of Retiree
-  La règle de retrait est décidée.
-  Les détails de réactivation après retrait
-  restent à préciser (OPEN-021).
-end note
-
-note bottom
-  Invariant DEC-036 : un même logement ne peut
-  avoir qu'une seule annonce publiée au maximum
-  à un instant donné.
-
-  Les statuts et transitions de remise en ligne
-  non explicitement décidés sont à confirmer
-  dans OPEN-021.
-end note
+[*] --> BROUILLON
+BROUILLON --> EN_VERIFICATION
+EN_VERIFICATION --> PUBLIEE
+EN_VERIFICATION --> A_CORRIGER
+EN_VERIFICATION --> REFUSEE
+A_CORRIGER --> EN_VERIFICATION
+PUBLIEE --> SUSPENDUE
+PUBLIEE --> RETIREE
+SUSPENDUE --> PUBLIEE
+SUSPENDUE --> RETIREE
+RETIREE --> EN_VERIFICATION
+REFUSEE --> [*]
 @enduml

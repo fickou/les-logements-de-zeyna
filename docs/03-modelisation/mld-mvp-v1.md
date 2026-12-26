@@ -9,7 +9,7 @@
 
 ## 1. Objectif et limites
 
-Ce document traduit le MCD-MVP-002 v3.9 en relations, clés primaires et clés étrangères. Il conserve les **52 entités du MCD, sans en ajouter ni en supprimer**.
+Ce document traduit le MCD-MVP-002 v3.9 en relations, clés primaires et clés étrangères. Il conserve les **53 entités du MCD**.
 
 Cette version reste le modèle logique de référence ; elle ne constitue ni le schéma physique PostgreSQL, ni un schéma Drizzle implémenté, ni des migrations. Le typage PostgreSQL, les conventions physiques, les règles d'intégrité, le stockage, les transactions et les migrations sont documentés dans [MPD-MVP-001 v1.0](./mpd-mvp-v1.md). Les précisions encore ouvertes y sont signalées explicitement et ne modifient pas le MLD.
 
@@ -122,6 +122,15 @@ Les identifiants sont présentés sous la forme `id_<entite>`. Leur type concret
 - `id_controle_droit` **FK → CONTROLE_DROIT_PROPOSITION**, obligatoire
 - `categorie`, `type_document`, `emetteur`, `dates_utiles` (facultatives)
 - `resultat_verification`, `commentaire_interne`
+
+`JETON_ACTIVATION(`  
+- `id_jeton_activation` **PK**
+- `id_demande_bailleur` **FK → DEMANDE_BAILLEUR**, obligatoire
+- `empreinte_jeton` **UQ**, `date_creation`, `date_expiration`
+- `date_utilisation`, `date_annulation`
+`)`
+
+Au plus un jeton ni utilisé ni annulé par demande. Le jeton en clair n'est jamais conservé (DEC-086).
 
 ### 3.3 Bâtiments, logements et annonces
 
@@ -281,7 +290,7 @@ L'avis n'est soumis qu'après confirmation explicite de la visite effectuée par
 - `id_logement` **FK → LOGEMENT**, obligatoire
 - `id_version_annonce` **FK? → VERSION_ANNONCE**
 - `id_demande_visite_origine` **FK? → DEMANDE_VISITE**
-- `date_entree_souhaitee`, `loyer_instantane`, `caution_instantanee`
+- `date_entree_souhaitee`, `message`, `loyer_instantane`, `caution_instantanee`
 - `statut`, `date_depot`, `date_mise_a_jour`
 
 **PIECE_DEMANDE_LOCATION** *(entité provisoire : collecte à ne pas activer avant OPEN-023)*  
@@ -394,6 +403,7 @@ L'avis n'est soumis qu'après confirmation explicite de la visite effectuée par
 - `id_sortie_location` **FK → SORTIE_LOCATION**, obligatoire
 - `id_profil_bailleur_proposant` **FK → PROFIL_COMPTE**, obligatoire
 - `montant_initial_propose`, `motif`, `date_proposition`, `etat`
+- `reponse_etudiant`, `date_reponse_etudiant`
 - `id_compte_administrateur_decision` **FK? → COMPTE**
 - `decision`, `motif_decision`, `date_decision`, `montant_final_retenu`
 
@@ -560,21 +570,13 @@ Les six références de dossier d'ECHANGE_MEDIATION et d'EVENEMENT_METIER sont m
 
 Deux cycles de FK sont inhérents aux références de version conservées dans le MCD : ANNONCE pointe vers ses versions publiée/candidate tandis que VERSION_ANNONCE pointe vers ANNONCE ; CONTRAT_LOCATION pointe vers sa version finale tandis que VERSION_CONTRAT pointe vers CONTRAT_LOCATION. Le chargement initial et la modification de ces références devront tenir compte de cette dépendance circulaire au moment du modèle physique.
 
-## 5. Points qui restent explicitement ouverts
+## 5. Points arbitrés
 
-Cette version intègre les arbitrages DEC-063 à DEC-075, dont les références métier, les règles de visite, la gouvernance des modèles de notification et les résultats d'envoi. DEC-069 à DEC-074 ne nécessitent aucune modification structurelle des relations. DEC-075 précise deux contraintes d'unicité sur les attributs déjà présents de NOTIFICATION et TENTATIVE_ENVOI_NOTIFICATION ; aucune entité ni aucun attribut n'est ajouté. Les autres points métier non résolus ci-dessous restent distincts et ne justifient pas d'ajout de périmètre :
-
-1. **OPEN-022 à OPEN-028.** Les champs et pièces de demande locative, le cycle décisionnel, le contrat, la signature et le calendrier restent soumis aux arbitrages déjà recensés.
-2. **OPEN-029 à OPEN-034 / FIN-OPEN-02 / OPEN-045.** Les preuves, paiements directs, mouvements réels, échéances et règles de caution restent soumis aux validations correspondantes. Aucun mouvement réel n'est autorisé par ce document.
-3. **OPEN-035 à OPEN-037.** Les types de réclamation, leurs transitions et les pièces éventuelles restent soumis aux arbitrages correspondants. OPEN-038 et OPEN-039 sont résolus par DEC-073 ; OPEN-040 et OPEN-041 sont résolus par DEC-074/075. Le choix des fournisseurs et les durées de conservation des notifications restent hors de ces décisions, selon OPEN-020.
-
-Les entités PIECE_DEMANDE_LOCATION et DECLARATION_PAIEMENT_DIRECT sont maintenues dans la représentation MCD 3.9 ; leur caractère provisoire reste attaché aux questions de collecte ou de preuve indiquées dans OPEN-023 et OPEN-031. PIECE_RECLAMATION reste également soumise à OPEN-037.
-
-DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT référence exclusivement PERSONNE. Aucun lien direct vers COMPTE n'est requis dans le MLD.
+Les arbitrages figurent dans DEC-079 à DEC-095. Les statuts sont listés au MPD, section 14. Seules les validations juridiques et les coordonnées officielles restent ouvertes (`points-a-arbitrer.md`).
 
 ## 6. Vérifications de cohérence de cette version
 
-- Les 52 relations portent les noms des 52 entités du MCD-MVP-002 v3.9.
+- Les 53 relations portent les noms des 53 entités du MCD-MVP-002 v3.9.
 - Chaque relation possède une PK.
 - Les clés étrangères listées correspondent aux relations décrites dans le MCD ; ECHANGE_MEDIATION et EVENEMENT_METIER utilisent les six FK typées exclusives de DEC-063.
 - Les instantanés métier sont conservés dans les relations concernées.
@@ -585,7 +587,7 @@ DEC-065 harmonise le rattachement du déclarant : DECLARATION_PAIEMENT_DIRECT r�
 
 La revue de la version 0.12 est effectuée sur la branche de travail après intégration de DEC-074/075. Les contrôles donnent les résultats suivants :
 
-- Correspondance exacte entre les 52 entités du MCD 3.9 et les 52 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
+- Correspondance exacte entre les 53 entités du MCD et les 53 relations du MLD : aucune relation manquante, supplémentaire ou dupliquée.
 - 52 clés primaires déclarées, soit une par relation.
 - 118 références de clés étrangères ; chacune cible une relation existante dans le MLD.
 - DEC-063 est appliquée : les six références typées et exclusives sont présentes dans ECHANGE_MEDIATION et EVENEMENT_METIER.

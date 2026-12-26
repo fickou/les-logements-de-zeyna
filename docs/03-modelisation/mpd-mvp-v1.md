@@ -13,7 +13,7 @@
 
 Ce document fixe la traduction physique du MLD-MVP-001 v0.12 pour PostgreSQL. Il rassemble les choix techniques validés pendant la revue de modélisation : conventions de nommage, types de colonnes, intégrité référentielle, unicités, dates, montants, données structurées, stockage des fichiers, transactions, migrations et privilèges.
 
-Le modèle conserve strictement les **52 relations** du MLD, réparties en neuf domaines. Il n'ajoute ni table, ni colonne, ni parcours, ni règle métier.
+Le modèle conserve strictement les **53 relations** du MLD, réparties en neuf domaines. Il n'ajoute ni table, ni colonne, ni parcours, ni règle métier.
 
 Les décisions métier et les points ouverts restent gouvernés par le journal des décisions et le registre des points à arbitrer. La présente validation physique :
 - ne clôt aucun point ouvert ;
@@ -37,9 +37,9 @@ Le MLD reste la référence pour les noms des relations, attributs, PK, FK et ca
 | Caution et mouvements financiers | CAUTION_LOCATION, ECHEANCE_CAUTION, MOUVEMENT_FINANCIER, RETENUE_CAUTION, JUSTIFICATIF_RETENUE, SORTIE_LOCATION | 6 |
 | Réclamations et incidents | RECLAMATION, PIECE_RECLAMATION, NOTE_INTERNE_RECLAMATION | 3 |
 | Notifications et historique | MODELE_NOTIFICATION, VERSION_MODELE_NOTIFICATION, CONTENU_MODELE_NOTIFICATION, EVENEMENT_METIER, NOTIFICATION, TENTATIVE_ENVOI_NOTIFICATION, NOTE_INTERNE_SORTIE | 7 |
-| **Total** | **52 relations** | **52** |
+| **Total** | **53 relations** | **52** |
 
-Le MLD correspondant déclare 52 clés primaires et 118 références de clés étrangères. Ces références sont reprises sans modification.
+Le MLD correspondant déclare 53 clés primaires et 119 références de clés étrangères. Ces références sont reprises sans modification.
 
 ## 3. Configuration PostgreSQL
 
@@ -92,7 +92,7 @@ Les champs de type énumération métier restent en `TEXT` à ce stade. Une cont
 
 Toutes les clés relationnelles `id_*` du MLD sont de type `UUID`, sauf `EVENEMENT_SECURITE.id_session_pseudonymise`, qui est un identifiant pseudonymisé sans relation et reste de type `TEXT`.
 
-### 5.2 Typage des 52 relations
+### 5.2 Typage des 53 relations
 
 Les colonnes d'identifiants et de références relationnelles (`id_*`) sont en `UUID`. Les références optionnelles restent nullables conformément au MLD. Les colonnes non listées dans une catégorie numérique, booléenne, date ou JSONB sont en `TEXT`, sauf identifiant relationnel UUID.
 
@@ -113,9 +113,10 @@ Les colonnes d'identifiants et de références relationnelles (`id_*`) sont en `
 | Relation | Typage des attributs hors clés |
 |---|---|
 | `demande_bailleur` | `TEXT` : `reference_demande`, `nature_demande`, `qualite_generale_declaree`, `quartier_principal`, `message`, `statut`, `motif_interne`, `motif_communicable` ; `INTEGER` : `nombre_logements_envisages` ; `BOOLEAN` : `consentement_recontact` ; `TIMESTAMPTZ` : `date_depot`, `date_prise_en_charge`, `date_decision`. |
+| `jeton_activation` | `TEXT` : `empreinte_jeton` ; `TIMESTAMPTZ` : `date_creation`, `date_expiration`, `date_utilisation`, `date_annulation` |
 | `reexamen_demande_bailleur` | `TEXT` : `motivation`, `statut`, `decision`, `motif_decision` ; `TIMESTAMPTZ` : `date_depot`, `date_decision`. |
 | `controle_droit_proposition` | `TEXT` : `qualite_examinee`, `resultat_controle`, `motif`, `reserve` ; `TIMESTAMPTZ` : `date_verification`. |
-| `justificatif_droit_proposition` | `TEXT` : `categorie`, `type_document`, `emetteur`, `resultat_verification`, `commentaire_interne` ; type de `dates_utiles` **non figé**, à préciser selon sa structure exacte avant le DDL. |
+| `justificatif_droit_proposition` | `TEXT` : `categorie`, `type_document`, `emetteur`, `resultat_verification`, `commentaire_interne` ; `JSONB` : `dates_utiles` |
 
 #### 5.2.3 Bâtiments, logements et annonces
 
@@ -147,7 +148,7 @@ Les colonnes d'identifiants et de références relationnelles (`id_*`) sont en `
 
 | Relation | Typage des attributs hors clés |
 |---|---|
-| `demande_location` | `TEXT` : `reference_dossier`, `statut` ; `DATE` : `date_entree_souhaitee` ; `BIGINT` : `loyer_instantane`, `caution_instantanee` ; `TIMESTAMPTZ` : `date_depot`, `date_mise_a_jour`. |
+| `demande_location` | `TEXT` : `reference_dossier`, `statut` ; `DATE` : `date_entree_souhaitee` ; `BIGINT` : `loyer_instantane`, `caution_instantanee` ; `TIMESTAMPTZ` : `date_depot`, `date_mise_a_jour`. ; `TEXT` : `message` |
 | `piece_demande_location` | `TEXT` : `categorie_piece`, `reference_fichier`, `etat_verification`, `resultat_controle`, `commentaire` ; `TIMESTAMPTZ` : `date_depot`. |
 | `decision_demande_location` | `TEXT` : `type_action`, `issue`, `motif_interne`, `message_etudiant`, `position_bailleur_relayee` ; `TIMESTAMPTZ` : `date_decision`. |
 
@@ -169,7 +170,7 @@ Les colonnes d'identifiants et de références relationnelles (`id_*`) sont en `
 | `caution_location` | `BIGINT` : `montant_caution_base`, `marge_zeyna_caution`, `montant_total_etudiant`, `montant_exigible_entree`, `montant_restant_echelonne`, `montant_percu_zeyna`, `montant_base_transfere_bailleur`, `montant_marge_conservee_zeyna`, `montant_base_a_restituer` ; `TEXT` : `regime_juridique`, `statut`. |
 | `echeance_caution` | `INTEGER` : `numero_echeance` ; `DATE` : `date_prevue`, `date_reglement` ; `BIGINT` : `montant_prevu` ; `TEXT` : `statut`. |
 | `mouvement_financier` | `TEXT` : `reference_mouvement`, `type_mouvement`, `nature_partie_source`, `nature_partie_destinataire`, `mode`, `reference_transaction`, `statut`, `reference_preuve` ; `BIGINT` : `montant_brut`, `montant_marge_loyer`, `montant_marge_caution`, `montant_net` ; `DATE` : `date_prevue` ; `TIMESTAMPTZ` : `date_effective`. |
-| `retenue_caution` | `BIGINT` : `montant_initial_propose`, `montant_final_retenu` ; `TEXT` : `motif`, `etat`, `decision`, `motif_decision` ; `TIMESTAMPTZ` : `date_proposition`, `date_decision`. |
+| `retenue_caution` | `BIGINT` : `montant_initial_propose`, `montant_final_retenu` ; `TEXT` : `motif`, `etat`, `decision`, `motif_decision` ; `TIMESTAMPTZ` : `date_proposition`, `date_decision`. ; `TEXT` : `reponse_etudiant` ; `TIMESTAMPTZ` : `date_reponse_etudiant` |
 | `justificatif_retenue` | `TEXT` : `reference_fichier`, `type_preuve`, `description` ; `TIMESTAMPTZ` : `date_depot`. |
 | `sortie_location` | `DATE` : `date_sortie_constatee` ; `TEXT` : `etat_sortie`, `remarques` ; `TIMESTAMPTZ` : `date_validation`. |
 
@@ -229,7 +230,7 @@ Les attributs identifiés comme structures variables sont :
 
 Les objets JSON sont validés par l'API avec Zod. JSONB ne remplace aucune relation du MLD ni aucune colonne métier qui doit être filtrée, contrainte ou reliée.
 
-Le type de `justificatif_droit_proposition.dates_utiles` reste à préciser ; il n'est pas transformé arbitrairement en JSONB ou en date unique.
+`dates_utiles` est en `JSONB` (DEC-082).
 
 ## 6. Clés, contraintes et intégrité
 
@@ -272,7 +273,7 @@ Les index uniques partiels suivants sont requis par les règles validées :
 - une seule annonce publiée simultanément par logement sur `annonce.id_logement` ;
 - une seule demande de visite active par couple `(id_personne_demandeuse, id_version_annonce)`.
 
-Les prédicats exacts des statuts terminaux/actifs ne sont pas inventés ici. Ils seront écrits lorsque les valeurs de statut correspondantes seront stabilisées. L'exclusivité entre profil opérationnel actif et affectation ADMINISTRATEUR active est une règle transversale : elle requiert un contrôle transactionnel côté service, en plus des index partiels.
+Les prédicats des index partiels utilisent les statuts de la section 14. L'exclusivité entre profil opérationnel actif et affectation ADMINISTRATEUR active est une règle transversale : elle requiert un contrôle transactionnel côté service, en plus des index partiels.
 
 ### 6.4 Contraintes CHECK
 
@@ -392,27 +393,30 @@ Deux catégories de privilèges sont séparées :
 
 Les secrets et chaînes de connexion ne sont jamais commis dans Git. Ils sont fournis par variables d'environnement ou par un gestionnaire de secrets.
 
-## 14. Points à préciser ou à maintenir ouverts
+## 14. Statuts et précisions
 
-Les éléments suivants ne sont pas clos par le présent document :
+| Colonne | Valeurs |
+|---|---|
+| `demande_bailleur.statut` | SOUMISE, EN_EXAMEN, PRECISIONS_DEMANDEES, ACCEPTEE, REFUSEE |
+| `annonce.statut_courant` | BROUILLON, EN_VERIFICATION, A_CORRIGER, PUBLIEE, SUSPENDUE, RETIREE, REFUSEE |
+| `demande_visite.statut` | voir DEC-079 |
+| `creneau_visite.etat_creneau` | PROPOSE, ACCEPTE_BAILLEUR, CONFIRME, REFUSE, ANNULE, CADUC |
+| `demande_location.statut` | SOUMISE, EN_EXAMEN, COMPLEMENT_DEMANDE, ACCEPTEE, REFUSEE, ANNULEE |
+| `location.statut` | EN_ATTENTE_PAIEMENT, PRETE, EN_COURS, TERMINEE, ANNULEE |
+| `contrat_location.statut` | A_SIGNER, SIGNE |
+| `echeance_loyer.statut_suivi` | A_VENIR, EN_RETARD, REGLEE, ANNULEE |
+| `mouvement_financier.statut` | PREVU, EFFECTUE, ANNULE |
+| `retenue_caution.etat` | PROPOSEE, VALIDEE, REFUSEE |
+| `sortie_location.etat_sortie` | CONSTATEE, RETENUE_A_DECIDER, REMISE_ATTENDUE, A_RESTITUER, CLOTUREE |
+| `reclamation.statut` | OUVERTE, EN_COURS, RESOLUE |
 
-1. **Précision numérique :** valeurs `p` et `s` pour les surfaces, distances et écarts, à définir après confirmation des unités et règles de calcul.
-2. **`justificatif_droit_proposition.dates_utiles` :** structure et type physique à préciser.
-3. **Coordonnées de bâtiment :** le MLD prévoit une adresse/coordonnée ou un repère descriptif ; aucune géométrie spatiale ni règle de géocodage n'est définie.
-4. **Prédicats des index partiels :** les valeurs exactes des statuts actifs et terminaux doivent être stabilisées avant rédaction du DDL.
-5. **Génération des UUID :** mécanisme de création à fixer dans la conception d'implémentation, sans imposer d'extension PostgreSQL.
-6. **Montants BIGINT dans les échanges JSON :** le format de sérialisation API (notamment chaîne décimale pour éviter toute perte de précision côté JavaScript) doit être arrêté dans le contrat API.
-7. **Éléments provisoires :** `piece_demande_location` (OPEN-023), `declaration_paiement_direct` (OPEN-031) et `piece_reclamation` (OPEN-037) restent soumis à leurs arbitrages. Leur présence au MLD ne vaut pas autorisation d'activer la collecte correspondante.
-8. **Paiements et cautions :** les validations juridiques, comptables, fiscales et réglementaires suivies dans OPEN-045 restent préalables à toute opération réelle en production. Le paiement direct du loyer et sa déclaration restent également soumis à OPEN-031.
-9. **Conservation :** les durées, règles d'archivage et de suppression, notamment pour les événements, avis, notifications et traces de sécurité, restent soumises aux points ouverts existants (dont OPEN-020).
-
-Les questions ouvertes ne justifient aucun ajout au périmètre V1.0. Elles doivent être résolues dans les documents de spécification et le journal des décisions avant toute règle physique qui en dépend.
+Les surfaces et l'écart sont en `NUMERIC(7,2)`, les distances en `NUMERIC(6,2)`. Les UUID sont générés par PostgreSQL. Le profil actif vaut `ACTIF` ; une affectation active n'a pas de date de fin.
 
 ## 15. Critères de conformité du MPD
 
 Avant de produire le DDL final ou les migrations, la revue devra vérifier que :
-- les 52 relations du MLD sont présentes une seule fois ;
-- les 52 PK et les 118 références FK sont conservées ;
+- les 53 relations du MLD sont présentes une seule fois ;
+- les 53 PK et les 119 références FK sont conservées ;
 - les types des colonnes correspondent au tableau de typage ;
 - les deux dates de règlement harmonisées sont en `DATE` ;
 - tous les montants financiers sont en `BIGINT` ;
@@ -433,7 +437,7 @@ Le MPD-MVP-001 v1.0 est la référence de conception physique PostgreSQL du MVP 
 
 ## 17. Registre technique des sessions — `auth_session`
 
-Cette table est une structure d'infrastructure nécessaire à la révocation serveur des sessions et au contrôle de leur expiration. Elle est ajoutée au MPD uniquement : elle ne représente pas une entité métier du MCD et n'ajoute aucune relation au MLD-MVP-001. Le total reste de 52 relations métier.
+Cette table est une structure d'infrastructure nécessaire à la révocation serveur des sessions et au contrôle de leur expiration. Elle est ajoutée au MPD uniquement : elle ne représente pas une entité métier du MCD et n'ajoute aucune relation au MLD-MVP-001. Le total reste de 53 relations métier.
 
 | Colonne | Type PostgreSQL | Nullabilité / contrainte | Rôle |
 |---|---|---|---|
@@ -453,8 +457,4 @@ Cette table est une structure d'infrastructure nécessaire à la révocation ser
 - Le jeton CSRF est dérivé par HMAC-SHA-256 du jeton de session avec une clé serveur ; la valeur est conservée dans `empreinte_csrf`, restituée par les routes de création et de consultation de session, puis comparée en temps constant via `X-CSRF-Token` pour les mutations authentifiées.
 - La rotation après authentification et changement de privilèges invalide l'ancien jeton. La déconnexion inscrit la date de révocation.
 - Une politique de purge des lignes de sessions expirées/révoquées doit être appliquée sans effacer les journaux de sécurité qui relèvent de leur propre durée de conservation.
-- Cette table ne modifie ni les 52 relations, ni les 52 clés primaires, ni les 118 références de clés étrangères du MLD métier.
-
-## 18. Précisions de DEC-082
-
-Les précisions `NUMERIC`, le type de `dates_utiles`, la génération des UUID et les prédicats des index partiels sont fixés par DEC-082. Ils remplacent les mentions « à préciser » des sections précédentes.
+- Cette table ne modifie ni les 53 relations, ni les 52 clés primaires, ni les 118 références de clés étrangères du MLD métier.

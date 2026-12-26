@@ -975,4 +975,6 @@ requise manque, la préparation est bloquée
 (DEC-074).
 end note
 
+entity "JETON_ACTIVATION" as JETON_ACTIVATION
+DEMANDE_BAILLEUR ||--o{ JETON_ACTIVATION
 @enduml
