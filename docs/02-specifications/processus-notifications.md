@@ -1,7 +1,7 @@
 # Processus des notifications et du journal d'envoi
 
 **Référence :** SPEC-NOT-001  
-**Version :** 1.1 — modèles, déclencheurs, résultats et reprises arbitrés par DEC-074/075  
+**Version :** 2.0 — modèles, déclencheurs, résultats et reprises arbitrés par DEC-074/075  
 **Date :** 22 décembre 2026  
 **Écrans :** ADM-07 — Modèles ; Journal d'envoi ; Modifier le modèle  
 **Décisions :** DEC-002, DEC-054, DEC-057, DEC-069, DEC-073, DEC-074 et DEC-075
@@ -13,7 +13,7 @@ Cette spécification fixe le fonctionnement V1.0 des modèles de notification, d
 - la notification logique, qui conserve le modèle, sa version, le destinataire et le contenu final ;
 - les tentatives techniques, qui enregistrent séparément chaque transmission par canal.
 
-Elle ne choisit pas de fournisseur, ne crée pas de canal supplémentaire et ne fixe pas les durées de conservation relevant d'OPEN-020.
+Elle ne choisit pas de fournisseur, ne crée pas de canal supplémentaire et ne fixe pas de durée de conservation (DEC-091).
 
 ## 2. Canaux autorisés
 
@@ -25,7 +25,7 @@ L'activation est gérée au niveau du contenu de chaque modèle et du canal disp
 
 ## 3. Catalogue des modèles et déclencheurs
 
-Neuf modèles sont actifs et le modèle « Visite effectuée » reste désactivé en V1.0.
+Quinze modèles sont actifs ; « Visite effectuée » reste désactivé (DEC-094). Le code de vérification et le lien d’activation sont des messages de sécurité envoyés par e-mail, hors de ce catalogue.
 
 | Modèle | Destinataire | Déclencheur |
 |---|---|---|
@@ -38,6 +38,12 @@ Neuf modèles sont actifs et le modèle « Visite effectuée » reste désactiv�
 | Créneaux proposés | Bailleur | Transmission des créneaux par ZEYNA |
 | Créneau confirmé | Étudiant et bailleur | Confirmation définitive du même créneau par les deux parties, selon DEC-069 |
 | Relance sans réponse | Partie dont la réponse est attendue | Action manuelle d'un compte ADMINISTRATEUR actif ; aucune relance automatique |
+| Annonce refusée | Bailleur | Décision de refus d’une annonce |
+| Demande de location reçue | Étudiant | Dépôt de la demande |
+| Demande de location acceptée | Étudiant et bailleur | Acceptation, avec instructions de paiement pour l’étudiant |
+| Demande de location refusée | Étudiant | Refus, y compris par attribution à un autre dossier |
+| Entrée confirmée | Étudiant et bailleur | Confirmation de l’entrée |
+| Retenue décidée | Étudiant et bailleur | Décision sur une retenue de caution |
 
 Le modèle « Visite effectuée » reste désactivé. La confirmation explicite par ZEYNA déclenche l'accès au retour post-visite LOC-02 conformément à DEC-073, mais ne déclenche pas ce modèle.
 
@@ -132,12 +138,12 @@ Le journal technique des tentatives n'est pas le journal métier EVENEMENT_METIE
 - Les notes internes ne sont jamais communiquées par notification.
 - Les échanges étudiant–bailleur restent médiatisés par ZEYNA (DEC-002).
 - Les valeurs brutes et normalisées ne doivent pas contenir de secrets d'accès fournisseur.
-- Les durées de conservation, droits d'accès dans le détail, archivage et suppression restent soumis à OPEN-020. Aucune durée de conservation propre aux notifications n'est fixée par DEC-074/075.
+- Aucune purge automatique en V1.0 ; les durées seront fixées avant la production (DEC-091).
 - Les capacités réelles de remise, de lecture et de consultation de statut doivent être vérifiées auprès du fournisseur sélectionné avant leur activation.
 
 ## 12. Critères d'acceptation
 
-- Les neuf modèles définis à la section 3 sont actifs ; « Visite effectuée » et SMS restent inactifs.
+- Les quinze modèles définis à la section 3 sont actifs ; « Visite effectuée » et SMS restent inactifs.
 - Chaque modèle expose son destinataire, son déclencheur, ses canaux et ses variables autorisées.
 - Un compte ADMINISTRATEUR actif peut modifier/désactiver un modèle ; chaque sauvegarde crée une version dont l'auteur est traçable.
 - Les envois de test vont uniquement au compte administrateur déclencheur et ne polluent pas le journal métier.
@@ -151,5 +157,5 @@ Le journal technique des tentatives n'est pas le journal métier EVENEMENT_METIE
 ## 13. Points explicitement hors de cette spécification
 
 - Le choix des fournisseurs WhatsApp et e-mail, leur configuration et leurs capacités effectives.
-- Les durées de conservation et règles générales d'accès/suppression selon OPEN-020.
+- Les durées de conservation, à fixer avec un juriste (OPEN-045).
 - Les autres points de conformité et d'exploitation applicables avant production, notamment OPEN-045.

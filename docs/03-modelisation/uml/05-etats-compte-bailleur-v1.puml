@@ -1,124 +1,17 @@
 @startuml
-title ZEYNA V1.0 — Demande bailleur et changement de profil étudiant vers bailleur
-
+title ZEYNA V1.0 — Demande bailleur et accès (DEC-094)
 hide empty description
-skinparam shadowing false
-skinparam state {
-  BackgroundColor #F6F1E8
-  BorderColor #1F3A5F
-  FontColor #1C1A17
-}
-
-[*] --> DemandeRecue : soumettre le formulaire\n« devenir bailleur »
-
-state "Demande reçue" as DemandeRecue
-state "En examen par ZEYNA" as EnExamen
-state "En attente de complément\n[proposition à arbitrer]" as AttenteComplement <<Proposition>>
-state "Demande acceptée" as Acceptee
-state "Activation en attente\n(définition du mot de passe)" as ActivationEnAttente
-state "Compte bailleur actif\n(profil BAILLEUR)" as Actif
-state "Compte étudiant actif\n(profil ETUDIANT)" as EtudiantActif
-state "Demande refusée\n[proposition à arbitrer]" as Refusee <<Proposition>>
-state "Compte suspendu" as Suspendu
-
-DemandeRecue --> EnExamen : prise en charge manuelle
-EtudiantActif --> DemandeRecue : demander le passage au profil bailleur\n(même compte, DEC-058)
-EnExamen --> AttenteComplement : demander des précisions\n[statut à confirmer]
-AttenteComplement --> EnExamen : complément reçu
-EnExamen --> Acceptee : dossier et droit à proposer validés
-EnExamen --> Refusee : décision négative motivée\n[transition à arbitrer]
-Acceptee --> ActivationEnAttente : candidat sans compte existant\n(créer le compte unique puis activer)
-Acceptee --> Actif : compte étudiant existant\nclôturer le profil ETUDIANT et activer BAILLEUR\nsur le même compte (DEC-058)
-ActivationEnAttente --> Actif : bailleur définit son mot de passe\net active son accès
-
-Actif --> Suspendu : décision de suspension par ZEYNA\n(bloquer accès et nouvelles opérations) (DEC-050)
-Suspendu --> Actif : réactivation explicite\n[conditions et habilitations à arbitrer]
-
-Refusee --> EtudiantActif : compte étudiant existant\nprofil étudiant conservé (DEC-058)
-Refusee --> [*] : candidat sans compte
-
-note right of EnExamen
-  Le contrôle est réalisé manuellement
-  par ZEYNA. Le droit à proposer le logement
-  doit être vérifié avant toute publication
-  d'annonce (DEC-011).
-
-  En V1.0, l'application conserve le résultat
-  du contrôle ; les justificatifs sensibles
-  ne sont pas déposés ni stockés dans l'app.
-end note
-
-note right of ActivationEnAttente
-  Le parcours Figma prévoit l'activation
-  de l'espace après acceptation, par la
-  définition d'un mot de passe.
-  Cette branche concerne une personne qui ne
-  possède pas déjà de compte ZEYNA.
-end note
-
-note right of EtudiantActif
-  L'étudiant peut déposer une demande pour
-  devenir bailleur avec son compte existant.
-  Tant que la demande n'est pas acceptée,
-  son profil étudiant reste actif.
-  Après acceptation, ce profil est clôturé
-  et le profil bailleur est activé sur le même
-  compte ; aucun deuxième compte n'est créé.
-end note
-
-note bottom of Refusee
-  La demande refusée demeure clôturée.
-
-  DEC-051 : le candidat peut déposer une
-  nouvelle demande si sa situation a évolué
-  ou s'il apporte des informations complémentaires.
-  Cette nouvelle demande constitue un nouvel
-  objet avec un nouvel identifiant ; la demande
-  initiale et son refus restent conservés.
-  La nouvelle demande est instruite séparément
-  et ne vaut ni réexamen ni acceptation automatique.
-
-  DEC-052 : le candidat peut demander une seule
-  fois le réexamen motivé de cette décision de
-  refus. Il s'agit d'une démarche distincte d'une
-  nouvelle demande (DEC-051).
-
-  Le réexamen est confié à un autre Administrateur
-  ZEYNA (compte individuel distinct) lorsque cela
-  est possible (DEC-057). Le délai,
-  le canal, les issues, les notifications et la
-  conduite à tenir lorsqu'aucun autre membre
-  habilité n'est disponible restent à préciser.
-end note
-
-note bottom of Suspendu
-  DEC-050 : la suspension bloque l'accès à
-  l'espace et les nouvelles opérations du
-  bailleur. Elle ne retire pas automatiquement
-  toutes ses annonces.
-
-  ZEYNA examine les annonces individuellement
-  selon DEC-016 et retire immédiatement celles
-  qui sont inexactes, indisponibles ou présentent
-  un risque sérieux.
-
-  Motifs, habilitations, notifications et
-  réactivation restent à arbitrer.
-end note
-
-note bottom
-  Distinction importante :
-  - la demande de devenir bailleur est instruite ;
-  - le compte n'est actif qu'après acceptation
-    et activation de l'accès.
-
-  Les états de complément et de refus restent des
-  propositions à confirmer dans leur détail. La possibilité
-  d'une nouvelle demande après refus est décidée par DEC-051.
-  DEC-058 autorise le passage au profil bailleur sans
-  créer de deuxième compte ; le changement n'intervient
-  qu'après acceptation définitive.
-  La suspension et ses effets sur l'accès et les annonces
-  sont décidés par DEC-050.
-end note
+[*] --> SOUMISE
+SOUMISE --> EN_EXAMEN
+EN_EXAMEN --> PRECISIONS_DEMANDEES
+PRECISIONS_DEMANDEES --> EN_EXAMEN
+EN_EXAMEN --> ACCEPTEE
+EN_EXAMEN --> REFUSEE
+PRECISIONS_DEMANDEES --> REFUSEE
+ACCEPTEE --> ActivationEnAttente : sans compte
+ACCEPTEE --> Actif : compte étudiant existant
+ActivationEnAttente --> Actif : identifiant et mot de passe
+Actif --> Suspendu : décision motivée (DEC-050)
+Suspendu --> Actif : réactivation motivée
+REFUSEE --> [*]
 @enduml

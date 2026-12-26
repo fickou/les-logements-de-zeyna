@@ -1,7 +1,7 @@
 # Processus de visite effectuée et avis post-visite
 
 **Référence :** SPEC-AVIS-001  
-**Version :** 1.0 — spécification fonctionnelle initiale  
+**Version :** 2.0  
 **Date :** 22 décembre 2026  
 **Écrans :** LOC-02 — visite effectuée, avis ; LOC-02 — avis envoyé  
 **Décisions :** DEC-002, DEC-018, DEC-054, DEC-073
@@ -50,7 +50,7 @@ L'écran de confirmation récapitule la référence, le logement et le choix de 
 - Le retour est utilisé par ZEYNA pour comprendre l'intérêt de l'étudiant et éventuellement lui proposer d'autres logements, comme indiqué dans Figma.
 - L'avis ne crée pas automatiquement une demande de location (DEC-018).
 - Les réponses et commentaires ne sont pas transmis directement au bailleur ; toute communication éventuelle passe par ZEYNA (DEC-002).
-- Les règles de modification ou de retrait d'un avis après son envoi ne sont pas établies par Figma.
+- Un seul avis par demande, ni modifiable ni retirable (DEC-073).
 
 ## 6. États fonctionnels à couvrir
 
@@ -59,26 +59,15 @@ L'écran de confirmation récapitule la référence, le logement et le choix de 
 - avis attendu ;
 - avis envoyé.
 
-L'état « Visite effectuée (variante à arbitrer) » présent dans Figma doit être rapproché des autres variantes LOC-02. Aucun nouveau statut ne doit être inventé avant cet arbitrage.
+La variante Figma « Visite effectuée (variante à arbitrer) » est à supprimer : l’écran principal fait foi.
 
-## 7. Exceptions et contrôles
+## 7. Exceptions
+- Demande annulée ou logement indisponible sans visite effectuée : aucun avis.
+- Demande sans compte rattaché : l’avis n’est possible qu’après création et rattachement du compte.
+- Une seconde soumission est refusée.
 
-- Demande annulée ou logement indisponible : aucun avis de visite effectuée n'est demandé, sauf preuve que la visite a effectivement eu lieu.
-- Demande sans compte étudiant rattaché : Figma ne montre pas le formulaire d'avis pour un demandeur non connecté ; le mécanisme de recueil éventuel par ZEYNA reste à décider.
-- Double soumission : le système doit empêcher les créations accidentelles multiples ou définir une règle de remplacement, encore à arbitrer.
-
-## 8. Points ouverts
-
-- OPEN-038 : résolu par DEC-073 pour la visibilité, les accès et le caractère définitif de l'avis. La conservation reste soumise à OPEN-020.
-- OPEN-039 : résolu par DEC-073 ; l'action explicite est réalisée par un compte ADMINISTRATEUR actif après examen d'une information reçue via ZEYNA, sans preuve supplémentaire imposée.
-- Visite effectuée (variante à arbitrer) : harmonisation de l'état et des actions avec les artboards principaux.
-- CU-OPEN-01 : parcours d'un demandeur qui n'a jamais créé de compte.
-
-## 9. Critères d'acceptation
-
-- Un étudiant ne peut envoyer son retour que pour une demande rattachée et marquée « Visite effectuée ».
-- Le choix « Oui, ça m'intéresse » ou « Non, pas pour moi » est enregistré.
-- Le commentaire peut être omis.
-- Après envoi, l'écran de confirmation montre la référence, le logement et le choix fourni.
-- L'avis ne convertit jamais automatiquement la visite en demande de location.
-- Les échanges avec le bailleur restent médiatisés par ZEYNA.
+## 8. Critères d’acceptation
+- L’avis exige une demande rattachée et une visite enregistrée comme effectuée.
+- Le choix est obligatoire, le commentaire facultatif.
+- La confirmation rappelle la référence, le logement et le choix.
+- L’avis ne crée jamais une demande de location ; il n’est pas transmis au bailleur.
