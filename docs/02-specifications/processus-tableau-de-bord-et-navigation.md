@@ -1,10 +1,9 @@
 # Processus du tableau de bord administrateur et de la navigation — MVP V1.0
 
 **Référence :** SPEC-ADM-002  
-**Version :** 1.0 — analyse des écrans ADM-00 et ADM-08  
+**Version :** 2.0  
 **Date :** 22 décembre 2026  
-**Statut :** Spécification proposée ; règles de calcul et destinations de navigation restant à arbitrer  
-**Branche :** `docs/visit-request-workflow`
+**Statut :** Validée pour la modélisation.  
 
 ## 1. Objectif et écrans examinés
 
@@ -24,7 +23,7 @@ Sur Desktop, le tableau de bord utilise un menu latéral. Sur Tablette et Mobile
 
 L'écran présente un titre, un compteur/indicateur de synthèse, la date et une phrase qui contextualise la charge de traitement. L'exemple Desktop indique « Jeudi 10 décembre · voici ce qui demande votre attention » ; la variante vide indique « rien ne demande votre attention ».
 
-La date et les valeurs visibles sont des données illustratives du prototype. La source de date, le fuseau de référence et l'instant de calcul des statistiques restent à définir.
+Les valeurs sont illustratives ; dates et calculs suivent le fuseau Africa/Dakar, à l’affichage.
 
 ### 2.2 Cartes « À traiter »
 
@@ -42,7 +41,7 @@ Les cartes disposent d'un lien « Ouvrir » vers le module concerné. Les donné
 
 La variante « Rien à traiter » est importante : les cartes bailleurs/comptes, logements, locations et réclamations affichent zéro, tandis que la carte visites affiche encore trois demandes, avec zéro à traiter et zéro à relancer. Le volume global d'un module ne peut donc pas être interprété automatiquement comme le nombre d'actions en attente.
 
-Les formules exactes des compteurs, les statuts inclus et la définition des sous-compteurs ne sont pas donnés dans Figma. Ils restent dans OPEN-047.
+Les formules sont fixées à la section 6.
 
 ### 2.3 Priorités du jour
 
@@ -67,7 +66,7 @@ Le panneau « Visites planifiées » affiche un créneau, un logement et une ré
 
 La source conceptuelle est la demande de visite et son créneau associé. Le panneau ne crée pas une seconde planification et ne modifie pas le créneau.
 
-La plage d'affichage (jour courant, prochains jours, nombre maximal de visites), les règles d'annulation, les statuts à inclure et le fuseau horaire ne sont pas indiqués dans la maquette.
+Sont affichés les créneaux confirmés des 7 prochains jours, 5 au plus.
 
 ### 2.5 Points d'attention
 
@@ -89,85 +88,28 @@ Le contenu métier du tableau de bord est conservé entre Desktop, Tablette et M
 
 L'état vide « Rien à traiter » est identifié sur Desktop ; aucun état vide spécifique Tablette ou Mobile n'a été identifié dans les pages consultées.
 
-## 4. Navigation administrateur ADM-08
+## 4. Navigation ADM-08
 
-Le composant commun de navigation expose cinq groupes :
-
-| Groupe | Entrées visibles |
+| Groupe | Entrées |
 |---|---|
-| PILOTAGE | Tableau de bord |
-| OPÉRATIONS | Bailleurs et comptes ; Logements ; Demandes de visite ; Locations |
-| FINANCE | Prix et marges ; Paiements et caution ; Suivi financier |
-| SUPPORT | Réclamations et incidents ; Notifications |
-| ADMINISTRATION | Utilisateurs et rôles ; Journal d'audit ; Paramètres |
+| Pilotage | Tableau de bord |
+| Opérations | Bailleurs et comptes ; Logements ; Demandes de visite ; Locations |
+| Finance | Prix et marges ; Paiements et caution |
+| Support | Réclamations et incidents ; Notifications |
 
-Le panneau utilisateur affiche le nom, le rôle et le lien « Se déconnecter ». Certains modules possèdent des compteurs ; la maquette ne montre pas un compteur sur chaque entrée.
+Suivi financier, Utilisateurs et rôles, Journal d’audit et Paramètres sont retirés de la V1.0 (DEC-091).
 
-### 4.1 Destinations reconnues dans le fichier Figma
+## 5. Données
+Le tableau de bord est calculé depuis les dossiers sources : aucune entité de tâche, d’alerte ou de synthèse.
 
-Les libellés Bailleurs et comptes, Logements, Demandes de visite, Locations, Prix et marges, Paiements et caution, Réclamations et incidents et Notifications renvoient à des modules possédant des écrans fonctionnels repérés dans l'inventaire (notamment ADM-01 à ADM-07 et ADM-09 à ADM-14).
+## 6. Calculs (DEC-090, DEC-094)
 
-### 4.2 Destinations à clarifier
-
-Aucun écran fonctionnel correspondant n'a été identifié pour :
-- Suivi financier ;
-- Utilisateurs et rôles ;
-- Journal d'audit ;
-- Paramètres.
-
-Leur présence dans le menu ne permet pas de déduire les formulaires, entités ou règles associées. Ces destinations sont enregistrées dans OPEN-048. Il faudra confirmer si elles renvoient à des vues existantes non identifiées, à des écrans absents du fichier de maquette ou à des fonctions reportées.
-
-Le menu n'introduit pas de rôle interne supplémentaire. Le type de rôle reste ADMINISTRATEUR conformément à DEC-056/057 ; l'écran de navigation ne documente pas de permissions distinctes entre plusieurs titulaires de ce rôle.
-
-## 5. Conséquences sur le modèle conceptuel
-
-Le MCD version 2.5 reste à **52 entités**. Aucun objet de persistance spécifique au tableau de bord ou au menu n'est ajouté.
-
-| Élément d'interface | Source MCD |
+| Carte | Dossiers comptés |
 |---|---|
-| Comptes bailleurs à étudier | DEMANDE_BAILLEUR et historique associé |
-| Logements/annonces à vérifier | ANNONCE, VERSION_ANNONCE, DECISION_MODERATION, contrôles de prix |
-| Visites à traiter ou relancer | DEMANDE_VISITE, CRENEAU_VISITE, ECHANGE_MEDIATION |
-| Demandes locatives à valider | DEMANDE_LOCATION, DECISION_DEMANDE_LOCATION |
-| Réclamations à traiter | RECLAMATION |
-| Visites programmées | DEMANDE_VISITE, CRENEAU_VISITE |
-| Historique des actions liées aux dossiers | EVENEMENT_METIER et entités d'historique propres aux domaines |
-| Navigation | Aucun objet métier dédié |
+| Bailleurs et comptes | Demandes SOUMISE ou EN_EXAMEN, réexamens à décider |
+| Logements à vérifier | Versions en vérification |
+| Demandes de visite | NOUVELLE et EN_VERIFICATION ; « à relancer » : en attente d’une partie depuis plus de 48 heures |
+| Locations | Demandes de location SOUMISE ou EN_EXAMEN |
+| Réclamations | OUVERTE ou EN_COURS |
 
-Le tableau de bord doit être réalisé par agrégation des dossiers sources. Les valeurs affichées ne doivent pas être dupliquées dans une table de synthèse comme source de vérité. Les liens d'action doivent ouvrir le domaine métier qui porte la donnée ; la modification de l'état est réalisée dans ce domaine.
-
-Une éventuelle tâche générique, une alerte persistée ou une affectation de traitement nécessiterait des règles et un cycle de vie propres, absents des écrans examinés. Aucun de ces objets n'est ajouté dans la V1.0 à ce stade.
-
-## 6. Points restant à arbitrer
-
-### OPEN-047 — Calcul et priorisation
-
-Définir :
-- la formule de chaque compteur et les statuts inclus ;
-- la signification de « plus ancienne » et l'horloge de référence ;
-- les sous-compteurs « à traiter » et « à relancer » ;
-- les critères et l'ordre de priorité ;
-- les règles, seuils et événements déclenchant les alertes ;
-- la période de visites futures affichée et le nombre maximal de lignes ;
-- le rafraîchissement des données ;
-- l'éventuelle prise en charge, assignation et clôture d'une alerte, si son cycle doit être conservé.
-
-### OPEN-048 — Destinations de navigation
-
-Confirmer la destination de Suivi financier, Utilisateurs et rôles, Journal d'audit et Paramètres. Ne pas créer de nouvelles pages ou entités métier avant cette clarification.
-
-## 7. Références et documents liés
-
-- [MCD MVP complet — version 2.5](../03-modelisation/mcd-mvp-complet-v1.md)
-- [Diagramme UML — révision 2.5](../03-modelisation/uml/08-mcd-mvp-complet-v1.puml)
-- [Registre des points à arbitrer](./points-a-arbitrer.md)
-- [Processus des notifications et historique](./processus-notifications.md)
-- [Processus des demandes de location et attribution](./processus-demande-location-et-attribution.md)
-- [Processus de location, contrat et échéancier](./processus-location-contrat-et-echeancier.md)
-- [Processus des réclamations et incidents](./processus-reclamations-et-incidents.md)
-
-## 8. Limites
-
-Cette spécification ne décide pas les algorithmes de priorisation, les seuils d'alerte, les règles de rafraîchissement, les destinations non documentées ou le besoin d'un cycle persistant des alertes et tâches. Elle ne crée aucune table de synthèse ou d'administration absente des maquettes.
-
-Aucun MLD, schéma PostgreSQL, modèle Prisma ou endpoint OpenAPI ne doit être généré sur la seule base de cette proposition.
+« Plus ancienne » mesure l’âge depuis la création. Les priorités sont les dix dossiers attendant ZEYNA depuis le plus longtemps. Deux alertes : visite planifiée sur un logement indisponible ; annonce en vérification sans marge définie.

@@ -1373,3 +1373,13 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Décision :** les statuts de la location, du contrat, des échéances, des mouvements, des retenues et de la sortie sont ceux de SPEC-LOC-003, SPEC-LOC-004 et SPEC-FIN-001 version 2.0. Le contrat signé et les sommes d'entrée réglées sont exigés avant la confirmation d'entrée. La caution restituée se calcule sur la part réellement encaissée.
 - **Justification :** éviter une entrée sans contrat ni paiement, et la restitution d'une somme jamais reçue.
 - **Livrables concernés :** spécifications, modèles, contrats Rental et Finance.
+
+## DEC-094 — Réclamations, demandes bailleur, notifications et pilotage
+
+- **Date :** 25 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** Plusieurs parcours promettaient des messages qu'aucun modèle ne portait, et des états restaient sans nom.
+- **Décision :** six modèles de notification s'ajoutent à ceux de DEC-074 (quinze actifs) ; code et lien d'activation sont hors catalogue. Types et statuts des réclamations, statuts de la demande bailleur et calculs du tableau de bord sont ceux des spécifications version 2.0. L'e-mail de PRO-01 devient obligatoire.
+- **Justification :** chaque message annoncé doit avoir un modèle, et l'activation exige une adresse.
+- **Livrables concernés :** SPEC-ADM-001, SPEC-ADM-002, SPEC-PRO-001, SPEC-NOT-001, SPEC-AVIS-001, UML, modèles, contrats, maquette ADM-07 et PRO-01.
