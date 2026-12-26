@@ -58,7 +58,7 @@ Les cardinalités ci-dessous sont conceptuelles. Elles ne définissent pas encor
 
 ## 3. Entités proposées
 
-Le modèle comporte **52 entités proposées**, regroupées ci-dessous. Ce nombre est une base de discussion, pas une décision d'implémenter automatiquement 52 tables sans examen. Certaines entités sont nécessaires à la traçabilité ou à la séparation des processus ; d'autres restent conditionnées par les arbitrages expressément indiqués.
+Le modèle comporte **53 entités**, regroupées ci-dessous. JETON_ACTIVATION porte le lien à usage unique d'une demande bailleur acceptée (0..n par demande, DEC-086). Certaines entités sont nécessaires à la traçabilité ou à la séparation des processus ; d'autres restent conditionnées par les arbitrages expressément indiqués.
 
 ### 3.1 Identité, compte et autorisations
 
@@ -1263,52 +1263,9 @@ La navigation mobile/tablette est présentée comme un menu ouvrant/fermant depu
 | ADM-08 — Menu administrateur | Navigation vers les modules existants ; aucune entité de navigation propre |
 | Historiques des dossiers | EVENEMENT_METIER, avec les objets métier concernés |
 
-## 7. Points à arbitrer avant validation définitive du MCD
+## 7. Arbitrages
 
-Le MCD couvre tous les domaines. Les sujets ci-dessous restent ouverts lorsqu'ils conditionnent encore certaines cardinalités, certains attributs ou les règles de parcours :
-
-**Déjà résolus :** MCD-OPEN-02 par DEC-063 (références typées pour ECHANGE_MEDIATION et EVENEMENT_METIER) ; MCD-OPEN-08 par DEC-064 (contreparties ZEYNA/PERSONNE) ; DATA-OPEN-01 par DEC-005 (e-mail obligatoire de demande de visite), DATA-OPEN-02 par DEC-066 (identifiant de connexion obligatoire et unique), DATA-OPEN-03 par DEC-067 (charges et durée minimale facultatives), DATA-OPEN-04 par DEC-068 (bâtiment réutilisable et repère local obligatoire et unique dans le bâtiment) et DATA-OPEN-05 / VIS-OPEN-02 par DEC-069 (séquence des créneaux arbitrée), ainsi que VIS-OPEN-03 par DEC-070 (motifs de refus, clôture par ZEYNA et contrôle d'un retrait d'annonce) et VIS-OPEN-06 par DEC-071 (annulation avant/après confirmation, médiation et historique) et VIS-OPEN-09 par DEC-072 (une demande active par couple PERSONNE/VERSION_ANNONCE, demandeur unique sans accompagnants gérés), OPEN-038 et OPEN-039 par DEC-073 (avis privé, définitif et confirmation de visite enregistrée par ZEYNA). L'ambiguïté de déclaration du paiement direct est harmonisée par DEC-065.
-
-| Référence | Sujet | Impact sur le MCD |
-|---|---|---|
-| DATA-OPEN-01 | E-mail obligatoire dans la demande de visite | **Règle métier résolue par DEC-005 :** l'e-mail est obligatoire au dépôt et conservé dans DEMANDE_VISITE. L'absence du champ dans PUB-03 est un écart d'interface à corriger par le responsable frontend dans les variantes Desktop, Tablette et Mobile. |
-| DATA-OPEN-02 | Identifiant de connexion du compte | **Résolu par DEC-066 :** l'identifiant est choisi par l'utilisateur, obligatoire et unique parmi tous les comptes ; il est indépendant de l'e-mail et du téléphone de contact. Le champ doit être ajouté au formulaire AUTH-02, qui ne l'affiche pas encore. |
-| DATA-OPEN-03 | Charges et durée minimale affichées sur PUB-03 mais absentes de BAI-04 | **Résolu par DEC-067 :** `charges` est une description textuelle facultative ; `duree_minimale` est un nombre entier de mois facultatif. Les deux attributs sont conservés dans VERSION_ANNONCE. Les champs doivent être ajoutés à BAI-04 étape 2 dans les variantes Desktop, Tablette et Mobile par le responsable frontend. |
-| DATA-OPEN-04 | Identification du bâtiment et de l'unité dans BAI-04 | **Résolu par DEC-068 :** BAI-04 permet de sélectionner ou créer un BATIMENT à partir des champs de localisation existants, avec rattachement facultatif à un ENSEMBLE_IMMOBILIER. Le repère obligatoire de l'unité alimente `LOGEMENT.identifiant_local`, unique dans le bâtiment. Les variantes Desktop, Tablette et Mobile doivent être alignées aux étapes 1 et 2 par le responsable frontend. |
-| DATA-OPEN-05 | Ordre de proposition, sélection et confirmation des créneaux | **Résolu par DEC-069 :** ZEYNA prépare trois créneaux initiaux pour le bailleur ; le bailleur en accepte un ou propose d'autres disponibilités ; ZEYNA relaie les créneaux acceptés à l'étudiant ; celui-ci en confirme un. Toute demande d'autre moment passe par ZEYNA et relance la coordination. La confirmation finale exige l'accord du bailleur et celui de l'étudiant sur le même créneau. Les écrans concernés restent à aligner par le responsable frontend. |
-| DATA-OPEN-06 | Rapprochement d'un même candidat bailleur lors de demandes successives | **Clos par MCD-OPEN-01 :** aucun mécanisme de détection, rapprochement ou fusion de fiches PERSONNE n'est prévu en V1.0 ; les doublons sont tolérés et ne déclenchent aucune procédure manuelle ou fonctionnalité dédiée. |
-| DATA-OPEN-07 | Qualité déclarée du candidat dans PRO-01 | **Règle métier résolue par DEC-061/062 :** trois choix exclusifs sont requis — PROPRIETAIRE, TITULAIRE_AUTRE_DROIT et REPRESENTANT_MANDATE. Le contrôle par logement/version reste manuel et conserve `qualite_examinee`. **Écart Figma restant :** PRO-01 affiche actuellement seulement « Propriétaire » et « Mandataire » ; les trois choix doivent être représentés dans les variantes Desktop, Tablette et Mobile. |
-| DATA-OPEN-08 | AUTH-01 / LOC-03 / PRO-01 / DEC-058 : où l'étudiant déclenche-t-il sa demande de passage au profil bailleur et comment associe-t-on le compte existant à PRO-01 ? Définir l'entrée, les confirmations et les états visibles sans créer de deuxième compte. | Compte, profil historique, demande bailleur et interface ; parcours à préciser avant implémentation. |
-| OPEN-022 | Entrée d'une demande de location | Formulaire étudiant, point d'entrée, compte requis ou non, champs et référence du dossier absents des écrans consultés. |
-| OPEN-023 | Pièces et critères de candidature | La nécessité et la nature des pièces ne sont pas représentées dans ADM-09 ; PIECE_DEMANDE_LOCATION reste provisoire. |
-| OPEN-024 | Demandes concurrentes sur un logement | ADM-09 prévoit une autre demande déclinée et un logement retiré de la recherche lors de la validation ; les priorités et cas de réouverture restent à décider. |
-| OPEN-025 | Décision et recours | Les règles de correction, refus, critères, délais, recours et rôle précis du bailleur restent à spécifier. |
-| OPEN-026 / OPEN-027 | Contenu du contrat et méthode de signature | Structure exacte de CONTRAT_LOCATION, VERSION_CONTRAT et SIGNATURE_CONTRAT. |
-| OPEN-028 | Calendrier et périodicité de location | Attributs et génération des ECHEANCE_LOYER. |
-| OPEN-029 à OPEN-031 | Preuves des paiements et loyers à marge nulle | Nature des DECLARATION_PAIEMENT_DIRECT et des MOUVEMENT_FINANCIER. |
-| OPEN-032 à OPEN-034 | Caution, retenues, remise et restitution | Structure finale des échéances, mouvements et preuves de CAUTION_LOCATION. |
-| OPEN-035 à OPEN-037 | Types, cycles, preuves et conservation des réclamations | Attributs et cardinalités de RECLAMATION, PIECE_RECLAMATION et NOTE_INTERNE_RECLAMATION. |
-| VIS-OPEN-02 / DATA-OPEN-05 | Préférences, ordre et destinataires des créneaux | **Résolu par DEC-069 :** séquence entre préparation ZEYNA, acceptation du bailleur, relais à l'étudiant et confirmation finale de celui-ci. Les écrans restent à aligner. |
-| VIS-OPEN-03 | Motifs de refus et retrait d'annonce | **Résolu par DEC-070 :** trois motifs normalisés, commentaire facultatif, décision de clôture par ZEYNA et contrôle de la disponibilité avant tout retrait selon DEC-016. Aucune nouvelle entité ni aucun attribut n'est ajouté. |
-| VIS-OPEN-06 | Annulation d'une demande de visite | **Résolu par DEC-071 :** annulation par l'étudiant avant confirmation ; après confirmation, coordination par ZEYNA à la demande de l'étudiant ou du bailleur ; clôture éventuelle par ZEYNA après examen ; aucune annulation rétroactive après visite effectuée. L'historique est conservé. L'état LOC-02 « Annulée » reste à corriger par le responsable frontend. |
-| VIS-OPEN-09 | Demandes simultanées et visiteurs | **Résolu par DEC-072 :** une seule demande active par couple PERSONNE/VERSION_ANNONCE publiée ; nouvelle tentative dirigée vers le dossier existant ; nouvelle demande possible après annulation, refus ou clôture si l'offre reste publiée et disponible. Une demande représente un seul demandeur principal ; aucun accompagnant n'est enregistré. La règle ne rapproche pas des fiches PERSONNE distinctes. Aucun nouvel attribut ni entité. |
-| OPEN-038 | Visibilité et modification de l'avis post-visite | **Résolu par DEC-073 :** avis consultable par l'étudiant auteur et les comptes ADMINISTRATEUR actifs ; aucun accès direct bailleur ni publication publique ; avis définitif après envoi. Conservation soumise à OPEN-020. |
-| OPEN-039 | Confirmation de la visite effectuée | **Résolu par DEC-073 :** information reçue de l'étudiant ou du bailleur, vérification et enregistrement explicite par un compte ADMINISTRATEUR actif dans ADM-06 ; auteur/date/état avant-après tracés dans EVENEMENT_METIER ; aucune confirmation automatique à l'heure prévue. |
-| OPEN-040 / OPEN-041 | Modèles, canaux et retours de livraison | **Résolus par DEC-074/075 :** modèles actifs, destinataires, déclencheurs, variables, habilitations, tests, statuts par canal, agrégation, reprises manuelles, idempotence et export sont définis. Le choix des fournisseurs et les durées de conservation restent à traiter (OPEN-020). |
-| OPEN-047 / OPEN-048 | Tableau de bord et navigation | Le tableau de bord est une vue agrégée et le menu ne crée pas d'entités ; les règles de calcul/priorisation et les destinations absentes des écrans restent à clarifier. |
-| OPEN-042 | Permissions internes et séparation des tâches | Résolu par DEC-056/057 : un seul type de rôle interne ADMINISTRATEUR, attribuable à plusieurs membres disposant chacun de leur propre compte ; aucun cumul avec un profil opérationnel actif. Les vérifications de conformité financière restent dans OPEN-045. |
-| MCD-OPEN-09 | Nature du titulaire du droit sur le logement | **Résolu pour la V1.0 par DEC-060 :** personne physique (PERSONNE) dans le parcours standard ; les personnes morales, indivisions et successions sont orientées vers un examen manuel au cas par cas, hors parcours standard automatisé. Aucun supertype PARTIE ni entité ORGANISATION/COLLECTIF n'est ajouté au MCD V1.0. | PERSONNE, CONTROLE_DROIT_PROPOSITION | Périmètre du titulaire fixé ; traitement et traçabilité des cas exceptionnels suivis dans OPEN-016 |
-| OPEN-045 | Validations juridiques, comptables et conformité | Conditionne les données de contrat, caution, preuves et mouvements financiers. |
-| FIN-OPEN-02 | Périmètre des mouvements réels dans la V1.0 | **Résolu par DEC-076 :** les écrans et parcours financiers restent inclus dans la V1.0 ; les mouvements réels sont désactivés en production jusqu'aux validations OPEN-045. Aucun changement du modèle conceptuel. |
-
-### 7.1 Entités provisoires à ne pas figer sans arbitrage
-
-- PIECE_DEMANDE_LOCATION : dépend de la liste des justificatifs réellement nécessaires (OPEN-023) ; ne pas activer de collecte de pièces avant décision.
-- DECLARATION_PAIEMENT_DIRECT : dépend du suivi choisi pour les échéances payées directement au bailleur (OPEN-031).
-- PERSONNE : les attributs conservés restent ceux explicitement listés dans l'entité ; aucun attribut ou mécanisme supplémentaire de rapprochement/dédoublonnage n'est introduit en V1.0 (MCD-OPEN-01).
-- Les variantes Desktop, Tablette et Mobile de PRO-01 doivent présenter les trois qualités déclarées prévues par DEC-061/062 : PROPRIETAIRE, TITULAIRE_AUTRE_DROIT et REPRESENTANT_MANDATE. Le référentiel métier est fixé ; seul l'alignement des écrans Figma reste à effectuer.
-- Le parcours de connexion des comptes Administrateur ZEYNA reste à spécifier (CU-OPEN-05) ; le catalogue des rôles internes est fixé par DEC-056/057.
-- L'écran et le parcours d'entrée d'une demande de changement de profil étudiant vers bailleur restent à concevoir (OPEN-046 / DATA-OPEN-08).
+Les arbitrages figurent dans DEC-079 à DEC-095 ; les statuts sont au MPD, section 14. Restent les validations juridiques et les coordonnées officielles.
 
 ## 8. Contrôles de cohérence du modèle
 
@@ -1335,24 +1292,9 @@ Avant validation, vérifier que :
 - les notifications sont idempotentes par événement/modèle/personne et les tentatives sont uniques par notification/canal/numéro (DEC-075) ;
 - les statuts de lecture ne sont enregistrés qu'après accusé explicite ; les reprises restent manuelles après échec définitif (DEC-075).
 
-## 9. Ce qui n'est pas encore décidé
+## 9. Hors périmètre du MCD
 
-Ce document ne constitue pas une validation :
-- des attributs métier marqués comme facultatifs/provisoires ;
-- des règles de signature et de valeur juridique du contrat ;
-- des justificatifs à collecter dans une demande de location ;
-- des preuves requises pour un paiement direct au bailleur ;
-- de la granularité exacte des mouvements partiels et des échéances de caution ;
-- le choix des fournisseurs WhatsApp et e-mail et la vérification de leurs capacités réelles de remise, de lecture et de consultation de statut ;
-- les durées et règles générales de conservation des notifications et tentatives, soumises à OPEN-020 ;
-- des permissions internes définitives au-delà du rôle unique ADMINISTRATEUR de DEC-057 ;
-- l'alignement Figma des écrans de proposition, réponse et confirmation des créneaux sur la séquence DEC-069, à réaliser par le responsable frontend ;
-- l'alignement Figma des états LOC-02 et l'action ADM-06 de confirmation de visite selon DEC-071/073 ; le modèle « Visite effectuée » demeure désactivé selon DEC-074 ;
-- des types et états définitifs de réclamation.
-
-- les validations juridiques, comptables, fiscales et réglementaires préalables à l'activation des mouvements financiers réels (OPEN-045) ; le périmètre fonctionnel est clarifié par DEC-076. OPEN-019 et OPEN-031 restent ouverts selon leur portée.
-
-Aucune table PostgreSQL, aucun schéma Prisma et aucun endpoint OpenAPI ne doivent être dérivés de ce document avant sa validation et la résolution des points bloquants associés.
+Aucune entité de tâche, d'alerte ou de tableau de bord.
 
 ## 10. Clôture du MCD et passage au MLD
 

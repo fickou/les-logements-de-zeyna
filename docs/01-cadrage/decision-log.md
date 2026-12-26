@@ -1383,3 +1383,13 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Décision :** six modèles de notification s'ajoutent à ceux de DEC-074 (quinze actifs) ; code et lien d'activation sont hors catalogue. Types et statuts des réclamations, statuts de la demande bailleur et calculs du tableau de bord sont ceux des spécifications version 2.0. L'e-mail de PRO-01 devient obligatoire.
 - **Justification :** chaque message annoncé doit avoir un modèle, et l'activation exige une adresse.
 - **Livrables concernés :** SPEC-ADM-001, SPEC-ADM-002, SPEC-PRO-001, SPEC-NOT-001, SPEC-AVIS-001, UML, modèles, contrats, maquette ADM-07 et PRO-01.
+
+## DEC-095 — Compléments des modèles
+
+- **Date :** 26 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** DEC-086, DEC-088 et DEC-089 exigent des données absentes des modèles.
+- **Décision :** ajouter la relation JETON_ACTIVATION (53 relations), `demande_location.message`, `retenue_caution.reponse_etudiant` et `date_reponse_etudiant`.
+- **Justification :** activation d'un bailleur sans compte, message de la demande et réponse de l'étudiant à une retenue.
+- **Livrables concernés :** MCD, MLD, MPD, UML, contrats.

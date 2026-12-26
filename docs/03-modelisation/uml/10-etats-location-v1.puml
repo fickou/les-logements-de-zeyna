@@ -1,0 +1,10 @@
+@startuml
+title ZEYNA V1.0 — Location
+hide empty description
+[*] --> EN_ATTENTE_PAIEMENT
+EN_ATTENTE_PAIEMENT --> PRETE
+EN_ATTENTE_PAIEMENT --> ANNULEE
+PRETE --> EN_COURS
+PRETE --> ANNULEE
+EN_COURS --> TERMINEE
+@enduml

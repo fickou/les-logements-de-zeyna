@@ -53,3 +53,10 @@ Aucun export SVG/PNG n'est considéré comme validé tant que le rendu des sourc
 - Le cycle du bailleur applique DEC-050 à DEC-052.
 - Les statuts et transitions encore ouverts restent identifiés dans OPEN-MVP-001.
 - Les entités et cardinalités du MCD 08 sont cohérentes avec les processus et les décisions ; les références de dossiers sont des FK typées et exclusives conformément à DEC-063 ; les contreparties financières suivent DEC-064.
+
+## Diagrammes d’états ajoutés
+
+- `09-etats-demande-location-v1.puml`
+- `10-etats-location-v1.puml`
+- `11-etats-sortie-v1.puml`
+- `12-etats-reclamation-v1.puml`
