@@ -2,58 +2,62 @@ openapi: 3.1.0
 info:
   title: Les Logements de ZEYNA — API Student
   version: 1.0.0-draft
-  description: |
-    Contrat du domaine Student pour le MVP V1.0.
-    Il couvre la demande initiale de visite (avec ou sans session),
-    le profil étudiant, le suivi des demandes rattachées, les réponses
-    sur les créneaux, l'annulation et l'avis post-visite.
-    Toutes les communications entre étudiant et bailleur restent
-    exclusivement médiatisées par ZEYNA.
-servers:
-  - url: /api/v1
-    description: API versionnée
-tags:
-  - name: Student
-    description: Profil étudiant et demandes de visite rattachées.
+  description: 'Contrat du domaine Student pour le MVP V1.0.
 
+    Il couvre la demande initiale de visite (avec ou sans session),
+
+    le profil étudiant, le suivi des demandes rattachées, les réponses
+
+    sur les créneaux, l''annulation et l''avis post-visite.
+
+    Toutes les communications entre étudiant et bailleur restent
+
+    exclusivement médiatisées par ZEYNA.
+
+    '
+servers:
+- url: /api/v1
+  description: API versionnée
+tags:
+- name: Student
+  description: Profil étudiant et demandes de visite rattachées.
 paths:
   /visites/demandes:
     post:
-      tags: [Student]
+      tags:
+      - Student
       operationId: createVisitRequest
       summary: Soumettre une demande de visite
-      description: |
-        Route publique utilisable sans compte préalable (DEC-004).
-        Une session étudiante valide peut être fournie facultativement :
-        dans ce cas, le serveur associe automatiquement la demande au compte
-        et à la PERSONNE de l'étudiant ; l'e-mail transmis doit correspondre
-        à l'adresse de contact enregistrée sur son compte.
-        Sans session étudiante, le serveur enregistre la PERSONNE demandeuse
-        et la demande de visite sans créer de compte. Si un cookie de session
-        est présenté, il doit être valide ; une session invalide n'est jamais
-        rétrogradée silencieusement en demande anonyme. Le nom et le téléphone
-        sont proposés comme champs facultatifs tant que leur caractère
-        obligatoire n'est pas confirmé par OPEN-012.
-        L'adresse e-mail est obligatoire (DEC-005) et est conservée dans la
-        demande. Une demande référence la version publiée courante de
-        l'annonce identifiée par annonceId au moment de la soumission.
-        Le serveur vérifie que l'annonce est toujours publiée, visible et
-        disponible. Aucun créneau n'est choisi ou demandé dans ce formulaire.
-        Pour un même identifiant PERSONNE et une même VERSION_ANNONCE,
-        une seule demande active existe (DEC-072). Une référence de demande
-        seule ne permet jamais de consulter le dossier.
+      description: 'Route publique utilisable sans compte préalable (DEC-004). Une session étudiante valide
+        peut être fournie facultativement : dans ce cas, le serveur associe automatiquement la demande
+        au compte et à la PERSONNE de l''étudiant ; l''e-mail transmis doit correspondre à l''adresse
+        de contact enregistrée sur son compte. Sans session étudiante, le serveur enregistre la PERSONNE
+        demandeuse et la demande de visite sans créer de compte. Si un cookie de session est présenté,
+        il doit être valide ; une session invalide n''est jamais rétrogradée silencieusement en demande
+        anonyme. L''adresse e-mail est obligatoire (DEC-005) et est conservée dans la demande. Une demande
+        référence la version publiée courante de l''annonce identifiée par annonceId au moment de la soumission.
+        Le serveur vérifie que l''annonce est toujours publiée, visible et disponible. Aucun créneau n''est
+        choisi ou demandé dans ce formulaire. Pour un même identifiant PERSONNE et une même VERSION_ANNONCE,
+        une seule demande active existe (DEC-072). Une référence de demande seule ne permet jamais de
+        consulter le dossier.'
       security:
-        - {}
-        - sessionCookie: []
-          csrfToken: []
+      - {}
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/VisitRequestInput'
+            example:
+              annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              nomContact: Diop
+              telephoneContact: '+221770000000'
+              emailContact: awa.diop@example.com
+              message: Je souhaite visiter le logement cette semaine.
       responses:
         '201':
           description: Nouvelle demande enregistrée et référence créée.
@@ -61,6 +65,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VisitRequestCreated'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                referenceDemande: ZY-0412
+                dateSoumission: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -75,24 +84,34 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/exemple
+                title: Conflit
+                status: 409
+                detail: Exemple
+                instance: https://example.com/exemple
+                erreurs:
+                - champ: Exemple
+                  message: Je souhaite visiter le logement cette semaine.
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-012: confirmer si nomContact et telephoneContact sont obligatoires.
-        - OPEN-012: confirmer le détail des champs et la manière de constituer PERSONNE pour une soumission sans compte.
-
   /etudiant/profil:
     get:
-      tags: [Student]
+      tags:
+      - Student
       operationId: getStudentProfile
       summary: Consulter le profil étudiant
-      description: |
-        Retourne les informations de PERSONNE et COMPTE nécessaires à LOC-03.
-        L'adresse e-mail et l'identifiant de connexion sont en lecture seule
+      description: 'Retourne les informations de PERSONNE et COMPTE nécessaires à LOC-03.
+
+        L''adresse e-mail et l''identifiant de connexion sont en lecture seule
+
         dans ce contrat. Le compte doit avoir un profil opérationnel ETUDIANT
+
         actif.
+
+        '
       security:
-        - sessionCookie: []
+      - sessionCookie: []
       responses:
         '200':
           description: Profil étudiant.
@@ -100,6 +119,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StudentProfile'
+              example:
+                prenom: Awa
+                nom: Diop
+                emailContact: awa.diop@example.com
+                telephonePrincipal: '+221770000000'
+                identifiantConnexion: awa.diop
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -107,26 +132,27 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
-      tags: [Student]
+      tags:
+      - Student
       operationId: updateStudentProfile
       summary: Modifier les informations du profil étudiant
-      description: |
-        Proposition de champs modifiables : prénom, nom et téléphone principal.
-        L'e-mail n'est pas modifiable par cette route tant que la procédure
-        de changement et de vérification n'est pas définie dans OPEN-015.
-        Le caractère modifiable exact et les validations restent à confirmer
-        par OPEN-052. Seuls les champs explicitement fournis sont modifiés.
+      description: 'Proposition de champs modifiables : prénom, nom et téléphone principal. Seuls les
+        champs explicitement fournis sont modifiés.'
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Origin'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/StudentProfilePatch'
+            example:
+              prenom: Awa
+              nom: Diop
+              telephonePrincipal: '+221770000000'
       responses:
         '200':
           description: Profil mis à jour.
@@ -134,6 +160,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StudentProfile'
+              example:
+                prenom: Awa
+                nom: Diop
+                emailContact: awa.diop@example.com
+                telephonePrincipal: '+221770000000'
+                identifiantConnexion: awa.diop
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -142,30 +174,33 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-052: confirmer les champs réellement modifiables et leurs validations.
-
   /etudiant/demandes-visite:
     get:
-      tags: [Student]
+      tags:
+      - Student
       operationId: listStudentVisitRequests
       summary: Lister les demandes de visite rattachées au compte
-      description: |
-        Retourne uniquement les demandes dont id_compte_etudiant correspond
+      description: 'Retourne uniquement les demandes dont id_compte_etudiant correspond
+
         au compte de la session. Aucune recherche par référence publique
-        n'est proposée. Les éléments sont triés par date de soumission
-        décroissante ; l'identifiant constitue le départage technique stable.
+
+        n''est proposée. Les éléments sont triés par date de soumission
+
+        décroissante ; l''identifiant constitue le départage technique stable.
+
         Les statuts suivent DEC-079.
+
+        '
       security:
-        - sessionCookie: []
+      - sessionCookie: []
       parameters:
-        - name: statut
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/VisitRequestStatus'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
+      - name: statut
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/VisitRequestStatus'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
           description: Liste paginée ; items vide si aucune demande n'est rattachée.
@@ -173,30 +208,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StudentVisitRequestPage'
+              example:
+                items:
+                - demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  referenceDemande: ZY-0412
+                  dateSoumission: '2027-01-04T10:00:00Z'
+                  statut: NOUVELLE
+                  annonce:
+                    annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    titre: Studio meublé à Sanar
+                    quartier: Sanar
+                    photoPrincipaleHref: https://example.com/exemple
+                  prochainCreneau:
+                    creneauId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    debut: '2027-01-04T10:00:00Z'
+                    fin: '2027-01-04T10:00:00Z'
+                    etat: PROPOSE
+                    estSelectionnable: true
+                    dateConfirmationFinale: '2027-01-04T10:00:00Z'
+                pagination:
+                  page: 1
+                  pageSize: 12
+                  totalItems: 3
+                  totalPages: 3
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /etudiant/demandes-visite/{demandeVisiteId}:
     get:
-      tags: [Student]
+      tags:
+      - Student
       operationId: getStudentVisitRequest
       summary: Consulter le détail d'une demande de visite
-      description: |
-        La demande doit être rattachée au compte étudiant authentifié.
-        Le détail inclut les créneaux, les événements visibles à l'étudiant,
+      description: 'La demande doit être rattachée au compte étudiant authentifié.
+
+        Le détail inclut les créneaux, les événements visibles à l''étudiant,
+
         les échanges relayés qui lui sont destinés et son propre avis éventuel.
+
         Les notes internes ZEYNA, les motifs internes non communicables,
+
         les coordonnées privées du bailleur et les échanges destinés à un
+
         autre acteur ne sont jamais exposés.
+
         Une demande non rattachée au compte ou inexistante retourne 404.
+
+        '
       security:
-        - sessionCookie: []
+      - sessionCookie: []
       parameters:
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/VisitRequestId'
       responses:
         '200':
           description: Détail de la demande.
@@ -204,6 +269,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StudentVisitRequestDetail'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                referenceDemande: ZY-0412
+                dateSoumission: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
+                annonce:
+                  annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  titre: Studio meublé à Sanar
+                  quartier: Sanar
+                  photoPrincipaleHref: https://example.com/exemple
+                prochainCreneau:
+                  creneauId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  debut: '2027-01-04T10:00:00Z'
+                  fin: '2027-01-04T10:00:00Z'
+                  etat: PROPOSE
+                  estSelectionnable: true
+                  dateConfirmationFinale: '2027-01-04T10:00:00Z'
+                messageInitial: Je souhaite visiter le logement cette semaine.
+                creneaux:
+                - creneauId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  debut: '2027-01-04T10:00:00Z'
+                  fin: '2027-01-04T10:00:00Z'
+                  etat: PROPOSE
+                  estSelectionnable: true
+                  dateConfirmationFinale: '2027-01-04T10:00:00Z'
+                historique:
+                - date: '2027-01-04T10:00:00Z'
+                  libelle: Exemple
+                  statutAvant: Exemple
+                  statutApres: Exemple
+                echanges:
+                - dateEchange: '2027-01-04T10:00:00Z'
+                  sens: ETUDIANT_VERS_ZEYNA
+                  contenu: Exemple
+                  canal: Exemple
+                avis:
+                  avisId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  reponseInteret: INTERESSE
+                  commentaire: Vérification effectuée.
+                  dateSoumission: '2027-01-04T10:00:00Z'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -212,31 +317,39 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /etudiant/demandes-visite/{demandeVisiteId}/choix-creneau:
     post:
-      tags: [Student]
+      tags:
+      - Student
       operationId: chooseVisitSlot
       summary: Confirmer un créneau accepté par le bailleur
-      description: |
-        L'étudiant choisit un créneau préalablement accepté par le bailleur
-        et relayé par ZEYNA. La confirmation finale n'est enregistrée que
+      description: 'L''étudiant choisit un créneau préalablement accepté par le bailleur
+
+        et relayé par ZEYNA. La confirmation finale n''est enregistrée que
+
         pour ce même créneau conformément à DEC-069. Le serveur vérifie que
+
         le créneau appartient à la demande et reste sélectionnable.
-        Le bailleur ne reçoit jamais directement la requête HTTP de l'étudiant ;
+
+        Le bailleur ne reçoit jamais directement la requête HTTP de l''étudiant ;
+
         le choix est enregistré par ZEYNA puis relayé selon le processus.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ChooseVisitSlotInput'
+            example:
+              creneauId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
       responses:
         '200':
           description: Choix du créneau enregistré et confirmation finale si les conditions sont réunies.
@@ -244,6 +357,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VisitSlotChoiceResult'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                creneauId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                statut: NOUVELLE
+                dateConfirmationFinale: '2027-01-04T10:00:00Z'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -256,31 +374,29 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /etudiant/demandes-visite/{demandeVisiteId}/autre-moment:
     post:
-      tags: [Student]
+      tags:
+      - Student
       operationId: requestAnotherVisitMoment
       summary: Demander un autre moment de visite
-      description: |
-        Enregistre auprès de ZEYNA la demande d'un autre moment et relance
-        la coordination du processus de créneau (DEC-069). Le message est
-        destiné à ZEYNA et est historisé dans ECHANGE_MEDIATION ; il n'est
-        pas transmis directement au bailleur.
-        Le contrat propose provisoirement un texte libre ; la représentation
-        des nouvelles disponibilités reste à confirmer dans OPEN-054.
+      description: Enregistre auprès de ZEYNA la demande d'un autre moment et relance la coordination
+        du processus de créneau (DEC-069). Le message est destiné à ZEYNA et est historisé dans ECHANGE_MEDIATION
+        ; il n'est pas transmis directement au bailleur.
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/AnotherMomentInput'
+            example:
+              message: Je souhaite visiter le logement cette semaine.
       responses:
         '202':
           description: Demande transmise à ZEYNA pour reprise de la coordination.
@@ -288,6 +404,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StudentVisitActionAccepted'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -300,27 +420,31 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-      x-open-questions:
-        - OPEN-054: confirmer texte libre ou saisie structurée de nouvelles disponibilités.
-
   /etudiant/demandes-visite/{demandeVisiteId}/annulation:
     post:
-      tags: [Student]
+      tags:
+      - Student
       operationId: cancelVisitRequestBeforeConfirmation
       summary: Annuler une demande avant confirmation définitive d'un créneau
-      description: |
-        L'annulation directe est autorisée uniquement avant qu'un créneau
+      description: 'L''annulation directe est autorisée uniquement avant qu''un créneau
+
         ait été définitivement confirmé et avant que la visite soit enregistrée
+
         comme effectuée (DEC-071). Le dossier, ses créneaux et son historique
-        sont conservés ; aucune suppression n'a lieu.
-        Après confirmation, cette route n'est plus utilisable : l'étudiant
+
+        sont conservés ; aucune suppression n''a lieu.
+
+        Après confirmation, cette route n''est plus utilisable : l''étudiant
+
         doit utiliser /demande-annulation afin que ZEYNA assure la médiation.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       responses:
         '200':
           description: Demande annulée et historique conservé.
@@ -328,6 +452,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StudentVisitActionResult'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -338,30 +466,37 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /etudiant/demandes-visite/{demandeVisiteId}/demande-annulation:
     post:
-      tags: [Student]
+      tags:
+      - Student
       operationId: requestVisitCancellationAfterConfirmation
       summary: Demander l'annulation après confirmation du créneau
-      description: |
-        Après confirmation du créneau et avant la visite, l'étudiant ne peut
+      description: 'Après confirmation du créneau et avant la visite, l''étudiant ne peut
+
         pas annuler directement. Cette action informe ZEYNA qui coordonne
+
         avec le bailleur et décide, après examen, de la suite à donner
+
         (DEC-071). Elle ne clôture pas automatiquement la demande.
-        Après visite effectuée, aucune annulation rétroactive n'est possible.
+
+        Après visite effectuée, aucune annulation rétroactive n''est possible.
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       requestBody:
         required: false
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/OptionalCancellationMessage'
+            example:
+              message: Je souhaite visiter le logement cette semaine.
       responses:
         '202':
           description: Demande d'annulation enregistrée pour médiation ZEYNA.
@@ -369,6 +504,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StudentVisitActionAccepted'
+              example:
+                demandeVisiteId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                dateEnregistrement: '2027-01-04T10:00:00Z'
+                statut: NOUVELLE
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -379,33 +518,44 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
-
   /etudiant/demandes-visite/{demandeVisiteId}/avis:
     post:
-      tags: [Student]
+      tags:
+      - Student
       operationId: submitPostVisitReview
       summary: Envoyer l'avis post-visite
-      description: |
-        L'avis n'est disponible qu'après confirmation explicite de la visite
+      description: 'L''avis n''est disponible qu''après confirmation explicite de la visite
+
         effectuée par un compte ADMINISTRATEUR actif de ZEYNA (DEC-073).
+
         La date prévue du créneau ne suffit pas. Le choix est obligatoire :
-        « Oui, ça m'intéresse » ou « Non, pas pour moi » ; le commentaire est
-        facultatif. Une demande ne peut recevoir qu'un seul avis.
-        L'avis est définitif, non modifiable, visible par l'étudiant auteur
+
+        « Oui, ça m''intéresse » ou « Non, pas pour moi » ; le commentaire est
+
+        facultatif. Une demande ne peut recevoir qu''un seul avis.
+
+        L''avis est définitif, non modifiable, visible par l''étudiant auteur
+
         et les administrateurs ZEYNA actifs, jamais par le bailleur ni le public.
+
         Il ne crée pas une demande de location (DEC-018).
+
+        '
       security:
-        - sessionCookie: []
-          csrfToken: []
+      - sessionCookie: []
+        csrfToken: []
       parameters:
-        - $ref: '#/components/parameters/Origin'
-        - $ref: '#/components/parameters/VisitRequestId'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/VisitRequestId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/PostVisitReviewInput'
+            example:
+              reponseInteret: INTERESSE
+              commentaire: Vérification effectuée.
       responses:
         '201':
           description: Avis enregistré définitivement.
@@ -413,6 +563,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostVisitReview'
+              example:
+                avisId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                reponseInteret: INTERESSE
+                commentaire: Vérification effectuée.
+                dateSoumission: '2027-01-04T10:00:00Z'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -427,9 +582,196 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+              example:
+                type: https://example.com/exemple
+                title: Conflit
+                status: 409
+                detail: Exemple
+                instance: https://example.com/exemple
+                erreurs:
+                - champ: Exemple
+                  message: Je souhaite visiter le logement cette semaine.
         '500':
           $ref: '#/components/responses/InternalError'
-
+  /etudiant/demandes-location:
+    get:
+      tags:
+      - V1
+      operationId: listStudentRentalApplications
+      summary: Suivre ses demandes de location
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Succès.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListStudentRentalApplicationsResult'
+              example:
+                items:
+                - id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  reference: ZY-0412
+                  statut: SOUMISE
+                  logement: Studio meublé à Sanar
+                  dateEntreeSouhaitee: '2027-01-04'
+                  dateDepot: '2027-01-04T10:00:00Z'
+                page: 1
+                total: 3
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /etudiant/demandes-location/{demandeLocationId}/annulation:
+    post:
+      tags:
+      - V1
+      operationId: cancelRentalApplication
+      summary: Annuler sa demande
+      security:
+      - sessionCookie: []
+        csrfToken: []
+      parameters:
+      - name: demandeLocationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: Succès.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /etudiant/demandes-location/{demandeLocationId}/complement:
+    post:
+      tags:
+      - V1
+      operationId: completeRentalApplication
+      summary: Apporter le complément demandé
+      security:
+      - sessionCookie: []
+        csrfToken: []
+      parameters:
+      - name: demandeLocationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteRentalApplicationInput'
+            example:
+              message: Je souhaite visiter le logement cette semaine.
+      responses:
+        '204':
+          description: Succès.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /etudiant/echeances/{echeanceId}/declaration-paiement:
+    post:
+      tags:
+      - V1
+      operationId: declareDirectPaymentStudent
+      summary: Déclarer un loyer payé au bailleur
+      security:
+      - sessionCookie: []
+        csrfToken: []
+      parameters:
+      - name: echeanceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeclareDirectPaymentStudentInput'
+            example:
+              datePaiement: '2027-01-04'
+              mode: MOBILE_MONEY
+              reference: ZY-0412
+      responses:
+        '201':
+          description: Succès.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeclareDirectPaymentStudentResult'
+              example:
+                statut: A_CONFIRMER
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /etudiant/retenues/{retenueId}/reponse:
+    post:
+      tags:
+      - V1
+      operationId: answerDeduction
+      summary: Répondre à une retenue sous 7 jours
+      security:
+      - sessionCookie: []
+        csrfToken: []
+      parameters:
+      - name: retenueId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerDeductionInput'
+            example:
+              reponse: Exemple
+      responses:
+        '204':
+          description: Succès.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 components:
   securitySchemes:
     sessionCookie:
@@ -442,13 +784,13 @@ components:
       in: header
       name: X-CSRF-Token
       description: Jeton CSRF lié à la session, défini par DEC-077.
-
   parameters:
     Origin:
       name: Origin
       in: header
       required: false
-      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine non autorisée.
+      description: Envoyé par le navigateur, jamais par le code du front. Le serveur refuse une origine
+        non autorisée.
       schema:
         type: string
         format: uri
@@ -476,21 +818,36 @@ components:
         minimum: 1
         maximum: 100
         default: 20
-
   schemas:
     VisitRequestStatus:
       type: string
       description: Statut d'une demande de visite (DEC-079).
-      enum: [NOUVELLE, EN_VERIFICATION, ATTENTE_BAILLEUR, ATTENTE_ETUDIANT, CRENEAU_A_CONVENIR, PLANIFIEE, EFFECTUEE, CLOTUREE, ANNULEE, REFUSEE, LOGEMENT_INDISPONIBLE]
+      enum:
+      - NOUVELLE
+      - EN_VERIFICATION
+      - ATTENTE_BAILLEUR
+      - ATTENTE_ETUDIANT
+      - CRENEAU_A_CONVENIR
+      - PLANIFIEE
+      - EFFECTUEE
+      - CLOTUREE
+      - ANNULEE
+      - REFUSEE
+      - LOGEMENT_INDISPONIBLE
     VisitRequestInput:
       type: object
       additionalProperties: false
-      required: [annonceId, nomContact, telephoneContact, emailContact]
+      required:
+      - annonceId
+      - nomContact
+      - telephoneContact
+      - emailContact
       properties:
         annonceId:
           type: string
           format: uuid
-          description: Identifiant stable de l'annonce publique ; le serveur résout sa version publiée courante.
+          description: Identifiant stable de l'annonce publique ; le serveur résout sa version publiée
+            courante.
         nomContact:
           type: string
           minLength: 1
@@ -503,16 +860,20 @@ components:
           type: string
           format: email
           maxLength: 254
-          description: Obligatoire selon DEC-005. Pour une session étudiante, doit correspondre à l'e-mail de contact du compte.
+          description: Obligatoire selon DEC-005. Pour une session étudiante, doit correspondre à l'e-mail
+            de contact du compte.
         message:
           type: string
           maxLength: 1000
           description: Précision facultative destinée à l'équipe ZEYNA.
-
     VisitRequestCreated:
       type: object
       additionalProperties: false
-      required: [demandeVisiteId, referenceDemande, dateSoumission, statut]
+      required:
+      - demandeVisiteId
+      - referenceDemande
+      - dateSoumission
+      - statut
       properties:
         demandeVisiteId:
           type: string
@@ -524,11 +885,14 @@ components:
           format: date-time
         statut:
           $ref: '#/components/schemas/VisitRequestStatus'
-
     StudentProfile:
       type: object
       additionalProperties: false
-      required: [prenom, nom, emailContact, telephonePrincipal]
+      required:
+      - prenom
+      - nom
+      - emailContact
+      - telephonePrincipal
       properties:
         prenom:
           type: string
@@ -543,7 +907,6 @@ components:
         identifiantConnexion:
           type: string
           readOnly: true
-
     StudentProfilePatch:
       type: object
       additionalProperties: false
@@ -558,14 +921,13 @@ components:
         telephonePrincipal:
           type: string
           minLength: 1
-      description: |
-        Schéma proposé en attente d'OPEN-052. emailContact n'est volontairement
-        pas accepté ; son changement relève d'OPEN-015.
-
+      description: Succès.
     StudentVisitRequestPage:
       type: object
       additionalProperties: false
-      required: [items, pagination]
+      required:
+      - items
+      - pagination
       properties:
         items:
           type: array
@@ -573,11 +935,14 @@ components:
             $ref: '#/components/schemas/StudentVisitRequestSummary'
         pagination:
           $ref: '#/components/schemas/Pagination'
-
     Pagination:
       type: object
       additionalProperties: false
-      required: [page, pageSize, totalItems, totalPages]
+      required:
+      - page
+      - pageSize
+      - totalItems
+      - totalPages
       properties:
         page:
           type: integer
@@ -592,11 +957,15 @@ components:
         totalPages:
           type: integer
           minimum: 0
-
     StudentVisitRequestSummary:
       type: object
       additionalProperties: false
-      required: [demandeVisiteId, referenceDemande, dateSoumission, statut, annonce]
+      required:
+      - demandeVisiteId
+      - referenceDemande
+      - dateSoumission
+      - statut
+      - annonce
       properties:
         demandeVisiteId:
           type: string
@@ -612,13 +981,15 @@ components:
           $ref: '#/components/schemas/VisitAnnouncementSummary'
         prochainCreneau:
           oneOf:
-            - $ref: '#/components/schemas/VisitSlot'
-            - type: 'null'
-
+          - $ref: '#/components/schemas/VisitSlot'
+          - type: 'null'
     VisitAnnouncementSummary:
       type: object
       additionalProperties: false
-      required: [annonceId, titre, quartier]
+      required:
+      - annonceId
+      - titre
+      - quartier
       properties:
         annonceId:
           type: string
@@ -630,20 +1001,19 @@ components:
         photoPrincipaleHref:
           type: string
           format: uri-reference
-
     StudentVisitRequestDetail:
       type: object
       additionalProperties: false
       required:
-        - demandeVisiteId
-        - referenceDemande
-        - dateSoumission
-        - statut
-        - annonce
-        - creneaux
-        - historique
-        - echanges
-        - avis
+      - demandeVisiteId
+      - referenceDemande
+      - dateSoumission
+      - statut
+      - annonce
+      - creneaux
+      - historique
+      - echanges
+      - avis
       properties:
         demandeVisiteId:
           type: string
@@ -659,8 +1029,8 @@ components:
           $ref: '#/components/schemas/VisitAnnouncementSummary'
         prochainCreneau:
           oneOf:
-            - $ref: '#/components/schemas/VisitSlot'
-            - type: 'null'
+          - $ref: '#/components/schemas/VisitSlot'
+          - type: 'null'
         messageInitial:
           type: string
           description: Message facultatif fourni lors du dépôt initial.
@@ -678,13 +1048,16 @@ components:
             $ref: '#/components/schemas/StudentVisibleExchange'
         avis:
           oneOf:
-            - $ref: '#/components/schemas/PostVisitReview'
-            - type: 'null'
-
+          - $ref: '#/components/schemas/PostVisitReview'
+          - type: 'null'
     VisitSlot:
       type: object
       additionalProperties: false
-      required: [creneauId, debut, fin, etat]
+      required:
+      - creneauId
+      - debut
+      - fin
+      - etat
       properties:
         creneauId:
           type: string
@@ -697,18 +1070,28 @@ components:
           format: date-time
         etat:
           type: string
-          description: Code de l'état du créneau ; vocabulaire définitif OPEN-053.
+          description: Succès.
+          enum:
+          - PROPOSE
+          - ACCEPTE_BAILLEUR
+          - CONFIRME
+          - REFUSE
+          - ANNULE
+          - CADUC
         estSelectionnable:
           type: boolean
           description: Indique si l'étudiant peut encore sélectionner ce créneau.
         dateConfirmationFinale:
-          type: [string, "null"]
+          type:
+          - string
+          - 'null'
           format: date-time
-
     StudentVisibleEvent:
       type: object
       additionalProperties: false
-      required: [date, libelle]
+      required:
+      - date
+      - libelle
       properties:
         date:
           type: string
@@ -719,38 +1102,44 @@ components:
           type: string
         statutApres:
           type: string
-
     StudentVisibleExchange:
       type: object
       additionalProperties: false
-      required: [dateEchange, sens, contenu]
+      required:
+      - dateEchange
+      - sens
+      - contenu
       properties:
         dateEchange:
           type: string
           format: date-time
         sens:
           type: string
-          enum: [ETUDIANT_VERS_ZEYNA, ZEYNA_VERS_ETUDIANT]
+          enum:
+          - ETUDIANT_VERS_ZEYNA
+          - ZEYNA_VERS_ETUDIANT
         contenu:
           type: string
         canal:
           type: string
           description: Canal de l'échange, si connu et communicable.
-
     ChooseVisitSlotInput:
       type: object
       additionalProperties: false
-      required: [creneauId]
+      required:
+      - creneauId
       properties:
         creneauId:
           type: string
           format: uuid
           description: Créneau accepté par le bailleur puis relayé à l'étudiant par ZEYNA.
-
     VisitSlotChoiceResult:
       type: object
       additionalProperties: false
-      required: [demandeVisiteId, creneauId, statut]
+      required:
+      - demandeVisiteId
+      - creneauId
+      - statut
       properties:
         demandeVisiteId:
           type: string
@@ -763,17 +1152,16 @@ components:
         dateConfirmationFinale:
           type: string
           format: date-time
-
     AnotherMomentInput:
       type: object
       additionalProperties: false
-      required: [message]
+      required:
+      - message
       properties:
         message:
           type: string
           minLength: 1
           description: Message libre adressé à ZEYNA, sans contact direct avec le bailleur.
-
     OptionalCancellationMessage:
       type: object
       additionalProperties: false
@@ -781,11 +1169,13 @@ components:
         message:
           type: string
           description: Précision facultative adressée à ZEYNA.
-
     StudentVisitActionAccepted:
       type: object
       additionalProperties: false
-      required: [demandeVisiteId, dateEnregistrement, statut]
+      required:
+      - demandeVisiteId
+      - dateEnregistrement
+      - statut
       properties:
         demandeVisiteId:
           type: string
@@ -795,11 +1185,13 @@ components:
           format: date-time
         statut:
           $ref: '#/components/schemas/VisitRequestStatus'
-
     StudentVisitActionResult:
       type: object
       additionalProperties: false
-      required: [demandeVisiteId, dateEnregistrement, statut]
+      required:
+      - demandeVisiteId
+      - dateEnregistrement
+      - statut
       properties:
         demandeVisiteId:
           type: string
@@ -809,41 +1201,49 @@ components:
           format: date-time
         statut:
           $ref: '#/components/schemas/VisitRequestStatus'
-
     PostVisitReviewInput:
       type: object
       additionalProperties: false
-      required: [reponseInteret]
+      required:
+      - reponseInteret
       properties:
         reponseInteret:
           type: string
-          enum: [INTERESSE, PAS_INTERESSE]
+          enum:
+          - INTERESSE
+          - PAS_INTERESSE
           description: « Oui, ça m'intéresse » ou « Non, pas pour moi ».
         commentaire:
           type: string
           description: Commentaire facultatif adressé à ZEYNA.
-
     PostVisitReview:
       type: object
       additionalProperties: false
-      required: [avisId, reponseInteret, dateSoumission]
+      required:
+      - avisId
+      - reponseInteret
+      - dateSoumission
       properties:
         avisId:
           type: string
           format: uuid
         reponseInteret:
           type: string
-          enum: [INTERESSE, PAS_INTERESSE]
+          enum:
+          - INTERESSE
+          - PAS_INTERESSE
         commentaire:
           type: string
         dateSoumission:
           type: string
           format: date-time
-
     Problem:
       type: object
       description: Erreur conforme à RFC 9457.
-      required: [type, title, status]
+      required:
+      - type
+      - title
+      - status
       properties:
         type:
           type: string
@@ -863,13 +1263,110 @@ components:
           type: array
           items:
             type: object
-            required: [champ, message]
+            required:
+            - champ
+            - message
             properties:
               champ:
                 type: string
               message:
                 type: string
-
+    ListStudentRentalApplicationsResult:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - reference
+            - statut
+            - logement
+            - dateEntreeSouhaitee
+            - dateDepot
+            properties:
+              id:
+                type: string
+                format: uuid
+              reference:
+                type: string
+              statut:
+                type: string
+                enum:
+                - SOUMISE
+                - EN_EXAMEN
+                - COMPLEMENT_DEMANDE
+                - ACCEPTEE
+                - REFUSEE
+                - ANNULEE
+              logement:
+                type: string
+              dateEntreeSouhaitee:
+                type: string
+                format: date
+              dateDepot:
+                type: string
+                format: date-time
+        page:
+          type: integer
+        total:
+          type: integer
+    CompleteRentalApplicationInput:
+      type: object
+      additionalProperties: false
+      required:
+      - message
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    DeclareDirectPaymentStudentInput:
+      type: object
+      additionalProperties: false
+      required:
+      - datePaiement
+      - mode
+      properties:
+        datePaiement:
+          type: string
+          format: date
+        mode:
+          type: string
+          enum:
+          - MOBILE_MONEY
+          - ESPECES
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 100
+    DeclareDirectPaymentStudentResult:
+      type: object
+      additionalProperties: false
+      required:
+      - statut
+      properties:
+        statut:
+          type: string
+          enum:
+          - A_CONFIRMER
+    AnswerDeductionInput:
+      type: object
+      additionalProperties: false
+      required:
+      - reponse
+      properties:
+        reponse:
+          type: string
+          minLength: 1
+          maxLength: 1000
   responses:
     BadRequest:
       description: Requête invalide.
@@ -877,33 +1374,87 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Requête invalide
+            status: 400
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     Unauthenticated:
       description: Session absente, expirée ou révoquée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Session requise
+            status: 401
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     Forbidden:
       description: Profil étudiant requis, jeton CSRF invalide ou origine non autorisée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Accès refusé
+            status: 403
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     NotFound:
       description: Ressource inexistante ou non accessible au compte courant.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Introuvable
+            status: 404
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     Conflict:
       description: État métier incompatible avec l'action demandée.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Conflit
+            status: 409
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.
     InternalError:
       description: Erreur technique non détaillée au client.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+          example:
+            type: https://example.com/exemple
+            title: Erreur interne
+            status: 500
+            detail: Exemple
+            instance: https://example.com/exemple
+            erreurs:
+            - champ: Exemple
+              message: Je souhaite visiter le logement cette semaine.

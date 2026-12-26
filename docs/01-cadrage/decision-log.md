@@ -1393,3 +1393,12 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Décision :** ajouter la relation JETON_ACTIVATION (53 relations), `demande_location.message`, `retenue_caution.reponse_etudiant` et `date_reponse_etudiant`.
 - **Justification :** activation d'un bailleur sans compte, message de la demande et réponse de l'étudiant à une retenue.
 - **Livrables concernés :** MCD, MLD, MPD, UML, contrats.
+
+## DEC-096 — Contrats : routes, statuts et exemples
+
+- **Date :** 26 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** Des décisions n'avaient aucune route et la plupart des statuts étaient du texte libre.
+- **Décision :** ajouter les routes d'activation, de suivi étudiant, de paiement direct, de réponse à une retenue, de signature, d'annulation, de sortie, de pièces et d'export ; fixer les statuts (MPD section 14) ; chaque requête et réponse JSON porte un exemple, qui sert de données de simulation au front.
+- **Livrables concernés :** les dix contrats, MPD.
