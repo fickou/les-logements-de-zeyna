@@ -1,6 +1,8 @@
 import routes from '@zeyna/contracts/mocks.json';
 import { delay, HttpResponse, http, type RequestHandler } from 'msw';
 
+import { demoListings, placeholderPhoto } from './fixtures';
+
 export type Scenario = 'normal' | 'empty' | 'error' | 'slow';
 
 type Route = (typeof routes)[number];
@@ -10,7 +12,14 @@ const problem = { type: 'about:blank', title: 'Erreur simulée', status: 500 };
 
 function emptied(body: unknown) {
   if (body && typeof body === 'object' && 'items' in body) {
-    return { ...body, items: [], ...('total' in body ? { total: 0 } : {}) };
+    return {
+      ...body,
+      items: [],
+      ...('total' in body ? { total: 0 } : {}),
+      ...('pagination' in body
+        ? { pagination: { page: 1, pageSize: 12, totalItems: 0, totalPages: 0 } }
+        : {}),
+    };
   }
   return body;
 }
@@ -23,7 +32,14 @@ function respond(route: Route, scenario: Scenario) {
     });
   }
   const { status, contentType } = route;
-  const body: unknown = route.body;
+  // Les données de démonstration remplacent les exemples peu réalistes du contrat.
+  const body: unknown = route.path === '/api/v1/public/annonces' ? demoListings : route.body;
+  if (contentType?.startsWith('image/')) {
+    return new HttpResponse(placeholderPhoto, {
+      status,
+      headers: { 'content-type': 'image/svg+xml' },
+    });
+  }
   if (!contentType) return new HttpResponse(null, { status });
   if (contentType.includes('json')) {
     const value = scenario === 'empty' ? emptied(body) : body;
