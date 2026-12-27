@@ -21,7 +21,9 @@ describe('structure publique', () => {
   it('affiche l’en-tête, le titre et le pied de page', () => {
     renderApp('/logements');
     expect(screen.getByRole('banner')).toBeDefined();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Logements');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Trouvez votre prochain logement.',
+    );
     expect(screen.getByRole('contentinfo')).toBeDefined();
   });
 
