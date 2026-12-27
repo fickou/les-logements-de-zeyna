@@ -321,13 +321,16 @@ components:
       - quartierPrincipal
       - qualiteGeneraleDeclaree
       - consentementRecontact
+      - emailContact
       properties:
         prenom:
           type: string
           minLength: 1
+          maxLength: 100
         nom:
           type: string
           minLength: 1
+          maxLength: 100
         telephonePrincipal:
           type: string
           minLength: 1
@@ -340,12 +343,15 @@ components:
           type: integer
           minimum: 1
           description: Nombre approximatif de logements que le candidat envisage de proposer.
+          maximum: 100
         quartierPrincipal:
           type: string
           minLength: 1
+          maxLength: 100
         message:
           type: string
           description: Facultatif selon SPEC-PRO-001.
+          maxLength: 1000
         qualiteGeneraleDeclaree:
           type: string
           enum:
