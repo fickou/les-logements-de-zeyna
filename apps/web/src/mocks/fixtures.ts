@@ -41,3 +41,29 @@ export const demoListings: ListingPage = {
   ],
   pagination: { page: 1, pageSize: 12, totalItems: 3, totalPages: 1 },
 };
+
+/** Filtre les données de démonstration comme le ferait l’API. */
+export function filterListings(params: URLSearchParams): ListingPage {
+  const zone = params.get('quartier')?.toLowerCase();
+  const type = params.get('typeLogement');
+  const budget = params.get('budgetMax');
+  const date = params.get('disponibleAu');
+  const page = Number(params.get('page') ?? 1);
+  const pageSize = Number(params.get('pageSize') ?? 12);
+  const found = demoListings.items.filter(
+    (item) =>
+      (!zone || item.quartier.toLowerCase().includes(zone)) &&
+      (!type || item.typeLogement === type) &&
+      (!budget || Number(item.loyerMensuelAffiche) <= Number(budget)) &&
+      (!date || item.disponibleAPartirDu <= date),
+  );
+  return {
+    items: found.slice((page - 1) * pageSize, page * pageSize),
+    pagination: {
+      page,
+      pageSize,
+      totalItems: found.length,
+      totalPages: Math.ceil(found.length / pageSize),
+    },
+  };
+}

@@ -1,7 +1,7 @@
 import routes from '@zeyna/contracts/mocks.json';
 import { delay, HttpResponse, http, type RequestHandler } from 'msw';
 
-import { demoListings, placeholderPhoto } from './fixtures';
+import { filterListings, placeholderPhoto } from './fixtures';
 
 export type Scenario = 'normal' | 'empty' | 'error' | 'slow';
 
@@ -24,7 +24,7 @@ function emptied(body: unknown) {
   return body;
 }
 
-function respond(route: Route, scenario: Scenario) {
+function respond(route: Route, scenario: Scenario, url: string) {
   if (scenario === 'error') {
     return HttpResponse.json(problem, {
       status: 500,
@@ -33,7 +33,9 @@ function respond(route: Route, scenario: Scenario) {
   }
   const { status, contentType } = route;
   // Les données de démonstration remplacent les exemples peu réalistes du contrat.
-  const body: unknown = route.path === '/api/v1/public/annonces' ? demoListings : route.body;
+  const body: unknown = route.path === '/api/v1/public/annonces'
+      ? filterListings(new URL(url).searchParams)
+      : route.body;
   if (contentType?.startsWith('image/')) {
     return new HttpResponse(placeholderPhoto, {
       status,
@@ -52,9 +54,9 @@ function respond(route: Route, scenario: Scenario) {
 
 export function handlers(scenario: Scenario = 'normal'): RequestHandler[] {
   return routes.map((route) =>
-    http[route.method as Method](`*${route.path}`, async () => {
+    http[route.method as Method](`*${route.path}`, async ({ request }) => {
       if (scenario === 'slow') await delay(2000);
-      return respond(route, scenario);
+      return respond(route, scenario, request.url);
     }),
   );
 }

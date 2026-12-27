@@ -6,13 +6,15 @@ export type ListingPage =
   Contracts.Public.paths['/public/annonces']['get']['responses'][200]['content']['application/json'];
 export type Listing = ListingPage['items'][number];
 
-export function useFeaturedListings() {
+export type ListingQuery = NonNullable<
+  Contracts.Public.paths['/public/annonces']['get']['parameters']['query']
+>;
+
+export function useListings(query: ListingQuery) {
   return useQuery({
-    queryKey: ['public', 'annonces', { pageSize: 3 }],
+    queryKey: ['public', 'annonces', query],
     queryFn: async () => {
-      const { data, error } = await api.public.GET('/public/annonces', {
-        params: { query: { pageSize: 3 } },
-      });
+      const { data, error } = await api.public.GET('/public/annonces', { params: { query } });
       if (error || !data) throw new Error('Annonces indisponibles');
       return data;
     },

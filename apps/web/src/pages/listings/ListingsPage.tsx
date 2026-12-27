@@ -1,0 +1,66 @@
+import { useSearchParams } from 'react-router';
+import { ListingResults } from '../../features/listings/ListingResults';
+import { useListings } from '../../features/listings/listings';
+import { FilterForm } from './FilterForm';
+import { readFilters } from './filters';
+
+const pageButton =
+  'min-h-11 rounded-md border border-line px-5 text-[13px] font-semibold disabled:opacity-40';
+
+export function ListingsPage() {
+  const [params, setParams] = useSearchParams();
+  const filters = readFilters(params);
+  const query = useListings(filters);
+  const page = filters.page ?? 1;
+  const totalPages = query.data?.pagination.totalPages ?? 1;
+
+  function goTo(next: number) {
+    const updated = new URLSearchParams(params);
+    updated.set('page', String(next));
+    setParams(updated);
+  }
+
+  return (
+    <>
+      <p className="text-xs font-semibold text-neutral">À LOUER À SAINT-LOUIS</p>
+      <h1 className="mt-3 font-serif text-3xl lg:text-[42px]">Trouvez votre prochain logement.</h1>
+      <p className="mt-3 max-w-2xl text-[13px] text-ink-muted">
+        Explorez les annonces disponibles et filtrez selon votre quartier, votre budget et le type
+        de logement recherché.
+      </p>
+
+      {/* La clé remet les champs à jour quand l’adresse change. */}
+      <FilterForm key={params.toString()} filters={filters} onApply={setParams} />
+
+      <section aria-labelledby="resultats" className="mt-8">
+        <h2 id="resultats" className="font-serif text-2xl">
+          Logements à découvrir
+        </h2>
+        <ListingResults query={query} empty="Aucun logement ne correspond à votre recherche." />
+        {totalPages > 1 && (
+          <nav aria-label="Pages" className="mt-6 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => goTo(page - 1)}
+              className={pageButton}
+            >
+              Précédent
+            </button>
+            <p className="text-xs">
+              Page {page} sur {totalPages}
+            </p>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => goTo(page + 1)}
+              className={pageButton}
+            >
+              Suivant
+            </button>
+          </nav>
+        )}
+      </section>
+    </>
+  );
+}
