@@ -33,7 +33,7 @@ describe('structure publique', () => {
     const menu = screen.getByRole('dialog', { name: 'Menu principal' });
     fireEvent.click(within(menu).getByRole('link', { name: 'Contact' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Contact');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Une question ? Écrivez-nous.');
   });
 
   it('signale une adresse inconnue', () => {
