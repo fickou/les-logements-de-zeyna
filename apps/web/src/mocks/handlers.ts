@@ -1,7 +1,7 @@
 import routes from '@zeyna/contracts/mocks.json';
 import { delay, HttpResponse, http, type RequestHandler } from 'msw';
 
-import { filterListings, placeholderPhoto } from './fixtures';
+import { filterListings, findListing, placeholderPhoto } from './fixtures';
 
 export type Scenario = 'normal' | 'empty' | 'error' | 'slow';
 
@@ -33,9 +33,18 @@ function respond(route: Route, scenario: Scenario, url: string) {
   }
   const { status, contentType } = route;
   // Les données de démonstration remplacent les exemples peu réalistes du contrat.
-  const body: unknown = route.path === '/api/v1/public/annonces'
-      ? filterListings(new URL(url).searchParams)
-      : route.body;
+  let body: unknown = route.body;
+  const { pathname, searchParams } = new URL(url);
+  if (route.path === '/api/v1/public/annonces') body = filterListings(searchParams);
+  if (route.path === '/api/v1/public/annonces/:annonceId') {
+    body = findListing(pathname.split('/').at(-1) ?? '');
+    if (!body) {
+      return HttpResponse.json(
+        { ...problem, title: 'Introuvable', status: 404 },
+        { status: 404, headers: { 'content-type': 'application/problem+json' } },
+      );
+    }
+  }
   if (contentType?.startsWith('image/')) {
     return new HttpResponse(placeholderPhoto, {
       status,
