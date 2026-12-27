@@ -18,7 +18,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
       ref={dialog}
       aria-label="Menu principal"
       onClose={onClose}
-      className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-white px-[22px] pb-8 md:hidden"
+      className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-white px-[22px] pb-8 text-ink md:hidden"
     >
       <div className="flex items-center justify-between py-4">
         <Logo />
