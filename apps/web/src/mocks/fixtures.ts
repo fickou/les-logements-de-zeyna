@@ -1,3 +1,4 @@
+import type { ListingDetail } from '../features/listings/detail';
 import type { Listing, ListingPage } from '../features/listings/listings';
 
 export const placeholderPhoto =
@@ -65,5 +66,29 @@ export function filterListings(params: URLSearchParams): ListingPage {
       totalItems: found.length,
       totalPages: Math.ceil(found.length / pageSize),
     },
+  };
+}
+
+export function findListing(annonceId: string): ListingDetail | undefined {
+  const found = demoListings.items.find((item) => item.annonceId === annonceId);
+  if (!found) return undefined;
+  return {
+    ...found,
+    description:
+      'Ce studio lumineux dispose d’un espace nuit, d’un coin cuisine équipé et d’une salle d’eau privative.',
+    adresseRepere: 'À quelques minutes de l’UGB',
+    charges: 'Eau et électricité incluses',
+    dureeMinimaleMois: 6,
+    equipementsCaracteristiques: {
+      'Coin cuisine équipé': true,
+      'Salle d’eau privative': true,
+      'Accès sécurisé': true,
+    },
+    photos: [1, 2, 3].map((number) => ({
+      photoId: `${found.annonceId}-${number}`,
+      ordrePresentation: number,
+      estPrincipale: number === 1,
+      href: `/api/v1/public/annonces/${found.annonceId}/photos/${number}`,
+    })),
   };
 }
