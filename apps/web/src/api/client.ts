@@ -1,5 +1,6 @@
 import type * as Contracts from '@zeyna/contracts';
 import createClient from 'openapi-fetch';
+import { addCsrfHeader } from './csrf';
 
 const baseUrl =
   import.meta.env.VITE_API_BASE_URL || `${globalThis.location?.origin ?? 'http://localhost'}/api/v1`;
@@ -8,7 +9,7 @@ const baseUrl =
 const options = {
   baseUrl,
   credentials: 'include' as const,
-  fetch: (request: Request) => globalThis.fetch(request),
+  fetch: (request: Request) => globalThis.fetch(addCsrfHeader(request)),
 };
 
 // Un client par contrat : les types restent exactement ceux du domaine.

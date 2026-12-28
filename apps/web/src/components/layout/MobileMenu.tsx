@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router';
 import { mainLinks } from '../../navigation';
+import { AccountActions } from './AccountActions';
 import { Logo } from './Logo';
 
 // L’élément <dialog> modal retient le focus et se ferme avec la touche Échap.
@@ -44,9 +45,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
         </ul>
       </nav>
       <div className="mt-6 flex flex-col gap-3 text-center text-[13px] font-semibold">
-        <Link to="/connexion" onClick={onClose} className="rounded-md border border-line py-3">
-          Se connecter
-        </Link>
+        <AccountActions onNavigate={onClose} className="rounded-md border border-line py-3" />
         <Link
           to="/proposer-un-logement"
           onClick={onClose}
