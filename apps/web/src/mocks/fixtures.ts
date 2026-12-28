@@ -80,6 +80,7 @@ export function findListing(annonceId: string): ListingDetail | undefined {
     charges: 'Eau et électricité incluses',
     dureeMinimaleMois: 6,
     equipementsCaracteristiques: {
+      'Studio meublé': true,
       'Coin cuisine équipé': true,
       'Salle d’eau privative': true,
       'Accès sécurisé': true,

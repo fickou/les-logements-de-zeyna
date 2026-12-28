@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
+import { ChoicePills } from '../../components/form/ChoicePills';
 import { Field } from '../../components/form/Field';
 import { SubmitArea } from '../../components/form/SubmitArea';
 import { type MessageInput, useSendMessage } from '../../features/contact/message';
@@ -62,41 +63,43 @@ export function ContactForm() {
       noValidate
       onSubmit={submit}
       aria-label="Envoyer un message"
-      className="flex flex-col gap-3 rounded-md border border-line bg-sand p-4"
+      className="flex flex-col gap-4 rounded-lg border border-line bg-sand p-4 lg:p-8"
     >
-      <h2 className="font-serif text-xl">Envoyer un message</h2>
-      <Field name="nom" label="Nom" autoComplete="name" error={errors.nom} />
-      <Field
-        name="telephonePrincipal"
-        label="Téléphone / WhatsApp"
-        type="tel"
-        autoComplete="tel"
-        error={errors.telephonePrincipal}
-      />
+      <h2 className="font-serif text-xl lg:text-[26px]">Envoyer un message</h2>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field
+          name="nom"
+          label="Nom"
+          autoComplete="name"
+          placeholder="Votre nom"
+          error={errors.nom}
+        />
+        <Field
+          name="telephonePrincipal"
+          label="Téléphone / WhatsApp"
+          type="tel"
+          autoComplete="tel"
+          placeholder="Votre numéro"
+          error={errors.telephonePrincipal}
+        />
+      </div>
       <Field
         name="emailContact"
         label="E-mail (facultatif)"
         type="email"
         autoComplete="email"
+        placeholder="Votre adresse e-mail"
         error={errors.emailContact}
       />
-      <fieldset>
-        <legend className="text-xs font-semibold">Vous êtes</legend>
-        <div className="mt-2 flex flex-wrap gap-4 text-[13px]">
-          {profiles.map(([value, label]) => (
-            <label key={value} className="flex min-h-8 items-center gap-2">
-              <input
-                type="radio"
-                name="profilDeclare"
-                value={value}
-                defaultChecked={value === 'ETUDIANT'}
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <Field name="contenu" label="Message" type="area" error={errors.contenu} />
+      <ChoicePills name="profilDeclare" legend="Vous êtes" options={profiles} />
+      <Field
+        name="contenu"
+        label="Message"
+        type="area"
+        rows={5}
+        placeholder="Écrivez votre message…"
+        error={errors.contenu}
+      />
       <SubmitArea label="Envoyer le message" pending={send.isPending} failure={send.error?.message} />
       <p className="text-xs text-ink-muted">L’équipe Zeyna est disponible 24h/24.</p>
     </form>

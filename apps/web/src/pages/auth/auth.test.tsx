@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { resetMockSession } from '../../mocks/auth';
 import { renderApp, server } from '../../test/renderApp';
@@ -32,7 +32,8 @@ describe('connexion', () => {
     fill('Mot de passe', 'une-phrase-secrete');
     submit('Se connecter');
     const logout = await screen.findByRole('button', { name: 'Se déconnecter' });
-    expect(address()).toBe('/bailleur');
+    // La redirection suit l’ouverture de la session.
+    await waitFor(() => expect(address()).toBe('/bailleur'));
     fireEvent.click(logout);
     expect(await screen.findByRole('link', { name: 'Se connecter' })).toBeDefined();
   });

@@ -1,9 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { configure, render } from '@testing-library/react';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, useLocation } from 'react-router';
 import { App } from '../App';
 import { handlers } from '../mocks/handlers';
+
+// Le premier écran d’un fichier de test peut mettre plusieurs secondes à s’afficher.
+configure({ asyncUtilTimeout: 5000 });
 
 export const server = setupServer(...handlers());
 

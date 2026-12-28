@@ -61,13 +61,14 @@ export function RegisterPage() {
         </>
       }
     >
-      <Field name="prenom" label="Prénom" autoComplete="given-name" error={errors.prenom} />
-      <Field name="nom" label="Nom" autoComplete="family-name" error={errors.nom} />
+      <Field name="prenom" label="Prénom" autoComplete="given-name" placeholder="Votre prénom" error={errors.prenom} />
+      <Field name="nom" label="Nom" autoComplete="family-name" placeholder="Votre nom" error={errors.nom} />
       <Field
         name="emailContact"
         label="Adresse e-mail"
         type="email"
         autoComplete="email"
+        placeholder="nom@exemple.com"
         error={errors.emailContact}
       />
       <Field
@@ -75,12 +76,14 @@ export function RegisterPage() {
         label="Numéro de téléphone"
         type="tel"
         autoComplete="tel"
+        placeholder="77 XXX XX XX"
         error={errors.telephonePrincipal}
       />
       <Field
         name="identifiantConnexion"
         label="Identifiant de connexion"
         autoComplete="username"
+        placeholder="Choisissez un identifiant"
         error={errors.identifiantConnexion}
       />
       <Field
@@ -96,6 +99,7 @@ export function RegisterPage() {
         label="Confirmation du mot de passe"
         type="password"
         autoComplete="new-password"
+        placeholder="Saisissez à nouveau votre mot de passe"
         error={errors.confirmation}
       />
       <label className="flex items-start gap-2 text-xs">
@@ -107,6 +111,7 @@ export function RegisterPage() {
         label="Créer mon compte"
         pending={register.isPending}
         failure={register.error?.message}
+        className="w-full"
       />
     </AuthCard>
   );

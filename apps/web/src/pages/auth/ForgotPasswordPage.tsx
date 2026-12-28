@@ -46,6 +46,7 @@ export function ForgotPasswordPage() {
         label="Recevoir un code"
         pending={request.isPending}
         failure={request.error?.message}
+        className="w-full"
       />
     </AuthCard>
   );
