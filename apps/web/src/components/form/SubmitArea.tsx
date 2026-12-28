@@ -3,10 +3,12 @@ export function SubmitArea({
   label,
   pending,
   failure,
+  className = 'md:self-start',
 }: {
   label: string;
   pending: boolean;
   failure?: string;
+  className?: string;
 }) {
   return (
     <>
@@ -18,7 +20,7 @@ export function SubmitArea({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-md bg-brand text-[13px] font-semibold text-white disabled:opacity-60"
+        className={`min-h-[46px] rounded-md bg-brand px-[22px] text-[13px] font-semibold text-white disabled:opacity-60 ${className}`}
       >
         {pending ? 'Envoi en cours…' : label}
       </button>

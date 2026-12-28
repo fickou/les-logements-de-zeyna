@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { homeFor, useLogout, useSession } from '../../features/auth/auth';
 
 /** Connexion, ou accès à l’espace et déconnexion. */
@@ -11,11 +11,17 @@ export function AccountActions({
 }) {
   const { data: session } = useSession();
   const logout = useLogout();
+  // Sur la page de connexion, le bouton propose l’inscription.
+  const onLogin = useLocation().pathname === '/connexion';
 
   if (!session) {
     return (
-      <Link to="/connexion" onClick={onNavigate} className={className}>
-        Se connecter
+      <Link
+        to={onLogin ? '/inscription' : '/connexion'}
+        onClick={onNavigate}
+        className={className}
+      >
+        {onLogin ? 'S’inscrire' : 'Se connecter'}
       </Link>
     );
   }

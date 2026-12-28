@@ -4,7 +4,7 @@ import { SearchForm } from './SearchForm';
 export function Hero() {
   return (
     <section
-      className="bg-brand bg-cover bg-center px-[22px] pt-24 pb-5 text-white md:px-6 md:pb-10 lg:px-20 lg:pb-32"
+      className="bg-brand bg-cover bg-center px-[22px] pt-24 pb-5 text-white md:px-6 md:pb-10 lg:min-h-[690px] lg:px-20 lg:pb-32"
       style={{
         // Sans l’image, le fond bleu reste lisible.
         backgroundImage:

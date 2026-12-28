@@ -22,20 +22,28 @@ export function ListingsPage() {
 
   return (
     <>
-      <p className="text-xs font-semibold text-neutral">À LOUER À SAINT-LOUIS</p>
-      <h1 className="mt-3 font-serif text-3xl lg:text-[42px]">Trouvez votre prochain logement.</h1>
-      <p className="mt-3 max-w-2xl text-[13px] text-ink-muted">
-        Explorez les annonces disponibles et filtrez selon votre quartier, votre budget et le type
-        de logement recherché.
-      </p>
+      <div className="lg:pt-4">
+        <p className="text-xs font-semibold text-neutral">À LOUER À SAINT-LOUIS</p>
+        <h1 className="mt-3 font-serif text-[28px] leading-tight lg:text-4xl">
+          Trouvez votre prochain logement.
+        </h1>
+        <p className="mt-3 max-w-3xl text-[13px] text-ink-secondary lg:text-[15px]">
+          Explorez les annonces disponibles et filtrez selon votre quartier, votre budget et le
+          type de logement recherché.
+        </p>
+      </div>
 
       {/* La clé remet les champs à jour quand l’adresse change. */}
       <FilterForm key={params.toString()} filters={filters} onApply={setParams} />
 
       <section aria-labelledby="resultats" className="mt-8">
-        <h2 id="resultats" className="font-serif text-2xl">
-          Logements à découvrir
-        </h2>
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="resultats" className="text-lg font-semibold lg:text-xl">
+            Logements à découvrir
+          </h2>
+          {/* Le contrat ne propose qu’un seul ordre : aucun choix à offrir. */}
+          <p className="text-xs">Tri : pertinence</p>
+        </div>
         <ListingResults query={query} empty="Aucun logement ne correspond à votre recherche." />
         {totalPages > 1 && (
           <nav aria-label="Pages" className="mt-6 flex items-center justify-center gap-4">

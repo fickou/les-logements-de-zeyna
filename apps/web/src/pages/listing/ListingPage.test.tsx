@@ -41,7 +41,7 @@ describe('fiche logement', () => {
   it('envoie la demande et affiche la référence', async () => {
     await openAndFill();
     send();
-    expect(await screen.findByText('ZY-0412')).toBeDefined();
+    expect(await screen.findByText(/ZY-0412/)).toBeDefined();
     expect(screen.getByTestId('adresse').textContent).toBe('/visite/envoyee');
   });
 

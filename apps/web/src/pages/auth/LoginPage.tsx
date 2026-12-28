@@ -36,14 +36,14 @@ export function LoginPage() {
 
   return (
     <AuthCard
-      title="Bon retour."
-      intro="Connectez-vous pour suivre vos demandes et vos logements."
+      title="Bienvenue sur votre espace."
+      intro="Connectez-vous pour retrouver vos recherches et suivre vos demandes."
       notice={notice}
       onSubmit={submit}
       footer={
         <>
-          Pas encore de compte ?{' '}
-          <Link to="/inscription" className="font-semibold underline">
+          Vous n’avez pas encore de compte ?{' '}
+          <Link to="/inscription" className="font-semibold text-ink">
             Créer un compte
           </Link>
         </>
@@ -53,6 +53,7 @@ export function LoginPage() {
         name="identifiantConnexion"
         label="Identifiant de connexion"
         autoComplete="username"
+        placeholder="Votre identifiant"
         error={errors.identifiantConnexion}
       />
       <Field
@@ -60,12 +61,18 @@ export function LoginPage() {
         label="Mot de passe"
         type="password"
         autoComplete="current-password"
+        placeholder="Votre mot de passe"
         error={errors.motDePasse}
       />
-      <Link to="/mot-de-passe-oublie" className="self-end text-xs font-semibold underline">
+      <Link to="/mot-de-passe-oublie" className="self-start text-[13px] font-medium">
         Mot de passe oublié ?
       </Link>
-      <SubmitArea label="Se connecter" pending={login.isPending} failure={login.error?.message} />
+      <SubmitArea
+        label="Se connecter"
+        pending={login.isPending}
+        failure={login.error?.message}
+        className="w-full"
+      />
     </AuthCard>
   );
 }

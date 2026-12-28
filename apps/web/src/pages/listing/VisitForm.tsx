@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router';
 import { useRequestVisit, type VisitErrors, validateVisit } from '../../features/visits/visit';
 
 const fields = [
-  { name: 'nomContact', label: 'Nom', type: 'text', autoComplete: 'name' },
-  { name: 'telephoneContact', label: 'Téléphone', type: 'tel', autoComplete: 'tel' },
-  { name: 'emailContact', label: 'E-mail', type: 'email', autoComplete: 'email' },
-  { name: 'message', label: 'Message (facultatif)', type: 'area', autoComplete: 'off' },
+  { name: 'nomContact', label: 'Nom', type: 'text', autoComplete: 'name', hint: 'Votre nom' },
+  { name: 'telephoneContact', label: 'Téléphone', type: 'tel', autoComplete: 'tel', hint: 'Votre numéro' },
+  { name: 'emailContact', label: 'E-mail', type: 'email', autoComplete: 'email', hint: 'Votre adresse e-mail' },
+  { name: 'message', label: 'Message', type: 'area', autoComplete: 'off', hint: 'Votre message' },
 ] as const;
 
 export function VisitForm({ annonceId, titre }: { annonceId: string; titre: string }) {
@@ -51,9 +51,9 @@ export function VisitForm({ annonceId, titre }: { annonceId: string; titre: stri
       noValidate
       onSubmit={submit}
       aria-labelledby={`${id}-titre`}
-      className="flex flex-col gap-3 rounded-md border border-line bg-sand p-4"
+      className="flex flex-col gap-3"
     >
-      <h2 id={`${id}-titre`} className="font-serif text-xl">
+      <h2 id={`${id}-titre`} className="text-base font-semibold">
         Demander une visite
       </h2>
       {fields.map((field) => {
@@ -62,6 +62,7 @@ export function VisitForm({ annonceId, titre }: { annonceId: string; titre: stri
           id: `${id}-${field.name}`,
           name: field.name,
           autoComplete: field.autoComplete,
+          placeholder: field.hint,
           'aria-invalid': Boolean(error),
           'aria-describedby': error ? `${id}-${field.name}-erreur` : undefined,
           className: `w-full rounded-md border bg-white px-3 py-2.5 text-[13px] ${
@@ -94,7 +95,7 @@ export function VisitForm({ annonceId, titre }: { annonceId: string; titre: stri
       <button
         type="submit"
         disabled={request.isPending}
-        className="min-h-11 rounded-md bg-brand text-[13px] font-semibold text-white disabled:opacity-60"
+        className="min-h-[46px] rounded-md bg-brand text-[13px] font-semibold text-white disabled:opacity-60 md:w-[250px]"
       >
         {request.isPending ? 'Envoi en cours…' : 'Envoyer ma demande'}
       </button>

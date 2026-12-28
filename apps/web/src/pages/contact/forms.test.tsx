@@ -38,7 +38,7 @@ describe('demande bailleur', () => {
     fill('Prénom', 'Awa');
     fill('Nom', 'Diop');
     fill('Téléphone / WhatsApp', '77 000 00 00');
-    fill('Nombre de logements à proposer', '2');
+    fireEvent.click(screen.getByLabelText('2 à 5'));
     fill('Quartier principal', 'Sanar');
     fireEvent.click(screen.getByRole('checkbox'));
     click('Envoyer ma demande');

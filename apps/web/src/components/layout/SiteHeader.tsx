@@ -18,7 +18,7 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'inverse' }) {
         </Link>
 
         <nav aria-label="Navigation principale" className="hidden md:block">
-          <ul className="flex gap-6 text-[13px] font-medium lg:gap-8">
+          <ul className="flex gap-6 text-sm font-medium lg:gap-8">
             {mainLinks.map((link) => (
               <li key={link.to}>
                 <NavLink

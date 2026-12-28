@@ -69,6 +69,7 @@ export function NewPasswordPage() {
         label="Changer mon mot de passe"
         pending={reset.isPending}
         failure={reset.error?.message}
+        className="w-full"
       />
     </AuthCard>
   );

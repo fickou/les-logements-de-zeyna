@@ -7,9 +7,10 @@ type Props = {
   type?: 'text' | 'tel' | 'email' | 'number' | 'password' | 'area';
   autoComplete?: string;
   placeholder?: string;
+  rows?: number;
 };
 
-export function Field({ name, label, error, type = 'text', autoComplete, placeholder }: Props) {
+export function Field({ name, label, error, type = 'text', autoComplete, placeholder, rows = 4 }: Props) {
   const id = useId();
   const shared = {
     id,
@@ -18,7 +19,7 @@ export function Field({ name, label, error, type = 'text', autoComplete, placeho
     placeholder,
     'aria-invalid': Boolean(error),
     'aria-describedby': error ? `${id}-erreur` : undefined,
-    className: `w-full rounded-md border bg-white px-3 py-2.5 text-[13px] ${
+    className: `w-full rounded-md border bg-white px-4 py-3 text-[13px] placeholder:text-ink-muted ${
       error ? 'border-error' : 'border-field'
     }`,
   };
@@ -28,7 +29,7 @@ export function Field({ name, label, error, type = 'text', autoComplete, placeho
       <label htmlFor={id} className="text-xs font-semibold">
         {label}
       </label>
-      {type === 'area' ? <textarea {...shared} rows={4} /> : <input {...shared} type={type} />}
+      {type === 'area' ? <textarea {...shared} rows={rows} /> : <input {...shared} type={type} />}
       {error && (
         <p id={`${id}-erreur`} className="text-xs text-error">
           {error}

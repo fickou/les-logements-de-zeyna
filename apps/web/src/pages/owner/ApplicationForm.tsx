@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react';
+import { ChoicePills } from '../../components/form/ChoicePills';
 import { Field } from '../../components/form/Field';
 import { SubmitArea } from '../../components/form/SubmitArea';
 import { type ApplicationInput, useSubmitApplication } from '../../features/applications/application';
@@ -7,8 +8,14 @@ import { ApplicationSent } from './ApplicationSent';
 
 const qualities = [
   ['PROPRIETAIRE', 'Propriétaire'],
-  ['TITULAIRE_AUTRE_DROIT', 'Titulaire d’un autre droit'],
   ['REPRESENTANT_MANDATE', 'Mandataire'],
+] as const;
+
+// Le contrat attend un nombre : la borne basse de chaque tranche est envoyée.
+const counts = [
+  ['1', '1'],
+  ['2', '2 à 5'],
+  ['6', '6 ou plus'],
 ] as const;
 
 type Errors = Partial<Record<keyof ApplicationInput, string>>;
@@ -36,9 +43,6 @@ export function ApplicationForm() {
     if (!isPhone(value('telephonePrincipal'))) found.telephonePrincipal = phoneError;
     // E-mail obligatoire : le lien d’activation y est envoyé (DEC-094).
     if (!isEmail(email)) found.emailContact = 'Veuillez renseigner une adresse e-mail valide.';
-    if (!Number.isInteger(count) || count < 1 || count > 100) {
-      found.nombreLogementsEnvisages = 'Indiquez un nombre entre 1 et 100.';
-    }
     required('quartierPrincipal', 'le quartier principal');
     if (message.length > 1000) found.message = '1 000 caractères au plus.';
     if (!consent) found.consentementRecontact = 'Votre accord est nécessaire pour vous recontacter.';
@@ -67,47 +71,60 @@ export function ApplicationForm() {
       noValidate
       onSubmit={submit}
       aria-label="Votre demande"
-      className="flex flex-col gap-3 rounded-md border border-line bg-sand p-4"
+      className="flex flex-col gap-4 rounded-lg border border-line bg-sand p-4 lg:p-8"
     >
-      <h2 className="font-serif text-xl">Votre demande</h2>
-      <Field name="prenom" label="Prénom" autoComplete="given-name" error={errors.prenom} />
-      <Field name="nom" label="Nom" autoComplete="family-name" error={errors.nom} />
-      <Field
-        name="telephonePrincipal"
-        label="Téléphone / WhatsApp"
-        type="tel"
-        autoComplete="tel"
-        error={errors.telephonePrincipal}
-      />
-      <Field
-        name="emailContact"
-        label="E-mail"
-        type="email"
-        autoComplete="email"
-        error={errors.emailContact}
-      />
-      <label className="flex flex-col gap-1 text-xs font-semibold">
-        Vous êtes
-        <select
-          name="qualiteGeneraleDeclaree"
-          aria-label="Vous êtes"
-          className="rounded-md border border-field bg-white px-3 py-2.5 text-[13px] font-medium"
-        >
-          {qualities.map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <Field
+      <h2 className="font-serif text-xl lg:text-[26px]">Votre demande</h2>
+      <div className="grid gap-4 md:grid-cols-2 md:gap-3.5">
+        <Field
+          name="prenom"
+          label="Prénom"
+          autoComplete="given-name"
+          placeholder="Votre prénom"
+          error={errors.prenom}
+        />
+        <Field
+          name="nom"
+          label="Nom"
+          autoComplete="family-name"
+          placeholder="Votre nom"
+          error={errors.nom}
+        />
+        <Field
+          name="telephonePrincipal"
+          label="Téléphone / WhatsApp"
+          type="tel"
+          autoComplete="tel"
+          placeholder="Votre numéro"
+          error={errors.telephonePrincipal}
+        />
+        <Field
+          name="emailContact"
+          label="E-mail"
+          type="email"
+          autoComplete="email"
+          placeholder="Votre adresse e-mail"
+          error={errors.emailContact}
+        />
+      </div>
+      <ChoicePills name="qualiteGeneraleDeclaree" legend="Vous êtes" options={qualities} />
+      <ChoicePills
         name="nombreLogementsEnvisages"
-        label="Nombre de logements à proposer"
-        type="number"
-        error={errors.nombreLogementsEnvisages}
+        legend="Nombre de logements à proposer"
+        options={counts}
       />
-      <Field name="quartierPrincipal" label="Quartier principal" error={errors.quartierPrincipal} />
-      <Field name="message" label="Message (facultatif)" type="area" error={errors.message} />
+      <Field
+        name="quartierPrincipal"
+        label="Quartier principal"
+        placeholder="Ex. Sanar, Boudiouck, Léona…"
+        error={errors.quartierPrincipal}
+      />
+      <Field
+        name="message"
+        label="Message (facultatif)"
+        type="area"
+        placeholder="Précisions utiles pour Zeyna…"
+        error={errors.message}
+      />
       <label className="flex items-start gap-2 text-xs">
         <input type="checkbox" name="consentementRecontact" className="mt-0.5" />
         J’accepte d’être contacté par Zeyna au sujet de ma demande.
@@ -120,6 +137,9 @@ export function ApplicationForm() {
         pending={request.isPending}
         failure={request.error?.message}
       />
+      <p className="text-xs text-ink-muted">
+        Aucun compte n’est nécessaire. Zeyna vous recontacte pour la suite.
+      </p>
     </form>
   );
 }
