@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { mainLinks } from '../../navigation';
+import { AccountActions } from './AccountActions';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
 
@@ -32,12 +33,9 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'inverse' }) {
           </ul>
         </nav>
 
-        <Link
-          to="/connexion"
-          className="hidden rounded-md border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-ink md:block"
-        >
-          Se connecter
-        </Link>
+        <div className="hidden gap-2 md:flex">
+          <AccountActions className="rounded-md border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-ink" />
+        </div>
 
         <button
           type="button"

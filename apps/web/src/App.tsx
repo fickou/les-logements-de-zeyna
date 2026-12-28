@@ -1,6 +1,10 @@
 import { Route, Routes } from 'react-router';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AboutPage } from './pages/about/AboutPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { NewPasswordPage } from './pages/auth/NewPasswordPage';
+import { RegisterPage } from './pages/auth/RegisterPage';
 import { ContactPage } from './pages/contact/ContactPage';
 import { HomePage } from './pages/home/HomePage';
 import { ListingPage } from './pages/listing/ListingPage';
@@ -12,7 +16,9 @@ import { PlaceholderPage } from './pages/PlaceholderPage';
 
 const pages = [
   ['/logements/:annonceId/location', 'Demander ce logement en location'],
-  ['/connexion', 'Se connecter'],
+  ['/mon-espace', 'Mon espace étudiant'],
+  ['/bailleur', 'Espace bailleur'],
+  ['/admin', 'Administration'],
 ] as const;
 
 export function App() {
@@ -22,6 +28,10 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="/a-propos" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/connexion" element={<LoginPage />} />
+        <Route path="/inscription" element={<RegisterPage />} />
+        <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
+        <Route path="/mot-de-passe-oublie/nouveau" element={<NewPasswordPage />} />
         <Route path="/proposer-un-logement" element={<OwnerPage />} />
         <Route path="/logements" element={<ListingsPage />} />
         <Route path="/logements/:annonceId" element={<ListingPage />} />

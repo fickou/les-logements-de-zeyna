@@ -1,6 +1,7 @@
 import routes from '@zeyna/contracts/mocks.json';
 import { delay, HttpResponse, http, type RequestHandler } from 'msw';
 
+import { authHandlers } from './auth';
 import { filterListings, findListing, placeholderPhoto } from './fixtures';
 
 export type Scenario = 'normal' | 'empty' | 'error' | 'slow';
@@ -62,10 +63,12 @@ function respond(route: Route, scenario: Scenario, url: string) {
 }
 
 export function handlers(scenario: Scenario = 'normal'): RequestHandler[] {
-  return routes.map((route) =>
+  const generic = routes.map((route) =>
     http[route.method as Method](`*${route.path}`, async ({ request }) => {
       if (scenario === 'slow') await delay(2000);
       return respond(route, scenario, request.url);
     }),
   );
+  // Le premier gestionnaire qui correspond l’emporte. Le scénario d’erreur reste global.
+  return scenario === 'error' ? generic : [...authHandlers(), ...generic];
 }
