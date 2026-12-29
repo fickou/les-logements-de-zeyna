@@ -1420,3 +1420,13 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Décideur :** Porteur du projet
 - **Décision :** T0 et T1 sont traités en entier. Ensuite le porteur du projet réalise uniquement le front, sur les données simulées issues des contrats ; le coéquipier réalise le backend. L'intégration vient après.
 - **Livrables concernés :** PLAN-MVP-001, apps/web.
+
+## DEC-099 — E-mail facultatif pour une demande de visite
+
+- **Date :** 29 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Porteur du projet (maquette PUB-03 v2)
+- **Contexte :** La maquette mise à jour présente l'e-mail comme facultatif, contrairement à DEC-083.
+- **Décision :** nom et téléphone obligatoires ; e-mail et message facultatifs. Remplace DEC-083 sur ce point.
+- **Conséquences :** une demande sans e-mail ne peut pas être rattachée plus tard à un compte par le code de DEC-005 ; ZEYNA la suit par téléphone ou WhatsApp.
+- **Livrables concernés :** contrat Student, SPEC-VIS-001, modèles (e-mail de la demande facultatif), PUB-03.

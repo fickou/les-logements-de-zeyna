@@ -23,8 +23,8 @@ Le parcours de visite est inclus dans le MVP. Il ne réalise pas une location : 
 ## 3. Dépôt d'une demande — PUB-03 et LOC-00
 
 1. La demande est créée depuis une version publiée et consultée de l'annonce.
-2. Le demandeur saisit obligatoirement son nom, son téléphone et son adresse e-mail ; le message est facultatif (DEC-085).
-3. L'adresse e-mail sert au rattachement sécurisé décidé par DEC-005.
+2. Le demandeur saisit obligatoirement son nom et son téléphone ; l’e-mail et le message sont facultatifs (DEC-099).
+3. Lorsqu’elle est fournie, l’adresse e-mail sert au rattachement sécurisé décidé par DEC-005.
 4. La demande reçoit une référence unique et un accusé de réception. La création d'un compte étudiant n'est pas requise pour déposer la demande.
 5. Le rattachement ultérieur à un compte exige que l'adresse du compte corresponde à celle de la demande et que le code e-mail soit correctement vérifié, conformément à DEC-004 à DEC-010. La seule connaissance de la référence n'autorise pas l'accès.
 
