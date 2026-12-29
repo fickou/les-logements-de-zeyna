@@ -27,7 +27,7 @@ describe('liste des logements', () => {
     fireEvent.change(screen.getByLabelText('Budget mensuel max. (FCFA)'), {
       target: { value: '40000' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer le budget' }));
     expect(screen.getByTestId('adresse').textContent).toBe('/logements?budgetMax=40000');
     expect(
       await screen.findByRole('link', { name: 'Chambre à proximité de l’UGB' }),

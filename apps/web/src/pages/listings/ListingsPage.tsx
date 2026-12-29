@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ListingResults } from '../../features/listings/ListingResults';
 import { useListings } from '../../features/listings/listings';
 import { FilterForm } from './FilterForm';
@@ -13,6 +13,13 @@ export function ListingsPage() {
   const query = useListings(filters);
   const page = filters.page ?? 1;
   const totalPages = query.data?.pagination.totalPages ?? 1;
+  const total = query.data?.pagination.totalItems;
+  const count =
+    total === undefined
+      ? query.isPending
+        ? 'Chargement des logements…'
+        : 'Logements'
+      : `${total} ${total > 1 ? 'logements' : 'logement'}`;
 
   function goTo(next: number) {
     const updated = new URLSearchParams(params);
@@ -22,9 +29,8 @@ export function ListingsPage() {
 
   return (
     <>
-      <div className="lg:pt-4">
-        <p className="text-xs font-semibold text-neutral">À LOUER À SAINT-LOUIS</p>
-        <h1 className="mt-3 font-serif text-[28px] leading-tight lg:text-4xl">
+      <div className="lg:pt-8">
+        <h1 className="font-serif text-[28px] leading-tight lg:text-4xl">
           Trouvez votre prochain logement.
         </h1>
         <p className="mt-3 max-w-3xl text-[13px] text-ink-secondary lg:text-[15px]">
@@ -39,12 +45,25 @@ export function ListingsPage() {
       <section aria-labelledby="resultats" className="mt-8">
         <div className="flex items-center justify-between gap-4">
           <h2 id="resultats" className="text-lg font-semibold lg:text-xl">
-            Logements à découvrir
+            {count}
           </h2>
           {/* Le contrat ne propose qu’un seul ordre : aucun choix à offrir. */}
           <p className="text-xs">Tri : pertinence</p>
         </div>
-        <ListingResults query={query} empty="Aucun logement ne correspond à votre recherche." />
+        <ListingResults
+          query={query}
+          empty={
+            <div className="mt-6 rounded-lg border border-line bg-sand p-8 text-center">
+              <p className="font-serif text-xl">Aucun logement ne correspond</p>
+              <p className="mt-2 text-[13px] text-ink-muted">
+                Augmentez le budget ou choisissez un autre quartier.
+              </p>
+              <Link to="/logements" className="mt-4 inline-block text-[13px] font-semibold underline">
+                Effacer les filtres
+              </Link>
+            </div>
+          }
+        />
         {totalPages > 1 && (
           <nav aria-label="Pages" className="mt-6 flex items-center justify-center gap-4">
             <button

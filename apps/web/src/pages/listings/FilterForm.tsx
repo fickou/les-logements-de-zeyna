@@ -1,9 +1,10 @@
-import { type ChangeEvent, type FormEvent, type ReactNode, useRef } from 'react';
+import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { ListingQuery } from '../../features/listings/listings';
 
 const control =
   'min-h-11 w-full rounded-md border border-field bg-white px-3 text-[13px] font-medium';
+const apply = 'mt-2 min-h-10 w-full rounded-md bg-brand text-xs font-semibold text-white';
 const chip =
   'cursor-pointer rounded-md border border-line bg-sand px-3 py-2.5 text-xs font-medium';
 
@@ -28,8 +29,6 @@ export function FilterForm({
   filters: ListingQuery;
   onApply: (params: URLSearchParams) => void;
 }) {
-  const zone = useRef<HTMLInputElement>(null);
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -45,42 +44,18 @@ export function FilterForm({
 
   return (
     <search>
-      <form onSubmit={submit} className="mt-3 max-w-[819px]">
-        <div className="flex flex-col gap-3 rounded-lg border border-line bg-sand p-3.5 md:flex-row md:items-end md:gap-10 lg:gap-[62px]">
-          <label className="flex flex-1 flex-col gap-1 text-xs font-semibold uppercase text-ink-muted">
-            Rechercher un logement
-            <span className="flex items-center rounded-full border border-line bg-white pr-4">
-              <input
-                ref={zone}
-                name="quartier"
-                aria-label="Quartier ou zone"
-                placeholder="Quartier ou zone"
-                defaultValue={filters.quartier}
-                className="min-h-10 w-full rounded-full bg-transparent px-4 text-base font-normal normal-case text-ink"
-              />
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                className="size-4 fill-none stroke-ink stroke-[1.6]"
-              >
-                <circle cx="7" cy="7" r="5" />
-                <path d="m11 11 3.5 3.5" />
-              </svg>
-            </span>
-          </label>
-          <button
-            type="submit"
-            className="min-h-[46px] rounded-md bg-brand px-5 text-[13px] font-semibold text-white md:w-[111px]"
-          >
-            Rechercher
-          </button>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center gap-2.5 lg:mt-8">
+      <form onSubmit={submit} className="mt-6">
+        <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-[13px] font-semibold">Filtres :</span>
-          <button type="button" onClick={() => zone.current?.focus()} className={chip}>
-            Zone / quartier <span aria-hidden="true">▾</span>
-          </button>
+          <Chip title="Zone / quartier">
+            <label className="text-xs font-semibold">
+              Quartier ou zone
+              <input name="quartier" defaultValue={filters.quartier} className={control} />
+            </label>
+            <button type="submit" className={apply}>
+              Appliquer <span className="sr-only">le quartier</span>
+            </button>
+          </Chip>
           <Chip title="Type de logement">
             <select
               name="typeLogement"
@@ -106,6 +81,9 @@ export function FilterForm({
                 className={control}
               />
             </label>
+            <button type="submit" className={apply}>
+              Appliquer <span className="sr-only">le budget</span>
+            </button>
           </Chip>
           <Chip title="Disponibilité">
             <label className="text-xs font-semibold">

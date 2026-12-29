@@ -1,4 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { ListingCard } from './ListingCard';
 import type { ListingPage } from './listings';
 
@@ -9,7 +10,7 @@ export function ListingResults({
   empty,
 }: {
   query: UseQueryResult<ListingPage>;
-  empty: string;
+  empty: ReactNode;
 }) {
   const { data, isPending, isError, refetch } = query;
 
@@ -25,16 +26,23 @@ export function ListingResults({
   }
   if (isError) {
     return (
-      <div role="alert" className="mt-6 rounded-md bg-error-bg p-4 text-error">
-        <p>Impossible d’afficher les logements pour le moment.</p>
-        <button type="button" onClick={() => refetch()} className="mt-2 font-semibold underline">
+      <div role="alert" className="mt-6 rounded-lg border border-line bg-sand p-8 text-center">
+        <p className="font-serif text-xl">Les logements n’ont pas pu être chargés</p>
+        <p className="mt-2 text-[13px] text-ink-muted">
+          Vérifiez votre connexion, puis réessayez.
+        </p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="mt-4 min-h-11 rounded-md bg-brand px-6 text-[13px] font-semibold text-white"
+        >
           Réessayer
         </button>
       </div>
     );
   }
   if (data.items.length === 0) {
-    return <p className="mt-6 text-ink-muted">{empty}</p>;
+    return empty;
   }
   return (
     <ul className={grid}>

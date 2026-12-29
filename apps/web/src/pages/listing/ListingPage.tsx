@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router';
+import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { ListingNotFound, useListing, type ListingDetail } from '../../features/listings/detail';
 import { formatFcfa } from '../../features/listings/listings';
 import { VisitForm } from './VisitForm';
@@ -53,20 +54,13 @@ function Detail({ listing }: { listing: ListingDetail }) {
       <nav aria-label="Fil d’Ariane" className="text-xs text-ink-muted">
         <Link to="/">Accueil</Link> / <Link to="/logements">Logements</Link> / Détail du logement
       </nav>
-      <p className="mt-5 text-xs font-semibold text-neutral lg:mt-8">FICHE LOGEMENT</p>
-      <h1 className="mt-2 font-serif text-2xl lg:text-[34px]">{listing.titre}</h1>
+      <h1 className="mt-5 lg:mt-10 font-serif text-2xl lg:text-[34px]">{listing.titre}</h1>
       <p className="mt-2 text-[13px] text-ink-muted">
         {place} · {listing.adresseRepere}
       </p>
-      <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-success-bg px-3 py-1.5 text-xs font-semibold text-success">
-        <span
-          aria-hidden="true"
-          className="flex size-4 items-center justify-center rounded-full bg-brand text-[10px] text-white"
-        >
-          ✓
-        </span>
-        Annonce vérifiée par Zeyna
-      </p>
+      <div className="mt-3 flex">
+        <VerifiedBadge label="Annonce vérifiée par Zeyna" />
+      </div>
 
       <div className="mt-4 lg:mt-12">
         <Gallery listing={listing} />
@@ -75,6 +69,14 @@ function Detail({ listing }: { listing: ListingDetail }) {
 
       <div className="mt-6 grid items-start gap-6 lg:mt-12 lg:grid-cols-[minmax(0,790fr)_minmax(0,380fr)] lg:gap-[7.6%]">
         <div className="flex flex-col gap-5">
+          <dl className="grid grid-cols-2 gap-2.5 md:gap-3">
+            {facts.map(([name, value]) => (
+              <div key={name as string} className="rounded-md border border-line bg-sand p-3.5">
+                <dt className="text-xs font-semibold uppercase text-ink-muted">{name}</dt>
+                <dd className="mt-1 text-[13px]">{value}</dd>
+              </div>
+            ))}
+          </dl>
           <section>
             <h2 className="font-serif text-xl lg:text-2xl">À propos de ce logement</h2>
             <p className="mt-3 text-[13px] lg:text-sm">{listing.description}</p>
@@ -89,17 +91,6 @@ function Detail({ listing }: { listing: ListingDetail }) {
               </ul>
             </section>
           )}
-          <section>
-            <h2 className={heading}>Informations pratiques</h2>
-            <dl className="mt-3 grid gap-3 md:grid-cols-2">
-              {facts.map(([name, value]) => (
-                <div key={name as string} className="rounded-md border border-line bg-sand p-3.5">
-                  <dt className="text-xs font-semibold uppercase text-ink-muted">{name}</dt>
-                  <dd className="mt-1 text-[13px]">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
           <section>
             <h2 className={heading}>Localisation</h2>
             <p className="mt-3 flex h-28 items-center justify-center rounded-md border border-line bg-sand text-xs font-semibold text-ink-muted">
@@ -118,7 +109,7 @@ function Detail({ listing }: { listing: ListingDetail }) {
           </section>
         </div>
 
-        <aside className="rounded-lg border border-line bg-sand p-[18px]">
+        <aside id="visite" className="scroll-mt-4 rounded-lg border border-line bg-sand p-[18px]">
           <div className="mb-4 hidden lg:block">
             <p className="text-xs font-semibold text-ink-muted">Loyer mensuel</p>
             <p className="mt-2 font-serif text-[26px]">{rent}</p>
@@ -132,6 +123,17 @@ function Detail({ listing }: { listing: ListingDetail }) {
             Déjà décidé ? Demander ce logement en location
           </Link>
         </aside>
+      </div>
+
+      {/* Barre fixe sur mobile : le formulaire reste à une touche. */}
+      <div className="sticky bottom-0 -mx-[22px] mt-6 flex items-center justify-between gap-3 border-t border-line bg-white px-[22px] py-3 md:hidden">
+        <p className="font-serif text-lg">{rent} / mois</p>
+        <a
+          href="#visite"
+          className="rounded-md bg-brand px-5 py-3 text-[13px] font-semibold text-white"
+        >
+          Demander une visite
+        </a>
       </div>
     </>
   );

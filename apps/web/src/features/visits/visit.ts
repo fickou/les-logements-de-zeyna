@@ -1,6 +1,7 @@
 import type * as Contracts from '@zeyna/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../../api/client';
+import { isEmail } from '../../lib/validation';
 
 export type VisitInput =
   Contracts.Student.paths['/visites/demandes']['post']['requestBody']['content']['application/json'];
@@ -17,9 +18,11 @@ export function validateVisit(input: VisitInput): VisitErrors {
 
   const digits = input.telephoneContact.replace(/\D/g, '');
   if (digits.length < 9 || input.telephoneContact.length > 32) {
-    errors.telephoneContact = 'Numéro invalide. Exemple : 77 000 00 00.';
+    errors.telephoneContact = input.telephoneContact
+      ? 'Numéro invalide. Exemple : 77 000 00 00.'
+      : 'Saisissez votre numéro pour que Zeyna puisse vous répondre.';
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.emailContact) || input.emailContact.length > 254) {
+  if (input.emailContact && !isEmail(input.emailContact)) {
     errors.emailContact = 'Adresse e-mail invalide.';
   }
   if ((input.message?.length ?? 0) > 1000) errors.message = '1 000 caractères au plus.';
@@ -38,7 +41,7 @@ export function useRequestVisit() {
       if (!data) {
         throw new Error(
           failures[response.status] ??
-            'Votre demande n’a pas pu être envoyée. Veuillez réessayer.',
+            'Votre demande n’a pas été envoyée. Vérifiez votre connexion, puis réessayez. Vos informations sont conservées.',
         );
       }
       return data;

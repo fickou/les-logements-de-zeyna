@@ -10,18 +10,17 @@ function listing(
   typeLogement: string,
   quartier: string,
   loyer: string,
+  extra: Pick<Listing, 'estMeuble' | 'distanceUgb' | 'disponibleAPartirDu'>,
 ): Listing {
   const id = `00000000-0000-4000-8000-00000000000${number}`;
   return {
     annonceId: id,
     titre,
     typeLogement,
-    estMeuble: true,
     surface: 18,
     nombrePieces: 1,
     quartier,
-    distanceUgb: 1,
-    disponibleAPartirDu: '2027-01-04',
+    ...extra,
     loyerMensuelAffiche: loyer,
     cautionTotaleAffichee: loyer,
     photoPrincipale: {
@@ -36,9 +35,21 @@ function listing(
 // Mêmes logements que la maquette. Le typage suit le contrat.
 export const demoListings: ListingPage = {
   items: [
-    listing(1, 'Studio meublé à Sanar', 'STUDIO', 'Sanar', '60000'),
-    listing(2, 'Chambre à proximité de l’UGB', 'CHAMBRE', 'Sanar', '35000'),
-    listing(3, 'Appartement deux pièces', 'APPARTEMENT', 'Boudiouck', '85000'),
+    listing(1, 'Studio meublé à Sanar', 'STUDIO', 'Sanar', '60000', {
+      estMeuble: true,
+      distanceUgb: 0.6,
+      disponibleAPartirDu: '2027-01-01',
+    }),
+    listing(2, 'Chambre à proximité de l’UGB', 'CHAMBRE', 'Sanar', '35000', {
+      estMeuble: true,
+      distanceUgb: 0.4,
+      disponibleAPartirDu: '2026-12-01',
+    }),
+    listing(3, 'Appartement deux pièces', 'APPARTEMENT', 'Boudiouck', '85000', {
+      estMeuble: false,
+      distanceUgb: 1.2,
+      disponibleAPartirDu: '2027-01-05',
+    }),
   ],
   pagination: { page: 1, pageSize: 12, totalItems: 3, totalPages: 1 },
 };

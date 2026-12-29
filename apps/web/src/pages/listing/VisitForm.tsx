@@ -5,8 +5,8 @@ import { useRequestVisit, type VisitErrors, validateVisit } from '../../features
 const fields = [
   { name: 'nomContact', label: 'Nom', type: 'text', autoComplete: 'name', hint: 'Votre nom' },
   { name: 'telephoneContact', label: 'Téléphone', type: 'tel', autoComplete: 'tel', hint: 'Votre numéro' },
-  { name: 'emailContact', label: 'E-mail', type: 'email', autoComplete: 'email', hint: 'Votre adresse e-mail' },
-  { name: 'message', label: 'Message', type: 'area', autoComplete: 'off', hint: 'Votre message' },
+  { name: 'emailContact', label: 'E-mail (facultatif)', type: 'email', autoComplete: 'email', hint: 'Votre adresse e-mail' },
+  { name: 'message', label: 'Message (facultatif)', type: 'area', autoComplete: 'off', hint: 'Votre message' },
 ] as const;
 
 export function VisitForm({ annonceId, titre }: { annonceId: string; titre: string }) {
@@ -27,7 +27,7 @@ export function VisitForm({ annonceId, titre }: { annonceId: string; titre: stri
       annonceId,
       nomContact: value('nomContact'),
       telephoneContact: value('telephoneContact'),
-      emailContact: value('emailContact'),
+      ...(value('emailContact') ? { emailContact: value('emailContact') } : {}),
       ...(message ? { message } : {}),
     };
 
@@ -97,7 +97,7 @@ export function VisitForm({ annonceId, titre }: { annonceId: string; titre: stri
         disabled={request.isPending}
         className="min-h-[46px] rounded-md bg-brand text-[13px] font-semibold text-white disabled:opacity-60 md:w-[250px]"
       >
-        {request.isPending ? 'Envoi en cours…' : 'Envoyer ma demande'}
+        {request.isPending ? 'Envoi en cours…' : request.isError ? 'Réessayer' : 'Envoyer ma demande'}
       </button>
       <p className="text-xs text-ink-muted">Indiquez vos coordonnées pour être recontacté.</p>
     </form>

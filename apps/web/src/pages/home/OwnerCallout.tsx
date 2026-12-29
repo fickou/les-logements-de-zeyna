@@ -5,7 +5,9 @@ export function OwnerCallout({ compact = false }: { compact?: boolean }) {
   return (
     <section className="flex flex-col gap-4 rounded-lg bg-brand p-5 text-white md:flex-row md:items-center md:justify-between md:p-[30px] lg:px-10">
       <div>
-        <p className="text-xs font-semibold text-accent-light">VOUS AVEZ UN LOGEMENT À LOUER ?</p>
+        {compact && (
+          <p className="text-xs font-semibold text-accent-light">VOUS AVEZ UN LOGEMENT À LOUER ?</p>
+        )}
         <h2 className="mt-2 font-serif text-2xl lg:text-[32px]">Faites découvrir votre logement.</h2>
         {!compact && (
           <p className="mt-2 text-[13px]">
