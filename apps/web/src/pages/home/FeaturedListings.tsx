@@ -4,17 +4,16 @@ import { useListings } from '../../features/listings/listings';
 
 function Results() {
   const query = useListings({ pageSize: 3 });
-  return <ListingResults query={query} empty="Aucun logement n’est disponible pour le moment." />;
+  return <ListingResults query={query} empty={<p className="mt-6 text-ink-muted">Aucun logement n’est disponible pour le moment.</p>} />;
 }
 
 export function FeaturedListings() {
   return (
     <section aria-labelledby="a-decouvrir" className="py-9">
-      <p className="text-xs font-semibold text-neutral">À DÉCOUVRIR</p>
       <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 id="a-decouvrir" className="mt-2 font-serif text-2xl lg:text-[32px]">
-            Des logements pour votre quotidien.
+            Des logements vérifiés sur place, près de l’UGB.
           </h2>
           <p className="mt-2 text-[13px] text-ink-muted">
             Découvrez des chambres, studios et appartements à Saint-Louis.

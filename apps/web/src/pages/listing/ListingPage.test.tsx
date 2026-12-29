@@ -21,7 +21,7 @@ async function openAndFill() {
   await screen.findByRole('heading', { level: 1, name: 'Studio meublé à Sanar' });
   fill('Nom', 'Awa Diop');
   fill('Téléphone', '77 000 00 00');
-  fill('E-mail', 'awa@example.com');
+  fill('E-mail (facultatif)', 'awa@example.com');
 }
 
 describe('fiche logement', () => {
@@ -52,4 +52,14 @@ describe('fiche logement', () => {
     expect(await screen.findByText(/déjà en cours/)).toBeDefined();
     expect((screen.getByLabelText('Nom') as HTMLInputElement).value).toBe('Awa Diop');
   });
+
+  it('accepte une demande sans e-mail', async () => {
+    renderApp(studio);
+    await screen.findByRole('heading', { level: 1, name: 'Studio meublé à Sanar' });
+    fill('Nom', 'Awa Diop');
+    fill('Téléphone', '77 000 00 00');
+    send();
+    expect(await screen.findByText(/ZY-0412/)).toBeDefined();
+  });
+
 });
