@@ -841,7 +841,6 @@ components:
       - annonceId
       - nomContact
       - telephoneContact
-      - emailContact
       properties:
         annonceId:
           type: string
