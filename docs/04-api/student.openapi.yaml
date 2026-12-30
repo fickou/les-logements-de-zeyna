@@ -772,6 +772,82 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /etudiant/location:
+    get:
+      tags:
+      - V1
+      operationId: getStudentRental
+      summary: Lire sa location en cours, ou null
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Location de l’étudiant, ou null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentRentalView'
+              example:
+                location:
+                  reference: LC-0108
+                  statut: EN_COURS
+                  logement: Studio meublé à Sanar
+                  dateDebut: '2027-02-01'
+                  loyerMensuel: '60000'
+                  prochaineEcheance:
+                    echeanceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                    periode: '2027-02-01'
+                    montant: '60000'
+                    beneficiaire: ZEYNA
+                    statut: A_VENIR
+                  caution:
+                    montant: '55000'
+                    dateReception: '2027-01-25'
+                  contratDisponible: true
+                  historique:
+                  - date: '2027-01-25'
+                    libelle: Caution de 55 000 FCFA reçue
+                  - date: '2027-01-20'
+                    libelle: Demande de location acceptée
+                  retenue: null
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /etudiant/location/contrat:
+    get:
+      tags:
+      - V1
+      operationId: downloadStudentContract
+      summary: Télécharger son contrat
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Contrat PDF.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '404':
+          description: Aucun contrat.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Introuvable
+                status: 404
 components:
   securitySchemes:
     sessionCookie:
@@ -1366,6 +1442,142 @@ components:
           type: string
           minLength: 1
           maxLength: 1000
+    StudentRental:
+      type: object
+      additionalProperties: false
+      required:
+      - reference
+      - statut
+      - logement
+      - dateDebut
+      - loyerMensuel
+      - prochaineEcheance
+      - caution
+      - contratDisponible
+      - historique
+      - retenue
+      properties:
+        reference:
+          type: string
+        statut:
+          type: string
+          enum:
+          - EN_ATTENTE_PAIEMENT
+          - PRETE
+          - EN_COURS
+          - TERMINEE
+          - ANNULEE
+        logement:
+          type: string
+        dateDebut:
+          type: string
+          format: date
+        loyerMensuel:
+          type: string
+          pattern: ^[0-9]+$
+        prochaineEcheance:
+          oneOf:
+          - type: object
+            additionalProperties: false
+            required:
+            - echeanceId
+            - periode
+            - montant
+            - beneficiaire
+            - statut
+            properties:
+              echeanceId:
+                type: string
+                format: uuid
+              periode:
+                type: string
+                format: date
+              montant:
+                type: string
+                pattern: ^[0-9]+$
+              beneficiaire:
+                type: string
+                enum:
+                - ZEYNA
+                - BAILLEUR
+              statut:
+                type: string
+                enum:
+                - A_VENIR
+                - EN_RETARD
+                - A_CONFIRMER
+                - REGLEE
+          - type: 'null'
+        caution:
+          type: object
+          additionalProperties: false
+          required:
+          - montant
+          - dateReception
+          properties:
+            montant:
+              type: string
+              pattern: ^[0-9]+$
+            dateReception:
+              type:
+              - string
+              - 'null'
+              format: date
+        contratDisponible:
+          type: boolean
+        historique:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - date
+            - libelle
+            properties:
+              date:
+                type: string
+                format: date
+              libelle:
+                type: string
+        retenue:
+          oneOf:
+          - type: object
+            additionalProperties: false
+            required:
+            - retenueId
+            - montant
+            - motif
+            - statut
+            - dateLimiteReponse
+            properties:
+              retenueId:
+                type: string
+                format: uuid
+              montant:
+                type: string
+                pattern: ^[0-9]+$
+              motif:
+                type: string
+              statut:
+                type: string
+                enum:
+                - PROPOSEE
+                - VALIDEE
+                - REFUSEE
+              dateLimiteReponse:
+                type: string
+                format: date
+          - type: 'null'
+    StudentRentalView:
+      type: object
+      additionalProperties: false
+      required:
+      - location
+      properties:
+        location:
+          oneOf:
+          - $ref: '#/components/schemas/StudentRental'
+          - type: 'null'
   responses:
     BadRequest:
       description: Requête invalide.
