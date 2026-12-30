@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { Field } from '../../components/form/Field';
 import { SubmitArea } from '../../components/form/SubmitArea';
 import { passwordErrors, type Registration, useRegister } from '../../features/auth/auth';
@@ -11,6 +11,8 @@ type Errors = Partial<Record<keyof Registration | 'confirmation' | 'conditions',
 export function RegisterPage() {
   const register = useRegister();
   const navigate = useNavigate();
+  // Présent quand on arrive depuis la confirmation d’une demande de visite.
+  const visit = useLocation().state as { reference?: string; titre?: string } | null;
   const [errors, setErrors] = useState<Errors>({});
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -43,14 +45,23 @@ export function RegisterPage() {
     register.mutate(input, {
       // L’inscription n’ouvre pas de session (DEC-084).
       onSuccess: () =>
-        navigate('/connexion', { state: { notice: 'Compte créé. Vous pouvez vous connecter.' } }),
+        navigate('/connexion', {
+          state: {
+            notice: 'Compte créé. Vous pouvez vous connecter.',
+            ...(visit?.reference ? { next: '/mon-espace/rattachement' } : {}),
+          },
+        }),
     });
   }
 
   return (
     <AuthCard
       title="Créez votre compte."
-      intro="Rejoignez Les Logements de Zeyna pour suivre vos recherches et vos demandes."
+      intro={
+        visit?.reference
+          ? `Créez votre compte pour suivre votre demande n° ${visit.reference}.`
+          : 'Rejoignez Les Logements de Zeyna pour suivre vos recherches et vos demandes.'
+      }
       onSubmit={submit}
       footer={
         <>
@@ -61,6 +72,14 @@ export function RegisterPage() {
         </>
       }
     >
+      {visit?.reference && (
+        <p className="rounded-md border border-line bg-white p-3 text-xs">
+          <strong className="block">
+            Demande n° {visit.reference} · {visit.titre}
+          </strong>
+          Vous pourrez la rattacher à votre compte avec un code reçu par e-mail.
+        </p>
+      )}
       <Field name="prenom" label="Prénom" autoComplete="given-name" placeholder="Votre prénom" error={errors.prenom} />
       <Field name="nom" label="Nom" autoComplete="family-name" placeholder="Votre nom" error={errors.nom} />
       <Field
@@ -108,7 +127,7 @@ export function RegisterPage() {
       </label>
       {errors.conditions && <p className="text-xs text-error">{errors.conditions}</p>}
       <SubmitArea
-        label="Créer mon compte"
+        label={visit?.reference ? 'Créer mon compte et suivre ma demande' : 'Créer mon compte'}
         pending={register.isPending}
         failure={register.error?.message}
         className="w-full"

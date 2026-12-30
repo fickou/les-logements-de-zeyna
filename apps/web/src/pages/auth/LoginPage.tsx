@@ -11,7 +11,7 @@ type Errors = { identifiantConnexion?: string; motDePasse?: string };
 export function LoginPage() {
   const login = useLogin();
   const navigate = useNavigate();
-  const notice = (useLocation().state as { notice?: string } | null)?.notice;
+  const state = useLocation().state as { notice?: string; next?: string } | null;
   const [errors, setErrors] = useState<Errors>({});
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -30,7 +30,7 @@ export function LoginPage() {
 
     login.mutate(
       { identifiantConnexion, motDePasse },
-      { onSuccess: (session) => navigate(homeFor(session), { replace: true }) },
+      { onSuccess: (session) => navigate(state?.next ?? homeFor(session), { replace: true }) },
     );
   }
 
@@ -38,7 +38,7 @@ export function LoginPage() {
     <AuthCard
       title="Bienvenue sur votre espace."
       intro="Connectez-vous pour retrouver vos recherches et suivre vos demandes."
-      notice={notice}
+      notice={state?.notice}
       onSubmit={submit}
       footer={
         <>
