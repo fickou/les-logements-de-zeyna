@@ -40,7 +40,11 @@ export function VisitSentPage() {
         <Steps items={steps} />
       </section>
       <div className="mt-6 flex flex-col gap-3 text-center text-[13px] font-semibold md:flex-row">
-        <Link to="/connexion" className="rounded-md bg-brand px-5 py-3.5 text-white">
+        <Link
+          to="/inscription"
+          state={{ reference: sent.reference, titre: sent.titre }}
+          className="rounded-md bg-brand px-5 py-3.5 text-white"
+        >
           Créer mon compte pour suivre ma demande
         </Link>
         <Link to="/logements" className="rounded-md border border-line px-5 py-3.5">

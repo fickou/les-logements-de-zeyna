@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AboutPage } from './pages/about/AboutPage';
+import { ActivationPage } from './pages/auth/ActivationPage';
+import { AttachRequestPage } from './pages/auth/AttachRequestPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { NewPasswordPage } from './pages/auth/NewPasswordPage';
@@ -30,6 +32,8 @@ export function App() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/connexion" element={<LoginPage />} />
         <Route path="/inscription" element={<RegisterPage />} />
+        <Route path="/activation" element={<ActivationPage />} />
+        <Route path="/mon-espace/rattachement" element={<AttachRequestPage />} />
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/mot-de-passe-oublie/nouveau" element={<NewPasswordPage />} />
         <Route path="/proposer-un-logement" element={<OwnerPage />} />
