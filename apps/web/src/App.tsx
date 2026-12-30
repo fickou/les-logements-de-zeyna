@@ -16,12 +16,13 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { OwnerPage } from './pages/owner/OwnerPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProfilePage } from './pages/student/ProfilePage';
+import { RentalRequestPage } from './pages/student/RentalRequestPage';
+import { RentalSentPage } from './pages/student/RentalSentPage';
 import { RequireStudent } from './pages/student/RequireStudent';
 import { VisitPage } from './pages/student/VisitPage';
 import { VisitsPage } from './pages/student/VisitsPage';
 
 const pages = [
-  ['/logements/:annonceId/location', 'Demander ce logement en location'],
   ['/bailleur', 'Espace bailleur'],
   ['/admin', 'Administration'],
 ] as const;
@@ -40,6 +41,7 @@ export function App() {
         <Route element={<RequireStudent />}>
           <Route path="/mon-espace" element={<Navigate to="/mon-espace/demandes" replace />} />
           <Route path="/mon-espace/demandes" element={<VisitsPage />} />
+          <Route path="/mon-espace/demandes-location/envoyee" element={<RentalSentPage />} />
           <Route path="/mon-espace/demandes/:demandeVisiteId" element={<VisitPage />} />
           <Route path="/mon-espace/profil" element={<ProfilePage />} />
           <Route path="/mon-espace/location" element={<PlaceholderPage title="Ma location" />} />
@@ -49,6 +51,7 @@ export function App() {
         <Route path="/proposer-un-logement" element={<OwnerPage />} />
         <Route path="/logements" element={<ListingsPage />} />
         <Route path="/logements/:annonceId" element={<ListingPage />} />
+        <Route path="/logements/:annonceId/location" element={<RentalRequestPage />} />
         <Route path="/visite/envoyee" element={<VisitSentPage />} />
         {pages.map(([path, title]) => (
           <Route key={path} path={path} element={<PlaceholderPage title={title} />} />

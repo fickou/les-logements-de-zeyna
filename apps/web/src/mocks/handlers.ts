@@ -2,6 +2,7 @@ import routes from '@zeyna/contracts/mocks.json';
 import { delay, HttpResponse, http, type RequestHandler } from 'msw';
 
 import { authHandlers } from './auth';
+import { rentalHandlers } from './rentals';
 import { visitHandlers } from './visits';
 import { filterListings, findListing, placeholderPhoto } from './fixtures';
 
@@ -71,5 +72,5 @@ export function handlers(scenario: Scenario = 'normal'): RequestHandler[] {
     }),
   );
   // Le premier gestionnaire qui correspond l’emporte. Le scénario d’erreur reste global.
-  return scenario === 'error' ? generic : [...authHandlers(), ...(scenario === 'empty' ? [] : visitHandlers()), ...generic];
+  return scenario === 'error' ? generic : [...authHandlers(), ...(scenario === 'empty' ? [] : [...visitHandlers(), ...rentalHandlers()]), ...generic];
 }

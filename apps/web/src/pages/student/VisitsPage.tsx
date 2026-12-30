@@ -5,6 +5,7 @@ import { VisitBadge } from '../../components/StatusBadge';
 import { shortDate } from '../../features/student/dates';
 import { isFinished, visitStatus } from '../../features/student/status';
 import { useVisits, type VisitSummary } from '../../features/student/visits';
+import { RentalApplications } from './RentalApplications';
 
 const actions: Partial<Record<VisitSummary['statut'], string>> = {
   ATTENTE_ETUDIANT: 'Répondre',
@@ -94,6 +95,7 @@ export function VisitsPage() {
           ))}
         </ul>
       )}
+      <RentalApplications />
     </div>
   );
 }
