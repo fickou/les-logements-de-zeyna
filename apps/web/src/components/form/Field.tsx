@@ -4,7 +4,7 @@ type Props = {
   name: string;
   label: string;
   error?: string;
-  type?: 'text' | 'tel' | 'email' | 'number' | 'password' | 'area';
+  type?: 'text' | 'tel' | 'email' | 'number' | 'password' | 'date' | 'area';
   autoComplete?: string;
   placeholder?: string;
   rows?: number;

@@ -12,7 +12,11 @@ export function RegisterPage() {
   const register = useRegister();
   const navigate = useNavigate();
   // Présent quand on arrive depuis la confirmation d’une demande de visite.
-  const visit = useLocation().state as { reference?: string; titre?: string } | null;
+  const visit = useLocation().state as {
+    reference?: string;
+    titre?: string;
+    next?: string;
+  } | null;
   const [errors, setErrors] = useState<Errors>({});
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -48,7 +52,7 @@ export function RegisterPage() {
         navigate('/connexion', {
           state: {
             notice: 'Compte créé. Vous pouvez vous connecter.',
-            ...(visit?.reference ? { next: '/mon-espace/rattachement' } : {}),
+            next: visit?.reference ? '/mon-espace/rattachement' : visit?.next,
           },
         }),
     });
