@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { Link, NavLink } from 'react-router';
-import { mainLinks } from '../../navigation';
+import { Link, NavLink, useLocation } from 'react-router';
+import { mainLinks, studentLinks } from '../../navigation';
 import { AccountActions } from './AccountActions';
 import { Logo } from './Logo';
 
 // L’élément <dialog> modal retient le focus et se ferme avec la touche Échap.
 export function MobileMenu({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const links = useLocation().pathname.startsWith('/mon-espace') ? studentLinks : mainLinks;
 
   useEffect(() => {
     const element = dialog.current;
@@ -29,7 +30,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
       </div>
       <nav aria-label="Navigation principale">
         <ul>
-          {mainLinks.map((link) => (
+          {links.map((link) => (
             <li key={link.to} className="border-b border-line">
               <NavLink
                 to={link.to}

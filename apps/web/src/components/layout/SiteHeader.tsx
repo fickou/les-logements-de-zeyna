@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router';
-import { mainLinks } from '../../navigation';
+import { Link, NavLink, useLocation } from 'react-router';
+import { mainLinks, studentLinks } from '../../navigation';
 import { AccountActions } from './AccountActions';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
@@ -8,6 +8,7 @@ import { MobileMenu } from './MobileMenu';
 /** `inverse` : en-tête posé sur une image sombre (accueil). */
 export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'inverse' }) {
   const [open, setOpen] = useState(false);
+  const links = useLocation().pathname.startsWith('/mon-espace') ? studentLinks : mainLinks;
   const text = tone === 'inverse' ? 'text-white' : 'text-ink';
 
   return (
@@ -19,7 +20,7 @@ export function SiteHeader({ tone = 'light' }: { tone?: 'light' | 'inverse' }) {
 
         <nav aria-label="Navigation principale" className="hidden md:block">
           <ul className="flex gap-6 text-sm font-medium lg:gap-8">
-            {mainLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.to}>
                 <NavLink
                   to={link.to}
