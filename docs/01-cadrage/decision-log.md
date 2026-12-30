@@ -1430,3 +1430,13 @@ Ce journal conserve les décisions applicables au MVP V1.0 ainsi que les décisi
 - **Décision :** nom et téléphone obligatoires ; e-mail et message facultatifs. Remplace DEC-083 sur ce point.
 - **Conséquences :** une demande sans e-mail ne peut pas être rattachée plus tard à un compte par le code de DEC-005 ; ZEYNA la suit par téléphone ou WhatsApp.
 - **Livrables concernés :** contrat Student, SPEC-VIS-001, modèles (e-mail de la demande facultatif), PUB-03.
+
+## DEC-100 — Demande de location et lecture de la location par l'étudiant
+
+- **Date :** 30 décembre 2026
+- **Statut :** Acceptée
+- **Décideur :** Claude, par délégation du porteur du projet
+- **Contexte :** La demande exigeait un identifiant de logement que le site public ne fournit pas, et aucune route ne permettait à l'étudiant de lire sa location (LOC-09).
+- **Décision :** la demande porte `annonceId` ; ajouter `GET /etudiant/location` et `GET /etudiant/location/contrat`.
+- **Justification :** ne pas exposer d'identifiant interne et fournir les données de la maquette.
+- **Livrables concernés :** contrats Rental et Student.

@@ -43,11 +43,9 @@ paths:
             schema:
               $ref: '#/components/schemas/SubmitRentalApplicationInput'
             example:
-              logementId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-              versionAnnonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-              demandeVisiteOrigineId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-              dateEntreeSouhaitee: '2027-01-04'
-              message: Je souhaite visiter le logement cette semaine.
+              annonceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              dateEntreeSouhaitee: '2027-02-01'
+              message: Je souhaite louer ce logement.
       responses:
         '201':
           description: Demande déposée avec une référence propre.
@@ -1045,16 +1043,12 @@ components:
       type: object
       additionalProperties: false
       required:
-      - logementId
+      - annonceId
       - dateEntreeSouhaitee
       properties:
-        logementId:
+        annonceId:
           type: string
           format: uuid
-        versionAnnonceId:
-          type: string
-          format: uuid
-          description: Version d'offre de référence si elle est identifiée au moment du dépôt.
         demandeVisiteOrigineId:
           type: string
           format: uuid
@@ -1065,7 +1059,7 @@ components:
         message:
           type: string
           maxLength: 1000
-      description: Champs de la demande de location (DEC-088, DEC-095).
+      description: Le serveur déduit le logement et la version publiée depuis l’annonce (DEC-100).
     RentalApplicationSubmitted:
       type: object
       additionalProperties: false
