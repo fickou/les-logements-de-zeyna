@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AboutPage } from './pages/about/AboutPage';
 import { ActivationPage } from './pages/auth/ActivationPage';
@@ -15,10 +15,13 @@ import { ListingsPage } from './pages/listings/ListingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OwnerPage } from './pages/owner/OwnerPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { ProfilePage } from './pages/student/ProfilePage';
+import { RequireStudent } from './pages/student/RequireStudent';
+import { VisitPage } from './pages/student/VisitPage';
+import { VisitsPage } from './pages/student/VisitsPage';
 
 const pages = [
   ['/logements/:annonceId/location', 'Demander ce logement en location'],
-  ['/mon-espace', 'Mon espace étudiant'],
   ['/bailleur', 'Espace bailleur'],
   ['/admin', 'Administration'],
 ] as const;
@@ -34,6 +37,13 @@ export function App() {
         <Route path="/inscription" element={<RegisterPage />} />
         <Route path="/activation" element={<ActivationPage />} />
         <Route path="/mon-espace/rattachement" element={<AttachRequestPage />} />
+        <Route element={<RequireStudent />}>
+          <Route path="/mon-espace" element={<Navigate to="/mon-espace/demandes" replace />} />
+          <Route path="/mon-espace/demandes" element={<VisitsPage />} />
+          <Route path="/mon-espace/demandes/:demandeVisiteId" element={<VisitPage />} />
+          <Route path="/mon-espace/profil" element={<ProfilePage />} />
+          <Route path="/mon-espace/location" element={<PlaceholderPage title="Ma location" />} />
+        </Route>
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/mot-de-passe-oublie/nouveau" element={<NewPasswordPage />} />
         <Route path="/proposer-un-logement" element={<OwnerPage />} />

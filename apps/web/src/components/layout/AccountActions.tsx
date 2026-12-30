@@ -12,7 +12,9 @@ export function AccountActions({
   const { data: session } = useSession();
   const logout = useLogout();
   // Sur la page de connexion, le bouton propose l’inscription.
-  const onLogin = useLocation().pathname === '/connexion';
+  const { pathname } = useLocation();
+  const onLogin = pathname === '/connexion';
+  const inStudentSpace = pathname.startsWith('/mon-espace');
 
   if (!session) {
     return (
@@ -27,9 +29,11 @@ export function AccountActions({
   }
   return (
     <>
-      <Link to={homeFor(session)} onClick={onNavigate} className={className}>
-        Mon espace
-      </Link>
+      {!inStudentSpace && (
+        <Link to={homeFor(session)} onClick={onNavigate} className={className}>
+          Mon espace
+        </Link>
+      )}
       <button
         type="button"
         disabled={logout.isPending}
