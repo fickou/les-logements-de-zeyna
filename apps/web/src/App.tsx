@@ -16,6 +16,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { OwnerPage } from './pages/owner/OwnerPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProfilePage } from './pages/student/ProfilePage';
+import { RentalPage } from './pages/student/RentalPage';
 import { RentalRequestPage } from './pages/student/RentalRequestPage';
 import { RentalSentPage } from './pages/student/RentalSentPage';
 import { RequireStudent } from './pages/student/RequireStudent';
@@ -44,7 +45,7 @@ export function App() {
           <Route path="/mon-espace/demandes-location/envoyee" element={<RentalSentPage />} />
           <Route path="/mon-espace/demandes/:demandeVisiteId" element={<VisitPage />} />
           <Route path="/mon-espace/profil" element={<ProfilePage />} />
-          <Route path="/mon-espace/location" element={<PlaceholderPage title="Ma location" />} />
+          <Route path="/mon-espace/location" element={<RentalPage />} />
         </Route>
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/mot-de-passe-oublie/nouveau" element={<NewPasswordPage />} />
