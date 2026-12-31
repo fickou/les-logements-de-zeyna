@@ -13,6 +13,8 @@ function write(value: string | null) {
 }
 
 export const resetMockSession = () => write(null);
+/** Identifiant connecté, pour choisir les données de démonstration. */
+export const mockUser = read;
 
 /** « admin » et « bailleur » choisissent le profil ; tout autre identifiant est étudiant. */
 function sessionFor(identifiant: string): Session {
