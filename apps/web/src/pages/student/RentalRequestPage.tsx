@@ -9,7 +9,7 @@ import { formatFcfa } from '../../features/listings/listings';
 import { useSubmitRentalRequest } from '../../features/student/rentals';
 import { focusFirstError, readForm } from '../../lib/validation';
 
-const panel = 'rounded-lg border border-line bg-sand p-5';
+const panel = 'rounded-lg border border-line bg-subtle p-5';
 
 function Terms({ listing }: { listing: ListingDetail }) {
   return (

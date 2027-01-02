@@ -8,7 +8,7 @@ import { useVisit, type VisitDetail } from '../../features/student/visits';
 import { ReviewForm } from './ReviewForm';
 import { VisitActions } from './VisitActions';
 
-const panel = 'rounded-lg border border-line bg-sand p-5';
+const panel = 'rounded-lg border border-line bg-subtle p-5';
 const slotBox =
   'flex items-center gap-3 rounded-md border border-line bg-white p-3 text-[13px] font-medium';
 

@@ -6,11 +6,13 @@
   --color-accent: #a4511f;
   --color-accent-light: #e9a45b;
   --color-sand: #f6f1e8;
-  --color-ink: #121212;
-  --color-ink-secondary: #333333;
+  --color-ink: #1a1a19;
+  --color-ink-secondary: #474744;
   --color-ink-muted: #666666;
-  --color-line: #d1d1d1;
-  --color-field: #8f8575;
+  --color-line: #e4e4e1;
+  --color-field: #85857f;
+  --color-subtle: #f7f7f6;
+  --color-chip: #f1f1f1;
   --color-success: #2f6b52;
   --color-success-bg: #e5f1ea;
   --color-warning: #7a5200;

@@ -15,7 +15,7 @@ export function ReviewForm({ visit }: { visit: VisitDetail }) {
 
   if (visit.avis) {
     return (
-      <section className="rounded-lg border border-line bg-sand p-5">
+      <section className="rounded-lg border border-line bg-subtle p-5">
         <h2 className="font-serif text-xl">Avis envoyé</h2>
         <p className="mt-2 text-[13px]">
           {visit.avis.reponseInteret === 'INTERESSE' ? 'Intéressé' : 'Pas intéressé'}
@@ -42,7 +42,7 @@ export function ReviewForm({ visit }: { visit: VisitDetail }) {
     <form
       onSubmit={submit}
       aria-label="Votre avis"
-      className="flex flex-col gap-3 rounded-lg border border-line bg-sand p-5"
+      className="flex flex-col gap-3 rounded-lg border border-line bg-subtle p-5"
     >
       <h2 className="font-serif text-xl">Ce logement vous a plu ?</h2>
       <ChoicePills name="reponseInteret" legend="Votre réponse" options={choices} />

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ListingCard } from './ListingCard';
 import type { ListingPage } from './listings';
 
-const grid = 'mt-6 grid gap-4 md:grid-cols-3 lg:gap-20';
+const grid = 'mt-6 grid gap-6 md:grid-cols-3 md:gap-4 lg:gap-[85px]';
 
 export function ListingResults({
   query,
@@ -19,14 +19,14 @@ export function ListingResults({
       <div role="status" className={grid}>
         <span className="sr-only">Chargement des logements…</span>
         {['a', 'b', 'c'].map((key) => (
-          <div key={key} className="h-72 animate-pulse rounded-md bg-neutral-bg" />
+          <div key={key} className="aspect-[370/260] animate-pulse rounded-[14px] bg-chip" />
         ))}
       </div>
     );
   }
   if (isError) {
     return (
-      <div role="alert" className="mt-6 rounded-lg border border-line bg-sand p-8 text-center">
+      <div role="alert" className="mt-6 rounded-lg border border-line bg-subtle p-8 text-center">
         <p className="font-serif text-xl">Les logements n’ont pas pu être chargés</p>
         <p className="mt-2 text-[13px] text-ink-muted">
           Vérifiez votre connexion, puis réessayez.

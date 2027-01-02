@@ -20,7 +20,7 @@ export function OwnerPage() {
         intro="Remplissez cette demande, sans créer de compte. L’équipe Zeyna l’étudie et vous recontacte."
       />
       <div className="mt-6 grid items-start gap-5 lg:mt-10 lg:grid-cols-[380px_1fr]">
-        <section className="rounded-lg border border-line bg-sand p-6">
+        <section className="rounded-lg border border-line bg-subtle p-6">
           <h2 className="font-serif text-xl lg:text-2xl">Comment ça se passe</h2>
           <Steps items={how} />
         </section>

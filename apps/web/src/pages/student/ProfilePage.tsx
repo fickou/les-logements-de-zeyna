@@ -51,7 +51,7 @@ export function ProfilePage() {
       <form
         noValidate
         onSubmit={submit}
-        className="mt-4 flex flex-col gap-3 rounded-lg border border-line bg-sand p-5"
+        className="mt-4 flex flex-col gap-3 rounded-lg border border-line bg-subtle p-5"
       >
         {editable.map(([name, label, value]) => (
           <label key={name} className="flex flex-col gap-1 text-xs font-semibold">

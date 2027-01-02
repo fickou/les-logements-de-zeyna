@@ -71,7 +71,7 @@ function Detail({ listing }: { listing: ListingDetail }) {
         <div className="flex flex-col gap-5">
           <dl className="grid grid-cols-2 gap-2.5 md:gap-3">
             {facts.map(([name, value]) => (
-              <div key={name as string} className="rounded-md border border-line bg-sand p-3.5">
+              <div key={name as string} className="rounded-md border border-line bg-chip p-3.5">
                 <dt className="text-xs font-semibold uppercase text-ink-muted">{name}</dt>
                 <dd className="mt-1 text-[13px]">{value}</dd>
               </div>
@@ -93,7 +93,7 @@ function Detail({ listing }: { listing: ListingDetail }) {
           )}
           <section>
             <h2 className={heading}>Localisation</h2>
-            <p className="mt-3 flex h-28 items-center justify-center rounded-md border border-line bg-sand text-xs font-semibold text-ink-muted">
+            <p className="mt-3 flex h-28 items-center justify-center rounded-md border border-line bg-chip text-xs font-semibold text-ink-muted">
               {place}
             </p>
           </section>
@@ -109,7 +109,7 @@ function Detail({ listing }: { listing: ListingDetail }) {
           </section>
         </div>
 
-        <aside id="visite" className="scroll-mt-4 rounded-lg border border-line bg-sand p-[18px]">
+        <aside id="visite" className="scroll-mt-4 rounded-lg border border-line bg-chip p-[18px]">
           <div className="mb-4 hidden lg:block">
             <p className="text-xs font-semibold text-ink-muted">Loyer mensuel</p>
             <p className="mt-2 font-serif text-[26px]">{rent}</p>

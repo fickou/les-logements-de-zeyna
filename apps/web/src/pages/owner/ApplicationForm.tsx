@@ -71,7 +71,7 @@ export function ApplicationForm() {
       noValidate
       onSubmit={submit}
       aria-label="Votre demande"
-      className="flex flex-col gap-4 rounded-lg border border-line bg-sand p-4 lg:p-8"
+      className="flex flex-col gap-4 rounded-lg border border-line bg-subtle p-4 lg:p-8"
     >
       <h2 className="font-serif text-xl lg:text-[26px]">Votre demande</h2>
       <div className="grid gap-4 md:grid-cols-2 md:gap-3.5">

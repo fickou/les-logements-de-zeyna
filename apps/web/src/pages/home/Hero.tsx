@@ -12,7 +12,7 @@ export function Hero() {
       }}
     >
       <div className="mx-auto max-w-7xl">
-        <p className="mt-6 text-xs font-bold text-accent-light">SAINT-LOUIS · ENVIRONS DE L’UGB</p>
+        <p className="mt-6 text-xs font-bold text-white">SAINT-LOUIS · ENVIRONS DE L’UGB</p>
         <h1 className="mt-4 max-w-3xl font-serif text-[34px] leading-tight md:text-[42px] lg:text-[52px]">
           Un logement où se sentir chez soi, près de l’UGB.
         </h1>

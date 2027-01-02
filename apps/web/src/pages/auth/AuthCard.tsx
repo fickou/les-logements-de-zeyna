@@ -35,7 +35,7 @@ export function AuthCard({
         </div>
       </div>
 
-      <div className="rounded-lg border border-line bg-sand p-5 lg:p-8">
+      <div className="rounded-lg border border-line bg-subtle p-5 lg:p-8">
         {notice && (
           <p role="status" className="mb-3 rounded-md bg-success-bg p-3 text-[13px] text-success">
             {notice}

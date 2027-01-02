@@ -9,7 +9,7 @@ const next = [
 
 export function ApplicationSent({ reference }: { reference: string }) {
   return (
-    <section role="status" className="rounded-md border border-line bg-sand p-4">
+    <section role="status" className="rounded-md border border-line bg-subtle p-4">
       <h2 className="font-serif text-2xl">Votre demande est envoyée.</h2>
       <p className="mt-2 text-[13px]">
         Merci. Zeyna étudie votre demande et vous recontacte par téléphone ou WhatsApp.

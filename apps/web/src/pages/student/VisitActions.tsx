@@ -44,7 +44,7 @@ export function VisitActions({ visit, slot }: { visit: VisitDetail; slot?: strin
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-line bg-sand p-4">
+    <section className="flex flex-col gap-3 rounded-lg border border-line bg-subtle p-4">
       <h2 className="font-serif text-xl">Votre réponse</h2>
       {status === 'ATTENTE_ETUDIANT' && (
         <>

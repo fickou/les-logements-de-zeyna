@@ -39,7 +39,7 @@ function Confirmation({ sent }: { sent: Sent }) {
           </div>
         ))}
       </dl>
-      <section className="mt-6 rounded-lg border border-line bg-sand p-5">
+      <section className="mt-6 rounded-lg border border-line bg-subtle p-5">
         <h2 className="font-serif text-xl">Prochaines étapes</h2>
         <Steps items={steps} />
       </section>

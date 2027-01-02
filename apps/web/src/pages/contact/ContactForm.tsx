@@ -45,7 +45,7 @@ export function ContactForm() {
 
   if (send.isSuccess) {
     return (
-      <section role="status" className="rounded-md border border-line bg-sand p-4">
+      <section role="status" className="rounded-md border border-line bg-subtle p-4">
         <h2 className="font-serif text-2xl">Message envoyé</h2>
         <p className="mt-2 text-[13px]">Merci. L’équipe Zeyna vous répondra dès que possible.</p>
         <Link
@@ -63,7 +63,7 @@ export function ContactForm() {
       noValidate
       onSubmit={submit}
       aria-label="Envoyer un message"
-      className="flex flex-col gap-4 rounded-lg border border-line bg-sand p-4 lg:p-8"
+      className="flex flex-col gap-4 rounded-lg border border-line bg-subtle p-4 lg:p-8"
     >
       <h2 className="font-serif text-xl lg:text-[26px]">Envoyer un message</h2>
       <div className="grid gap-4 md:grid-cols-2">

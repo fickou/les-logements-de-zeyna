@@ -28,7 +28,7 @@ export function DeductionAnswer({ deduction }: { deduction: NonNullable<Rental['
   }
 
   return (
-    <section className="rounded-lg border border-line bg-sand p-5">
+    <section className="rounded-lg border border-line bg-subtle p-5">
       <h2 className="text-lg font-semibold">Retenue sur la caution</h2>
       <p className="mt-2 font-serif text-2xl">{formatFcfa(deduction.montant)}</p>
       <p className="mt-2 text-[13px]">{deduction.motif}</p>

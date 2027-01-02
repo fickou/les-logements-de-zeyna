@@ -53,7 +53,7 @@ export function ListingsPage() {
         <ListingResults
           query={query}
           empty={
-            <div className="mt-6 rounded-lg border border-line bg-sand p-8 text-center">
+            <div className="mt-6 rounded-lg border border-line bg-subtle p-8 text-center">
               <p className="font-serif text-xl">Aucun logement ne correspond</p>
               <p className="mt-2 text-[13px] text-ink-muted">
                 Augmentez le budget ou choisissez un autre quartier.

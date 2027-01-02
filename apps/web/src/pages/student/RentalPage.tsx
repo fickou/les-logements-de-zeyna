@@ -6,7 +6,7 @@ import { type Rental, useDownloadContract, useRental } from '../../features/stud
 import { DeductionAnswer } from './DeductionAnswer';
 import { PaymentDeclaration } from './PaymentDeclaration';
 
-const card = 'rounded-lg border border-line bg-sand p-5';
+const card = 'rounded-lg border border-line bg-subtle p-5';
 const zone = { timeZone: 'UTC' } as const;
 const fullDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', ...zone });
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', ...zone });
@@ -121,7 +121,7 @@ export function RentalPage() {
       {data.location ? (
         <Current rental={data.location} />
       ) : (
-        <div className="mt-5 rounded-lg border border-line bg-sand p-8 text-center">
+        <div className="mt-5 rounded-lg border border-line bg-subtle p-8 text-center">
           <p className="text-sm">
             Vous n’avez pas encore de location. Elle apparaîtra ici dès que votre demande sera
             acceptée.

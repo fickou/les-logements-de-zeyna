@@ -64,7 +64,7 @@ export function AboutPage() {
               ['Pour les bailleurs', owners],
             ] as const
           ).map(([name, steps]) => (
-            <div key={name} className="rounded-lg border border-line bg-sand p-5 lg:p-8">
+            <div key={name} className="rounded-lg border border-line bg-subtle p-5 lg:p-8">
               <h3 className="font-serif text-xl lg:text-2xl">{name}</h3>
               <Steps items={steps} />
             </div>

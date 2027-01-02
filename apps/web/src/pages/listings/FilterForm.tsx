@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, ReactNode } from 'react';
+import { type ChangeEvent, type FormEvent, type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 import type { ListingQuery } from '../../features/listings/listings';
 
@@ -6,7 +6,7 @@ const control =
   'min-h-11 w-full rounded-md border border-field bg-white px-3 text-[13px] font-medium';
 const apply = 'mt-2 min-h-10 w-full rounded-md bg-brand text-xs font-semibold text-white';
 const chip =
-  'cursor-pointer rounded-md border border-line bg-sand px-3 py-2.5 text-xs font-medium';
+  'cursor-pointer rounded-md border border-line bg-chip px-3 py-2.5 text-xs font-medium';
 
 /** Bouton de filtre qui déplie son contrôle. Un seul reste ouvert à la fois. */
 function Chip({ title, children }: { title: string; children: ReactNode }) {
@@ -29,6 +29,8 @@ export function FilterForm({
   filters: ListingQuery;
   onApply: (params: URLSearchParams) => void;
 }) {
+  const [open, setOpen] = useState(false);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -45,7 +47,18 @@ export function FilterForm({
   return (
     <search>
       <form onSubmit={submit} className="mt-6">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="w-full rounded-full border border-line bg-chip px-4 py-3 text-sm font-semibold md:hidden"
+        >
+          <span className="block">Rechercher et filtrer</span>
+          <span className="block">Quartier · Type · Budget · Disponibilité</span>
+        </button>
+        <div
+          className={`${open ? 'flex' : 'hidden'} mt-3 flex-wrap items-center gap-2.5 md:mt-0 md:flex`}
+        >
           <span className="text-[13px] font-semibold">Filtres :</span>
           <Chip title="Zone / quartier">
             <label className="text-xs font-semibold">

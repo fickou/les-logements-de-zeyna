@@ -32,7 +32,7 @@ function VisitCard({ visit }: { visit: VisitSummary }) {
           N° {visit.referenceDemande} · envoyée le {shortDate(visit.dateSoumission)}
         </p>
         {/* La liste du contrat ne porte pas le message de Zeyna : texte selon le statut. */}
-        <p className="rounded-md bg-sand p-3 text-[13px]">{visitStatus[visit.statut].note}</p>
+        <p className="rounded-md bg-subtle p-3 text-[13px]">{visitStatus[visit.statut].note}</p>
         <Link
           to={`/mon-espace/demandes/${visit.demandeVisiteId}`}
           className={`mt-2 self-stretch rounded-md px-6 py-3 text-center text-[13px] font-semibold md:self-end ${
@@ -80,7 +80,7 @@ export function VisitsPage() {
         ))}
       </div>
       {shown.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-line bg-sand p-8 text-center">
+        <div className="mt-6 rounded-lg border border-line bg-subtle p-8 text-center">
           <p className="font-serif text-xl">Aucune demande ici.</p>
           <Link to="/logements" className="mt-3 inline-block text-[13px] font-semibold underline">
             Voir les logements
